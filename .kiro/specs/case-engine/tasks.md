@@ -135,7 +135,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.6: Engine_Store`. Commands: green. Note fields: Task case-engine/3.6, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/store.test.ts` once 3.9 lands, Open: none expected.
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.12, 18.13, 18.14_
 
-  - [ ] 3.7 Add the Case #01 data, the Zod schema and a minimal validateCaseData
+  - [x] 3.7 Add the Case #01 data, the Zod schema and a minimal validateCaseData
     - ID: case-engine/3.7
     - Covers: R1.1, R1.4 (PIN, skillTag, outcome shape), R1.8, R1.9, R1.16
     - Depends on: 3.2
