@@ -170,7 +170,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.10: test fixtures`; green. Note: Task case-engine/3.10, Base/Head shas, Files = Owns, Try it: `npx eslint src/engine/__fixtures__`, Open: none expected.
     - _Requirements: 2.7_
 
-  - [ ] 3.11 Write property test for Engine_Store model equivalence
+  - [x] 3.11 Write property test for Engine_Store model equivalence
     - ID: case-engine/3.11 · Depends on: 3.6, 3.10 · Owns: `src/engine/props/p32-store-model.test.ts` · Required
     - **Property 32: Engine_Store model equivalence and notification discipline**
     - **Validates: Requirements 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13, 18.14**
