@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "case-engine checks",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task completes, re-run the commands recorded in structure.md (typecheck, test, lint).",
+      "action": {
+        "type": "command",
+        "command": "npm run typecheck && npm run test && npm run lint",
+        "timeout": 300
+      }
+    }
+  ]
+}
