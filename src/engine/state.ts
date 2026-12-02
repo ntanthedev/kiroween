@@ -201,10 +201,17 @@ export type CreateEngineResult =
  * The Engine entry point. An accepted Validation_Result gives the initial
  * Engine state (R3.1). A rejection gives a typed error that carries the
  * rejection's issues, and no Run is created (R1.6). It never throws.
+ *
+ * The error holds its own copy of the issues, so a caller that later changes or
+ * reuses the Validation_Result cannot change an error already returned.
  */
 export function createEngine(validation: ValidationResult): CreateEngineResult {
   if (!validation.ok) {
-    return { ok: false, error: { kind: 'INVALID_CASE_DATA', issues: validation.issues } };
+    const issues = validation.issues.map((issue) => ({
+      path: [...issue.path],
+      message: issue.message,
+    }));
+    return { ok: false, error: { kind: 'INVALID_CASE_DATA', issues } };
   }
   return { ok: true, state: freshEngine(validation.data) };
 }
