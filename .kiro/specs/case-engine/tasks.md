@@ -491,7 +491,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/10.5: hint examples`; `npx vitest --run src/engine/hints.test.ts` → pass; green. Note: Task case-engine/10.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.3, 12.5, 12.14, 12.15_
 
-- [ ] 11. Checkpoint M4 — deduction, rewind and hints
+- [x] 11. Checkpoint M4 — deduction, rewind and hints
   - ID: case-engine/11 · Depends on: 9.1–9.9, 10.1–10.5 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; a run reaches ACT3 Beat 1 through Actions only.
   - Handoff evidence: commit `case-engine/11: M4 deduction and hints green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/props`, Open: none expected.
