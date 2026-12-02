@@ -312,7 +312,8 @@ const placeholderLocaleEntry: fc.Arbitrary<Mutation> = fc
   .map(([{ key, language, code }, before, marker, after]) => ({
     kind: 'placeholderLocaleEntry',
     data: draftOf(),
-    locales: withEntry(code, key, `${before}${marker}${after}`),
+    // Spaces keep the marker a whole word: `xTODOy` is ordinary text (R1.11).
+    locales: withEntry(code, key, `${before} ${marker} ${after}`),
     path: `${code}:${key}`,
     mentions: [language, key],
   }));

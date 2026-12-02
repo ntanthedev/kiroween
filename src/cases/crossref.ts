@@ -79,12 +79,22 @@ function checkChoices(data: CaseData): ValidationIssue[] {
   return issues;
 }
 
-const PLACEHOLDER = /todo|lorem ipsum/i;
+/**
+ * The placeholder markers of R1.11: `TODO` as a whole word (a letter, digit or
+ * `_` on either side makes it part of a longer word, so `Mastodon` and
+ * `custodian` are ordinary text) and `lorem ipsum` with any whitespace between
+ * the words, both in any letter case. Unicode-aware, so a Vietnamese letter next
+ * to `todo` also counts as part of the word.
+ */
+const PLACEHOLDER = /(?<![\p{L}\p{N}_])todo(?![\p{L}\p{N}_])|lorem\s+ipsum/iu;
+
+/** Whether `text` holds a placeholder marker of R1.11. */
+export const isPlaceholderText = (text: string): boolean => PLACEHOLDER.test(text);
 
 /**
  * Check 6: every Required_Key_Set key has an entry in each Language that
  * requires it, and no required entry is empty, whitespace-only, or contains
- * `TODO` or `lorem ipsum` in any letter case (R1.5, R1.11, R19.7).
+ * `TODO` as a whole word or `lorem ipsum`, in any letter case (R1.5, R1.11, R19.7).
  */
 function checkLocales(data: CaseData, locales: Locales): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -103,7 +113,7 @@ function checkLocales(data: CaseData, locales: Locales): ValidationIssue[] {
       const text = dictionary[key] ?? '';
       if (text.trim() === '') {
         issues.push(issue(path, `Empty ${language} text for ${key}`));
-      } else if (PLACEHOLDER.test(text)) {
+      } else if (isPlaceholderText(text)) {
         issues.push(issue(path, `Placeholder text in ${language} text for ${key}`));
       }
     }

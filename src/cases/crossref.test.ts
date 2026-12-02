@@ -142,8 +142,24 @@ describe('check 6: locale coverage (R1.5, R1.11, R19.7)', () => {
     ]);
   });
 
-  it('rejects TODO and lorem ipsum in any letter case, anywhere in the entry', () => {
-    for (const text of ['TODO', 'todo', 'To be done: ToDo later', 'Lorem Ipsum dolor', 'LOREM IPSUM']) {
+  it('accepts TODO inside a longer word as ordinary text (R1.11)', () => {
+    for (const text of ['Mastodon', 'custodian', 'TODOs', 'todo_list', 'Xem mastodon', 'ểtodo', 'todoế']) {
+      expect(validateCaseData(case01, withEntry('en', 'hint.reconstruct', text)).ok, text).toBe(true);
+    }
+  });
+
+  it('rejects TODO as a whole word and lorem ipsum in any letter case, anywhere in the entry', () => {
+    for (const text of [
+      'TODO',
+      'todo',
+      'To be done: ToDo later',
+      'TODO: viết lại',
+      '(todo)',
+      'Xem lại TODO.',
+      'Lorem Ipsum dolor',
+      'LOREM IPSUM',
+      'lorem\n ipsum',
+    ]) {
       const issues = issuesOf(case01, withEntry('en', 'hint.reconstruct', text));
       expect(pathsOf(issues), text).toEqual(['en:hint.reconstruct']);
       expect(issues[0]!.message).toContain('Placeholder');
