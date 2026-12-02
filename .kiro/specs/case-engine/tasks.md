@@ -372,8 +372,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M4 — Deduction board, Reconstruct/Rewind and hints
 
-- [ ] 9. Implement the Deduction_Board and the Rewind
-  - [ ] 9.1 Implement board open/close, SUBMIT_COMBINATION and PRESS_RECONSTRUCT
+- [x] 9. Implement the Deduction_Board and the Rewind
+  - [x] 9.1 Implement board open/close, SUBMIT_COMBINATION and PRESS_RECONSTRUCT
     - ID: case-engine/9.1
     - Covers: R3.7, R3.8, R3.13, R8.1–R8.7, R8.9–R8.11, R9.1, R9.2, R9.4, R9.5, R9.9, R13.4 (SCARE_05)
     - Depends on: 8
@@ -383,7 +383,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.1: deduction board and rewind`; green. Note: Task case-engine/9.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/props/p10-combination-set.test.ts` after 9.6, Open: none expected.
     - _Requirements: 3.7, 3.8, 3.13, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9, 8.10, 8.11, 9.1, 9.2, 9.4, 9.5, 9.9, 13.4_
 
-  - [ ] 9.2 Implement the deduction and HUD Selectors and deduction reach helpers
+  - [x] 9.2 Implement the deduction and HUD Selectors and deduction reach helpers
     - ID: case-engine/9.2
     - Covers: R4.1–R4.8, R8.8, R8.12, R9.3, R9.6, R9.7, R9.8, R19.4
     - Depends on: 9.1
@@ -393,7 +393,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.2: deduction and HUD selectors`; green. Note: Task case-engine/9.2, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: none expected.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 8.8, 8.12, 9.3, 9.6, 9.7, 9.8, 19.4_
 
-  - [ ]* 9.3 Write property test for Reconstruct availability and the chain
+  - [x]* 9.3 Write property test for Reconstruct availability and the chain
     - ID: case-engine/9.3 · Depends on: 9.2 · Owns: `src/engine/props/p02-reconstruct-chain.test.ts`
     - **Property 2: Reconstruct availability and the fixed chain**
     - **Validates: Requirements 8.6, 8.7, 9.1, 9.2, 9.3, 9.6, 9.9**
@@ -401,7 +401,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.3: property P2`; `npx vitest --run src/engine/props/p02-reconstruct-chain.test.ts` → pass; green. Note: Task case-engine/9.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 8.6, 8.7, 9.1, 9.2, 9.3, 9.6, 9.9_
 
-  - [ ]* 9.4 Write property test for the Rewind happening once
+  - [x]* 9.4 Write property test for the Rewind happening once
     - ID: case-engine/9.4 · Depends on: 9.2 · Owns: `src/engine/props/p03-rewind-once.test.ts`
     - **Property 3: Rewind and SCARE_05 happen at most once**
     - **Validates: Requirements 9.4, 9.5, 13.4**
@@ -409,7 +409,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.4: property P3`; `npx vitest --run src/engine/props/p03-rewind-once.test.ts` → pass; green. Note: Task case-engine/9.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 9.4, 9.5, 13.4_
 
-  - [ ]* 9.5 Write property test for exact requiredClues sets
+  - [x]* 9.5 Write property test for exact requiredClues sets
     - ID: case-engine/9.5 · Depends on: 9.2 · Owns: `src/engine/props/p09-exact-sets.test.ts`
     - **Property 9: Only exact requiredClues sets solve conclusions**
     - **Validates: Requirements 8.1, 8.3, 8.4, 8.5, 8.10**
@@ -417,7 +417,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.5: property P9`; `npx vitest --run src/engine/props/p09-exact-sets.test.ts` → pass; green. Note: Task case-engine/9.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 8.1, 8.3, 8.4, 8.5, 8.10_
 
-  - [ ]* 9.6 Write property test for set-based evaluation and raw-ID rejection
+  - [x]* 9.6 Write property test for set-based evaluation and raw-ID rejection
     - ID: case-engine/9.6 · Depends on: 9.2 · Owns: `src/engine/props/p10-combination-set.test.ts`
     - **Property 10: Combination evaluation is set-based and rejects unknown entries**
     - **Validates: Requirements 2.6, 8.2, 8.11**
@@ -425,7 +425,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.6: property P10`; `npx vitest --run src/engine/props/p10-combination-set.test.ts` → pass; green. Note: Task case-engine/9.6, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 2.6, 8.2, 8.11_
 
-  - [ ]* 9.7 Write property test for opening and closing the board
+  - [x]* 9.7 Write property test for opening and closing the board
     - ID: case-engine/9.7 · Depends on: 9.2 · Owns: `src/engine/props/p18-board-toggle.test.ts`
     - **Property 18: Opening and closing the board preserves investigation state**
     - **Validates: Requirements 3.7, 3.13, 8.9**
@@ -433,7 +433,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.7: property P18`; `npx vitest --run src/engine/props/p18-board-toggle.test.ts` → pass; green. Note: Task case-engine/9.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 3.7, 3.13, 8.9_
 
-  - [ ]* 9.8 Write property test for the chain after reopening the board
+  - [x]* 9.8 Write property test for the chain after reopening the board
     - ID: case-engine/9.8 · Depends on: 9.2 · Owns: `src/engine/props/p19-chain-reopen.test.ts`
     - **Property 19: The chain and Reconstruct survive reopening the board**
     - **Validates: Requirements 9.7, 9.8, 9.9**
@@ -441,7 +441,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.8: property P19`; `npx vitest --run src/engine/props/p19-chain-reopen.test.ts` → pass; green. Note: Task case-engine/9.8, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 9.7, 9.8, 9.9_
 
-  - [ ]* 9.9 Write property test for solved Conclusions in DED order
+  - [x]* 9.9 Write property test for solved Conclusions in DED order
     - ID: case-engine/9.9 · Depends on: 9.2 · Owns: `src/engine/props/p37-solved-cards.test.ts`
     - **Property 37: Solved Conclusions are exposed with their keys in DED order**
     - **Validates: Requirements 8.1, 8.8, 8.12**
@@ -449,8 +449,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/9.9: property P37`; `npx vitest --run src/engine/props/p37-solved-cards.test.ts` → pass; green. Note: Task case-engine/9.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 8.1, 8.8, 8.12_
 
-- [ ] 10. Implement the hint assistant
-  - [ ] 10.1 Implement computeHint, maybeClearHint, REQUEST_HINT and the hint Selectors
+- [x] 10. Implement the hint assistant
+  - [x] 10.1 Implement computeHint, maybeClearHint, REQUEST_HINT and the hint Selectors
     - ID: case-engine/10.1
     - Covers: R12.1–R12.15, R19.8 (HintView keys)
     - Depends on: 9.2
@@ -460,7 +460,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/10.1: hint assistant`; green. Note: Task case-engine/10.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/hints.test.ts` after 10.5, Open: none expected.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 12.10, 12.11, 12.12, 12.13, 12.14, 12.15, 19.8_
 
-  - [ ]* 10.2 Write property test for Current_Hint validity
+  - [x]* 10.2 Write property test for Current_Hint validity
     - ID: case-engine/10.2 · Depends on: 10.1 · Owns: `src/engine/props/p15-hint-valid.test.ts`
     - **Property 15: Current_Hint is always valid and matches its request tier**
     - **Validates: Requirements 12.1, 12.2, 12.4, 12.5, 12.6, 12.7, 12.10, 12.11, 12.12, 12.15, 20.1**
@@ -468,7 +468,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/10.2: property P15`; `npx vitest --run src/engine/props/p15-hint-valid.test.ts` → pass; green. Note: Task case-engine/10.2, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.1, 12.2, 12.4, 12.5, 12.6, 12.7, 12.10, 12.11, 12.12, 12.15, 20.1_
 
-  - [ ]* 10.3 Write property test for the non-decreasing Hint_Tier
+  - [x]* 10.3 Write property test for the non-decreasing Hint_Tier
     - ID: case-engine/10.3 · Depends on: 10.1 · Owns: `src/engine/props/p21-hint-tier.test.ts`
     - **Property 21: Hint tier and wrong-combination count never decrease**
     - **Validates: Requirements 12.2, 12.4, 12.6, 12.8**
@@ -476,7 +476,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/10.3: property P21`; `npx vitest --run src/engine/props/p21-hint-tier.test.ts` → pass; green. Note: Task case-engine/10.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.2, 12.4, 12.6, 12.8_
 
-  - [ ]* 10.4 Write property test for Current_Hint changes
+  - [x]* 10.4 Write property test for Current_Hint changes
     - ID: case-engine/10.4 · Depends on: 10.1 · Owns: `src/engine/props/p31-hint-changes.test.ts`
     - **Property 31: Current_Hint changes only on an H request or clearing**
     - **Validates: Requirements 12.10, 12.11, 12.12, 12.13, 12.15**
@@ -484,14 +484,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/10.4: property P31`; `npx vitest --run src/engine/props/p31-hint-changes.test.ts` → pass; green. Note: Task case-engine/10.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.10, 12.11, 12.12, 12.13, 12.15_
 
-  - [ ]* 10.5 Write example tests for the hint counter and hint keys
+  - [x]* 10.5 Write example tests for the hint counter and hint keys
     - ID: case-engine/10.5 · Depends on: 10.1 · Owns: `src/engine/hints.test.ts`
     - Covers: R12.3, R12.5, R12.14, R12.15
     - Checkable behavior: H requests in ACT1 and ACT2 are counted and in other Phases are no-ops; the passcode Hint carries `hint.passcode` and is cleared without replacement when CLUE_01 is collected.
     - Handoff evidence: commit `case-engine/10.5: hint examples`; `npx vitest --run src/engine/hints.test.ts` → pass; green. Note: Task case-engine/10.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.3, 12.5, 12.14, 12.15_
 
-- [ ] 11. Checkpoint M4 — deduction, rewind and hints
+- [x] 11. Checkpoint M4 — deduction, rewind and hints
   - ID: case-engine/11 · Depends on: 9.1–9.9, 10.1–10.5 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; a run reaches ACT3 Beat 1 through Actions only.
   - Handoff evidence: commit `case-engine/11: M4 deduction and hints green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/props`, Open: none expected.

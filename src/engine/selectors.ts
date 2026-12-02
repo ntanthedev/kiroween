@@ -12,15 +12,31 @@
 // A caller that needs a stable value across renders memoizes on the state
 // snapshot (design "React integration").
 import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './catalog';
-import type { ClueId } from './ids';
+import { isReconstructAvailable } from './handlers/deduction';
+import type { ClueId, DedId } from './ids';
 import type { Phase } from './phase';
-import type { EngineState, IdSet, Preferences } from './state';
+import type { EngineState, Hint, IdSet, Preferences } from './state';
 import {
+  CLOCK_KEYS,
   FIND_PASSCODE_KEY,
+  HINT_FULL_HIGHLIGHT_KEY,
+  HINT_PAIR_HIGHLIGHT_KEY,
+  HINT_PASSCODE_KEY,
+  HINT_RECONSTRUCT_KEY,
+  HUD_CLUE_COUNTER_KEY,
+  HUD_LOCATION_KEY,
+  RECONSTRUCT_LEAD_LINE_KEY,
   TRAP_WARNING_KEY,
   WRONG_PASSCODE_KEY,
   clueSummaryKey,
   clueTitleKey,
+  dedHeadingKey,
+  dedTextKey,
+  hintAreaKey,
+  hintQuestionKey,
+  stageObjectiveKey,
+  stageQuestionKey,
+  type StageId,
   type TextKey,
 } from './textkeys';
 
@@ -63,6 +79,41 @@ export type Thread2View = {
   officerMarkingEnabled: boolean;
 };
 
+/** A solved Conclusion with its heading and text Text_Keys (R8.1, R8.12). */
+export type SolvedConclusionCard = {
+  ded: DedId;
+  headingKey: TextKey;
+  textKey: TextKey;
+};
+
+/** The HUD header in ACT1 and ACT2 (R4.1, R4.2). */
+export type HudHeader = {
+  caseTitleKey: TextKey;
+  locationKey: TextKey;
+  cluesFound: number;
+  cluesTotal: number;
+  /** `hud.clueCounter`, a template that takes `cluesFound` and `cluesTotal`. */
+  clueCounterKey: TextKey;
+};
+
+/** The current HUD Stage with its objective and open-question Text_Keys (R4.3, R4.8). */
+export type StageView = {
+  stage: StageId;
+  objectiveKey: TextKey;
+  questionKey: TextKey;
+};
+
+/** The Reconstruct_Action and its lead line, on the Deduction_Board (R9.1-R9.3). */
+export type ReconstructView = {
+  available: boolean;
+  leadLineKey: TextKey;
+};
+
+/**
+ * The Current_Hint as a Selector returns it: the stored, key-free `Hint` plus the
+ * Text_Key for its kind (R19.8).
+ */
+export type HintView = Hint & { textKey: TextKey };
 /** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
 const COMING_SOON_NOTICE_KEY: TextKey = 'caseSelect.comingSoonNotice';
 
@@ -201,6 +252,171 @@ export function getThread2View(state: EngineState): Thread2View | null {
     closeVerifyAvailable: trap === 'FLOODING' || trap === 'WARNING' || trap === 'CALM',
     officerMarkingEnabled: trap === 'ENDED',
   };
+}
+
+// ---------------------------------------------------------------------------
+// The Deduction_Board and the HUD
+// ---------------------------------------------------------------------------
+
+/** The solved Conclusions in DED order, from the Action that solves each (R8.8). */
+export function getSolvedConclusions(state: EngineState): IdSet<DedId> {
+  return state.run.solvedConclusions;
+}
+
+/** How many Conclusions are solved, `0..3` (R8.8). */
+export function getSolvedCount(state: EngineState): number {
+  return state.run.solvedConclusions.length;
+}
+
+const solvedCard = (ded: DedId): SolvedConclusionCard => ({
+  ded,
+  headingKey: dedHeadingKey(ded),
+  textKey: dedTextKey(ded),
+});
+
+/**
+ * The solved Conclusions with their heading and text Text_Keys, in the order
+ * DED_01, DED_02, DED_03 whatever order they were solved in, from the Action that
+ * solves each until the Run ends, in every Phase (R8.1, R8.12, P37). `[]` while
+ * none is solved.
+ */
+export function getSolvedConclusionCards(state: EngineState): readonly SolvedConclusionCard[] {
+  const solved = state.run.solvedConclusions;
+  if (solved.length === 0) return NONE;
+  return solved.map(solvedCard);
+}
+
+/**
+ * The Conclusion_Chain: the cards of all three Conclusions in DED order, once
+ * all three are solved (R9.3, R9.6, P2). Available in ACT2; `null` in every
+ * other Phase and while a Conclusion is unsolved.
+ */
+export function getConclusionChain(state: EngineState): readonly SolvedConclusionCard[] | null {
+  if (!inPhase(state, 'ACT2')) return null;
+  if (state.run.solvedConclusions.length !== state.caseData.deductions.length) return null;
+  return state.run.solvedConclusions.map(solvedCard);
+}
+
+/**
+ * The Reconstruct_Action and its lead line. Available in ACT2; `null` in every
+ * other Phase (R9.9). `available` is true while all Conclusions are solved and
+ * the Rewind has not happened (R9.1, R9.2, R9.7).
+ */
+export function getReconstruct(state: EngineState): ReconstructView | null {
+  if (!inPhase(state, 'ACT2')) return null;
+  return {
+    available: isReconstructAvailable(state.run, state.caseData),
+    leadLineKey: RECONSTRUCT_LEAD_LINE_KEY,
+  };
+}
+
+/** The Wrong_Combinations counted since the Run started (R8.10, R12.8). */
+export function getWrongCombinationCount(state: EngineState): number {
+  return state.run.wrongCombinations;
+}
+
+/**
+ * The HUD header: the Case #01 title, the location and the clue counter
+ * `X/total` (R4.1, R4.2). Available in ACT1 and ACT2; `null` in every other Phase.
+ */
+export function getHudHeader(state: EngineState): HudHeader | null {
+  if (!inPhase(state, 'ACT1', 'ACT2')) return null;
+  return {
+    caseTitleKey: CASE_CATALOG[0].titleKey,
+    locationKey: HUD_LOCATION_KEY,
+    cluesFound: state.run.collectedClues.length,
+    cluesTotal: state.caseData.clues.length,
+    clueCounterKey: HUD_CLUE_COUNTER_KEY,
+  };
+}
+
+/**
+ * The HUD Stage: the last row of the Requirement 4 Stage table whose condition
+ * holds (R4.3, R4.8, R9.8). In ACT1 and ACT2 the rows are tested from the last
+ * to the first, so the first match wins; `arrival` always matches. In ACT3 a
+ * Beat from 1 to 3 is the Flashback Stage, and Beat 4 or the Consequence is the
+ * Decision Stage. `null` outside ACT1, ACT2 and ACT3.
+ */
+function currentStage(state: EngineState): StageId | null {
+  const { run, caseData } = state;
+  if (run.phase === 'ACT3') {
+    return run.beat !== null && run.beat <= 3 ? 'flashback' : 'decision';
+  }
+  if (run.phase !== 'ACT1' && run.phase !== 'ACT2') return null;
+  const has = (clue: ClueId): boolean => run.collectedClues.includes(clue);
+  if (run.solvedConclusions.length === caseData.deductions.length && !run.rewindHappened) return 'reconstruct';
+  if (run.collectedClues.length === caseData.clues.length) return 'allClues';
+  if (has('CLUE_02') && has('CLUE_07')) return 'connect';
+  if (has('CLUE_02')) return 'loanNote';
+  if (run.obj05OpenedWhileLocked && !run.phoneUnlocked) return 'phoneLocked';
+  return 'arrival';
+}
+
+/** The current Stage with its objective and open-question Text_Keys. Available in ACT1, ACT2 and ACT3. */
+export function getStage(state: EngineState): StageView | null {
+  const stage = currentStage(state);
+  if (stage === null) return null;
+  return { stage, objectiveKey: stageObjectiveKey(stage), questionKey: stageQuestionKey(stage) };
+}
+
+/**
+ * The clock label as a Text_Key, never a literal (R4.4-R4.6, R19.4): `23:40` in
+ * ACT1 and ACT2, the date of the exposed Beat while Beat 1, 2 or 3 is exposed,
+ * and `23:15` while Beat 4 or the Consequence is exposed. `null` outside ACT1,
+ * ACT2 and ACT3.
+ */
+export function getClockLabel(state: EngineState): TextKey | null {
+  const { run } = state;
+  if (run.phase === 'ACT1' || run.phase === 'ACT2') return CLOCK_KEYS.present;
+  if (run.phase !== 'ACT3') return null;
+  switch (run.beat) {
+    case 1:
+      return CLOCK_KEYS.beat1Date;
+    case 2:
+      return CLOCK_KEYS.beat2Date;
+    case 3:
+      return CLOCK_KEYS.beat3Date;
+    case 4:
+      return CLOCK_KEYS.decision;
+    case null:
+      return run.finalChoice !== null ? CLOCK_KEYS.decision : CLOCK_KEYS.present;
+  }
+}
+// ---------------------------------------------------------------------------
+// Hints
+// ---------------------------------------------------------------------------
+
+/** The Text_Key of one Hint, derived on read: `run.currentHint` holds no key (R19.8). */
+function hintTextKey(hint: Hint): TextKey {
+  switch (hint.tier) {
+    case 'AREA':
+      return hintAreaKey(hint.object);
+    case 'PASSCODE':
+      return HINT_PASSCODE_KEY;
+    case 'CONCLUSION_QUESTION':
+      return hintQuestionKey(hint.ded);
+    case 'PAIR_HIGHLIGHT':
+      return HINT_PAIR_HIGHLIGHT_KEY;
+    case 'FULL_HIGHLIGHT':
+      return HINT_FULL_HIGHLIGHT_KEY;
+    case 'RECONSTRUCT_POINTER':
+      return HINT_RECONSTRUCT_KEY;
+  }
+}
+
+/**
+ * The Current_Hint with its Text_Key, while one is set (R12.*, R19.8, P15).
+ * Available in ACT1 and ACT2; `null` in every other Phase and while no Hint is set.
+ */
+export function getCurrentHint(state: EngineState): HintView | null {
+  const hint = state.run.currentHint;
+  if (!inPhase(state, 'ACT1', 'ACT2') || hint === null) return null;
+  return { ...hint, textKey: hintTextKey(hint) };
+}
+
+/** The H requests made in ACT1 and ACT2 of the Run (R12.3). Available in every Phase. */
+export function getHintRequestCount(state: EngineState): number {
+  return state.run.hintRequestCount;
 }
 // ---------------------------------------------------------------------------
 // Run facts exposed in every Phase

@@ -2,13 +2,13 @@
 // "Phone PIN gate" and "TRAP_01 sub-state machine"; R5.1-R5.8, R6.1-R6.11,
 // R7.1-R7.14, R13.1-R13.4, R13.6). The OBJ_01 close-up, the OBJ_02 to OBJ_04
 // Collecting_Interactions and the phone (PIN gate, thread 1 X-Ray, thread 2 and
-// TRAP_01) are handled; the Deduction_Board entry and the Hint request are added
-// by later tasks.
+// TRAP_01), the Deduction_Board entry and the Hint request are handled.
 //
 // When one Action emits two events, the CLUE_COLLECTED comes first and the SCARE
 // after it: the player gets the clue, then the effect of the interaction. The
 // reducer numbers them in that order, so the store delivers them in it (R18.5).
 import type { Action } from '../actions';
+import { requestHint } from '../hints';
 import type { ClueId, ScareId } from '../ids';
 import type { Emit, PhaseHandler } from '../reducer';
 import { addToIdSet, type RunState } from '../state';
@@ -24,7 +24,7 @@ function collectClue(run: RunState, clueId: ClueId, emit: Emit): RunState {
 }
 
 /** Emits `scare` and records it, unless it was already emitted in this Run (R13.5). */
-function emitScareOnce(run: RunState, scare: ScareId, emit: Emit): RunState {
+export function emitScareOnce(run: RunState, scare: ScareId, emit: Emit): RunState {
   if (run.emittedScares.includes(scare)) return run;
   emit({ kind: 'SCARE', scare });
   return { ...run, emittedScares: addToIdSet(run.emittedScares, scare) };
@@ -177,6 +177,12 @@ function markOfficerFinding(run: RunState, finding: unknown, emit: Emit): RunSta
   if (run.officerFindings.includes(known)) return run;
   return collectClue({ ...run, officerFindings: addToIdSet(run.officerFindings, known) }, 'CLUE_07', emit);
 }
+
+/** Opening the Deduction_Board moves to ACT2, whatever clues are collected (R3.7). */
+function openDeductionBoard(run: RunState): RunState {
+  return { ...run, phase: 'ACT2' };
+}
+
 /** The handler for ACT1. */
 export const handleInvestigation: PhaseHandler = (run, action, context, emit) => {
   // While the phone is locked, exactly the five thread Actions change nothing (R6.6).
@@ -196,6 +202,10 @@ export const handleInvestigation: PhaseHandler = (run, action, context, emit) =>
       return collectClue(run, 'CLUE_04', emit);
     case 'MARK_TAB2_ANOMALY':
       return markTab2Anomaly(run, action.anomaly, emit);
+    case 'OPEN_DEDUCTION_BOARD':
+      return openDeductionBoard(run);
+    case 'REQUEST_HINT':
+      return requestHint(run, context.caseData);
     case 'OPEN_PHONE':
       return openPhone(run);
     case 'SUBMIT_PIN':

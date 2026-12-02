@@ -9,6 +9,7 @@
 import { case01, validateCaseData } from '../../cases';
 import { locales } from '../../locales';
 import {
+  DED_IDS,
   acceptCase,
   checkDomain,
   closeObj01Closeup,
@@ -20,17 +21,21 @@ import {
   examineObj03,
   markOfficerFinding,
   markTab2Anomaly,
+  openDeductionBoard,
   openObj01Closeup,
   openPhone,
   openThread,
   pickUpLoanNote,
+  pressReconstruct,
   pressTransfer,
   requestRestart,
   selectCase,
   startGame,
+  submitCombination,
   submitPin,
   xrayThread1,
   type Action,
+  type DedId,
   type EngineEvent,
   type EngineState,
   type Phase,
@@ -203,6 +208,83 @@ export function reachAllClues(from: EngineState = reachAct1()): EngineState {
   assertInAct1('reachAllClues', state);
   if (state.run.collectedClues.length !== case01.clues.length) {
     throw new Error(`reachAllClues: collected ${state.run.collectedClues.join(', ')}`);
+  }
+  return state;
+}
+/** A state is in `phase` with no Restart_Confirmation, or the helper throws. */
+function assertInPhase(helper: string, state: EngineState, phase: Phase): void {
+  if (state.run.phase !== phase) {
+    throw new Error(`${helper}: expected phase ${phase}, got ${state.run.phase}`);
+  }
+  if (state.run.restartConfirmationVisible) {
+    throw new Error(`${helper}: Restart_Confirmation is still visible`);
+  }
+}
+
+/** The requiredClues of one Conclusion of the production Case #01 data. */
+function requiredCluesOf(ded: DedId): readonly string[] {
+  const found = case01.deductions.find((candidate) => candidate.id === ded);
+  if (found === undefined) throw new Error(`requiredCluesOf: ${ded} is not in Case #01`);
+  return found.requiredClues;
+}
+
+/**
+ * Opens the Deduction_Board and submits the exact requiredClues of each
+ * Conclusion in `order`, in that order, as a player does (R8.1, R8.6). `from` is
+ * an ACT1 state that has collected every clue those Conclusions need and has no
+ * Conclusion solved (default: `reachAllClues()`).
+ *
+ * Throws unless the result is in ACT2 with no Restart_Confirmation exposed,
+ * exactly the Conclusions of `order` solved and no Wrong_Combination counted
+ * beyond what `from` had.
+ */
+export function reachSolved(order: readonly DedId[], from: EngineState = reachAllClues()): EngineState {
+  assertInAct1('reachSolved', from);
+  const { state } = applyAll(from, [
+    openDeductionBoard(),
+    ...order.map((ded) => submitCombination(requiredCluesOf(ded))),
+  ]);
+  assertInPhase('reachSolved', state, 'ACT2');
+  const expected = [...new Set(order)].sort();
+  if (state.run.solvedConclusions.join() !== expected.join()) {
+    throw new Error(
+      `reachSolved: expected ${expected.join(', ') || 'none'} solved, got ${state.run.solvedConclusions.join(', ') || 'none'}`,
+    );
+  }
+  if (state.run.wrongCombinations !== from.run.wrongCombinations) {
+    throw new Error(`reachSolved: counted ${state.run.wrongCombinations} Wrong_Combinations`);
+  }
+  return state;
+}
+
+/**
+ * Solves DED_01, DED_02 and DED_03 in that order on the Deduction_Board, so the
+ * Reconstruct_Action is available. `from` is an ACT1 state with every clue
+ * collected and nothing solved (default: `reachAllClues()`).
+ *
+ * Throws unless the result is in ACT2 with no Restart_Confirmation exposed, all
+ * three Conclusions solved and no Rewind.
+ */
+export function reachAllSolved(from: EngineState = reachAllClues()): EngineState {
+  const state = reachSolved(DED_IDS, from);
+  if (state.run.rewindHappened) throw new Error('reachAllSolved: the Rewind already happened');
+  return state;
+}
+
+/**
+ * Presses the Reconstruct_Action: the Rewind to ACT3 with Beat 1 exposed (R9.4).
+ * `from` is an ACT2 state with all Conclusions solved and no Rewind (default:
+ * `reachAllSolved()`).
+ *
+ * Throws unless the result is in ACT3 at Beat 1 with the Rewind recorded, no
+ * Final_Choice and no Restart_Confirmation exposed.
+ */
+export function reachAct3(from: EngineState = reachAllSolved()): EngineState {
+  assertInPhase('reachAct3', from, 'ACT2');
+  const { state } = applyAll(from, [pressReconstruct()]);
+  assertInPhase('reachAct3', state, 'ACT3');
+  if (state.run.beat !== 1 || !state.run.rewindHappened || state.run.finalChoice !== null) {
+    throw new Error('reachAct3: expected Beat 1 after the Rewind, with no Final_Choice');
   }
   return state;
 }
