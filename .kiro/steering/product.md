@@ -39,6 +39,7 @@ The 20 million loan note → the "capital recovery officer" messages on the phon
 - Text on evidence is always readable. Effects never hide investigation information.
 - Light scares per section 8. No heavy jumpscares.
 - Every 2D screen has a way out by key and by button.
-- Pressure (red vignette, heartbeat, countdown) follows the rhythm of messages and choices, never random.
+- In every case the player investigates the aftermath first, then plays the insider (script section 2).
+- Pressure (red vignette, heartbeat, vibration, message floods) follows the rhythm of messages and choices, never random. No timer makes a choice for the player; the rules are in script sections 6 and 9.
 - The debrief scores what the player actually did in that run.
 - Fictional plot is kept separate from real news sources. Debrief news links must be verified official sources (section 10.3).

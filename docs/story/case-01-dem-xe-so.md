@@ -13,7 +13,7 @@
 
 ## 2. GAME FLOW ARCHITECTURE (GAME STATE MACHINE)
 
-The game runs through 7 sequential states:
+In every case, the player first investigates the aftermath, then plays the insider. The game runs through 7 sequential states:
 
 1. `START_MENU`: Choose language (`VI` / `EN`), **Start** button.
 2. `CASE_SELECT`: Case file board.
@@ -22,8 +22,8 @@ The game runs through 7 sequential states:
    - **Case #03 — The 2 A.M. Boat Ride** (`LOCKED`).
 3. `CASE_BRIEFING`: Case intake screen (2D overlay + distress call audio). The player presses **Accept the case & Go to the scene**.
 4. `ACT1_INVESTIGATION_3D`: First-person view inside the 3D room in the **Present (23:40)** state. The player walks around (WASD + mouse) and interacts (`E`) with objects to see the aftermath and collect 7 Clue Cards (`CLUE_01` -> `CLUE_07`), while facing psychological traps and light scares.
-5. `ACT2_DEDUCTION_BOARD`: Open the Deduction Board (`Q` or interact with the board on the wall) to combine Clue Cards into **3 Core Conclusions**. If stuck, press `H` for the Assistant to give tiered hints.
-6. `ACT3_FLASHBACK_POV`: After all conclusions are combined -> a time-rewind effect back to **23:15**. Reuses the same 3D room with different lighting and a few props switched to the **Flashback** state. The player plays as **Ms. Lan (the victim)**, quickly experiences the spiral of psychological manipulation and makes the **Final Decision**.
+5. `ACT2_DEDUCTION_BOARD`: Open the Deduction Board (`Q` or interact with the board on the wall) to combine Clue Cards into **3 Core Conclusions**, in any order. If stuck, press `H` for the Assistant to give tiered hints. After the last conclusion appears, the player reads it and then presses **Reconstruct the case**.
+6. `ACT3_FLASHBACK_POV`: When the player presses **Reconstruct the case** -> a time-rewind effect, exactly once per run. Reuses the same 3D room with different lighting and a few props switched to the **Flashback** state. The player plays as **Ms. Lan (the victim)**: a few short dated beats show how the manipulation built up over the previous days, then the flashback returns to real time at **23:15**, where the player makes the **Final Decision**.
 7. `ACT4_DEBRIEF`: Recap of events, breakdown of 4 psychological tactics, scoring of the 5 Media Literacy skills, links to real news reports, and download of the **3-Step Rule Card** to send to family.
 
 ---
@@ -31,13 +31,13 @@ The game runs through 7 sequential states:
 ## 3. HUD & CONTROLS IN 3D
 
 - **Movement:** `W A S D` to walk, move the mouse to turn the camera (Pointer Lock).
-- **Interaction:** When the screen center points at an interactable object, a label bar appears in the middle: `[Object name • E: action]`. Pressing `E` opens a 2D interface and the system automatically releases Pointer Lock so the mouse can be used; on close (`ESC` or the `X` button) Pointer Lock is re-engaged.
+- **Interaction:** When the screen center points at an interactable object, a label bar appears in the middle: `[Object name • E: action]`. Pressing `E` opens a 2D interface: the game releases Pointer Lock and stops movement so the player can read and use the mouse. On close (`ESC` or the `X` button), movement and camera control resume only once Pointer Lock is back. If the browser has not returned it, a **Click to continue** button appears.
 - **Top-left HUD:**
   - Case name: `CASE #01: THE TORN PASSBOOK`
   - Location: `Ms. Lan's living room`
   - Search progress: `Clues found: X/7`
   - Current objective & Open question (updated dynamically with progress).
-- **Top-right HUD:** Pause button (`II`) and a clock showing the time (`23:40` during the investigation -> rewinds to `23:15` during the flashback).
+- **Top-right HUD:** Pause button (`II`) and a clock showing the time (`23:40` during the investigation -> rewinds to `23:15` when the flashback returns to real time; earlier flashback beats show their date).
 - **Bottom HUD bar:** Shortcuts `Tab: Notebook (view collected cards)` | `Q: Deduction board` | `H: Assistant (Hints)`.
 
 ---
@@ -131,9 +131,9 @@ On entering the room, the player immediately sees the aftermath (torn passbook, 
     - Use **`[Image Magnifier]`** on the ID card photo: the rank insignia is misplaced / not to regulation, the name plate text is distorted (AI image), and the receiving account holder is an individual, not a government agency.
     - **PSYCHOLOGICAL TRAP TRIGGERS HERE (`TRAP_01`):**
       - While the player is reading, a flood of fake message pop-ups covers the screen: *"You have 15 minutes before the system closes your file!"*, *"Transfer now or you lose all 300 million!"*.
-      - **Effect:** The screen border slowly turns red, a fast heartbeat sounds, and a flashing red button **`[TRANSFER 20,000,000 VND NOW]`** appears with a 12-second countdown.
-      - *If the player clicks it by mistake:* They lose Composure points (Media Literacy Score) and the assistant shows a warning: *"You just fell into an urgency-pressure trap! Authorities NEVER charge fees to recover money online."*
-      - *If the player calmly presses `[Close / Verify]` and marks the evidence:*
+      - **Effect:** The screen border slowly turns red, a fast heartbeat sounds, and a flashing red button **`[TRANSFER 20,000,000 VND NOW]`** appears. There is no countdown.
+      - *If the player clicks it by mistake:* This is a simulated interface; no money in the story moves during Act 1. They lose Composure points (Media Literacy Score) and the assistant shows a short warning: *"You just fell into an urgency-pressure trap! Authorities NEVER charge fees to recover money online."* The player then returns to the messages, can reread them, and can still obtain `CLUE_07` below.
+      - *If the player calmly presses `[Close / Verify]` and marks the evidence (whether or not they clicked by mistake earlier):*
     - **Clue obtained `CLUE_07`:** **[Double trap: fake money-recovery officer]** — The scammer uses an AI-generated officer photo to trick the panicking victim into paying another 20 million a second time.
 
 ### 6. `OBJ_06` — Pinboard on the wall (or shortcut `Q`): Deduction Board (ACT 2)
@@ -143,7 +143,7 @@ On entering the room, the player immediately sees the aftermath (torn passbook, 
 
 ## 7. CLUE COMBINATION LOGIC & HINT SYSTEM (DEDUCTION GRAPH)
 
-The player must correctly combine **3 deduction clusters** on the Deduction Board (`Q`) to finish the investigation:
+The player must correctly combine **3 deduction clusters** on the Deduction Board (`Q`) to finish the investigation. The clusters can be solved in any order; solving `DED_03` first does not end the investigation. After the last of the three conclusions appears, the player reads it and then presses **Reconstruct the case** to start Act 3.
 
 | Conclusion ID | Cards to combine | Conclusion unlocked |
 | :--- | :--- | :--- |
@@ -165,27 +165,31 @@ The player must correctly combine **3 deduction clusters** on the Deduction Boar
 | `SCARE_02` | Opening `OBJ_02` (wastebasket) and picking up the loan note | Lightning flashes through the window, a faint dark shadow appears behind the curtain and vanishes. | Low rolling thunder + window glass rattling slightly. |
 | `SCARE_03` | Hitting the 6-finger hand on the laptop (`OBJ_04`) | The laptop screen glitches for 0.3 s, the AI face distorts slightly in red and black. | Short static burst. |
 | `SCARE_04` | Triggering the message trap on the phone (`OBJ_05`) | The 3D room behind darkens, the screen border turns red with the heartbeat; after 3 seconds there is a knock on the door. | Fast heartbeat + 3 deep knocks `knock - knock - knock`. |
-| `SCARE_05` | Completing `DED_03` (deduction complete) | All room lights cut out -> VHS noise -> the top-right clock spins back from `23:40` to `23:15`. | Cassette rewind sound + heavy breathing transitioning into Ms. Lan's POV. |
+| `SCARE_05` | Pressing **Reconstruct the case** after the last of the three conclusions (any order). Once per run. | All room lights cut out -> VHS noise -> the top-right clock spins back from `23:40`; the dated flashback beats follow, and the clock settles on `23:15` when the flashback returns to real time. | Cassette rewind sound + heavy breathing transitioning into Ms. Lan's POV. |
 
 ---
 
 ## 9. ACT 3: FLASHBACK & PLAYING THE INSIDER (SWITCH POV — 23:15)
 
-Once the detective understands the whole case, the game puts the player **directly in Ms. Lan's role** at `23:15` in the same 3D room (flashback state) to feel the psychological pressure and make a decision before the tragedy happens.
+After the player presses **Reconstruct the case**, the game puts the player **directly in Ms. Lan's role** in the same 3D room (flashback state). Short beats from her point of view, each labeled with its date, show how the manipulation built up. The flashback then returns to real time at `23:15`, the moment where she could still act differently. The 300 million was already lost before this moment.
 
-### Quick sequence (60–90 seconds of continuous interaction):
-1. **Beat 1 — Addicted to small wins (10 seconds):**
+### Sequence (the dated beats are short; the decision has no time limit):
+1. **Beat 1 — Oct 10: The bait:**
+   - Ms. Lan sees "Master Quang"'s ad promising "Guaranteed 20% profit per day".
    - The laptop shows a 2 million test deposit order -> the player presses `[Confirm]`.
    - The screen flashes bright green, small fireworks, a cheerful *"Ting!"*: **`+2,400,000 VND RECEIVED`**.
+2. **Beat 2 — Oct 12: Trusting the group:**
+   - She deposits 10 million and withdraws 12.5 million.
    - Group messages keep popping up: *"Congrats sister Lan!"*, *"Get the 300M VIP package before the slots run out!"*.
-2. **Beat 2 — The sudden crash (15 seconds):**
+3. **Beat 3 — Oct 15: The sudden crash:**
+   - "Master Quang" says tonight is the last VIP slot and she must not tell Minh.
    - Quick cut: the balance of `300,000,000 VND` just deposited instantly turns bright red: **`ACCOUNT FROZEN — SYNTAX ERROR`**.
    - The 3D room lighting turns cold red. The screen shakes slightly. Messages from "Master Quang" disappear (`User does not exist`).
-3. **Beat 3 — The double trap closes in (Moment of Decision):**
-   - The phone next to her hand vibrates wildly. A message window from **"Lt. Col. Hung - Capital Recovery"** pops up with a countdown **`00:45`**:
+4. **Beat 4 — Tonight, 23:15 (real time): The double trap closes in (Moment of Decision):**
+   - The phone next to her hand vibrates wildly. A message window from **"Lt. Col. Hung - Capital Recovery"** pops up:
      > *"Ms. Lan! Your 300 million recovery file has been approved. Just transfer the 20 million verification fee before 00:00 and the money comes back right away. Absolutely DO NOT tell your son or the ward police, or the operation will leak and you'll lose all 300 million!"*
-   - At the same time, an incoming call from **Minh (Son)** rings in the corner of the screen.
-   - The screen border turns deep red, the heartbeat pounds. The player must choose 1 of 3 actions before time runs out (timeout automatically falls into Choice A):
+   - More messages keep flooding in. At the same time, an incoming call from **Minh (Son)** rings in the corner of the screen.
+   - The screen border turns deep red, the heartbeat pounds. There is no countdown: the player has as much time as they need to read. The ending is recorded only when the player actively chooses 1 of 3 actions; clicking more than once still records a single result:
      - **Choice A:** *Listen to "Lt. Col. Hung" and transfer the 20 million emergency loan to save the 300 million.*
        - **Result (Bad Ending):** The money is deducted immediately -> the "Lt. Col. Hung" account blocks her -> a total loss of 320 million plus the emergency loan debt.
      - **Choice B:** *Turn off the phone and not transfer more, but also reject her son's call out of fear of worrying him and shame.*

@@ -1,5 +1,7 @@
 # GAME DESIGN SPECIFICATION — CASE #01: ĐÊM XÉ SỔ (THE DOUBLE TRAP)
 
+> Bản tiếng Việt, nguồn chữ tiếng Việt trong game. Bản tiếng Anh tương ứng: [`case-01-dem-xe-so.md`](case-01-dem-xe-so.md). Hai bản phải giữ cùng luật.
+
 ## 1. TỔNG QUAN DỰ ÁN (PROJECT OVERVIEW)
 - **Thể loại:** 3D First-Person Psychological Detective Game chạy trên Web (đồ họa low-poly / kinh phí thấp, không khí tối, rợn nhẹ, kết hợp các màn hình tương tác 2D giả lập).
 - **Thời lượng chơi mục tiêu (MVP Demo):** 6 – 10 phút.
@@ -11,7 +13,7 @@
 
 ## 2. KIẾN TRÚC LUỒNG GAME (GAME STATE MACHINE)
 
-Game vận hành theo 7 trạng thái tuần tự sau:
+Trong mỗi vụ, người chơi điều tra hậu quả trước, rồi mới nhập vai người trong cuộc. Game vận hành theo 7 trạng thái tuần tự sau:
 
 1. `START_MENU`: Chọn ngôn ngữ (`VI` / `EN`), nút **Bắt đầu**.
 2. `CASE_SELECT`: Bảng hồ sơ vụ án.
@@ -20,8 +22,8 @@ Game vận hành theo 7 trạng thái tuần tự sau:
    - **Hồ sơ #03 — Chuyến Xuồng Lúc 2 Giờ Sáng** (`LOCKED`).
 3. `CASE_BRIEFING`: Màn hình tiếp nhận vụ án (2D Overlay + âm thanh cuộc gọi cầu cứu). Người chơi bấm **Tiếp nhận hồ sơ & Đến hiện trường**.
 4. `ACT1_INVESTIGATION_3D`: Góc nhìn thứ nhất trong căn phòng 3D ở trạng thái **Hiện tại (23:40)**. Người chơi đi lại (WASD + chuột), tương tác (`E`) với vật thể để thấy hậu quả và thu thập 7 Thẻ Manh Mối (`CLUE_01` -> `CLUE_07`), đồng thời đối mặt với bẫy tâm lý & hù nhẹ.
-5. `ACT2_DEDUCTION_BOARD`: Mở Bảng Suy Luận (`Q` hoặc tương tác bảng trên tường) để ghép các Thẻ Manh Mối thành **3 Kết Luận Cốt Lõi**. Nếu bí có thể nhấn `H` để Trợ lý gợi ý theo từng cấp độ.
-6. `ACT3_FLASHBACK_POV`: Sau khi ghép xong toàn bộ kết luận -> hiệu ứng tua ngược thời gian về **23:15**. Tái sử dụng cùng căn phòng 3D nhưng đổi ánh sáng và một vài đạo cụ sang trạng thái **Hồi ức**. Người chơi nhập vai **Cô Lan (nạn nhân)**, trải nghiệm nhanh vòng xoáy thao túng tâm lý và đưa ra **Quyết định cuối cùng**.
+5. `ACT2_DEDUCTION_BOARD`: Mở Bảng Suy Luận (`Q` hoặc tương tác bảng trên tường) để ghép các Thẻ Manh Mối thành **3 Kết Luận Cốt Lõi** theo thứ tự bất kỳ. Nếu bí có thể nhấn `H` để Trợ lý gợi ý theo từng cấp độ. Khi kết luận cuối cùng hiện ra, người chơi đọc xong rồi bấm **Tái dựng vụ án**.
+6. `ACT3_FLASHBACK_POV`: Khi người chơi bấm **Tái dựng vụ án** -> hiệu ứng tua ngược thời gian, đúng một lần trong lượt. Tái sử dụng cùng căn phòng 3D nhưng đổi ánh sáng và một vài đạo cụ sang trạng thái **Hồi ức**. Người chơi nhập vai **Cô Lan (nạn nhân)**: vài nhịp ngắn có gắn mốc ngày cho thấy sự thao túng tích tụ qua những ngày trước, rồi hồi ức trở về thời gian thực lúc **23:15**, nơi người chơi đưa ra **Quyết định cuối cùng**.
 7. `ACT4_DEBRIEF`: Tổng kết diễn biến, bóc tách 4 chiêu tâm lý, chấm điểm 5 kỹ năng Media Literacy, đọc link báo vụ thật, và tải **Thẻ Quy Tắc 3 Bước** gửi cho người thân.
 
 ---
@@ -29,13 +31,13 @@ Game vận hành theo 7 trạng thái tuần tự sau:
 ## 3. HỆ THỐNG HUD & ĐIỀU KHIỂN TRONG 3D
 
 - **Di chuyển:** `W A S D` đi lại, di chuột xoay camera (Pointer Lock).
-- **Tương tác:** Tâm màn hình chiếu vào vật thể khả dụng sẽ hiện thanh nhãn ở giữa: `[Tên vật thể • E: thao tác]`. Khi nhấn `E` mở giao diện 2D, hệ thống tự động nhả Pointer Lock để dùng chuột; khi đóng (`ESC` hoặc nút `X`) sẽ khóa lại Pointer Lock.
+- **Tương tác:** Tâm màn hình chiếu vào vật thể khả dụng sẽ hiện thanh nhãn ở giữa: `[Tên vật thể • E: thao tác]`. Khi nhấn `E` mở giao diện 2D, game nhả Pointer Lock và dừng di chuyển để người chơi đọc và dùng chuột. Khi đóng (`ESC` hoặc nút `X`), di chuyển và điều khiển camera chỉ chạy lại khi đã lấy lại Pointer Lock. Nếu trình duyệt chưa trả quyền điều khiển, hiện nút **Bấm để tiếp tục**.
 - **HUD Góc trên bên trái:**
   - Tên vụ án: `HỒ SƠ #01: ĐÊM XÉ SỔ`
   - Địa điểm: `Phòng khách nhà cô Lan`
   - Tiến độ lục soát: `Đã tìm thấy manh mối: X/7`
   - Nhiệm vụ hiện tại & Câu hỏi mở (cập nhật động theo tiến độ).
-- **HUD Góc trên bên phải:** Nút tạm dừng (`II`) và Đồng hồ hiển thị giờ (`23:40` ở Giai đoạn điều tra -> tua ngược về `23:15` ở Giai đoạn hồi ức).
+- **HUD Góc trên bên phải:** Nút tạm dừng (`II`) và Đồng hồ hiển thị giờ (`23:40` ở Giai đoạn điều tra -> tua ngược về `23:15` khi hồi ức trở về thời gian thực; các nhịp hồi ức trước đó hiện mốc ngày).
 - **HUD Thanh dưới cùng:** Phím tắt `Tab: Sổ tay (xem thẻ đã nhặt)` | `Q: Bảng suy luận` | `H: Trợ lý (Gợi ý)`.
 
 ---
@@ -129,9 +131,9 @@ Khi bước vào phòng, người chơi thấy ngay hậu quả (sổ tiết ki�
     - Dùng **`[Kính Lúp Soi Ảnh]`** soi bức ảnh thẻ ngành: phát hiện quân hàm bị lệch/sai quy cách, dòng chữ trên bảng tên méo mó (ảnh AI) và tên chủ tài khoản nhận tiền là cá nhân, không phải cơ quan nhà nước.
     - **BẪY TÂM LÝ KÍCH HOẠT TẠI ĐÂY (`TRAP_01`):**
       - Ngay khi người chơi đang đọc tin nhắn, hàng loạt pop-up tin nhắn giả lập dồn dập hiện lên đè màn hình: *"Chị còn 15 phút nữa là hệ thống đóng hồ sơ!"*, *"Không chuyển ngay là mất trắng 300 triệu đấy!"*.
-      - **Hiệu ứng:** Viền màn hình đỏ dần, tiếng tim đập nhanh, xuất hiện nút đỏ nhấp nháy **`[CHUYỂN NGAY 20.000.000Đ]`** đếm ngược 12 giây.
-      - *Nếu người chơi bấm nhầm:* Bị trừ điểm Bình tĩnh (Media Literacy Score), trợ lý hiện cảnh báo: *"Bạn vừa rơi vào bẫy tạo áp lực khẩn cấp! Cơ quan chức năng KHÔNG BAO GIỜ thu phí thu hồi tiền qua mạng."*
-      - *Nếu người chơi bình tĩnh bấm `[Đóng / Kiểm chứng]` và đánh dấu bằng chứng:*
+      - **Hiệu ứng:** Viền màn hình đỏ dần, tiếng tim đập nhanh, xuất hiện nút đỏ nhấp nháy **`[CHUYỂN NGAY 20.000.000Đ]`**. Không có đếm ngược.
+      - *Nếu người chơi bấm nhầm:* Đây là giao diện mô phỏng; trong Act 1 không có khoản tiền nào của câu chuyện bị chuyển. Người chơi bị trừ điểm Bình tĩnh (Media Literacy Score), trợ lý hiện cảnh báo ngắn: *"Bạn vừa rơi vào bẫy tạo áp lực khẩn cấp! Cơ quan chức năng KHÔNG BAO GIỜ thu phí thu hồi tiền qua mạng."* Sau đó người chơi quay lại tin nhắn, được đọc lại và vẫn lấy được `CLUE_07` bên dưới.
+      - *Nếu người chơi bình tĩnh bấm `[Đóng / Kiểm chứng]` và đánh dấu bằng chứng (dù trước đó có bấm nhầm hay không):*
     - **Nhận manh mối `CLUE_07`:** **[Bẫy kép mạo danh thu hồi tiền]** — Kẻ gian dùng ảnh cán bộ tạo bằng AI để lừa nạn nhân đang hoảng loạn nộp thêm 20 triệu lần thứ hai.
 
 ### 6. `OBJ_06` — Bảng ghim trên tường (hoặc phím tắt `Q`): Bảng Suy Luận (ACT 2)
@@ -141,7 +143,7 @@ Khi bước vào phòng, người chơi thấy ngay hậu quả (sổ tiết ki�
 
 ## 7. LOGIC GHÉP MANH MỐI & HỆ THỐNG GỢI Ý (DEDUCTION GRAPH)
 
-Người chơi cần ghép đúng **3 cụm suy luận** trên Bảng Suy Luận (`Q`) để hoàn thành điều tra:
+Người chơi cần ghép đúng **3 cụm suy luận** trên Bảng Suy Luận (`Q`) để hoàn thành điều tra. Có thể giải các cụm theo thứ tự bất kỳ; giải `DED_03` đầu tiên thì cuộc điều tra vẫn tiếp tục. Khi kết luận cuối cùng trong ba kết luận hiện ra, người chơi đọc xong rồi bấm **Tái dựng vụ án** để sang Act 3.
 
 | Mã kết luận | Các thẻ cần ghép | Kết luận mở khóa |
 | :--- | :--- | :--- |
@@ -163,27 +165,31 @@ Người chơi cần ghép đúng **3 cụm suy luận** trên Bảng Suy Luận
 | `SCARE_02` | Mở `OBJ_02` (Sọt rác) và nhặt tờ giấy vay nóng | Ánh chớp sấm lóe sáng qua cửa sổ, thoáng hiện bóng đen mờ ngoài rèm rồi biến mất. | Tiếng sấm rền trầm + tiếng kính cửa sổ rung nhẹ. |
 | `SCARE_03` | Soi trúng bàn tay 6 ngón trên Laptop (`OBJ_04`) | Màn hình laptop giật glitch 0.3 giây, gương mặt ảnh AI hơi méo sắc độ đỏ đen. | Tiếng nhiễu sóng tĩnh điện ngắn (static burst). |
 | `SCARE_04` | Kích hoạt bẫy tin nhắn trên Điện thoại (`OBJ_05`) | Phòng 3D phía sau tối sầm, viền màn hình đỏ dần theo nhịp tim; sau 3 giây có tiếng gõ cửa phòng. | Nhịp tim đập nhanh + 3 tiếng gõ cửa `cốc - cốc - cốc` trầm vang. |
-| `SCARE_05` | Ghép xong `DED_03` (Hoàn thành suy luận) | Đèn phòng phụt tắt toàn bộ -> nhiễu sóng VHS -> đồng hồ góc phải quay ngược từ `23:40` về `23:15`. | Tiếng tua ngược băng cassette + tiếng thở gấp chuyển sang POV cô Lan. |
+| `SCARE_05` | Bấm **Tái dựng vụ án** sau khi kết luận cuối cùng trong ba kết luận hiện ra (thứ tự bất kỳ). Một lần mỗi lượt. | Đèn phòng phụt tắt toàn bộ -> nhiễu sóng VHS -> đồng hồ góc phải quay ngược từ `23:40`; tiếp theo là các nhịp hồi ức có mốc ngày, và đồng hồ dừng ở `23:15` khi hồi ức trở về thời gian thực. | Tiếng tua ngược băng cassette + tiếng thở gấp chuyển sang POV cô Lan. |
 
 ---
 
 ## 9. ACT 3: HỒI ỨC & NHẬP VAI NGƯỜI TRONG CUỘC (SWITCH POV — 23:15)
 
-Sau khi thám tử hiểu toàn bộ bản chất vụ án, game đưa người chơi **nhập vai trực tiếp vào Cô Lan** tại thời điểm `23:15` trong chính căn phòng 3D đó (trạng thái hồi ức) để cảm nhận áp lực tâm lý và đưa ra quyết định trước khi bi kịch xảy ra.
+Sau khi người chơi bấm **Tái dựng vụ án**, game đưa người chơi **nhập vai trực tiếp vào Cô Lan** trong chính căn phòng 3D đó (trạng thái hồi ức). Các nhịp ngắn từ góc nhìn cô Lan, mỗi nhịp gắn mốc ngày, cho thấy sự thao túng tích tụ thế nào. Sau đó hồi ức trở về thời gian thực lúc `23:15`, thời điểm cô vẫn còn có thể hành động khác đi. Khoản 300 triệu đã mất trước thời điểm này.
 
-### Diễn biến nhanh (60 – 90 giây tương tác liên tục):
-1. **Nhịp 1 — Cơn nghiện thắng nhỏ (10 giây):**
+### Diễn biến (các nhịp có mốc ngày đều ngắn; quyết định không giới hạn thời gian):
+1. **Nhịp 1 — Ngày 10/10: Mồi nhử:**
+   - Cô Lan thấy quảng cáo của "Thầy Quang" hứa "Cam kết lợi nhuận 20%/ngày".
    - Màn hình laptop hiện lệnh nạp thử 2 triệu -> Người chơi bấm `[Xác nhận]`.
    - Màn hình lóe sáng xanh rực rỡ, hiệu ứng pháo hoa nhỏ, tiếng *"Ting!"* vui tai: **`+2.400.000 VNĐ ĐÃ VỀ TÀI KHOẢN`**.
+2. **Nhịp 2 — Ngày 12/10: Tin vào nhóm:**
+   - Cô nạp thêm 10 triệu và rút được 12,5 triệu.
    - Tin nhắn nhóm nhảy liên tục: *"Chúc mừng chị Lan!"*, *"Vào gói VIP 300tr đi chị ơi kẻo hết suất!"*.
-2. **Nhịp 2 — Cú sập bất ngờ (15 giây):**
+3. **Nhịp 3 — Ngày 15/10: Cú sập bất ngờ:**
+   - "Thầy Quang" báo tối nay là suất VIP cuối cùng và dặn không được kể cho Minh.
    - Chuyển cảnh cắt nhanh: Số dư `300.000.000đ` vừa nạp xong lập tức chuyển đỏ rực: **`TÀI KHOẢN ĐÓNG BĂNG — LỖI CÚ PHÁP`**.
    - Ánh sáng phòng 3D chuyển tông đỏ lạnh. Màn hình rung nhẹ. Tin nhắn từ "Thầy Quang" biến mất (`Người dùng không tồn tại`).
-3. **Nhịp 3 — Cái bẫy kép vây hãm (Thời khắc Quyết định):**
-   - Điện thoại cạnh tay rung điên cuồng. Cửa sổ tin nhắn từ **"Trung tá Hùng - Thu hồi vốn"** bung lên kèm đồng hồ đếm ngược **`00:45`**:
+4. **Nhịp 4 — Đêm nay, 23:15 (thời gian thực): Cái bẫy kép vây hãm (Thời khắc Quyết định):**
+   - Điện thoại cạnh tay rung điên cuồng. Cửa sổ tin nhắn từ **"Trung tá Hùng - Thu hồi vốn"** bung lên:
      > *"Chị Lan! Hồ sơ thu hồi 300 triệu của chị đã duyệt xong, chỉ cần chuyển 20 triệu phí xác minh trước 00h00 là tiền về ngay. Tuyệt đối KHÔNG báo con trai hay công an phường kẻo lộ chuyên án là mất trắng 300 triệu!"*
-   - Song song đó, góc màn hình hiện cuộc gọi đến từ **Minh (Con trai)** đang rung chuông.
-   - Viền màn hình đỏ đậm, tiếng tim đập dồn dập. Người chơi buộc phải chọn 1 trong 3 hành động trước khi hết giờ (hết giờ tự động rơi vào Lựa chọn A):
+   - Tin nhắn tiếp tục đến dồn dập. Song song đó, góc màn hình hiện cuộc gọi đến từ **Minh (Con trai)** đang rung chuông.
+   - Viền màn hình đỏ đậm, tiếng tim đập dồn dập. Không có đếm ngược: người chơi có đủ thời gian để đọc. Game chỉ ghi ending khi người chơi chủ động chọn 1 trong 3 hành động; bấm nhiều lần vẫn chỉ ghi một kết quả:
      - **Lựa chọn A:** *Nghe theo "Trung tá Hùng", bấm chuyển 20 triệu tiền vay nóng để cứu 300 triệu.*
        - **Kết quả (Bad Ending):** Tiền trừ ngay lập tức -> tài khoản "Trung tá Hùng" chặn liên lạc -> mất tổng cộng 320 triệu và gánh thêm nợ vay nóng.
      - **Lựa chọn B:** *Tắt máy, không chuyển thêm, nhưng cũng tắt luôn cuộc gọi của con trai vì sợ con lo và xấu hổ.*

@@ -6,7 +6,7 @@
 
 ## 1. Bản đầu tiên người chơi phải chơi được
 
-Trong phòng khách lúc 23:40, thám tử nhặt được giấy vay **20 triệu** dù cô Lan vừa mất **300 triệu**. Người chơi còn thiếu lời giải cho câu hỏi “Cô định dùng tiền vay làm gì?”. Khi mở điện thoại và thấy tin một người tự xưng là cán bộ hứa thu hồi tiền, chính người chơi nối hai chứng cứ ấy. Sau khi giải đủ ba cụm, căn phòng tối đi, đồng hồ tua về **23:15**, cuốn sổ vẫn nguyên. Người chơi trở thành người vừa mất tiền. Một bên là lời hứa lấy lại 300 triệu, bên kia là cuộc gọi của Minh. Người chơi chọn hành động và nhìn thấy hệ quả. Đây là đoạn cần bảo vệ nếu phải cắt scope.
+Trong phòng khách lúc 23:40, thám tử nhặt được giấy vay **20 triệu** dù cô Lan vừa mất **300 triệu**. Người chơi còn thiếu lời giải cho câu hỏi “Cô định dùng tiền vay làm gì?”. Khi mở điện thoại và thấy tin một người tự xưng là cán bộ hứa thu hồi tiền, chính người chơi nối hai chứng cứ ấy. Sau khi giải đủ ba cụm, người chơi đọc kết luận cuối và bấm “Tái dựng vụ án”. Căn phòng tối đi, đồng hồ tua về **23:15**, cuốn sổ vẫn nguyên. Người chơi trở thành người vừa mất tiền. Một bên là lời hứa lấy lại 300 triệu, bên kia là cuộc gọi của Minh. Người chơi chọn hành động và nhìn thấy hệ quả. Đây là đoạn cần bảo vệ nếu phải cắt scope.
 
 **Chốt thiết kế**: một phòng 3D low-poly góc nhìn thứ nhất, có đi lại, với laptop, điện thoại, bảng suy luận và debrief bằng HTML. Dùng hai trạng thái ánh sáng/đạo cụ của cùng căn phòng. Giữ 7 manh mối, 3 kết luận, 3 lựa chọn A/B/C và mục tiêu 6–10 phút của bản duyệt. Các vụ sau có thể hiện như hồ sơ sắp có. Giữ nút bắt đầu vụ đầu dễ thấy. Khung tiếng Việt cho bối cảnh và một đường chơi tiếng Anh đầy đủ cho giám khảo. Brief cũ còn hữu ích về điều tra dựa trên bằng chứng và khả năng chơi lại, nhưng tên vụ cũ và giới hạn thế giới 2D đã được kịch bản mới thay thế.
 
@@ -88,17 +88,17 @@ Bắt đầu S1 bằng **Feature Spec → Requirements-First**. Dùng **Analyze 
 
 ### Những điểm cần đưa vào review của S1
 
-1. Tài liệu có dòng diễn tả `SCARE_05` theo `DED_03`, trong khi luồng game yêu cầu đủ ba kết luận. Đề xuất dùng số kết luận thực sự đã giải, cho phép người chơi giải cụm 03 trước. Ghi rõ tua ngược chỉ xảy ra một lần.
+1. Tài liệu có dòng diễn tả `SCARE_05` theo `DED_03`, trong khi luồng game yêu cầu đủ ba kết luận. Đề xuất dùng số kết luận thực sự đã giải, cho phép người chơi giải cụm 03 trước. Đủ ba cụm mở nút “Tái dựng vụ án”. Tua ngược đúng một lần khi người chơi bấm.
 2. Khi bấm nhầm ở bẫy điện thoại Act 1, cho người chơi đọc phản hồi và quay lại đánh dấu `CLUE_07`. Đảm bảo có đường tới kết thúc từ tình trạng này. Đây là mô phỏng khi điều tra. Hệ quả 20 triệu thật trong câu chuyện thuộc quyết định ở POV.
 3. Hồi ức 23:15 đang kể cả sự việc từ những ngày trước. Dùng chuỗi hình ảnh có nhãn ngày cho lần thắng nhỏ, rồi đặt cuộc gọi và quyết định vào đúng 23:15. Sổ ghi PIN 2009 gắn với Minh 22 tuổi có thể gây hiểu nhầm về năm sinh. Có thể giữ nguyên PIN và gọi đó là một ngày kỷ niệm. Để tác giả duyệt trước khi sửa bản truyện.
-4. Bản duyệt quy định hết 45 giây vào A. Khi click và timeout trùng nhau, engine chỉ ghi một kết quả. Có thể cho chọn chế độ đọc không đếm giờ trước khi bắt đầu. Phân biệt “lần này mất thêm 20 triệu” với “300 triệu đã mất trước thời điểm quyết định”. Không suy diễn rằng báo sớm đảm bảo lấy lại tiền.
+4. Quyết định thiết kế mới: bỏ countdown 12 giây lúc điều tra và bỏ timeout tự chọn A ở POV. Sức ép đến từ tin nhắn và tiếng rung. Đứng yên giữ nguyên trạng thái, người chơi tự chọn và bấm lặp chỉ ghi ending một lần. Phân biệt “lần này mất thêm 20 triệu” với “300 triệu đã mất trước thời điểm quyết định”. Không suy diễn rằng báo sớm đảm bảo lấy lại tiền.
 5. Dùng domain hư cấu `.example` hiển thị trong trình duyệt mô phỏng. Sáu ngón tay, chữ méo và tuổi miền là tín hiệu **cần kiểm chứng**. Trong case, để người chơi đối chiếu nguồn độc lập mô phỏng, hành vi khóa rút tiền và yêu cầu trả trước. Thay con số “99%” trong thẻ giáo dục bằng dấu hiệu và hành động cụ thể. Phân tách tình tiết hư cấu với nguồn cảnh báo thật. Hai nguồn có thể dùng cho debrief: [Bộ Công an, thủ đoạn cho rút khoản nhỏ ban đầu](https://www.bocongan.gov.vn/bai-viet/catp-hai-phong-boc-go-triet-pha-o-nhom-toi-pham-su-dung-cong-nghe-cao-loi-dung-khong-gian-mang-lua-dao-chiem-doat-hon-44-5-ty-dong-1788697801) · [Nhân Dân, cảnh báo mạo danh để lừa lần hai](https://nhandan.vn/canh-bao-thu-doan-mao-danh-bo-cong-an-ho-tro-lay-lai-tien-bi-lua-post804831.html).
 
 ## 5. Tính năng Kiro tương ứng với một công việc thật
 
 | Công cụ | Dùng ngay cho việc gì | Kiểm tra thành công |
 |---|---|---|
-| **Correctness / PBT** | Trong Kiro IDE, yêu cầu sinh chuỗi nhặt lại thẻ, ghép các kết luận theo mọi thứ tự, reset/replay, click trùng timeout. Viết thuộc tính từ requirements và chạy test với fast-check | Mỗi thẻ chỉ được tính một lần. Đủ ba kết luận mới mở POV đúng một lần trong lượt. Mỗi lượt kết thúc đúng một lần nếu người chơi chọn hoặc hết giờ ở chế độ chuẩn. Ghi seed đã thất bại nếu có. Native Correctness hiện chỉ ở IDE, test TypeScript đã tạo thì chạy được từ terminal |
+| **Correctness / PBT** | Trong Kiro IDE, yêu cầu sinh chuỗi nhặt lại thẻ, ghép các kết luận theo mọi thứ tự, reset/replay, bấm lựa chọn hai lần. Viết thuộc tính từ requirements và chạy test với fast-check | Mỗi thẻ chỉ được tính một lần. Đủ ba kết luận mới mở nút tái dựng. POV bắt đầu sau thao tác chủ động. Mỗi lượt chỉ ghi ending sau khi người chơi chọn, dù bấm nhiều lần. Ghi seed đã thất bại nếu có. Native Correctness hiện chỉ ở IDE, test TypeScript đã tạo thì chạy được từ terminal |
 | **Hooks** | Sau khi có script thật, `PostFileSave` lọc file case và locale để gọi validator ID/đủ khóa VI–EN. `PostTaskExec` chạy typecheck và unit/PBT nhanh sau task Kiro | Cho Kiro sửa thử một bản fixture trên branch, xác nhận hook báo lỗi thực, khôi phục và kiểm lại. File hook chỉ theo thay đổi do agent ở bề mặt hỗ trợ. Claude/Neon chạy cùng lệnh bằng terminal lúc bàn giao. Smoke E2E và build để trước merge/release |
 | **Reviewer và playtester** | Reviewer chỉ đọc diff + spec. Playtester dùng quyền đọc và đúng các Playwright MCP tools cần thiết, app đã được người triển khai khởi chạy | Trả bước tái hiện, expected/actual, ảnh hoặc trace. Implementer sửa và reviewer chạy lại. Nếu vướng luật chơi hoặc hai vòng vẫn lặp cùng lỗi, quay về Kiro xử lý nguyên nhân |
 | **Context7 đã có** | Hỏi đúng phiên bản R3F/Three/Drei về điều khiển, quản lý vòng đời, dispose tài nguyên | Một quyết định kỹ thuật có dẫn tài liệu, được kiểm trên browser |
@@ -138,7 +138,7 @@ Ví dụ sau dùng khi `npm run check:task` đã tồn tại và chạy thành c
 | **S2, dựng phòng khối.** Phòng khách, bàn, raycast mở sổ, đi lại, đóng sổ rồi đi tiếp | **Claude Code · Sonnet 5.5 High** dựng bản đầu. Giữ control và collision đơn giản | Người chơi tự tìm được bàn, đọc sổ, đóng overlay, di chuyển tiếp. Chụp từ cửa và tại bàn ở cùng độ phân giải |
 | **S2, hoàn thiện cảnh sẽ quay.** Bố cục dẫn mắt, ánh sáng, vật liệu, tín hiệu tương tác và hai trạng thái căn phòng | **Claude Code · Sonnet 5.5 xHigh**. **Carbon High** có thể nhận hẳn nhánh `src/world/` khi thiếu quota hoặc khi muốn thử một cách dựng cảnh khác dựa trên cùng ảnh | So ảnh cùng camera ở 23:40 và 23:15, đo độ mượt trên máy demo, kiểm còn đọc được vật chứng. Kiro quyết định nhận bản nào |
 | **S2, laptop, điện thoại, bảng suy luận, VI/EN.** Nhận action và selector ở commit đã chốt | **Sonnet High** mặc định. **Neon xHigh** có thể tiếp quản trọn một mini-app, ví dụ PIN → chat → CLUE_07 → trở lại phòng. Carbon cũng nhận được nếu sẵn quota | Từ UI thật, bấm nhầm vẫn có đường lấy thẻ 07. Test chạy lại được. Agent bàn giao branch/commit thay vì chỉ nhận xét hình ảnh |
-| **S3, rewind và ending.** DED_03 có thể hoàn thành sớm, đổi POV cần đúng một lần, click đúng lúc hết giờ chỉ ghi một kết quả | **Kiro** triển khai luồng đổi vai. Gọi **Opus Max** nếu phải giải quyết xung đột luật hoặc lỗi chạy qua engine, input và UI. **Sonnet xHigh** nhận phần hình/âm ở nhánh trình bày sau khi có sự kiện chuyển pha | Test các thứ tự giải, ca click trùng timeout và restart. Chơi lại đủ A/B/C từ bản đã ghép |
+| **S3, rewind và ending.** DED_03 có thể hoàn thành sớm, đổi POV cần đúng một lần, người chơi tự chọn ending, bấm lặp chỉ ghi một kết quả | **Kiro** triển khai luồng đổi vai. Gọi **Opus Max** nếu phải giải quyết xung đột luật hoặc lỗi chạy qua engine, input và UI. **Sonnet xHigh** nhận phần hình/âm ở nhánh trình bày sau khi có sự kiện chuyển pha | Test các thứ tự giải, ca bấm lựa chọn hai lần và restart. Chơi lại đủ A/B/C từ bản đã ghép |
 | **Trước merge hoặc demo.** Review độc lập một lỗi còn nghi hoặc đoạn diff có rủi ro cao | Kiro reviewer mặc định. **Astra** chỉ dùng tùy chọn cho một lượt review chỉ đọc, đầu vào gồm diff nhỏ, requirement và test/trace. Người đang viết nhận lại việc sửa | Reviewer trả vị trí, cách tái hiện và ảnh hưởng; kiểm lại trên cùng ca sau khi sửa |
 
 Phân Carbon cho cảnh và Neon cho mini-app là mặc định vận hành có thể đổi theo quota. Kiểm bản bàn giao theo cùng tiêu chí với Sonnet. Khi tiếp quản giữa chừng, người giao commit phần dở lên **nhánh task**, ghi rõ commit cuối chạy xanh, test đang đỏ và thao tác kế tiếp. Người nhận mở đúng HEAD đó, tái hiện trước khi sửa. Mỗi nhánh chỉ có một người ghi tại một thời điểm.
@@ -154,6 +154,21 @@ Phân Carbon cho cảnh và Neon cho mini-app là mặc định vận hành có 
 | Vùng được sửa | `src/ui/phone/**` và test của tính năng. World nhận callback qua hợp đồng |
 | Phải chứng minh | Chưa đọc sổ → gợi ý; mở đúng PIN → xem chat; bấm nhầm → quay lại lấy thẻ 07; đóng → trở lại phòng |
 | Khi trả việc | Branch/commit, file thay, lệnh và kết quả thực, cách cho reviewer tự tái hiện, một điểm còn mở |
+
+### Điều phối theo cửa sổ quota và điều kiện xong MVP
+
+Đầu mỗi lượt làm việc, Kiro đọc tasks.md, Git và kết quả test gần nhất rồi trả ba dòng: việc Kiro tự làm, việc sẵn sàng giao ra ngoài, việc đang chờ kèm lý do. Với mỗi task sẵn sàng, ghi mã, model/effort, phụ thuộc đã ghép, vùng file, một hành vi nghiệm thu và người nhận nếu phải bàn giao. Kiro giữ checklist tích hợp. Chỉ một agent ghi trên mỗi nhánh task.
+
+| Mốc sản phẩm | Việc Kiro giữ | Việc có thể giao |
+|---|---|---|
+| Có một vật thể chơi được | Contract, reducer và test nhặt trùng | Sonnet High ghép sổ vào phòng khối |
+| Có vòng điều tra | Kiểm dữ liệu, mở khóa PIN, luật ba kết luận | Sonnet dựng phòng và bảng, Neon có thể nhận riêng điện thoại |
+| Có một vụ trọn vẹn | Nút tái dựng, đổi vai, lựa chọn chủ động, restart | Sonnet xHigh hoặc Carbon làm hai trạng thái phòng, Neon làm debrief |
+| Sẵn sàng demo | Ghép các nhánh, chạy test và smoke public | Sửa lỗi playtest theo vùng sở hữu, kiểm VI/EN và thẻ gia đình |
+
+Claude Code dùng thuê bao có hạn mức phiên năm giờ và hạn mức tuần; nhiều terminal cùng tài khoản chia sẻ hạn mức. Xem /status và thời điểm reset trên tài khoản. Các mốc trên có thể trải qua nhiều cửa sổ. Dành đầu cửa sổ cho task đang chặn người khác. Nếu quota còn ít, chốt một commit và bàn giao HEAD, commit xanh gần nhất, lệnh kiểm, lỗi còn mở và bước tiếp. Khi quota trở lại chỉ nạp những file liên quan task. [Hướng dẫn hạn mức Claude](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan)
+
+Hoàn thành MVP khi bản public cho người mới tự chơi hết vụ thật: đủ 7 manh mối và 3 kết luận, chủ động tái dựng, chọn A/B/C, xem hệ quả và thẻ gia đình, chơi lại được. Kiểm đủ ba kết quả, VI/EN, đọc chậm không tự kết thúc, thao tác lặp không nhân thẻ hoặc ending. Đóng phạm vi sau khi các tiêu chí này đạt. Nộp bài là mốc riêng ở phần 9.
 
 ## 7. Hai repo mẫu và hai đội thắng đã làm gì
 
@@ -178,7 +193,7 @@ Phân Carbon cho cảnh và Neon cho mini-app là mặc định vận hành có 
 
 ### C · Kiro IDE, Specs → New Feature Spec → Requirements-First
 
-> Tạo case-engine từ kịch bản đã duyệt và steering của repo. Viết requirements có ID, mô tả hành vi người chơi quan sát được. Làm rõ điều kiện đủ ba kết luận bất kể thứ tự, quay lại lấy CLUE_07 sau bẫy, một lựa chọn cuối mỗi lượt và restart xóa tiến độ lượt đó. Giữ ID và tổ hợp thẻ của bản duyệt. Xác định thuộc tính kiểm được bằng fast-check. Phân biệt yêu cầu sản phẩm với đề xuất đổi thiết kế. Chỉ làm requirements và chờ tôi duyệt.
+> Tạo case-engine từ kịch bản đã duyệt và steering của repo. Viết requirements có ID, mô tả hành vi người chơi quan sát được. Làm rõ điều kiện mở nút tái dựng sau đủ ba kết luận bất kể thứ tự, quay lại lấy CLUE_07 sau bẫy, một lựa chọn cuối mỗi lượt và restart xóa tiến độ lượt đó. Giữ ID và tổ hợp thẻ của bản duyệt. Xác định thuộc tính kiểm được bằng fast-check. Phân biệt yêu cầu sản phẩm với đề xuất đổi thiết kế. Chỉ làm requirements và chờ tôi duyệt.
 
 **Khi hiện requirements**, chọn Analyze Requirements rồi nhắn: “Đối chiếu với các mục 6–10 của truyện. Cho tôi các mâu thuẫn có ví dụ cụ thể, đề xuất sửa nhỏ nhất và ảnh hưởng lên bản quay. Sửa phần đã thống nhất, giữ điểm cần tác giả quyết định riêng.” Khi bạn đồng ý, bấm tiếp sang design. Đọc ví dụ producer/consumer trước khi duyệt design, rồi mới tạo tasks.
 

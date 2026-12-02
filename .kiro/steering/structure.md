@@ -42,7 +42,7 @@ tests/e2e/       Playwright, opens the game as a player
 | 6 Objects, clues | `cases` (data), `world` (objects), `ui` (laptop, phone) |
 | 7 Deduction, assistant | `engine` (rules), `ui` (board) |
 | 8 Light scares | `world`, `ui`, triggered by engine events |
-| 9 Flashback, choices | `engine` (timer, choice), `world`, `ui` |
+| 9 Flashback, choices | `engine` (rewind trigger, single recorded choice), `world`, `ui` |
 | 10 Debrief | `engine` (score), `ui` (summary screen, PNG card) |
 | 11 Sample schema | `cases`, `engine` |
 

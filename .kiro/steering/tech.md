@@ -12,7 +12,8 @@ Scope and behavior: see `product.md` and [`docs/story/case-01-dem-xe-so.md`](../
 - Three.js via React Three Fiber. Use Drei only when a helper replaces hand-written camera/control code.
 - Zod validates case data. Vitest + fast-check for the engine. Playwright for browser journeys.
 - Static build to `dist/`. No backend, no network calls at play time (except opening news links in a new tab), no online AI.
-- Before installing or using R3F/Drei/Three APIs, check Context7 for the exact version in `package.json`. R3F has its own React version requirements.
+- Before installing or using R3F/Drei/Three APIs, check Context7 for the exact version in `package.json`. The Claude Code survey found R3F 9 needs React 19 below 19.4 and three 0.156 or later; re-check at install time.
+- First milestone: a block-built room with a door, desk, chair and notebook. Collision uses only the room bounds and the desk's bounding box. Add a physics library or an asset pack only when a concrete need appears.
 
 ## Dependency direction
 
@@ -25,9 +26,10 @@ src/cases ──► src/engine ◄── src/world
 - `src/engine` is plain TypeScript: no React, Three or DOM imports. It is the single source of run state: phase, collected clues, conclusions, hints, score, final choice.
 - `src/world` and `src/ui` dispatch actions and read engine selectors. They do not copy game rules and do not import each other directly.
 - Display-only state (hover, animation, camera position) stays in `world`/`ui`.
-- The engine receives time through actions and never reads the system clock, so tests of the 12-second and 45-second timers are deterministic.
+- `world` owns which object the player is looking at. `engine` owns which clues have been collected.
+- If a rule ever depends on elapsed time, the engine receives time through actions and never reads the system clock, so tests stay deterministic.
 - Player-facing text lives in `src/locales` (VI, EN). How case data references text keys is decided in the `case-engine` design.
-- Which side owns input and Pointer Lock when 2D screens open and close is decided in the `investigation-room` design.
+- Player-facing Pointer Lock behavior when 2D screens open and close is in script section 3; the `investigation-room` design details it. Drei's `PointerLockControls` (from three-stdlib) binds click-to-lock to the whole document by default, so scope it with `selector`.
 
 ## Assets
 
