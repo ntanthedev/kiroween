@@ -26,8 +26,8 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
 
 ### M0 — Scaffold
 
-- [ ] 1. Scaffold the toolchain, the import boundary and the check hook
-  - [ ] 1.1 Scaffold package.json, TypeScript, Vitest and ESLint with a smoke test
+- [x] 1. Scaffold the toolchain, the import boundary and the check hook
+  - [x] 1.1 Scaffold package.json, TypeScript, Vitest and ESLint with a smoke test
     - ID: case-engine/1.1
     - Covers: design "Library choices" and "Build scripts"; structure.md Commands (prerequisite)
     - Depends on: none
@@ -37,7 +37,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
     - Handoff evidence: commit `case-engine/1.1: scaffold toolchain and smoke test`. Commands: `npm ci` → exit 0; `npx tsc --noEmit` → exit 0; `npx vitest --run` → `smoke.test.ts` passes; `npx eslint .` → 0 errors. Note fields: Task case-engine/1.1, Base/Head shas, Files = Owns, Commands as above, Try it: `npm ci && npx vitest --run`, Open: any version that differed from the design table at install time.
     - _Requirements: none directly (toolchain prerequisite)_
 
-  - [ ] 1.2 Add the src/engine import-boundary lint rule and its test
+  - [x] 1.2 Add the src/engine import-boundary lint rule and its test
     - ID: case-engine/1.2
     - Covers: R2.7, R2.8 (no `src/locales` import), R2.5 (no clock or random source in engine production source)
     - Depends on: 1.1
@@ -47,7 +47,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
     - Handoff evidence: commit `case-engine/1.2: enforce engine import boundary`. Commands: `npx vitest --run src/engine/boundary.test.ts` → pass; `npx tsc --noEmit`, `npx vitest --run`, `npx eslint .` → green. Note fields: Task case-engine/1.2, Base/Head shas, Files = Owns, Try it: add `import 'react'` to `src/engine/index.ts` and run `npx eslint src/engine` (expect an error, then revert), Open: none expected.
     - _Requirements: 2.5, 2.7, 2.8_
 
-  - [ ] 1.3 Run the checks and record the green commands in structure.md
+  - [x] 1.3 Run the checks and record the green commands in structure.md
     - ID: case-engine/1.3
     - Covers: structure.md Commands table; AGENTS.md "run the commands listed in the Commands table"
     - Depends on: 1.2
@@ -57,7 +57,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
     - Handoff evidence: commit `case-engine/1.3: record green commands in structure.md`. Commands: the three recorded commands → exit 0 (paste actual summary lines). Note fields: Task case-engine/1.3, Base/Head shas, Files = `.kiro/steering/structure.md`, Try it: run the three commands from the table, Open: none expected.
     - _Requirements: none directly (process)_
 
-  - [ ] 1.4 Create the Kiro hook that re-runs the recorded commands
+  - [x] 1.4 Create the Kiro hook that re-runs the recorded commands
     - ID: case-engine/1.4
     - Covers: structure.md Commands table (keeps it enforced)
     - Depends on: 1.3
@@ -67,7 +67,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
     - Handoff evidence: commit `case-engine/1.4: add hook re-running recorded checks`. Commands: `node -e "JSON.parse(require('fs').readFileSync('.kiro/hooks/case-engine-checks.json','utf8'))"` → exit 0; the three recorded commands → green. Note fields: Task case-engine/1.4, Base/Head shas, Files = Owns, Try it: finish any task in Kiro and watch the hook output, Open: whether `&&` behaves the same in every shell the team uses.
     - _Requirements: none directly (process)_
 
-- [ ] 2. Checkpoint M0 — toolchain green
+- [x] 2. Checkpoint M0 — toolchain green
   - ID: case-engine/2 · Depends on: 1.4 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: on the M0 head, the three recorded commands are green and the hook fires after a task.
   - Handoff evidence: commit `case-engine/2: M0 toolchain green` (`git commit --allow-empty`), note with Commands → actual results, Try it: `npm ci && npm run test`, Open: none expected.
