@@ -12,14 +12,31 @@ import type { Phase } from './phase';
 // Engine only needs the shape of the accepted value and of a rejection.
 // ---------------------------------------------------------------------------
 
+/**
+ * Readonly all the way down: the Engine keeps a deep-frozen copy of the accepted
+ * Case_Data for the Session (see `freshEngine`), so the type says it cannot be
+ * changed. Mutable values, such as a Zod result or an object literal, are still
+ * assignable to it.
+ */
 export type CaseData = {
-  caseId: string; // must equal CASE_CATALOG[0].caseId (R1.14)
-  devTitle?: string; // §11 literal label, never player-facing (R1.1)
-  phonePin: string; // exactly 4 digits (R1.4)
-  clues: { id: ClueId; sourceObject: ObjId; skillTag: SkillTag }[];
-  deductions: { id: DedId; requiredClues: ClueId[] }[];
-  flashbackChoices: { id: ChoiceId; outcome: Outcome; scoreDelta: number }[];
-  newsLinks: string[]; // the two §10.3 URLs, absolute https, shared VI/EN (R1.9)
+  readonly caseId: string; // must equal CASE_CATALOG[0].caseId (R1.14)
+  readonly devTitle?: string; // §11 literal label, never player-facing (R1.1)
+  readonly phonePin: string; // exactly 4 digits (R1.4)
+  readonly clues: readonly {
+    readonly id: ClueId;
+    readonly sourceObject: ObjId;
+    readonly skillTag: SkillTag;
+  }[];
+  readonly deductions: readonly {
+    readonly id: DedId;
+    readonly requiredClues: readonly ClueId[];
+  }[];
+  readonly flashbackChoices: readonly {
+    readonly id: ChoiceId;
+    readonly outcome: Outcome;
+    readonly scoreDelta: number;
+  }[];
+  readonly newsLinks: readonly string[]; // the two §10.3 URLs, absolute https, shared VI/EN (R1.9)
 };
 
 export type ValidationIssue = { path: (string | number)[]; message: string };
