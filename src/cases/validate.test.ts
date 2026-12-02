@@ -197,11 +197,7 @@ describe('validateCaseData', () => {
     expect(issues.map((issue) => issue.path)).toEqual([['deductions', 2, 'requiredClues']]);
   });
 
-  // Until case-engine 5.3, validateCaseData checks shape only and does not read
-  // `locales`, so these show in the test summary as pending rather than passing.
-  // Remove them when 5.3's crossref tests cover the same behavior.
-  it.todo('rejects Locale_Text with no entry for a required Text_Key, naming the key and Language (R1.5, task 5.3)');
-  it.todo('rejects a required entry that is empty, whitespace-only, TODO or lorem ipsum (R1.11, task 5.3)');
+  // The locale coverage rules (R1.5, R1.11) are checked in crossref.test.ts (task 5.3).
 
   it('rejects a value that is not an object and createEngine returns the same issues (R1.6)', () => {
     const validation = validateCaseData(null, locales);
