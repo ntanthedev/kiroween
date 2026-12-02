@@ -8,6 +8,7 @@
 // When one Action emits two events, the CLUE_COLLECTED comes first and the SCARE
 // after it: the player gets the clue, then the effect of the interaction. The
 // reducer numbers them in that order, so the store delivers them in it (R18.5).
+import type { Action } from '../actions';
 import type { ClueId, ScareId } from '../ids';
 import type { Emit, PhaseHandler } from '../reducer';
 import { addToIdSet, type RunState } from '../state';
@@ -82,8 +83,11 @@ function markTab2Anomaly(run: RunState, anomaly: unknown, emit: Emit): RunState 
 }
 // --- The phone (OBJ_05) -----------------------------------------------------
 
-/** The five thread Actions that do nothing while the phone is locked (R6.6). */
-const PHONE_GATED: ReadonlySet<string> = new Set([
+/**
+ * The five thread Actions that do nothing while the phone is locked (R6.6).
+ * Typed as Action types, so renaming or removing one of them is a compile error.
+ */
+const PHONE_GATED: ReadonlySet<Action['type']> = new Set<Action['type']>([
   'OPEN_THREAD',
   'USE_XRAY_THREAD1',
   'PRESS_TRANSFER',
