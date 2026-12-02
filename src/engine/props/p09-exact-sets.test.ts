@@ -18,8 +18,9 @@
 //   (R8.3), nothing for a set that equals a solved Conclusion (R8.4), and that
 //   Conclusion solved otherwise, with no Wrong_Combination (R8.1). The Engine's
 //   Run_State after the Action must equal the state before with only the solved
-//   set and the Wrong_Combination count changed as the model says, and no event
-//   is emitted. Order and repeated cards never matter (R8.2), so the model reads
+//   set and the Wrong_Combination count changed as the model says, plus the one
+//   clearing a solve causes: a Current_Hint aimed at the Conclusion that was just
+//   solved is cleared (R12.11). No event is emitted. Order and repeated cards never matter (R8.2), so the model reads
 //   the entries as a set.
 // - The model is checked on random programs: a collected subset of the seven
 //   clues (so some Combinations contain uncollected clues and some Conclusions can
@@ -141,6 +142,16 @@ function verdictOf(before: EngineState, clues: readonly string[]): Verdict {
   return { kind: 'solves', solved: [...solvedConclusions, exact].sort(), wrong: wrongCombinations, exact };
 }
 
+/**
+ * The Current_Hint after a submission: a Hint aimed at a Conclusion is cleared
+ * when that Conclusion is solved (R12.11); every other Hint stays.
+ */
+function hintAfter(hint: EngineState['run']['currentHint'], solved: readonly string[]): EngineState['run']['currentHint'] {
+  if (hint === null) return null;
+  const aimsAtConclusion =
+    hint.tier === 'CONCLUSION_QUESTION' || hint.tier === 'PAIR_HIGHLIGHT' || hint.tier === 'FULL_HIGHLIGHT';
+  return aimsAtConclusion && solved.includes(hint.ded) ? null : hint;
+}
 // ---------------------------------------------------------------------------
 // Generators
 // ---------------------------------------------------------------------------
@@ -238,6 +249,7 @@ function foldAndCheck(start: EngineState, actions: readonly Action[], tally: Tal
         ...before.run,
         solvedConclusions: verdict.solved,
         wrongCombinations: verdict.wrong,
+        currentHint: hintAfter(before.run.currentHint, verdict.solved),
       });
       expect(events).toEqual([]);
       if (verdict.kind === 'solves' || verdict.kind === 'repeat') {
