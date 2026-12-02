@@ -20,7 +20,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
 
   Commit messages use `case-engine/<id>: <behavior>`. Push `task/case-engine-<id>`; do not merge into `main`. The integrator updates checkbox status in this file.
 - **Property tests**: one test file per property under `src/engine/props/` (or `src/cases/props/` for P17), using `test.prop` from `@fast-check/vitest` with `{ numRuns: 100 }` or more, tagged with the comment `// Feature: case-engine, Property N: <statement>`. Only P6 compares up to Run_Identity; P11, P16, P22, P32 and P33 compare actual `runId` and `seq`.
-- **Optional (`*`) test sub-tasks** may be skipped to reach a milestone faster, but task 20.1 requires every one of them before the spec closes. The M1 store tests (3.9, 3.11, 3.12) and the M1 integration test (3.13) are required.
+- **Optional (`*`) test sub-tasks** may be skipped to reach a milestone faster, except in M1: checkpoint 4 depends on every task 3.1–3.15, so all M1 tasks, including the tests 3.3, 3.9, 3.11–3.15 and the fixtures 3.10, are required and carry no `*`. Task 20.1 still requires every optional test before the spec closes.
 
 ## Tasks
 
@@ -98,8 +98,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.2: engine state and createEngine`. Commands: green. Note fields: Task case-engine/3.2, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: chosen set representation.
     - _Requirements: 1.6, 2.1, 2.8, 3.1, 16.1, 16.5_
 
-  - [ ]* 3.3 Write example tests for createEngine and game load
-    - ID: case-engine/3.3 · Depends on: 3.2 · Owns: `src/engine/state.test.ts`
+  - [ ] 3.3 Write example tests for createEngine and game load
+    - ID: case-engine/3.3 · Depends on: 3.2 · Owns: `src/engine/state.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - Covers: R1.6, R1.16, R3.1, R16.5 (examples listed in requirements "Checked by examples")
     - Checkable behavior: an accepted ValidationResult yields START_MENU, runId 0, default Preferences, Case_01_Finished unset; a rejected one yields a typed error with the same issues and no Run.
     - Handoff evidence: commit `case-engine/3.3: createEngine examples`; `npx vitest --run src/engine/state.test.ts` → pass; green. Note: Task case-engine/3.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
@@ -130,7 +130,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Covers: R18.1–R18.9, R18.12–R18.14
     - Depends on: 3.4, 3.5
     - Owns: `src/engine/store.ts`, `src/engine/index.ts`
-    - Work: `createStore(initial)` with `getState`, `dispatch`, `subscribe`, `subscribeEvents`; commit before notify; no notification when the reducer returns the same state; State_Listeners then Event_Listeners in emission order; eligibility snapshot of both lists taken when a dispatch's notifications begin; unsubscribe effective immediately; re-entrant dispatch queued FIFO behind a `processing` flag. No React, Three, DOM or state library. `index.ts` re-exports the public API: `createEngine`, `createStore`, `dispatch`, Selectors, `requiredTextKeys` (once 5.1 adds it), action constructors and all exported types.
+    - Work: `createStore(initial)` with `getState`, `dispatch`, `subscribe`, `subscribeEvents`; commit before notify; no notification when the reducer returns the same state; State_Listeners then Event_Listeners in emission order; eligibility snapshot of both lists taken when a dispatch's notifications begin; unsubscribe effective immediately; re-entrant dispatch queued FIFO behind a `processing` flag. No React, Three, DOM or state library. `index.ts` re-exports the public API: `createEngine`, `createStore`, `dispatch`, Selectors, action constructors and all exported types, and re-exports `./textkeys` with `export * from './textkeys'`, so `requiredTextKeys` becomes public as soon as 5.1 adds it to `textkeys.ts` without another edit to `index.ts`.
     - Checkable behavior: checked by 3.9, 3.11, 3.12 and 3.13.
     - Handoff evidence: commit `case-engine/3.6: Engine_Store`. Commands: green. Note fields: Task case-engine/3.6, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/store.test.ts` once 3.9 lands, Open: none expected.
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.12, 18.13, 18.14_
@@ -140,7 +140,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Covers: R1.1, R1.4 (PIN, skillTag, outcome shape), R1.8, R1.9, R1.16
     - Depends on: 3.2
     - Owns: `src/cases/case-01.ts`, `src/cases/schema.ts`, `src/cases/validate.ts`, `src/cases/index.ts`, `src/cases/validate.test.ts`, `src/locales/vi.ts`, `src/locales/en.ts`, `src/locales/index.ts`
-    - Work: `case01` exactly as in the design (structural fields only, `phonePin` `2009`, scoreDelta −30/10/50, the two §10.3 URLs); the Zod 4 `CaseDataSchema` of the design; `validateCaseData(data, locales)` running `safeParse` and mapping issues to `{ path, message }` (cross-reference and locale checks come in 5.2). Locale files start as empty `Record<string, string>` dictionaries for VI and EN; 5.3 authors the text.
+    - Work: `case01` exactly as in the design (structural fields only, `phonePin` `2009`, scoreDelta −30/10/50, the two §10.3 URLs); the Zod 4 `CaseDataSchema` of the design; `validateCaseData(data, locales)` running `safeParse` and mapping issues to `{ path, message }` (cross-reference and locale checks come in 5.3). Locale files start as empty `Record<string, string>` dictionaries for VI and EN; 5.2 authors the text.
     - Checkable behavior: `validate.test.ts` shows `validateCaseData(case01, locales)` is `ok: true` and `createEngine` accepts it; a PIN `20O9` and an `http://` news link are rejected with paths `phonePin` and `newsLinks.<i>`.
     - Handoff evidence: commit `case-engine/3.7: Case #01 data and schema`. Commands: `npx vitest --run src/cases/validate.test.ts` → pass; green. Note fields: Task case-engine/3.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 1.1, 1.4, 1.8, 1.9, 1.16_
@@ -163,7 +163,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - _Requirements: 18.1, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13, 18.14_
 
   - [ ] 3.10 Add the shared test fixtures: arbitraries and reach helpers
-    - ID: case-engine/3.10 · Depends on: 3.4 · Owns: `src/engine/__fixtures__/arbitraries.ts`, `src/engine/__fixtures__/reach.ts` · Required (P32, P33 need it)
+    - ID: case-engine/3.10 · Depends on: 3.4, 3.7 · Owns: `src/engine/__fixtures__/arbitraries.ts`, `src/engine/__fixtures__/reach.ts` · Required (P32, P33 need it)
     - Covers: design "Generators"
     - Work: `actionArb` over the full Action union (out-of-phase actions, unknown caseIds and clue IDs, malformed PINs, Preference changes; `SUBMIT_COMBINATION.clues` mixing known, duplicated and unknown entries); `sequenceArb` (max length about 60); `storeScenarioArb` (dispatches interleaved with subscribe, unsubscribe and re-entrant dispatch steps); `freshEngineForTest()` from `case01`; `reachAct1()` and `restartTo('CASE_BRIEFING')` helpers that assert their end Phase and no Restart_Confirmation.
     - Checkable behavior: typecheck passes; lint shows fixtures may import `src/cases` without a boundary error.
@@ -193,15 +193,15 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.13: notebook interaction through one store`; `npx vitest --run src/app/notebook-store.integration.test.ts` → pass; green. Note: Task case-engine/3.13, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 4.7, 5.1, 5.7, 6.1, 13.1, 13.6, 18.2, 18.3, 18.5, 18.11_
 
-  - [ ]* 3.14 Write example tests for the menu flow, the catalog and the OBJ_01 close-up
-    - ID: case-engine/3.14 · Depends on: 3.4, 3.5 · Owns: `src/engine/handlers/menu.test.ts`, `src/engine/handlers/obj01.test.ts`
+  - [ ] 3.14 Write example tests for the menu flow, the catalog and the OBJ_01 close-up
+    - ID: case-engine/3.14 · Depends on: 3.4, 3.5 · Owns: `src/engine/handlers/menu.test.ts`, `src/engine/handlers/obj01.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - Covers: R3.2–R3.6, R3.12, R3.14, R3.17, R5.7, R6.1, R13.1, R13.6
     - Checkable behavior: catalog entries in order with title keys and statuses; LOCKED selection is a no-op; COMING_SOON is not reachable yet without ACT4 (set `case01Finished` in a fixture state); OBJ_01 close before open is a no-op; reopen is a no-op.
     - Handoff evidence: commit `case-engine/3.14: menu and OBJ_01 examples`; `npx vitest --run src/engine/handlers` → pass; green. Note: Task case-engine/3.14, Base/Head shas, Files = Owns, Try it: run the folder, Open: none expected.
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.12, 3.14, 3.17, 5.7, 6.1, 13.1, 13.6_
 
-  - [ ]* 3.15 Write property test for the Coming_Soon_Notice
-    - ID: case-engine/3.15 · Depends on: 3.5, 3.10 · Owns: `src/engine/props/p36-coming-soon.test.ts`
+  - [ ] 3.15 Write property test for the Coming_Soon_Notice
+    - ID: case-engine/3.15 · Depends on: 3.5, 3.10 · Owns: `src/engine/props/p36-coming-soon.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - **Property 36: Coming_Soon_Notice round trip and scope**
     - **Validates: Requirements 3.12, 3.15, 3.16, 3.17, 3.18**
     - Checkable behavior: from CASE_SELECT states with `case01Finished` set by fixture, select-then-dismiss is a round trip; no state outside CASE_SELECT exposes the notice; `numRuns` ≥ 100; tagged.
@@ -222,8 +222,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Covers: R19.1, R19.2, R19.3, R19.4, R19.7
     - Depends on: 4
     - Owns: `src/engine/textkeys.ts`, `src/engine/textkeys.test.ts`
-    - Work: `requiredTextKeys(caseData)` returns exactly the design Text_Key table (120 keys), with the two `debrief.news.<n>.languageNote` keys marked EN-only; key builders for every group, including `beat.<n>.explanation`, `consequence.<outcome>.{title,text,money}` and `debrief.line.<skill>.<level>`.
-    - Checkable behavior: `textkeys.test.ts` asserts 120 keys, 118 requiring VI, exactly 11 `debrief.line.*` keys matching R19.3, the five clock keys, and no key containing `vi`, `en` or translated wording as a segment.
+    - Work: `requiredTextKeys(caseData)` returns exactly the design Text_Key table (120 keys), with the two `debrief.news.<n>.languageNote` keys marked EN-only; key builders for every group, including `beat.<n>.explanation`, `consequence.<outcome>.{title,text,money}` and `debrief.line.<skill>.<level>`. It is exported from `textkeys.ts` and reaches the public API through the `export * from './textkeys'` added in 3.6; 5.1 does not edit `src/engine/index.ts`.
+    - Checkable behavior: `textkeys.test.ts` imports `requiredTextKeys` from `src/engine/index.ts` (the public API), then asserts 120 keys, 118 requiring VI, exactly 11 `debrief.line.*` keys matching R19.3, the five clock keys, and no key containing `vi`, `en` or translated wording as a segment.
     - Handoff evidence: commit `case-engine/5.1: required Text_Key set`; `npx vitest --run src/engine/textkeys.test.ts` → pass; green. Note: Task case-engine/5.1, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.7_
 
@@ -242,7 +242,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Covers: R1.2, R1.3, R1.4, R1.5, R1.10, R1.11, R1.12, R1.13, R1.14, R19.3, R19.7
     - Depends on: 5.2 (locales must be complete first, so the composition root keeps validating green)
     - Owns: `src/cases/crossref.ts`, `src/cases/validate.ts`, `src/cases/crossref.test.ts`
-    - Work: the six design cross-reference checks, run after `safeParse` succeeds, each issue naming the field, key or Language; wire them into `validateCaseData`.
+    - Work: the six design cross-reference checks, run after `safeParse` succeeds, each issue naming the field, key or Language; wire them into `validateCaseData`. `crossref.ts` imports `requiredTextKeys` from the public engine API (`src/engine/index.ts`), not from `textkeys.ts`.
     - Checkable behavior: `crossref.test.ts` shows `case01` with production locales is accepted, and one hand-built rejection per check names the offending path (for example `deductions.1.requiredClues`, `caseId`, `flashbackChoices`, `en:clue.CLUE_03.summary`).
     - Handoff evidence: commit `case-engine/5.3: cross-reference and locale checks`; `npx vitest --run src/cases/crossref.test.ts` → pass; `npx vitest --run src/app` → pass; green. Note: Task case-engine/5.3, Base/Head shas, Files = Owns, Try it: blank one VI entry locally and run `npx vitest --run src/cases` (expect a named rejection, then revert), Open: none expected.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.10, 1.11, 1.12, 1.13, 1.14, 19.3, 19.7_
@@ -785,7 +785,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ## Notes
 
-- Tasks marked with `*` are optional for reaching a milestone, but task 20.1 requires them before the spec closes. Tasks 3.9, 3.10, 3.11, 3.12 and 3.13 are required.
+- Tasks marked with `*` are optional for reaching milestones M2–M8, but task 20.1 requires them before the spec closes. M1 has no optional task: checkpoint 4 depends on 3.1–3.15.
 - Checkpoint 4 is the earliest milestone commit. World and UI specs may branch from its head sha; they should not rely on locale wording before checkpoint 6 or on ACT1 phone rules before checkpoint 8.
 - Shared files (`package.json`, `src/engine/state.ts`, `src/engine/actions.ts`, `src/cases/case-01.ts`, `src/cases/schema.ts`) are owned by the case-engine tasks named above. Another spec that needs a change sends a blocking example to the case-engine spec owner.
 - `src/engine/selectors.ts`, `src/engine/reducer.ts`, `src/engine/handlers/investigation.ts` and `src/engine/__fixtures__/reach.ts` are edited by several tasks; the dependency graph keeps those tasks in different waves.
