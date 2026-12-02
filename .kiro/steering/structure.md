@@ -50,8 +50,10 @@ tests/e2e/       Playwright, opens the game as a player
 
 ## Commands
 
-No commands exist yet. The first scaffold task of `case-engine` adds scripts to `package.json` and records them here. Only list commands that have run successfully.
+The scripts were added to `package.json` by `case-engine/1.1`. Only list commands that have run successfully.
 
 | Command | Checks |
 |---|---|
-| | |
+| `npm run typecheck` | TypeScript strict type check (`tsc --noEmit`) |
+| `npm run test` | Vitest single run (`vitest --run`) |
+| `npm run lint` | ESLint over the repo (`eslint .`), including the `src/engine` import boundary |
