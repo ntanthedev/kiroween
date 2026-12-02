@@ -27,7 +27,7 @@ Promise: the player finds and connects the evidence themselves to understand why
 | Debrief, 5-skill score, PNG rule card | 10 |
 
 - The whole flow exists in both VI and EN.
-- Cases #02 and #03 appear only as locked files. The button into Case #01 is always easy to find.
+- Cases #02 and #03 are not playable in the demo. Case #02 shows as "coming soon" after Case #01 is finished (script section 2). The button into Case #01 is always easy to find.
 - Out of scope: accounts, backend, AI at play time, touch controls.
 
 ## The slice to protect when cutting scope
@@ -37,7 +37,7 @@ The 20 million loan note → the "capital recovery officer" messages on the phon
 ## Experience principles
 
 - Text on evidence is always readable. Effects never hide investigation information.
-- Light scares per section 8. No heavy jumpscares.
+- Light scares per section 8. No heavy jumpscares. A Reduce effects option tones down flashing and shaking without changing when scares happen.
 - Every 2D screen has a way out by key and by button.
 - In every case the player investigates the aftermath first, then plays the insider (script section 2).
 - Pressure (red vignette, heartbeat, vibration, message floods) follows the rhythm of messages and choices, never random. No timer makes a choice for the player; the rules are in script sections 6 and 9.
