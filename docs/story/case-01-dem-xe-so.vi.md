@@ -24,7 +24,7 @@ Trong mỗi vụ, người chơi điều tra hậu quả trước, rồi mới n
 4. `ACT1_INVESTIGATION_3D`: Góc nhìn thứ nhất trong căn phòng 3D ở trạng thái **Hiện tại (23:40)**. Người chơi đi lại (WASD + chuột), tương tác (`E`) với vật thể để thấy hậu quả và thu thập 7 Thẻ Manh Mối (`CLUE_01` -> `CLUE_07`), đồng thời đối mặt với bẫy tâm lý & hù nhẹ.
 5. `ACT2_DEDUCTION_BOARD`: Mở Bảng Suy Luận (`Q` hoặc tương tác bảng trên tường) bất cứ lúc nào trong lúc điều tra để ghép các Thẻ Manh Mối thành **3 Kết Luận Cốt Lõi** theo thứ tự bất kỳ. Một kết luận hình thành ngay khi người chơi có đủ thẻ của nó và ghép đúng; không cần đủ 7 thẻ trước. Đóng bảng thì quay về phòng. Nếu bí có thể nhấn `H` để Trợ lý gợi ý theo từng cấp độ. Khi kết luận cuối cùng hiện ra, bảng xếp cả ba kết luận thành một chuỗi; người chơi đọc xong rồi bấm **Tái dựng vụ án**.
 6. `ACT3_FLASHBACK_POV`: Khi người chơi bấm **Tái dựng vụ án** -> hiệu ứng tua ngược thời gian, đúng một lần trong lượt. Tái sử dụng cùng căn phòng 3D nhưng đổi ánh sáng và một vài đạo cụ sang trạng thái **Hồi ức**. Người chơi nhập vai **Cô Lan (nạn nhân)**: vài nhịp ngắn có gắn mốc ngày cho thấy sự thao túng tích tụ qua những ngày trước, rồi hồi ức trở về thời gian thực lúc **23:15**, nơi người chơi đưa ra **Quyết định cuối cùng**.
-7. `ACT4_DEBRIEF`: Tổng kết diễn biến, bóc tách 4 chiêu tâm lý, mức đạt của 5 kỹ năng Media Literacy, hệ quả của hai lựa chọn không chọn, đọc link báo vụ thật, và tải **Thẻ Quy Tắc 3 Bước** gửi cho người thân. Từ đây người chơi có thể **Chơi lại Hồ sơ #01** (lượt mới từ `CASE_BRIEFING`) hoặc **Về bảng hồ sơ** (`CASE_SELECT`).
+7. `ACT4_DEBRIEF`: Tổng kết diễn biến qua 4 bước, mỗi bước gọi tên một chiêu tâm lý, mức đạt của 5 kỹ năng Media Literacy, hệ quả của hai lựa chọn không chọn, đọc link báo vụ thật, và tải **Thẻ Quy Tắc 3 Bước** gửi cho người thân. Từ đây người chơi có thể **Chơi lại Hồ sơ #01** (lượt mới từ `CASE_BRIEFING`) hoặc **Về bảng hồ sơ** (`CASE_SELECT`).
 
 ---
 
@@ -216,7 +216,7 @@ Hiển thị giao diện hồ sơ đóng dấu **`ĐÃ GIẢI MÃ`**:
 
 1. **Xếp lại dòng thời gian vụ án (Timeline 4 bước):**
    - *Bước 1 (Mồi nhử):* Cho thắng nhỏ & rút tiền thật -> Phá vỡ phòng vệ.
-   - *Bước 2 (Chim mồi):* Nhóm chat 48 nick ảo & ảnh chuyên gia AI -> Tạo hiệu ứng đám đông.
+   - *Bước 2 (Chim mồi):* Nhóm chat 48 thành viên với 46 nick ảo & ảnh chuyên gia AI -> Tạo hiệu ứng đám đông.
    - *Bước 3 (Khóa & Cô lập):* Dặn giấu người thân, báo sai cú pháp để khóa 300 triệu -> Đẩy vào hoảng loạn.
    - *Bước 4 (Bẫy kép):* Mạo danh cán bộ bằng ảnh AI hứa thu hồi tiền có thu phí -> Tận thu nạn nhân lần hai.
 2. **Bảng điểm 5 kỹ năng Media Literacy (tính theo hành động của người chơi):** mỗi kỹ năng hiện một trong ba mức *Tốt*, *Đạt* hoặc *Cần chú ý*, kèm một dòng nói người chơi đã làm gì. Không hiện tổng điểm; `scoreDelta` ở mục 11 vẫn giữ trong dữ liệu và dùng để xếp mức "Hành động đúng".
@@ -249,6 +249,8 @@ Hiển thị giao diện hồ sơ đóng dấu **`ĐÃ GIẢI MÃ`**:
 ## 11. DATA SCHEMA MẪU (JSON SKELETON CHO AGENTS)
 
 `skillTag` là nhãn của manh mối và không hiện cho người chơi. Mức kỹ năng tính từ hành động của người chơi ở mục 10.2.
+
+Các chuỗi `title`, `summary` và `conclusion` của mẫu chỉ là dữ liệu mẫu. Chữ về manh mối và kết luận mà người chơi thấy trong game lấy từ mục 6 và mục 7, nằm trong file ngôn ngữ (VI lấy từ bản tiếng Việt này, EN lấy từ bản tiếng Anh). Dữ liệu vụ án chỉ giữ các trường cấu trúc: ID, `sourceObject`, `skillTag`, `requiredClues`, `phonePin`, `outcome` và `scoreDelta`.
 
 ```json
 {

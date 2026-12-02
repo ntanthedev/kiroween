@@ -23,7 +23,9 @@ Do not create empty folders ahead of time.
 .kiro/specs/case-engine/          requirements.md, design.md, tasks.md
 .kiro/specs/investigation-room/
 .kiro/specs/rewind-and-debrief/
-src/engine/      state, actions, selectors, phase transitions, scoring
+src/main.tsx     Vite entry: mounts src/app
+src/app/         composition root: validates the case, creates the engine + store, renders world/ui (nothing imports src/app)
+src/engine/      state, actions, selectors, phase transitions, scoring, the shared Engine_Store
 src/cases/       case data with schema
 src/world/       3D room, camera, lighting, interaction points, two room states
 src/ui/          HUD, laptop, phone, deduction board, flashback, debrief

@@ -18,17 +18,22 @@ Scope and behavior: see `product.md` and [`docs/story/case-01-dem-xe-so.md`](../
 ## Dependency direction
 
 ```text
-src/cases ──► src/engine ◄── src/world
-                  ▲
-               src/ui
+src/world ──► src/engine ◄── src/cases ──► src/locales
+                  ▲                             ▲
+                  └─────────── src/ui ──────────┘
+
+src/app ──► engine, cases, locales, world, ui   (composition root; nothing imports src/app)
+
+A ──► B means A imports B.
 ```
 
-- `src/engine` is plain TypeScript: no React, Three or DOM imports. It is the single source of run state: phase, collected clues, conclusions, hints, score, final choice.
-- `src/world` and `src/ui` dispatch actions and read engine selectors. They do not copy game rules and do not import each other directly.
+- `src/engine` is plain TypeScript: no React, Three or DOM imports, and it imports neither `src/cases` nor `src/locales`. It is the single source of run state: phase, collected clues, conclusions, hints, score, final choice. It also defines the shared types and the `Engine_Store`.
+- `src/cases` imports `src/engine` types and `src/locales` (to check text-key coverage); the validated case data reaches the engine as a plain value through `createEngine`.
+- `src/world` and `src/ui` dispatch actions and read engine selectors through one shared `Engine_Store` created by the composition root (`src/app`). They do not copy game rules and do not import each other directly.
 - Display-only state (hover, animation, camera position) stays in `world`/`ui`.
 - `world` owns which object the player is looking at. `engine` owns which clues have been collected.
 - If a rule ever depends on elapsed time, the engine receives time through actions and never reads the system clock, so tests stay deterministic.
-- Player-facing text lives in `src/locales` (VI, EN). How case data references text keys is decided in the `case-engine` design.
+- Player-facing text lives in `src/locales` (VI, EN), plain data imported by `src/cases`, `src/ui` and `src/app` but never by the engine. How case data references text keys is decided in the `case-engine` design.
 - Player-facing Pointer Lock behavior when 2D screens open and close is in script section 3; the `investigation-room` design details it. Drei's `PointerLockControls` (from three-stdlib) binds click-to-lock to the whole document by default, so scope it with `selector`.
 
 ## Assets

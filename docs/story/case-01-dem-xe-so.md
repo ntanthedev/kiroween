@@ -5,7 +5,7 @@
 ## 1. PROJECT OVERVIEW
 - **Genre:** 3D first-person psychological detective game for the web (low-poly / low-budget visuals, dark and mildly eerie atmosphere, combined with simulated interactive 2D screens).
 - **Target play time (MVP demo):** 6–10 minutes.
-- **Educational core:** Train critical thinking and 5 Media Literacy skills: (1) Find the source, (2) Analyze, (3) Evaluate, (4) Create/share content responsibly, (5) Act correctly.
+- **Educational core:** Train critical thinking and 5 Media Literacy skills: (1) Find the source, (2) Analyze, (3) Evaluate, (4) Create/share content respDuyệt thionsibly, (5) Act correctly.
 - **UI/UX style:** Dark interface with a psychological-horror feel (film grain, light glitch, red vignette pulsing with the heartbeat under stress), but text always stays sharp and readable.
 - **Horror level:** Light psychological scares (flickering lights, knocks on the door, a shadow passing the window, glitching AI faces). NO heavy jumpscares that are offensive or hide investigation information.
 
@@ -24,7 +24,7 @@ In every case, the player first investigates the aftermath, then plays the insid
 4. `ACT1_INVESTIGATION_3D`: First-person view inside the 3D room in the **Present (23:40)** state. The player walks around (WASD + mouse) and interacts (`E`) with objects to see the aftermath and collect 7 Clue Cards (`CLUE_01` -> `CLUE_07`), while facing psychological traps and light scares.
 5. `ACT2_DEDUCTION_BOARD`: Open the Deduction Board (`Q` or interact with the board on the wall) at any time during the investigation to combine Clue Cards into **3 Core Conclusions**, in any order. A conclusion forms as soon as the player has its cards and combines them; the player does not need all 7 clues first. Closing the board returns to the room. If stuck, press `H` for the Assistant to give tiered hints. After the last conclusion appears, the board shows all three conclusions as one chain; the player reads it and then presses **Reconstruct the case**.
 6. `ACT3_FLASHBACK_POV`: When the player presses **Reconstruct the case** -> a time-rewind effect, exactly once per run. Reuses the same 3D room with different lighting and a few props switched to the **Flashback** state. The player plays as **Ms. Lan (the victim)**: a few short dated beats show how the manipulation built up over the previous days, then the flashback returns to real time at **23:15**, where the player makes the **Final Decision**.
-7. `ACT4_DEBRIEF`: Recap of events, breakdown of 4 psychological tactics, a level for each of the 5 Media Literacy skills, the consequences of the two choices not taken, links to real news reports, and download of the **3-Step Rule Card** to send to family. From here the player can **Play Case #01 again** (new run from `CASE_BRIEFING`) or go **Back to the case board** (`CASE_SELECT`).
+7. `ACT4_DEBRIEF`: A four-step recap of events in which each step names its psychological tactic, a level for each of the 5 Media Literacy skills, the consequences of the two choices not taken, links to real news reports, and download of the **3-Step Rule Card** to send to family. From here the player can **Play Case #01 again** (new run from `CASE_BRIEFING`) or go **Back to the case board** (`CASE_SELECT`).
 
 ---
 
@@ -216,7 +216,7 @@ Shows a case file interface stamped **`DECODED`**:
 
 1. **Case timeline (4 steps):**
    - *Step 1 (Bait):* Small wins & real withdrawals -> breaks down defenses.
-   - *Step 2 (Shills):* A chat group of 48 fake accounts & an AI expert photo -> creates a crowd effect.
+   - *Step 2 (Shills):* A 48-member chat group in which 46 accounts are fake & an AI expert photo -> creates a crowd effect.
    - *Step 3 (Lock & Isolate):* Tells her to hide it from family, reports a syntax error to lock the 300 million -> pushes her into panic.
    - *Step 4 (Double Trap):* Impersonates an officer with an AI photo promising fee-based money recovery -> drains the victim a second time.
 2. **Scorecard for the 5 Media Literacy skills (based on the player's actions):** each skill shows one of three levels, *Good*, *Pass* or *Needs attention*, with one line saying what the player did. There is no total score; `scoreDelta` in section 11 stays in the data and ranks the "Act correctly" level.
@@ -249,6 +249,8 @@ Shows a case file interface stamped **`DECODED`**:
 ## 11. SAMPLE DATA SCHEMA (JSON SKELETON FOR AGENTS)
 
 `skillTag` is a label on the clue and is not shown to the player. Skill levels come from the player's actions in section 10.2.
+
+The sample's `title`, `summary` and `conclusion` strings are only a data sample. The game's player-facing clue and conclusion text comes from sections 6 and 7 and lives in the locale files (EN from this script, VI from the Vietnamese script). The case data keeps only the structural fields: IDs, `sourceObject`, `skillTag`, `requiredClues`, `phonePin`, `outcome` and `scoreDelta`.
 
 ```json
 {
