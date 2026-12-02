@@ -1,6 +1,7 @@
 // case-engine/3.7: Case #01 data, the Zod schema and the minimal validateCaseData.
 // Covers R1.1, R1.4 (PIN, skillTag, outcome shape), R1.8, R1.9, R1.16.
 import { describe, expect, it } from 'vitest';
+import { CHOICE_IDS, CLUE_IDS, DED_IDS } from '../engine/ids';
 import { createEngine } from '../engine/state';
 import type { ValidationIssue } from '../engine/state';
 import { locales } from '../locales';
@@ -113,10 +114,61 @@ describe('validateCaseData', () => {
     expect(issues.map((issue) => issue.path)).toEqual([['flashbackChoices', 1, 'outcome']]);
   });
 
-  it('rejects a field outside the Case_Data shape, such as player-facing wording (R1.1)', () => {
+  it('rejects a field outside the Case_Data shape, such as player-facing wording, and names the key (R1.1)', () => {
     const issues = issuesOf({ ...case01, title: 'Case #01: The Torn Passbook' });
-    expect(issues).toHaveLength(1);
+    expect(issues.map((issue) => issue.path)).toEqual([['title']]);
     expect(issues[0]?.message).toContain('title');
+  });
+
+  it('reports each unknown key on its own path, at the root and inside an entry (R1.1)', () => {
+    const rootIssues = issuesOf({ ...case01, title: 'a', summary: 'b' });
+    expect(rootIssues.map((issue) => issue.path)).toEqual([['title'], ['summary']]);
+
+    const clues = case01.clues.map((c, i) => (i === 0 ? { ...c, note: 'x' } : c));
+    const nestedIssues = issuesOf({ ...case01, clues });
+    expect(nestedIssues.map((issue) => issue.path)).toEqual([['clues', 0, 'note']]);
+  });
+
+  it('rejects empty clue, Conclusion and choice arrays and names every missing ID', () => {
+    const issues = issuesOf({ ...case01, clues: [], deductions: [], flashbackChoices: [] });
+    expect(issues.map((issue) => issue.path)).toEqual([
+      ...Array.from({ length: 7 }, () => ['clues']),
+      ...Array.from({ length: 3 }, () => ['deductions']),
+      ...Array.from({ length: 3 }, () => ['flashbackChoices']),
+    ]);
+    const messages = issues.map((issue) => issue.message).join('\n');
+    for (const id of [...CLUE_IDS, ...DED_IDS, ...CHOICE_IDS]) expect(messages).toContain(id);
+  });
+
+  it.each([
+    ['clues', 'CLUE_03', case01.clues.filter((c) => c.id !== 'CLUE_03')],
+    ['deductions', 'DED_02', case01.deductions.filter((d) => d.id !== 'DED_02')],
+    ['flashbackChoices', 'CHOICE_C', case01.flashbackChoices.filter((c) => c.id !== 'CHOICE_C')],
+  ])('rejects %s missing %s and names the ID (R1.13)', (field, id, entries) => {
+    const issues = issuesOf({ ...case01, [field]: entries });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.path).toEqual([field]);
+    expect(issues[0]?.message).toContain(id);
+  });
+
+  it('rejects a repeated ID on that entry and names the ID that went missing (R1.3, R1.13)', () => {
+    const clues = case01.clues.map((c) => (c.id === 'CLUE_07' ? { ...c, id: 'CLUE_01' } : c));
+    const issues = issuesOf({ ...case01, clues });
+    expect(issues.map((issue) => issue.path)).toEqual([['clues', 6, 'id'], ['clues']]);
+    expect(issues[0]?.message).toContain('CLUE_01');
+    expect(issues[1]?.message).toContain('CLUE_07');
+  });
+
+  it('rejects an ID outside the fixed sets and names the entry (R1.13)', () => {
+    const clues = case01.clues.map((c, i) => (i === 3 ? { ...c, id: 'CLUE_99' } : c));
+    const issues = issuesOf({ ...case01, clues });
+    expect(issues.map((issue) => issue.path)).toContainEqual(['clues', 3, 'id']);
+  });
+
+  it('rejects malformed array entries without throwing', () => {
+    for (const clues of [[null], [5], ['CLUE_01'], [{}], 'CLUE_01', null]) {
+      expect(() => issuesOf({ ...case01, clues })).not.toThrow();
+    }
   });
 
   it('rejects a value that is not an object and createEngine returns the same issues (R1.6)', () => {
