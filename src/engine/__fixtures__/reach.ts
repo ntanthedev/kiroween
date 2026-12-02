@@ -10,12 +10,26 @@ import { case01, validateCaseData } from '../../cases';
 import { locales } from '../../locales';
 import {
   acceptCase,
+  checkDomain,
+  closeObj01Closeup,
+  closeVerify,
+  closeWarning,
   confirmRestart,
   createEngine,
   dispatch,
+  examineObj03,
+  markOfficerFinding,
+  markTab2Anomaly,
+  openObj01Closeup,
+  openPhone,
+  openThread,
+  pickUpLoanNote,
+  pressTransfer,
   requestRestart,
   selectCase,
   startGame,
+  submitPin,
+  xrayThread1,
   type Action,
   type EngineEvent,
   type EngineState,
@@ -86,6 +100,112 @@ export function reachAct1(from: EngineState = freshEngineForTest()): EngineState
   return state;
 }
 
+/** A state is in ACT1 with no Restart_Confirmation, or the helper throws. */
+function assertInAct1(helper: string, state: EngineState): void {
+  if (state.run.phase !== 'ACT1') {
+    throw new Error(`${helper}: expected phase ACT1, got ${state.run.phase}`);
+  }
+  if (state.run.restartConfirmationVisible) {
+    throw new Error(`${helper}: Restart_Confirmation is still visible`);
+  }
+}
+
+/**
+ * Opens the phone and submits the Case #01 PIN, as a player does after finding
+ * the note or by trying PINs: the correct PIN is accepted whether or not the
+ * notebook was read (R6.4). `from` is an ACT1 state (default: `reachAct1()`)
+ * whose phone is still locked.
+ *
+ * Throws unless the result is in ACT1 with the phone unlocked and no
+ * Restart_Confirmation exposed.
+ */
+export function reachPhoneUnlocked(from: EngineState = reachAct1()): EngineState {
+  assertInAct1('reachPhoneUnlocked', from);
+  const { state } = applyAll(from, [openPhone(), submitPin(case01.phonePin)]);
+  assertInAct1('reachPhoneUnlocked', state);
+  if (!state.run.phoneUnlocked) throw new Error('reachPhoneUnlocked: the phone is still locked');
+  return state;
+}
+
+/** A TRAP_01 state that the Engine can reach while it is active (R7.1-R7.5). */
+export type ActiveTrapState = 'FLOODING' | 'WARNING' | 'CALM';
+
+/**
+ * Drives TRAP_01 to `trap` through the phone's thread 2, with the Mistaken_Transfer
+ * recorded or not. `from` is an ACT1 state with the phone unlocked and TRAP_01
+ * not yet started (default: `reachPhoneUnlocked()`).
+ *
+ * - `FLOODING`, not mistaken: thread 2 opened.
+ * - `FLOODING`, mistaken: Transfer_Button pressed, then thread 2 reopened (R7.9).
+ * - `WARNING`, mistaken: Transfer_Button pressed.
+ * - `CALM`, mistaken: the warning closed after the press.
+ *
+ * `WARNING` and `CALM` are only reachable through a press, so asking for them
+ * without a Mistaken_Transfer throws.
+ *
+ * Throws unless the result is in ACT1 with no Restart_Confirmation exposed, the
+ * requested `trap` and the requested `mistakenTransfer`.
+ */
+export function reachTrap(
+  trap: ActiveTrapState,
+  mistaken: boolean,
+  from: EngineState = reachPhoneUnlocked(),
+): EngineState {
+  assertInAct1('reachTrap', from);
+  if (from.run.trap !== 'UNOPENED' || !from.run.phoneUnlocked) {
+    throw new Error('reachTrap: `from` must have the phone unlocked and TRAP_01 not started');
+  }
+  if (trap !== 'FLOODING' && !mistaken) {
+    throw new Error(`reachTrap: ${trap} is only reachable after a Mistaken_Transfer`);
+  }
+  const path: Action[] = [openThread(2)];
+  if (mistaken) path.push(pressTransfer());
+  if (mistaken && trap === 'FLOODING') path.push(openThread(2));
+  if (trap === 'CALM') path.push(closeWarning());
+  const { state } = applyAll(from, path);
+  assertInAct1('reachTrap', state);
+  if (state.run.trap !== trap) {
+    throw new Error(`reachTrap: expected trap ${trap}, got ${state.run.trap}`);
+  }
+  if (state.run.mistakenTransfer !== mistaken) {
+    throw new Error(`reachTrap: expected mistakenTransfer ${mistaken}, got ${state.run.mistakenTransfer}`);
+  }
+  return state;
+}
+
+/**
+ * Collects all seven clues through the normal play path, in ACT1: the OBJ_01
+ * close-up (opened and closed), the loan note, OBJ_03, the domain check, both
+ * tab 2 anomalies, the phone unlocked with the Case #01 PIN, X-Ray on thread 1,
+ * and thread 2 read calmly (Close_Verify, then one Officer_Finding). `from` is an
+ * ACT1 state with nothing collected yet (default: `reachAct1()`).
+ *
+ * Throws unless the result is in ACT1 with all seven clues collected and no
+ * Restart_Confirmation exposed.
+ */
+export function reachAllClues(from: EngineState = reachAct1()): EngineState {
+  assertInAct1('reachAllClues', from);
+  const { state } = applyAll(from, [
+    openObj01Closeup(),
+    closeObj01Closeup(),
+    pickUpLoanNote(),
+    examineObj03(),
+    checkDomain(),
+    markTab2Anomaly('SIX_FINGER'),
+    markTab2Anomaly('CERT_TEXT'),
+    openPhone(),
+    submitPin(case01.phonePin),
+    xrayThread1(),
+    openThread(2),
+    closeVerify(),
+    markOfficerFinding('INSIGNIA'),
+  ]);
+  assertInAct1('reachAllClues', state);
+  if (state.run.collectedClues.length !== case01.clues.length) {
+    throw new Error(`reachAllClues: collected ${state.run.collectedClues.join(', ')}`);
+  }
+  return state;
+}
 /** The Phases where the Pause_Menu offers a Restart (R15.7). */
 const PAUSE_PHASES: readonly Phase[] = ['ACT1', 'ACT2', 'ACT3'];
 
