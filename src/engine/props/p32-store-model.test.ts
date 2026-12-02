@@ -41,12 +41,13 @@
 //   called first decides who is unsubscribed before their turn.
 import { isDeepStrictEqual } from 'node:util';
 import { fc, test } from '@fast-check/vitest';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import {
   startLabelArb,
   startStateFor,
   storeStepArb,
   type Reaction,
+  type StartLabel,
   type StoreStep,
   type Trigger,
 } from '../__fixtures__/arbitraries';
@@ -70,6 +71,37 @@ import {
   type EngineStore,
   type Unsubscribe,
 } from '../index';
+import type { DispatchResult } from '../reducer';
+
+// ---------------------------------------------------------------------------
+// Several Engine_Events per Action (R18.5)
+// ---------------------------------------------------------------------------
+//
+// Every M1 Action emits at most one Engine_Event, so with the real reducer the
+// order of several events within one dispatch is never exercised. The second
+// property below therefore runs with `multiEvent.on`: the reducer module seen
+// by both the store and the model (through `../index`) then follows each
+// emitted event with a copy carrying the next `seq`, and advances `nextSeq`
+// to match, so every event-emitting Action emits two events in a known order.
+// Both sides use the same reducer, so the model stays the oracle; with the
+// flag off the reducer is the real one, unchanged.
+
+const multiEvent = vi.hoisted(() => ({ on: false }));
+
+vi.mock('../reducer', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../reducer')>();
+  const dispatch = (state: EngineState, action: Action): DispatchResult => {
+    const result = original.dispatch(state, action);
+    if (!multiEvent.on || result.events.length === 0) return result;
+    const events = result.events.flatMap((event, index) => [
+      { ...event, id: { runId: event.id.runId, seq: event.id.seq + index } },
+      { ...event, id: { runId: event.id.runId, seq: event.id.seq + index + 1 } },
+    ]);
+    const run = { ...result.state.run, nextSeq: result.state.run.nextSeq + result.events.length };
+    return { state: { ...result.state, run }, events };
+  };
+  return { ...original, dispatch };
+});
 
 // ---------------------------------------------------------------------------
 // Steps
@@ -196,7 +228,7 @@ type ScenarioListener = {
 };
 
 /** Who subscribes or unsubscribes: a listener during its call, or the step itself. */
-type Actor = string | 'top';
+type Actor = { readonly listener: string } | 'top';
 
 /** One entry of a step's trace, in the order it happened. */
 type TraceEntry =
@@ -228,7 +260,10 @@ function perform(host: Host, by: Actor, operation: StoreStep | Reaction): void {
     case 'dispatch':
       host.dispatch(operation.action);
       if (by !== 'top') {
-        host.note({ what: 'dispatched', who: by, action: describeAction(operation.action) }, true);
+        host.note(
+          { what: 'dispatched', who: by.listener, action: describeAction(operation.action) },
+          true,
+        );
       }
       return;
     case 'subscribeState':
@@ -270,7 +305,7 @@ function callListener(host: Host, listener: ScenarioListener, event: EngineEvent
     true,
   );
   for (const trigger of listener.triggers) {
-    if (trigger.onCall === call) perform(host, listener.name, trigger.reaction);
+    if (trigger.onCall === call) perform(host, { listener: listener.name }, trigger.reaction);
   }
 }
 
@@ -500,16 +535,35 @@ const commandsArb = fc.commands(
   { maxCommands: 40, size: 'max' },
 );
 
+function runScenario(
+  start: StartLabel,
+  commands: Iterable<fc.Command<StoreModel, RealStore>>,
+): void {
+  fc.modelRun(
+    () => ({
+      // Two start states built separately, so the model shares no object with the store.
+      model: new StoreModel(startStateFor(start)),
+      real: new RealStore(createStore(startStateFor(start))),
+    }),
+    commands,
+  );
+}
+
 test.prop([startLabelArb, commandsArb], { numRuns: 500 })(
   'Engine_Store model equivalence and notification discipline (P32)',
   (start, commands) => {
-    fc.modelRun(
-      () => ({
-        // Two start states built separately, so the model shares no object with the store.
-        model: new StoreModel(startStateFor(start)),
-        real: new RealStore(createStore(startStateFor(start))),
-      }),
-      commands,
-    );
+    runScenario(start, commands);
+  },
+);
+
+test.prop([startLabelArb, commandsArb], { numRuns: 200 })(
+  'P32 with two Engine_Events per event-emitting Action: emission order (R18.5)',
+  (start, commands) => {
+    multiEvent.on = true;
+    try {
+      runScenario(start, commands);
+    } finally {
+      multiEvent.on = false;
+    }
   },
 );
