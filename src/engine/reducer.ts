@@ -7,6 +7,7 @@
 // event (R2.6, P13).
 import type { Action } from './actions';
 import type { EngineEvent, EventId } from './events';
+import { handleDeduction } from './handlers/deduction';
 import { handleInvestigation } from './handlers/investigation';
 import { handleMenu } from './handlers/menu';
 import { routePreferences } from './handlers/preferences';
@@ -46,15 +47,15 @@ export type DispatchResult = { state: EngineState; events: EngineEvent[] };
 const noActions: PhaseHandler = (run) => run;
 
 /**
- * One handler per Phase. ACT2, ACT3 and ACT4 have no handler yet: the
- * Deduction_Board, flashback and debrief tasks add theirs here.
+ * One handler per Phase. ACT3 and ACT4 have no handler yet: the flashback and
+ * debrief tasks add theirs here.
  */
 const PHASE_HANDLERS: Readonly<Record<Phase, PhaseHandler>> = {
   START_MENU: handleMenu,
   CASE_SELECT: handleMenu,
   CASE_BRIEFING: handleMenu,
   ACT1: handleInvestigation,
-  ACT2: noActions,
+  ACT2: handleDeduction,
   ACT3: noActions,
   ACT4: noActions,
 };
