@@ -98,14 +98,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.2: engine state and createEngine`. Commands: green. Note fields: Task case-engine/3.2, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: chosen set representation.
     - _Requirements: 1.6, 2.1, 2.8, 3.1, 16.1, 16.5_
 
-  - [ ] 3.3 Write example tests for createEngine and game load
+  - [x] 3.3 Write example tests for createEngine and game load
     - ID: case-engine/3.3 · Depends on: 3.2 · Owns: `src/engine/state.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - Covers: R1.6, R1.16, R3.1, R16.5 (examples listed in requirements "Checked by examples")
     - Checkable behavior: an accepted ValidationResult yields START_MENU, runId 0, default Preferences, Case_01_Finished unset; a rejected one yields a typed error with the same issues and no Run.
     - Handoff evidence: commit `case-engine/3.3: createEngine examples`; `npx vitest --run src/engine/state.test.ts` → pass; green. Note: Task case-engine/3.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 1.6, 1.16, 3.1, 16.5_
 
-  - [ ] 3.4 Implement reducer routing, preferences, restart confirmation, menu flow and the OBJ_01 close-up
+  - [x] 3.4 Implement reducer routing, preferences, restart confirmation, menu flow and the OBJ_01 close-up
     - ID: case-engine/3.4
     - Covers: R2.2, R2.6, R3.1–R3.6, R3.11, R3.12, R3.15–R3.18, R5.1 and R5.7 (CLUE_01), R6.1, R13.1, R13.5, R13.6, R15.1–R15.3, R15.6–R15.12, R16.2, R16.6
     - Depends on: 3.2
@@ -115,7 +115,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.4: reducer routing, menu flow and OBJ_01 close-up`. Commands: green. Note fields: Task case-engine/3.4, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/app/notebook-store.integration.test.ts` once 3.13 lands, Open: none expected.
     - _Requirements: 2.2, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.11, 3.12, 3.15, 3.16, 3.17, 3.18, 5.1, 5.7, 6.1, 13.1, 13.5, 13.6, 15.1, 15.2, 15.3, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 16.2, 16.6_
 
-  - [ ] 3.5 Implement the M1 Selectors
+  - [x] 3.5 Implement the M1 Selectors
     - ID: case-engine/3.5
     - Covers: R2.3, R3.3, R3.11, R3.14, R3.18, R4.2, R4.7, R15.7, R15.10, R16.1, R18.8
     - Depends on: 3.2
