@@ -208,7 +208,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.15: property P36`; `npx vitest --run src/engine/props/p36-coming-soon.test.ts` → pass; green. Note: Task case-engine/3.15, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 3.12, 3.15, 3.16, 3.17, 3.18_
 
-- [ ] 4. Checkpoint M1 — EARLIEST MILESTONE COMMIT (shared store ready for world and UI)
+- [x] 4. Checkpoint M1 — EARLIEST MILESTONE COMMIT (shared store ready for world and UI)
   - ID: case-engine/4 · Depends on: 3.1–3.15 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green on the head; 3.9, 3.11, 3.12 and 3.13 pass. This head sha is the base world/UI specs may use.
   - Handoff evidence: commit `case-engine/4: earliest shared-store milestone`; note with Head = the milestone sha, Commands → actual results, Try it: `npx vitest --run src/app/notebook-store.integration.test.ts`, Open: locales are still empty, so world/UI must not rely on wording until checkpoint 6.
