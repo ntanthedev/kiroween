@@ -143,7 +143,7 @@ describe('check 6: locale coverage (R1.5, R1.11, R19.7)', () => {
   });
 
   it('accepts TODO inside a longer word as ordinary text (R1.11)', () => {
-    for (const text of ['Mastodon', 'custodian', 'TODOs', 'Xem mastodon', 'ểtodo', 'todoế']) {
+    for (const text of ['Mastodon', 'Mastodons', 'custodian', 'todosomething', 'TODOse', 'Xem mastodon', 'ểtodo', 'todoế']) {
       expect(validateCaseData(case01, withEntry('en', 'hint.reconstruct', text)).ok, text).toBe(true);
     }
   });
@@ -176,6 +176,10 @@ describe('check 6: locale coverage (R1.5, R1.11, R19.7)', () => {
       'Lorem Ipsum dolor',
       'LOREM IPSUM',
       'lorem\n ipsum',
+      'TODOs',
+      'todos',
+      'TODOs: rewrite',
+      'Hai TODOs.',
       'TODO1',
       'TODO_fix',
       'todo_list',
