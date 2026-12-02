@@ -216,8 +216,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M2 — Text_Key contract, cross-reference checks and locales
 
-- [ ] 5. Complete validation and author VI and EN text
-  - [ ] 5.1 Implement requiredTextKeys
+- [x] 5. Complete validation and author VI and EN text
+  - [x] 5.1 Implement requiredTextKeys
     - ID: case-engine/5.1
     - Covers: R19.1, R19.2, R19.3, R19.4, R19.7
     - Depends on: 4
@@ -227,7 +227,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/5.1: required Text_Key set`; `npx vitest --run src/engine/textkeys.test.ts` → pass; green. Note: Task case-engine/5.1, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.7_
 
-  - [ ] 5.2 Author the VI and EN locale dictionaries
+  - [x] 5.2 Author the VI and EN locale dictionaries
     - ID: case-engine/5.2
     - Covers: R1.15, R1.17, R1.18, R19.5, R19.6, R19.7, R10.10, R10.11, R11.10, R11.14
     - Depends on: 5.1
@@ -237,7 +237,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/5.2: VI and EN locale text`; green. Note: Task case-engine/5.2, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/cases` after 5.3, Open: which entries are authored drafts awaiting human review (R19.5, R19.6), and PDC-4 status.
     - _Requirements: 1.15, 1.17, 1.18, 10.10, 10.11, 11.10, 11.14, 19.5, 19.6, 19.7_
 
-  - [ ] 5.3 Implement the cross-reference and locale coverage checks
+  - [x] 5.3 Implement the cross-reference and locale coverage checks
     - ID: case-engine/5.3
     - Covers: R1.2, R1.3, R1.4, R1.5, R1.10, R1.11, R1.12, R1.13, R1.14, R19.3, R19.7
     - Depends on: 5.2 (locales must be complete first, so the composition root keeps validating green)
@@ -247,14 +247,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/5.3: cross-reference and locale checks`; `npx vitest --run src/cases/crossref.test.ts` → pass; `npx vitest --run src/app` → pass; green. Note: Task case-engine/5.3, Base/Head shas, Files = Owns, Try it: blank one VI entry locally and run `npx vitest --run src/cases` (expect a named rejection, then revert), Open: none expected.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.10, 1.11, 1.12, 1.13, 1.14, 19.3, 19.7_
 
-  - [ ]* 5.4 Write example tests for the Case #01 fixture and production locales
+  - [x]* 5.4 Write example tests for the Case #01 fixture and production locales
     - ID: case-engine/5.4 · Depends on: 5.3 · Owns: `src/cases/case-01.test.ts`
     - Covers: R1.1, R1.2, R1.5, R1.9, R1.11, R1.15, R1.17, R1.18, R19.1–R19.4, R19.7
     - Checkable behavior: fixture matches §11 IDs, `requiredClues`, PIN and outcomes and carries no `title`/`summary`/`conclusion`; both news links present and shared; locale keys equal `requiredTextKeys(case01)` per Language; spot checks that `clue.CLUE_02.title` and `ded.DED_03.heading` equal the §6 and §7 wording in both Languages and the catalog titles equal §2.
     - Handoff evidence: commit `case-engine/5.4: fixture and locale examples`; `npx vitest --run src/cases/case-01.test.ts` → pass; green. Note: Task case-engine/5.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 1.1, 1.2, 1.5, 1.9, 1.11, 1.15, 1.17, 1.18, 19.1, 19.2, 19.3, 19.4, 19.7_
 
-  - [ ]* 5.5 Write property test for schema round trip and mutation rejection
+  - [x]* 5.5 Write property test for schema round trip and mutation rejection
     - ID: case-engine/5.5 · Depends on: 5.3 · Owns: `src/cases/__fixtures__/mutations.ts`, `src/cases/props/p17-schema.test.ts`
     - **Property 17: Schema round trip and mutation rejection**
     - **Validates: Requirements 1.3, 1.4, 1.5, 1.7, 1.8, 1.10, 1.11, 1.12, 1.13, 1.14, 19.3, 19.7**
@@ -262,7 +262,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/5.5: property P17`; `npx vitest --run src/cases/props/p17-schema.test.ts` → pass; green. Note: Task case-engine/5.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 1.3, 1.4, 1.5, 1.7, 1.8, 1.10, 1.11, 1.12, 1.13, 1.14, 19.3, 19.7_
 
-- [ ] 6. Checkpoint M2 — validated data and complete VI/EN text
+- [x] 6. Checkpoint M2 — validated data and complete VI/EN text
   - ID: case-engine/6 · Depends on: 5.1–5.5 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; `composeApp()` validates `case01` against the full locale coverage check.
   - Handoff evidence: commit `case-engine/6: M2 validation and locales green`; note with Commands → actual results, Try it: `npx vitest --run src/cases src/app`, Open: R19.5/R19.6 human copy review not yet done.
