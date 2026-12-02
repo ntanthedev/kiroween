@@ -80,14 +80,16 @@ function checkChoices(data: CaseData): ValidationIssue[] {
 }
 
 /**
- * The placeholder markers of R1.11: `TODO` as a whole word (a letter, a
- * combining mark, a digit or `_` on either side makes it part of a longer word,
- * so `Mastodon` and `custodian` are ordinary text) and `lorem ipsum` with any
- * whitespace between the words, both in any letter case. Unicode-aware, so a
- * Vietnamese letter next to `todo` also counts as part of the word, whether the
- * text is precomposed (NFC) or decomposed (NFD, base letter plus combining marks).
+ * The placeholder markers of R1.11, both whole words in any letter case: `TODO`,
+ * and `lorem ipsum` with any whitespace between its two words. Only a letter or
+ * a combining mark next to a marker makes it part of a longer word, so
+ * `Mastodon`, `custodian` and `dolorem ipsum` are ordinary text, while a digit,
+ * `_` or punctuation does not hide it (`TODO1`, `TODO_fix` and `TODO:` are
+ * markers). Unicode-aware, so a Vietnamese letter next to `todo` also counts as
+ * part of the word, whether the text is precomposed (NFC) or decomposed (NFD,
+ * base letter plus combining marks).
  */
-const PLACEHOLDER = /(?<![\p{L}\p{M}\p{N}_])todo(?![\p{L}\p{M}\p{N}_])|lorem\s+ipsum/iu;
+const PLACEHOLDER = /(?<![\p{L}\p{M}])(?:todo|lorem\s+ipsum)(?![\p{L}\p{M}])/iu;
 
 /** Whether `text` holds a placeholder marker of R1.11. */
 export const isPlaceholderText = (text: string): boolean => PLACEHOLDER.test(text);

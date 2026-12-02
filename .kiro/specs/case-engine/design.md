@@ -553,7 +553,7 @@ Each Stage maps to an `objective` and a `question` Text_Key (OQ-12). This matche
 
 ### Text_Key scheme (`textkeys.ts`, `src/locales`)
 
-A `TextKey` is a dot-namespaced, language-neutral string with no Language code (R19.2). Case_Data stores **IDs only**; wording lives in `src/locales/{vi,en}.ts`. `requiredTextKeys(caseData)` returns exactly the set below (derived per-ID keys for the clue/Conclusion/choice IDs in the data, plus the fixed catalog/HUD/debrief keys). `crossref.ts` checks every key has a non-empty VI and EN entry — EN only for the two news language-note keys (R19.7) — and that no required entry is empty, whitespace-only, or contains `TODO` as a whole word or `lorem ipsum`, in any case (R1.5, R1.11). A `TODO` inside a longer word, such as `Mastodon`, is ordinary text. The table below is one-to-one with the Requirement 19 Required_Key_Set.
+A `TextKey` is a dot-namespaced, language-neutral string with no Language code (R19.2). Case_Data stores **IDs only**; wording lives in `src/locales/{vi,en}.ts`. `requiredTextKeys(caseData)` returns exactly the set below (derived per-ID keys for the clue/Conclusion/choice IDs in the data, plus the fixed catalog/HUD/debrief keys). `crossref.ts` checks every key has a non-empty VI and EN entry — EN only for the two news language-note keys (R19.7) — and that no required entry is empty, whitespace-only, or contains `TODO` or `lorem ipsum` as whole words, in any case (R1.5, R1.11). Only a letter or a combining mark next to a marker makes it part of a longer word: `Mastodon` and `dolorem ipsum` are ordinary text, `TODO1` and `TODO_fix` are markers. The table below is one-to-one with the Requirement 19 Required_Key_Set.
 
 | Group | Keys | Count | Source |
 |---|---|---|---|
@@ -639,7 +639,7 @@ const CaseDataSchema = z.strictObject({
 3. No two deductions share the same `requiredClues` set (order-independent); a clash is rejected naming them (R1.3).
 4. `caseId` equals `CASE_CATALOG[0].caseId`, else rejected naming `caseId` (R1.14).
 5. Exactly one choice per outcome and `scoreDelta` strictly increasing bad < neutral < best, else rejected naming `flashbackChoices` (R1.10).
-6. Locale coverage: every key in `requiredTextKeys(data)` has a non-empty VI and EN entry (EN only for the two news `languageNote` keys, R19.7), and no required entry is empty, whitespace-only, or contains `TODO` as a whole word or `lorem ipsum` (any whitespace between the words), in any case; a violation is rejected naming the key and the Language (R1.5, R1.11).
+6. Locale coverage: every key in `requiredTextKeys(data)` has a non-empty VI and EN entry (EN only for the two news `languageNote` keys, R19.7), and no required entry is empty, whitespace-only, or contains `TODO` or `lorem ipsum` (any whitespace between its words) as whole words, in any case; a violation is rejected naming the key and the Language (R1.5, R1.11).
 
 `validate.ts` returns the Engine-defined `ValidationResult` (the requirements' Validation_Result):
 
