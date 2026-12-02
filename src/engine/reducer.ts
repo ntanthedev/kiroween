@@ -8,11 +8,12 @@
 import type { Action } from './actions';
 import type { EngineEvent, EventId } from './events';
 import { handleDeduction } from './handlers/deduction';
-import { maybeClearHint } from './hints';
+import { handleFlashback } from './handlers/flashback';
 import { handleInvestigation } from './handlers/investigation';
 import { handleMenu } from './handlers/menu';
 import { routePreferences } from './handlers/preferences';
 import { routeRestart } from './handlers/restart';
+import { maybeClearHint } from './hints';
 import type { Phase } from './phase';
 import type { CaseData, EngineState, Preferences, RunState } from './state';
 
@@ -48,8 +49,9 @@ export type DispatchResult = { state: EngineState; events: EngineEvent[] };
 const noActions: PhaseHandler = (run) => run;
 
 /**
- * One handler per Phase. ACT3 and ACT4 have no handler yet: the flashback and
- * debrief tasks add theirs here.
+ * One handler per Phase. ACT4 takes no Action but the Restarts, which the
+ * restart step claims before any Phase handler (R15.12), so every Action is a
+ * no-op there.
  */
 const PHASE_HANDLERS: Readonly<Record<Phase, PhaseHandler>> = {
   START_MENU: handleMenu,
@@ -57,7 +59,7 @@ const PHASE_HANDLERS: Readonly<Record<Phase, PhaseHandler>> = {
   CASE_BRIEFING: handleMenu,
   ACT1: handleInvestigation,
   ACT2: handleDeduction,
-  ACT3: noActions,
+  ACT3: handleFlashback,
   ACT4: noActions,
 };
 
@@ -106,6 +108,12 @@ export function dispatch(state: EngineState, action: Action): DispatchResult {
   const cleared = maybeClearHint(handled, state.caseData);
   const nextRun = seq === run.nextSeq ? cleared : { ...cleared, nextSeq: seq };
 
-  if (nextRun === run) return { state, events };
-  return { state: { ...state, run: nextRun }, events };
+  // Entering ACT4 sets Case_01_Finished for the rest of the Session (R16.4).
+  const prefs =
+    nextRun.phase === 'ACT4' && !state.prefs.case01Finished
+      ? { ...state.prefs, case01Finished: true }
+      : state.prefs;
+
+  if (nextRun === run && prefs === state.prefs) return { state, events };
+  return { state: { ...state, run: nextRun, prefs }, events };
 }
