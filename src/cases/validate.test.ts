@@ -171,6 +171,38 @@ describe('validateCaseData', () => {
     }
   });
 
+  const withRequiredClues = (index: number, requiredClues: string[]) =>
+    case01.deductions.map((d, i) => (i === index ? { ...d, requiredClues } : d));
+
+  it('rejects a Conclusion that lists the same clue twice and names the clue and field (R1.12)', () => {
+    const issues = issuesOf({ ...case01, deductions: withRequiredClues(1, ['CLUE_03', 'CLUE_03']) });
+    expect(issues.map((issue) => issue.path)).toEqual([['deductions', 1, 'requiredClues']]);
+    expect(issues[0]?.message).toContain('CLUE_03');
+  });
+
+  it('names each repeated clue once, however many times it repeats (R1.12)', () => {
+    const issues = issuesOf({
+      ...case01,
+      deductions: withRequiredClues(0, ['CLUE_01', 'CLUE_01', 'CLUE_01', 'CLUE_05', 'CLUE_05']),
+    });
+    expect(issues.map((issue) => issue.path)).toEqual([
+      ['deductions', 0, 'requiredClues'],
+      ['deductions', 0, 'requiredClues'],
+    ]);
+    expect(issues.map((issue) => issue.message).join('\n')).toMatch(/CLUE_01[\s\S]*CLUE_05/);
+  });
+
+  it('rejects a Conclusion that lists fewer than two clues and names the field (R1.12)', () => {
+    const issues = issuesOf({ ...case01, deductions: withRequiredClues(2, ['CLUE_02']) });
+    expect(issues.map((issue) => issue.path)).toEqual([['deductions', 2, 'requiredClues']]);
+  });
+
+  // Until case-engine 5.3, validateCaseData checks shape only and does not read
+  // `locales`, so these show in the test summary as pending rather than passing.
+  // Remove them when 5.3's crossref tests cover the same behavior.
+  it.todo('rejects Locale_Text with no entry for a required Text_Key, naming the key and Language (R1.5, task 5.3)');
+  it.todo('rejects a required entry that is empty, whitespace-only, TODO or lorem ipsum (R1.11, task 5.3)');
+
   it('rejects a value that is not an object and createEngine returns the same issues (R1.6)', () => {
     const validation = validateCaseData(null, locales);
     expect(validation.ok).toBe(false);
