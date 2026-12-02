@@ -77,7 +77,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
 
 The head commit of checkpoint task 4 is the earliest milestone commit. World and UI specs may take it as their base: it ships one Engine_Store created by the Composition_Root, the menu flow into ACT1, the OBJ_01 notebook interaction with CLUE_01 and SCARE_01, the Restart_Confirmation path, and the full Action type union.
 
-- [ ] 3. Build the engine core, the Engine_Store and the composition root
+- [x] 3. Build the engine core, the Engine_Store and the composition root
   - [x] 3.1 Define the core engine types and constants
     - ID: case-engine/3.1
     - Covers: R2.8, R3.10 (transition table), R3.14 (catalog constant), R13.5 and R15.10 (EventId shape), R19.2
@@ -178,7 +178,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.11: property P32`; `npx vitest --run src/engine/props/p32-store-model.test.ts` → pass; green. Note: Task case-engine/3.11, Base/Head shas, Files = Owns, Try it: run the file, Open: the shrunk counterexample if it ever fails.
     - _Requirements: 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13, 18.14_
 
-  - [ ] 3.12 Write property test for no old-Run events after a Restart through the store
+  - [x] 3.12 Write property test for no old-Run events after a Restart through the store
     - ID: case-engine/3.12 · Depends on: 3.6, 3.10 · Owns: `src/engine/props/p33-store-restart.test.ts` · Required
     - **Property 33: No old-Run events after a Restart through the store**
     - **Validates: Requirements 15.3, 18.8, 18.9**
@@ -186,21 +186,21 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.12: property P33`; `npx vitest --run src/engine/props/p33-store-restart.test.ts` → pass; green. Note: Task case-engine/3.12, Base/Head shas, Files = Owns, Try it: run the file, Open: ACT4 restart targets join the generator in 16.1.
     - _Requirements: 15.3, 18.8, 18.9_
 
-  - [ ] 3.13 Write the notebook integration test through one real store
+  - [x] 3.13 Write the notebook integration test through one real store
     - ID: case-engine/3.13 · Depends on: 3.8, 3.5 · Owns: `src/app/notebook-store.integration.test.ts` · Required (milestone evidence)
     - Covers: R4.7, R5.1, R5.7, R6.1, R13.1, R13.6, R18.2, R18.3, R18.5, R18.11
     - Checkable behavior: `composeApp()` gives one store. A "world-like" consumer holding `world.store` dispatches START_GAME, SELECT_CASE(case_01_dem_xe_so), ACCEPT_CASE, OPEN_OBJ01_CLOSEUP. A separate "ui-like" consumer holding `ui.store` has a State_Listener that reads `getNotebook` (contains CLUE_01 with `clue.CLUE_01.title`) and an Event_Listener that receives CLUE_COLLECTED(CLUE_01) exactly once. CLOSE_OBJ01_CLOSEUP then delivers SCARE_01 once. Reopening and closing again notifies nobody and emits nothing. Every event carries the current `runId`.
     - Handoff evidence: commit `case-engine/3.13: notebook interaction through one store`; `npx vitest --run src/app/notebook-store.integration.test.ts` → pass; green. Note: Task case-engine/3.13, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 4.7, 5.1, 5.7, 6.1, 13.1, 13.6, 18.2, 18.3, 18.5, 18.11_
 
-  - [ ] 3.14 Write example tests for the menu flow, the catalog and the OBJ_01 close-up
+  - [x] 3.14 Write example tests for the menu flow, the catalog and the OBJ_01 close-up
     - ID: case-engine/3.14 · Depends on: 3.4, 3.5 · Owns: `src/engine/handlers/menu.test.ts`, `src/engine/handlers/obj01.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - Covers: R3.2–R3.6, R3.12, R3.14, R3.17, R5.7, R6.1, R13.1, R13.6
     - Checkable behavior: catalog entries in order with title keys and statuses; LOCKED selection is a no-op; COMING_SOON is not reachable yet without ACT4 (set `case01Finished` in a fixture state); OBJ_01 close before open is a no-op; reopen is a no-op.
     - Handoff evidence: commit `case-engine/3.14: menu and OBJ_01 examples`; `npx vitest --run src/engine/handlers` → pass; green. Note: Task case-engine/3.14, Base/Head shas, Files = Owns, Try it: run the folder, Open: none expected.
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.12, 3.14, 3.17, 5.7, 6.1, 13.1, 13.6_
 
-  - [ ] 3.15 Write property test for the Coming_Soon_Notice
+  - [x] 3.15 Write property test for the Coming_Soon_Notice
     - ID: case-engine/3.15 · Depends on: 3.5, 3.10 · Owns: `src/engine/props/p36-coming-soon.test.ts` · Required (checkpoint 4 depends on 3.1–3.15)
     - **Property 36: Coming_Soon_Notice round trip and scope**
     - **Validates: Requirements 3.12, 3.15, 3.16, 3.17, 3.18**
