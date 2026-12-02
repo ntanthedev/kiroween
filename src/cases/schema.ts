@@ -1,8 +1,34 @@
 // Zod 4 schema for Case_Data (design "Case_Data schema and cross-reference").
-// It checks shape, enums, PIN format, link protocol and link count. The
-// cross-reference and locale checks run after it (case-engine task 5.3).
+// It checks shape, enums, PIN format, link protocol and link count, and that
+// the clue, Conclusion and choice IDs are each present exactly once. The
+// remaining cross-reference checks and the locale checks run after it
+// (case-engine task 5.3).
 import { z } from 'zod';
 import { CHOICE_IDS, CLUE_IDS, DED_IDS, OBJ_IDS, OUTCOMES, SKILL_TAGS } from '../engine/ids';
+
+type WithId = { readonly id: string };
+
+/**
+ * Requires an array to hold each ID of `expected` exactly once, so an empty or
+ * short array is rejected instead of reaching `createEngine` (R1.3, R1.13). A
+ * missing ID is reported on the array and a repeated ID on that entry's `id`,
+ * each message naming the ID. An ID outside `expected` is already rejected by
+ * the entry's `z.enum`. Zod skips this check when an entry failed to parse.
+ */
+function eachIdOnce(expected: readonly string[]) {
+  return (items: readonly WithId[], ctx: z.core.$RefinementCtx<readonly WithId[]>): void => {
+    const seen = new Set<string>();
+    items.forEach((item, index) => {
+      if (seen.has(item.id)) {
+        ctx.addIssue({ code: 'custom', message: `Duplicate ID ${item.id}`, path: [index, 'id'] });
+      }
+      seen.add(item.id);
+    });
+    for (const id of expected) {
+      if (!seen.has(id)) ctx.addIssue({ code: 'custom', message: `Missing ID ${id}` });
+    }
+  };
+}
 
 const clue = z.strictObject({
   id: z.enum(CLUE_IDS),
@@ -26,9 +52,9 @@ export const CaseDataSchema = z.strictObject({
   caseId: z.string().min(1),
   devTitle: z.string().min(1).optional(),
   phonePin: z.string().regex(/^\d{4}$/), // exactly four digits (R1.4)
-  clues: z.array(clue),
-  deductions: z.array(deduction),
-  flashbackChoices: z.array(choice),
+  clues: z.array(clue).superRefine(eachIdOnce(CLUE_IDS)),
+  deductions: z.array(deduction).superRefine(eachIdOnce(DED_IDS)),
+  flashbackChoices: z.array(choice).superRefine(eachIdOnce(CHOICE_IDS)),
   // `z.url` parses with `new URL()`, so a relative link or an `http` link fails (R1.8).
   newsLinks: z.array(z.url({ protocol: /^https$/ })).length(2), // R1.9
 });
