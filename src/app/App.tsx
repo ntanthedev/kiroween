@@ -1,7 +1,7 @@
 // PLACEHOLDER (case-engine task 3.8): the UI spec replaces this screen. The
-// text is hard-coded English developer text on purpose: the locales stay empty
-// until task 5.2, and the error screen must not depend on locale data, since it
-// is shown exactly when the Case_Data (and so the text setup) may be broken.
+// text is hard-coded English developer text on purpose: the error screen must
+// not depend on locale data, since it is shown exactly when the Case_Data or
+// the Locale_Text failed validation.
 import { useSyncExternalStore } from 'react';
 import { getPhase, type EngineStore, type ValidationIssue } from '../engine';
 import type { ComposeResult } from './compose';
