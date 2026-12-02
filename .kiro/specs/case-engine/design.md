@@ -111,7 +111,7 @@ src/engine/
   actions.ts      Action union + action constructors (helpers for world/ui)
   events.ts       EngineEvent union, EventId, the per-run seq stamp
   phase.ts        Phase union, ALLOWED_TRANSITIONS table
-  ids.ts          ClueId, DedId, ChoiceId, ObjId, ScareId, SkillId, Outcome, SkillTag unions
+  ids.ts          ClueId, DedId, ChoiceId, ObjId, ScareId, SkillId, SkillLevel, Outcome, SkillTag unions
   catalog.ts      CaseCatalog constant (three entries, title Text_Keys)
   reducer.ts      dispatch(): routing (prefs -> restart-confirmation guard -> restart -> phase handler), stamps events, clears hints
   handlers/
@@ -195,7 +195,7 @@ type Action =
   | { type: 'CLOSE_VERIFY' }                                 // R7.6 / R7.12
   | { type: 'MARK_OFFICER_FINDING'; finding: 'INSIGNIA' | 'NAMEPLATE' | 'ACCOUNT' } // R7.7 / R7.11
   // ACT2 board
-  | { type: 'SUBMIT_COMBINATION'; clues: string[] }          // R8.1-8.5, 8.10
+  | { type: 'SUBMIT_COMBINATION'; clues: string[] }          // R8.1-8.5, 8.10, 8.11 (every entry checked before dedup)
   | { type: 'PRESS_RECONSTRUCT' }                            // R9.4 (only when available)
   // ACT3 flashback
   | { type: 'CONFIRM_TEST_DEPOSIT' }                         // Beat 1 (R10.2, R10.9)
@@ -246,7 +246,7 @@ Routing order, evaluated top to bottom; the first step that owns the Action hand
    - `RESTART_PLAY_AGAIN`: in ACT4 Restart to CASE_BRIEFING; elsewhere no-op (R15.4, R15.9).
    - `RESTART_TO_BOARD`: in ACT4 Restart to CASE_SELECT; elsewhere no-op (R15.5, R15.9).
    - `CONFIRM_RESTART` / `CANCEL_RESTART` with no confirmation visible: no-op (R15.9).
-4. **Phase handler**: the remaining Action is routed to the handler for `state.run.phase`. Each handler is a pure function `(run, action, caseData, emit) => run'` where `emit` appends an event (the reducer assigns the `EventId` from `nextSeq`). A handler returns the input `run` unchanged for any Action it does not recognise in its Phase (R2.6, P13). ID-bearing Actions (`SELECT_CASE`, members of `SUBMIT_COMBINATION.clues`) resolve against Case_Data/Catalog first; an unknown ID is a no-op (R2.6, P13).
+4. **Phase handler**: the remaining Action is routed to the handler for `state.run.phase`. Each handler is a pure function `(run, action, caseData, emit) => run'` where `emit` appends an event (the reducer assigns the `EventId` from `nextSeq`). A handler returns the input `run` unchanged for any Action it does not recognise in its Phase (R2.6, P13). ID-bearing Actions resolve against Case_Data/Catalog first: `SELECT_CASE` checks its `caseId`, and `SUBMIT_COMBINATION` checks every entry of `clues` as dispatched, before dedup. Any unknown ID makes the whole Action a no-op (R2.6, R8.11, P10, P13).
 5. **Hint clearing**: after the phase handler, `maybeClearHint(run')` clears `run.currentHint` if its target is no longer valid (R12.10, R12.11) or the Rewind just happened (R12.12). Restart clears it by building a Fresh_Run. The Current_Hint is never *set* here, only cleared (R12.13, P31).
 
 Because `REQUEST_RESTART` only sets the flag, `CANCEL_RESTART` restoring Run_State is just clearing that flag; no pre-request snapshot is needed, and request-then-cancel is an exact round trip (R15.8, P28).
@@ -318,18 +318,29 @@ stateDiagram-v2
 
 ### Deduction board
 
-`SUBMIT_COMBINATION` evaluates `action.clues` as a **set** of clue IDs (dedup, order-independent — R8.2, P10). Let `S` be that set after dropping duplicates and unknown IDs:
+`SUBMIT_COMBINATION` first validates the raw list, then evaluates it as a **set** of clue IDs (R8.2, R8.11, P10, OQ-30):
+
+- If any entry of `action.clues` as dispatched, checked before duplicates are removed, is not a clue ID of Case_Data → no-op: Run_State is unchanged, including `wrongCombinations`, and no event is emitted (R2.6, R8.11).
+
+Only then is `S` built by removing duplicates (order-independent), and the rules below apply:
 
 - If any member is uncollected, or `|S| < 2` → no-op (R8.5).
 - Else if `S` equals the `requiredClues` of an **unsolved** Conclusion → mark it solved and expose its heading and text Text_Keys (R8.1).
 - Else if `S` equals the `requiredClues` of an **already-solved** Conclusion → no-op (R8.4).
 - Else (no Conclusion has exactly `S`, including subsets/supersets) → `wrongCombinations += 1`, no Conclusion solved (R8.3).
 
+Examples, with CLUE_03 and CLUE_04 collected, DED_02 unsolved and `wrongCombinations = 0`:
+
+- `[CLUE_03, CLUE_04, CLUE_99]` → no-op; `wrongCombinations` stays 0 and no event is emitted.
+- `[CLUE_04, CLUE_03, CLUE_04]` → `S = {CLUE_03, CLUE_04}` solves DED_02; `wrongCombinations` stays 0.
+
+A solved Conclusion is exposed with its heading and text Text_Keys from the Action that solves it until the Run ends, in every Phase, through `getSolvedConclusionCards` in the order DED_01, DED_02, DED_03 (R8.1, R8.12, P37).
+
 Conclusions solve in any order (R8.6); solving DED_03 first keeps ACT2 with Reconstruct unavailable (R8.7). Closing the board keeps clues, solved set and `wrongCombinations` (R8.9, P18). `wrongCombinations` counts from run start, including submissions made before all seven clues are collected (R8.10, R12.8).
 
 ### Reconstruct / Rewind
 
-`reconstructAvailable(run)` = `phase === 'ACT2' && solvedCount === 3 && !rewindHappened` (R9.1, R9.2, R9.9). `PRESS_RECONSTRUCT` while available records the Rewind, emits SCARE_05, moves to ACT3 and exposes Beat 1 (R9.4); while unavailable (including after the Rewind, and always in ACT1) it is a no-op with no event (R9.5, R9.9, P3). The Conclusion_Chain selector returns `[DED_01, DED_02, DED_03]` regardless of solve order when all three are solved (R9.3, R9.6, P2). In ACT1, with all three solved and no Rewind, the Reconstruct Stage objective points to the board (R9.8), while the Reconstruct_Action itself stays unavailable (R9.9).
+`reconstructAvailable(run)` = `phase === 'ACT2' && solvedCount === 3 && !rewindHappened` (R9.1, R9.2, R9.9). `PRESS_RECONSTRUCT` while available records the Rewind, emits SCARE_05, moves to ACT3 and exposes Beat 1 (R9.4); while unavailable (including after the Rewind, and always in ACT1) it is a no-op with no event (R9.5, R9.9, P3). The Conclusion_Chain selector returns the cards of DED_01, DED_02, DED_03 in that order, each with its heading and text keys, regardless of solve order when all three are solved (R9.3, R9.6, P2). In ACT1, with all three solved and no Rewind, the Reconstruct Stage objective points to the board (R9.8), while the Reconstruct_Action itself stays unavailable (R9.9).
 
 ### Flashback beats and the final choice
 
@@ -342,6 +353,15 @@ Conclusions solve in any order (R8.6); solving DED_03 first keeps ACT2 with Reco
 - `PROCEED_FROM_CONSEQUENCE`: valid iff the Consequence is exposed (`phase === 'ACT3' && finalChoice !== null`); it then moves to ACT4 and sets the `Case_01_Finished` Preference (R11.5, R16.4). While no Consequence is exposed it is a no-op (R11.13).
 
 Consequence money/text per outcome come from fixed Text_Keys (R11.10).
+
+**Explanations (R10.10–R10.12, R11.14, P38, OQ-34).** The §9 explanation lines need no new Action, no new RunState field and no Scored_Fact (R10.7). Every condition they depend on is already in Run_State:
+
+- **Beat 1**: `beat.1.explanation` is exposed with `beat.1.depositResult` once `beat1Confirmed` is true, and neither is exposed before Confirm (R10.10, R10.12).
+- **Beats 2 and 3**: `beat.2.explanation` / `beat.3.explanation` are exposed for as long as that Beat is exposed (R10.11). Showing the line only after the Beat's effect has played is UI presentation, so the Engine needs no "effect finished" fact.
+- **Beat 4**: no explanation key is exposed (R10.12).
+- **Consequence**: the existing `consequence.<outcome>.text` key holds the §9 Result sentence followed by the §9 Explanation sentence of that outcome; `consequence.<outcome>.money` stays the R11.10 money statement. Only the recorded Final_Choice's outcome is exposed (R11.14).
+
+State was not added because each line is a function of `beat`, `beat1Confirmed` and `finalChoice`. An extra flag would duplicate those facts, enlarge the Restart reset list, and add Run_State that P11, P25 and P30 would have to cover without any behavior gain.
 
 ### Hints (`hints.ts`)
 
@@ -364,7 +384,9 @@ function computeHint(run, caseData):
 
 `computeHintTier` returns the ordinal `Conclusion_Question < Pair_Highlight < Full_Highlight` used by P21; it is monotonic non-decreasing within a Run because `wrongCombinations` only grows and `solvedCount`/`clueCount` only grow. Area Hints name only OBJ_01–OBJ_05 (OBJ_06 holds no clue). Tie-breaks pick the lowest ID in fixed order.
 
-`maybeClearHint(run)` runs after each dispatch and clears `currentHint` when its target stops being valid: an area Hint whose named object now holds no uncollected clue (R12.10), or a Conclusion-targeting Hint whose Conclusion is now solved (R12.11). The Rewind and a Restart also clear it (R12.12). No clearing ever reveals a replacement Hint; only a later `REQUEST_HINT` sets one (R12.13, P15, P31).
+`maybeClearHint(run)` runs after each dispatch and clears `currentHint` when its target stops being valid: an area Hint whose named object now holds no uncollected clue (R12.10); a passcode Hint (`PASSCODE`, naming OBJ_01) once CLUE_01 is collected (R12.15), which is the same moment R12.10 would clear an OBJ_01 area Hint because OBJ_01 holds only CLUE_01; or a Conclusion-targeting Hint whose Conclusion is now solved (R12.11). The Rewind and a Restart also clear it (R12.12). No clearing computes or reveals a replacement Hint; only a later `REQUEST_HINT` sets one (R12.13). P15 checks that every exposed Hint is valid, including "a passcode Hint only while CLUE_01 is uncollected"; P31 checks that every non-request change is one of the clearings R12.10, R12.11, R12.12 or R12.15.
+
+The stored `run.currentHint` has type `Hint` and holds no Text_Key. `getCurrentHint` adds the key when it builds the `HintView` (see Selectors).
 
 ### Skill_Result computation (`scoring.ts`)
 
@@ -393,7 +415,7 @@ Skill_Levels (R14.2–R14.6), computed only from Scored_Facts of the current Run
 | Act correctly | lowest-`scoreDelta` choice (CHOICE_A) | middle (CHOICE_B) | highest (CHOICE_C) |
 | Share responsibly | CHOICE_A or CHOICE_B | — | CHOICE_C |
 
-Each result carries the "what you did" line Text_Key of its `(skill, level)` pair (R14.9, R19.3). "Act correctly" ranks the recorded Final_Choice's `scoreDelta` against the other two in Case_Data (R14.5). Reaching ACT4 requires all three Conclusions, hence CLUE_04–CLUE_07 and the facts behind them, so "Find the source" and "Analyze" can only be Pass or Good (R14 note, P27). `skillTag` and Hint counts never enter scoring (R14.10, PDC-3).
+Each result carries the skill name key `debrief.skill.<skill>.name`, the level label key `debrief.level.<level>` and the "what you did" line Text_Key `debrief.line.<skill>.<level>` of its `(skill, level)` pair (R14.9, R19.3, R19.8). "Act correctly" ranks the recorded Final_Choice's `scoreDelta` against the other two in Case_Data (R14.5). Reaching ACT4 requires all three Conclusions, hence CLUE_04–CLUE_07 and the facts behind them, so "Find the source" and "Analyze" can only be Pass or Good (R14 note, P27). `skillTag` and Hint counts never enter scoring (R14.10, PDC-3).
 
 The debrief (`getDebrief`, R14.1, R17) additionally exposes: the single four-step Debrief_Timeline, each step one Text_Key naming its event and its tactic (R14.13, no separate tactics list); the two shared news links, each with title and description Text_Keys, and in EN only a language-note Text_Key marking it as a Vietnamese article (R17.5, R17.7, R17.8); the three Rule Card rules (R17.6); the Alternative_Consequences of the two non-chosen outcomes, reusing those outcomes' consequence Text_Keys, placed right after Skill_Results (R17.1); the "If you have been scammed" line (R17.3); the fiction note (R17.4); the non-blaming line when a Mistaken_Transfer happened (R14.11); and the "send the Rule Card to family" invitation when Share responsibly is Needs_Attention (R14.12). All are fixed Text_Keys; none change while in ACT4 (R17.2, P23).
 
@@ -414,7 +436,7 @@ The debrief (`getDebrief`, R14.1, R17) additionally exposes: the single four-ste
 
 ### Coming_Soon_Notice
 
-`run.comingSoonNoticeVisible` is set only in CASE_SELECT, when `SELECT_CASE` names a COMING_SOON case (R3.12). `DISMISS_COMING_SOON_NOTICE` clears it (R3.15); dismissing while it is not exposed is a no-op (R3.16). Selecting Case #01 while it is exposed clears it and moves to CASE_BRIEFING (R3.17). No Phase other than CASE_SELECT exposes it; leaving CASE_SELECT clears it (R3.18). Request-notice then dismiss is a round trip (P36).
+`run.comingSoonNoticeVisible` is set only in CASE_SELECT, when `SELECT_CASE` names a COMING_SOON case (R3.12). `DISMISS_COMING_SOON_NOTICE` clears it (R3.15); dismissing while it is not exposed is a no-op (R3.16). Selecting Case #01 while it is exposed clears it and moves to CASE_BRIEFING (R3.17). No Phase other than CASE_SELECT exposes it; leaving CASE_SELECT clears it (R3.18). While exposed, `getComingSoonNotice` returns the Text_Key `caseSelect.comingSoonNotice`; otherwise, and in every Phase other than CASE_SELECT, it returns `null`. Request-notice then dismiss is a round trip (P36).
 
 ### Engine_Store (`src/engine/store.ts`, Requirement 18)
 
@@ -437,8 +459,11 @@ Dispatch semantics:
 2. **Commit** `next` (so `getState` returns it) **before** notifying any listener (R18.2); listeners therefore read the committed next state.
 3. If `next` equals the previous state in both Run_State and Preferences (and `events` is empty — a no-op action never emits), notify no listener (R18.4).
 4. Otherwise notify in this fixed order: each State_Listener once (R18.3), then deliver each Engine_Event in emission order to each Event_Listener (R18.5). R18 does not fix the State-vs-Event order; state-before-events is chosen and documented so UI state is current when effects fire.
-5. Listeners subscribed are those present at the moment of each delivery: a listener that unsubscribes during notification receives no further notification (R18.7); an Event_Listener receives only events emitted after it subscribed (R18.6). Delivery iterates a snapshot of the listener list but re-checks membership before each call so mid-notification unsubscribes take effect.
-6. **Re-entrant dispatch**: a listener that calls `dispatch` during notification has its Action queued; the store finishes delivering every notification of the current dispatch, then processes the queue in call order (R18.12). A `processing` flag plus a FIFO queue implement this.
+5. **Eligibility snapshot** (R18.3, R18.5, R18.7, R18.14, OQ-32): when the notifications of a dispatch begin, the store copies both lists (State_Listeners and Event_Listeners). Only listeners in that snapshot are eligible for this dispatch. A listener that subscribes during the round is not in the snapshot, so it is not called for this dispatch; it is in the snapshot of every later processed dispatch, including queued ones. An unsubscribe takes effect immediately: before each call the store re-checks that the listener is still subscribed and skips it otherwise, so it receives nothing further, including later in the same round. The Engine_Events of a dispatch are produced by the reducer in step 1, before its notifications begin, so an Event_Listener that subscribes during the round receives none of them and only events of later dispatches; R18.5 and R18.6 therefore agree.
+6. **Re-entrant dispatch** (R18.12): a listener that calls `dispatch` during notification has its Action appended to a FIFO queue and the call returns at once; the store finishes delivering every notification of the current dispatch, then processes the queue in call order, each queued Action getting its own steps 1–5. A `processing` flag plus the FIFO queue implement this.
+7. **Model equivalence** (R18.13): processing order is call order, with each queued Action processed after the Action being notified, first in first out. (a) Inside a listener notified for the k-th processed Action, `getState()` equals the reducer folded over the first k processed Actions, also right after that listener's own `dispatch` call returns, because that call only queued its Action. (b) When the outermost `dispatch` call returns with the queue drained, `getState()` equals the reducer folded over every processed Action in processing order.
+
+Worked example (requirements, R18.3, R18.5–R18.7, R18.12–R18.14). L1 and L2 are subscribed State_Listeners. `dispatch(X)` changes state and emits E1. The snapshot for X is {L1, L2}. Inside L1's call for X, L1 subscribes L3, unsubscribes L2, subscribes an Event_Listener EL, and dispatches Y (queued; `getState()` still equals the state after X). L2 is skipped for X because it unsubscribed before its turn; L3 is not called for X because it is outside X's snapshot; EL does not receive E1. After X's round, Y is processed: its snapshot is {L1, L3} and {EL}, so L1 and L3 are notified for Y, L2 is not, and EL receives Y's events once each, in emission order.
 
 Run_Identity across a Restart: the reducer builds the Fresh_Run with the new `runId` and resets `seq`, and events are delivered synchronously inside their dispatch, so no Event_Listener receives an event whose `runId` belongs to an earlier Run after a Restart, and `getState().run.runId` after the Restart differs from every earlier Run's (R18.9, P33). Delayed Presentation_Effects (for example the knock 3 s after SCARE_04, §8) are World/UI timers: the consumer captures the event's `runId` when it schedules the effect and, when the timer fires, plays it only if that `runId` equals `getState().run.runId`, discarding it otherwise (R18.10, consumer obligation verified by the World/UI specs).
 
@@ -448,42 +473,66 @@ The wrong-PIN shake needs no event: a repeated wrong PIN that changes nothing no
 
 ### Selectors
 
-Read-only functions over `EngineState`. World/UI never read `run`/`prefs` directly. Every Selector returns a fixed Unavailable_Result (`null`, the string `'UNAVAILABLE'`, or an empty list) outside the Phases its content applies to (Requirement 20, P35); the form is fixed per Selector below. Run facts not tied to a Phase (collected clues and the Notebook, solved Conclusions and their count, Wrong_Combination and Hint-request counts, the Final_Choice, the Preferences, the Run_Identity) are exposed in every Phase.
+Read-only functions over `EngineState`. World/UI never read `run`/`prefs` directly. Every Selector returns a fixed Unavailable_Result (`null`, the string `'UNAVAILABLE'`, or an empty list) outside the Phases its content applies to, and also inside a listed Phase whenever the narrower condition in the "Narrower condition" column does not hold (Requirement 20, R20.3, R20.4, P35); the form is fixed per Selector below and is part of its return type. Run facts not tied to a Phase (collected clues and the Notebook, solved Conclusions, their cards and their count, Wrong_Combination and Hint-request counts, the Final_Choice, the Preferences, the Run_Identity) are exposed in every Phase.
 
-| Selector | Returns | Available in | Unavailable_Result | Requirements |
-|---|---|---|---|---|
-| `getPhase` | `Phase` | every Phase | — | R3.* |
-| `getCaseCatalog` | ordered `{ caseId, titleKey, status }[]` | CASE_SELECT | `[]` | R3.14, R3.3, R3.11, P29 |
-| `getCaseStatus(caseId)` | `CaseStatus` | CASE_SELECT | `'UNAVAILABLE'` | R3.3, R3.11, P29 |
-| `getComingSoonNotice` | `boolean` | CASE_SELECT | `false` | R3.12, R3.15, R3.18, P36 |
-| `getHudHeader` | `{ caseTitleKey, locationKey, cluesFound, cluesTotal, clueCounterKey }` | ACT1, ACT2 | `null` | R4.1, R4.2 |
-| `getStage` | `{ stage, objectiveKey, questionKey }` | ACT1, ACT2, ACT3 | `null` | R4.3, R4.8, R9.8 |
-| `getClockLabel` | `TextKey` | ACT1, ACT2, ACT3 | `null` | R4.4–R4.6, R19.4 |
-| `getNotebook` | collected Clue_Cards (ids + title/summary keys) | every Phase | `[]` | R4.7 |
-| `getCollectedClues` / `getClueCount` | clue id set / `X` | every Phase | — | R4.2, R5.* |
-| `isPhoneLocked` | `boolean` | ACT1 | `'UNAVAILABLE'` | R6.* |
-| `getFindPasscodeMessage` | `TextKey \| null` | ACT1 | `null` | R6.2, P34 |
-| `getWrongPasscodeMessage` | `TextKey \| null` | ACT1 | `null` | R6.5, R6.8–R6.10, P34 |
-| `getThread1View` | `{ xRayEnabled }` | ACT1 | `null` | R5.* |
-| `getThread2View` | `{ floodVisible, transferButtonVisible, warningVisible, messagesReadable, closeVerifyAvailable, officerMarkingEnabled }` | ACT1 | `null` | R7.* |
-| `getSolvedConclusions` / `getSolvedCount` | set / `0..3` | every Phase | — | R8.8 |
-| `getConclusionChain` | `['DED_01','DED_02','DED_03']` keys when all solved | ACT2 | `null` | R9.3, R9.6 |
-| `getReconstruct` | `{ available, leadLineKey }` | ACT2 | `null` | R9.1, R9.2, R9.3 |
-| `getWrongCombinationCount` | `number` | every Phase | — | R12.8 |
-| `getBeat` / `getBeatContentKeys` | `1..4 \| null` / Text_Keys | ACT3 | `null` | R10.* |
-| `getTestDepositResult` | `TextKey \| null` | ACT3 | `null` | R10.2 |
-| `getPhoneActions` | `{ enabled, captions: {A,B,C} }` | ACT3 | `null` | R11.5, R11.9 |
-| `getConsequence` | `{ outcome, titleKey, textKey, moneyKey } \| null` | ACT3 | `null` | R11.1, R11.10, R11.12 |
-| `getFinalChoice` | `ChoiceId \| null` | every Phase | `null` | R11.1 |
-| `getCurrentHint` | `Hint \| null` | ACT1, ACT2 | `null` | R12.*, P15 |
-| `getHintRequestCount` | `number` | every Phase | — | R12.3 |
-| `getSkillResults` | 5× `{ skill, level, lineKey }` | ACT4 | `[]` | R14.2–R14.6, R14.9 |
-| `getDebrief` | timeline, news links, Rule Card, Alternative_Consequences, extra lines | ACT4 | `null` | R14.1, R17.* |
-| `getPreferences` | `{ language, reduceEffects, case01Finished }` | every Phase | — | R16.1 |
-| `getRestartConfirmation` | `boolean` | ACT1, ACT2, ACT3 | `false` | R15.7 |
-| `getRunIdentity` | `number` | every Phase | — | R15.10, R18.8 |
+Every Text_Key the Engine can expose is returned ready-made by a Selector; World and UI never build a Text_Key themselves (R19.8, OQ-33).
 
-`getClockLabel` returns a Text_Key, never a literal: `clock.present` (23:40) in ACT1/ACT2 and as the ACT3 default; `clock.beat1Date`/`clock.beat2Date`/`clock.beat3Date` while Beat 1/2/3 is exposed; `clock.decision` (23:15) while Beat 4 or the Consequence is exposed (R4.4–R4.6, R19.4). `getThread2View` fields are all `false` while the phone is locked. `getConsequence` returns `null` unless `phase === 'ACT3' && finalChoice !== null` (so Beat 4 and the Consequence are never both exposed, R11.12).
+Selector-only view types (built on read, never stored):
+
+```ts
+type SolvedConclusionCard = { ded: DedId; headingKey: TextKey; textKey: TextKey }; // ded.<ID>.heading / .text
+type HintView = Hint & { textKey: TextKey };
+// AREA -> hint.area.<OBJ>; PASSCODE -> hint.passcode; CONCLUSION_QUESTION -> hint.question.<DED>;
+// PAIR_HIGHLIGHT -> hint.pairHighlight; FULL_HIGHLIGHT -> hint.fullHighlight; RECONSTRUCT_POINTER -> hint.reconstruct
+type SkillResultView = {
+  skill: SkillId; skillNameKey: TextKey;   // debrief.skill.<skill>.name
+  level: SkillLevel; levelKey: TextKey;    // debrief.level.<level>
+  lineKey: TextKey;                        // debrief.line.<skill>.<level>
+};
+type PhoneActionsView = {
+  enabled: boolean;                        // === run.beat4Presented
+  actions: { phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER'; choice: ChoiceId; captionKey: TextKey }[];
+  // TRANSFER->CHOICE_A, DECLINE->CHOICE_B, ANSWER->CHOICE_C; captionKey = choice.<CHOICE>.caption
+};
+type BeatContentView = { beat: 1 | 2 | 3 | 4; contentKeys: TextKey[]; explanationKey: TextKey | null };
+```
+
+| Selector | Returns | Available in | Narrower condition | Unavailable_Result | Requirements |
+|---|---|---|---|---|---|
+| `getPhase` | `Phase` | every Phase | — | — | R3.* |
+| `getCaseCatalog` | ordered `{ caseId, titleKey, status }[]` | CASE_SELECT | — | `[]` | R3.14, R3.3, R3.11, P29 |
+| `getCaseStatus(caseId: string)` | `CaseStatus \| 'UNAVAILABLE'` | CASE_SELECT | `caseId` is in the Case_Catalog | `'UNAVAILABLE'` | R2.6, R3.3, R3.11, P29 |
+| `getComingSoonNotice` | `TextKey \| null` (`'caseSelect.comingSoonNotice'` while exposed) | CASE_SELECT | `run.comingSoonNoticeVisible` | `null` | R3.12, R3.15, R3.18, P36 |
+| `getHudHeader` | `{ caseTitleKey, locationKey, cluesFound, cluesTotal, clueCounterKey }` | ACT1, ACT2 | — | `null` | R4.1, R4.2 |
+| `getStage` | `{ stage, objectiveKey, questionKey }` | ACT1, ACT2, ACT3 | — | `null` | R4.3, R4.8, R9.8 |
+| `getClockLabel` | `TextKey \| null` | ACT1, ACT2, ACT3 | — | `null` | R4.4–R4.6, R19.4 |
+| `getNotebook` | collected Clue_Cards (ids + title/summary keys) | every Phase | — | `[]` | R4.7 |
+| `getCollectedClues` / `getClueCount` | clue id set / `X` | every Phase | — | — | R4.2, R5.* |
+| `isPhoneLocked` | `boolean \| 'UNAVAILABLE'` | ACT1 | — | `'UNAVAILABLE'` | R6.* |
+| `getFindPasscodeMessage` | `TextKey \| null` (`phone.findPasscode`) | ACT1 | phone locked and `!pinKnown` | `null` | R6.2, P34 |
+| `getWrongPasscodeMessage` | `TextKey \| null` (`phone.wrongPasscode`) | ACT1 | phone locked and `wrongPasscodeVisible` | `null` | R6.5, R6.8–R6.10, P34 |
+| `getThread1View` | `{ xRayEnabled }` | ACT1 | — | `null` | R5.* |
+| `getThread2View` | `{ floodVisible, transferButtonVisible, warningVisible, warningKey: TextKey \| null, messagesReadable, closeVerifyAvailable, officerMarkingEnabled }`; `warningKey` is `phone.trapWarning` while the warning is exposed (`trap === 'WARNING'`), else `null` | ACT1 | — | `null` | R7.*, R19.8 |
+| `getSolvedConclusions` / `getSolvedCount` | set / `0..3` | every Phase | — | — | R8.8 |
+| `getSolvedConclusionCards` | `SolvedConclusionCard[]`, solved ones only, in DED_01, DED_02, DED_03 order | every Phase | — | `[]` (none solved) | R8.1, R8.8, R8.12, P37 |
+| `getConclusionChain` | `SolvedConclusionCard[]` of all three, in DED order | ACT2 | all three solved | `null` | R9.3, R9.6 |
+| `getReconstruct` | `{ available, leadLineKey }` | ACT2 | — | `null` | R9.1, R9.2, R9.3 |
+| `getWrongCombinationCount` | `number` | every Phase | — | — | R12.8 |
+| `getBeat` | `1..4 \| null` | ACT3 | a Beat is exposed | `null` | R10.1, R10.3 |
+| `getBeatContentKeys` | `BeatContentView \| null`; `contentKeys`: `beat.<n>.content` for Beats 1–3, `beat.4.officerMessage` + `beat.4.incomingCall` for Beat 4; `explanationKey`: `beat.1.explanation` only after `beat1Confirmed`, `beat.2.explanation` / `beat.3.explanation` while Beat 2/3 is exposed, `null` in Beat 4 | ACT3 | a Beat is exposed | `null` | R10.5, R10.10–R10.12, P38 |
+| `getTestDepositResult` | `TextKey \| null` (`beat.1.depositResult`) | ACT3 | Beat 1 exposed and `beat1Confirmed` | `null` | R10.2, R10.10 |
+| `getPhoneActions` | `PhoneActionsView \| null` | ACT3 | `beat === 4` (which implies no Final_Choice); `enabled === beat4Presented` | `null` (Beats 1–3, Consequence exposed, outside ACT3) | R10.5, R11.6, R11.9, R20.4, P24 |
+| `getConsequence` | `{ outcome, titleKey, textKey, moneyKey } \| null`, for the recorded Final_Choice's outcome only | ACT3 | `finalChoice !== null` | `null` | R11.1, R11.10, R11.12, R11.14, P38 |
+| `getFinalChoice` | `ChoiceId \| null` | every Phase | — | `null` | R11.1 |
+| `getCurrentHint` | `HintView \| null` | ACT1, ACT2 | a Current_Hint is set | `null` | R12.*, R19.8, P15 |
+| `getHintRequestCount` | `number` | every Phase | — | — | R12.3 |
+| `getSkillResults` | 5× `SkillResultView` | ACT4 | — | `[]` | R14.2–R14.6, R14.9, R19.8 |
+| `getDebrief` | timeline, news links, Rule Card, Alternative_Consequences, extra lines | ACT4 | — | `null` | R14.1, R17.* |
+| `getPreferences` | `{ language, reduceEffects, case01Finished }` | every Phase | — | — | R16.1 |
+| `getRestartConfirmation` | `boolean` | ACT1, ACT2, ACT3 | — | `false` | R15.7 |
+| `getRunIdentity` | `number` | every Phase | — | — | R15.10, R18.8 |
+
+`getClockLabel` returns a Text_Key, never a literal: `clock.present` (23:40) in ACT1/ACT2 and as the ACT3 default; `clock.beat1Date`/`clock.beat2Date`/`clock.beat3Date` while Beat 1/2/3 is exposed; `clock.decision` (23:15) while Beat 4 or the Consequence is exposed (R4.4–R4.6, R19.4). `getThread2View` fields are all `false` (and `warningKey` is `null`) while the phone is locked. `getConsequence` returns `null` unless `phase === 'ACT3' && finalChoice !== null`, and `getPhoneActions` returns `null` unless `phase === 'ACT3' && beat === 4`; since a valid `CHOOSE` sets `beat = null`, Beat 4 and the Consequence are never both exposed (R11.12, R20.4).
 
 ### HUD Stage model
 
@@ -508,7 +557,7 @@ A `TextKey` is a dot-namespaced, language-neutral string with no Language code (
 
 | Group | Keys | Count | Source |
 |---|---|---|---|
-| Case_Catalog titles | `case.case_01_dem_xe_so.title`, `case.case_02.title`, `case.case_03.title` | 3 | §2 (R1.18) |
+| Case_Catalog titles | `case.case_01_dem_xe_so.title`, `case.case_02.title`, `case.case_03.title`. The `case_02` title follows §2, currently pending PDC-4 ("Case #02 — The Other End" / "Hồ sơ #02 — Đầu dây bên kia"); the caseId `case_02` is unchanged either way | 3 | §2 (R1.18) |
 | CASE_SELECT | `caseSelect.comingSoonNotice` | 1 | authored |
 | HUD header | `hud.location`, `hud.clueCounter` (template with found/total) | 2 | §3 |
 | HUD stages | `hud.stage.<s>.objective` and `.question` for s ∈ {arrival, phoneLocked, loanNote, connect, allClues, reconstruct, flashback, decision} | 16 | §3, §6, partly authored |
@@ -518,8 +567,8 @@ A `TextKey` is a dot-namespaced, language-neutral string with no Language code (
 | Reconstruct | `reconstruct.leadLine` | 1 | §7 |
 | Phone | `phone.findPasscode`, `phone.wrongPasscode`, `phone.trapWarning` | 3 | §6 |
 | Hints | `hint.area.OBJ_01`..`hint.area.OBJ_05`; `hint.passcode`; `hint.question.DED_01`..`DED_03`; `hint.pairHighlight`; `hint.fullHighlight`; `hint.reconstruct` | 12 | §7, partly authored |
-| Flashback | `beat.1.content`, `beat.1.depositResult`, `beat.2.content`, `beat.3.content`, `beat.4.officerMessage`, `beat.4.incomingCall`; `choice.CHOICE_A.caption`, `choice.CHOICE_B.caption`, `choice.CHOICE_C.caption` | 9 | §9 |
-| Consequences | `consequence.<outcome>.title`, `.text`, `.money` for outcome ∈ {bad, neutral, best} | 9 | §9 (R11.10) |
+| Flashback | `beat.1.content`, `beat.1.depositResult`, `beat.1.explanation`, `beat.2.content`, `beat.2.explanation`, `beat.3.content`, `beat.3.explanation`, `beat.4.officerMessage`, `beat.4.incomingCall`; `choice.CHOICE_A.caption`, `choice.CHOICE_B.caption`, `choice.CHOICE_C.caption` | 12 | §9 (R10.10, R10.11) |
+| Consequences | `consequence.<outcome>.title`, `.text`, `.money` for outcome ∈ {bad, neutral, best}; `.text` is the §9 Result sentence followed by the §9 Explanation sentence of that outcome (R11.14); `.money` is the R11.10 money statement | 9 | §9 (R11.10, R11.14) |
 | Debrief timeline | `debrief.timeline.1`..`debrief.timeline.4` | 4 | §10.1 (R14.13) |
 | Debrief skills | `debrief.skill.<skill>.name` for skill ∈ {findSource, analyze, evaluate, actCorrectly, shareResponsibly} | 5 | §10.2 |
 | Skill levels | `debrief.level.good`, `debrief.level.pass`, `debrief.level.needsAttention` | 3 | §10.2 |
@@ -527,6 +576,8 @@ A `TextKey` is a dot-namespaced, language-neutral string with no Language code (
 | Debrief lines | `debrief.mistakenTransferLine`, `debrief.shareInvite`, `debrief.scammedLine`, `debrief.fictionNote` | 4 | §10.2, §10.5, §10.6 |
 | Rule Card | `debrief.rule.1`, `debrief.rule.2`, `debrief.rule.3` | 3 | §10.4 |
 | News links | `debrief.news.1.title`, `debrief.news.1.description`, `debrief.news.2.title`, `debrief.news.2.description` (VI+EN); `debrief.news.1.languageNote`, `debrief.news.2.languageNote` (EN only, R19.7) | 6 | §10.3 |
+
+`requiredTextKeys(case01)` equals the union of the Text_Keys the Selectors can return over all reachable states (R19.1, R19.8). An example test walks a fixed set of reachable states that covers every Stage, Hint kind, Beat, outcome, Skill_Result pair and Language, collects every key the Selectors return, and asserts the two sets are equal.
 
 Alternative_Consequences reuse the `consequence.<outcome>.*` keys of the two non-chosen outcomes, so they add no keys (R17.1). Debrief section headings (for example "If Ms. Lan had chosen differently") are UI chrome shown without a Selector and are out of scope. EN entries may embed an approximate USD amount next to VND (§4); `src/locales/index.ts` records the USD rate and its date as `enMeta`, read by no engine rule.
 
@@ -722,7 +773,7 @@ A Fresh_Run sets every run fact to its initial value: all sets empty, all counte
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-The Engine is a pure deterministic reducer, so almost every functional rule is property-amenable. These properties mirror the `requirements.md` P1–P36 table one-to-one: same numbers, same statements, same `Validates` lists. Each runs on Action sequences generated by fast-check over the **full Action alphabet** (including actions invalid for the current Phase, unknown IDs and Preference changes); P32 and P33 also generate store subscribe/unsubscribe and re-entrant dispatch steps. "Fresh" means the Fresh_Run state; "Fresh at T" means the Fresh_Run at Restart_Target T. Only P6 compares **up to Run_Identity** (ignoring `runId` and event identities); every other property compares actual values, and P11, P16, P22, P32, P33 compare the actual `runId` and `seq` of every Engine_Event.
+The Engine is a pure deterministic reducer, so almost every functional rule is property-amenable. These properties mirror the `requirements.md` P1–P38 table one-to-one: same numbers, same statements, same `Validates` lists. Each runs on Action sequences generated by fast-check over the **full Action alphabet** (including actions invalid for the current Phase, unknown IDs and Preference changes); P32 and P33 also generate store subscribe/unsubscribe and re-entrant dispatch steps. "Fresh" means the Fresh_Run state; "Fresh at T" means the Fresh_Run at Restart_Target T. Only P6 compares **up to Run_Identity** (ignoring `runId` and event identities); every other property compares actual values, and P11, P16, P22, P32, P33 compare the actual `runId` and `seq` of every Engine_Event.
 
 ### Property 1: Collected set is duplicate-free and counted once
 For any sequence, the collected set has no duplicates, X equals its size, X ≤ 7, and at most one clue-collected Engine_Event is emitted per clue per Run. Repeating an interaction already completed in the Run (reopening the OBJ_01 close-up, repeating another Collecting_Interaction of a collected clue, re-marking a marked tab 2 anomaly or Officer_Finding, re-reading the Leaflet) leaves Run_State unchanged and emits no Engine_Event. Marking a not-yet-marked Officer_Finding after CLUE_07 is collected still records it, and marking the second tab 2 anomaly records it and collects CLUE_05.
@@ -749,20 +800,20 @@ For any sequence s and Restart_Target T offered at the end of s, s + Restart(T) 
 **Validates: Requirements 12.12, 14.8, 15.1, 15.2, 16.3**
 
 ### Property 7: CLUE_07 is still collectable after a mistaken transfer
-For any ACT1 sequence where the phone is unlocked, TRAP_01 is active, CLUE_07 is uncollected and at least one Mistaken_Transfer is recorded, appending close-warning, Close_Verify and marking one Officer_Finding collects CLUE_07.
+From any state with Phase ACT1, no Restart_Confirmation exposed, the phone unlocked, TRAP_01 active (flood, warning or calm), CLUE_07 uncollected and a Mistaken_Transfer recorded, appending close-warning (a no-op unless the warning is exposed), Close_Verify and marking one Officer_Finding ends TRAP_01 and collects CLUE_07.
 **Validates: Requirements 7.4, 7.5, 7.6, 7.7**
 
 ### Property 8: Phone unlocks exactly on the correct PIN
-For any sequence, the phone is unlocked exactly when a PIN submission equal to the phonePin occurred in ACT1 of the current Run, whether or not PIN_Known was recorded. Every other submission leaves the phone locked, with no limit on attempts.
+For any sequence, the phone is unlocked exactly when the current Run contains a submission of the phonePin dispatched in ACT1 while no Restart_Confirmation was exposed (an evaluated submission), whether or not PIN_Known was recorded. Every other evaluated submission leaves the phone locked, with no limit on attempts. A submission dispatched while a Restart_Confirmation is exposed changes nothing.
 **Validates: Requirements 6.4, 6.5, 6.7**
 
 ### Property 9: Only exact requiredClues sets solve conclusions
 For any Combination of collected clues that does not equal a requiredClues set, submission solves no Conclusion. Every solved Conclusion had its exact requiredClues set submitted, whether or not all seven clues were collected at the time.
 **Validates: Requirements 8.1, 8.3, 8.4, 8.5, 8.10**
 
-### Property 10: Combination evaluation is set-based
-Any permutation or duplication of the cards in a Combination gives the same Run_State.
-**Validates: Requirements 8.2**
+### Property 10: Combination evaluation is set-based and rejects unknown entries
+From the same state, any permutation, or duplication of entries, of a Combination whose entries are all clue IDs of Case_Data gives the same Run_State. Adding an entry that is not a clue ID of Case_Data to any Combination leaves Run_State unchanged, including the Wrong_Combination count, and emits no Engine_Event. Example: with CLUE_03 and CLUE_04 collected, DED_02 unsolved and no Wrong_Combination, [CLUE_03, CLUE_04, CLUE_99] changes nothing, and [CLUE_04, CLUE_03, CLUE_04] solves DED_02 with the count still 0.
+**Validates: Requirements 2.6, 8.2, 8.11**
 
 ### Property 11: Determinism across engines
 Applying the same sequence to two Engines created by createEngine from the same Validation_Result gives equal Run_State, including Run_Identity, and equal Engine_Event sequences, including runId and seq.
@@ -773,16 +824,16 @@ Two sequences that record the same Scored_Facts give the same Skill_Results, wha
 **Validates: Requirements 12.9, 14.2, 14.3, 14.4, 14.5, 14.6, 14.8, 14.10**
 
 ### Property 13: Invalid actions are no-ops
-For any state and any Action that the listed requirements make invalid in its Phase or in the current Run_State (for example a thread Action while the phone is locked, closing the OBJ_01 close-up before its first opening, or a Beat 4 presentation report while Beat 4 is not the exposed Beat), or that names an unknown ID, Run_State is unchanged and no Engine_Event is emitted.
-**Validates: Requirements 2.6, 3.5, 3.16, 5.4, 6.6, 6.11, 7.11, 7.12, 7.13, 7.14, 10.4, 10.9, 11.3, 11.8, 11.11, 11.13, 12.14, 13.6, 15.9, 15.11**
+For any state and any Action that the listed requirements make invalid in its Phase or in the current Run_State (for example a thread Action while the phone is locked, closing the OBJ_01 close-up before its first opening, a Beat 4 presentation report while Beat 4 is not the exposed Beat, or a Combination containing an unknown clue ID), or that names an unknown ID, Run_State is unchanged and no Engine_Event is emitted.
+**Validates: Requirements 2.6, 3.5, 3.16, 5.4, 6.6, 6.11, 7.11, 7.12, 7.13, 7.14, 8.11, 10.4, 10.9, 11.3, 11.8, 11.11, 11.13, 12.14, 13.6, 15.9, 15.11**
 
 ### Property 14: Only allowed Phase transitions occur
 Every Phase change in any sequence is one of the allowed transitions.
 **Validates: Requirements 3.10**
 
 ### Property 15: Current_Hint is always valid and matches its request tier
-In every state of every sequence, a Current_Hint, when one is exposed, is valid for that state: the Phase is ACT1 or ACT2; an area Hint names an object among OBJ_01–OBJ_05 that holds an uncollected clue; a Conclusion_Question, Pair_Highlight or Full_Highlight targets one unsolved Conclusion, a Pair_Highlight naming two cards of its requiredClues and a Full_Highlight all of them; a Reconstruct_Pointer appears only while all three Conclusions are solved and no Rewind has happened. The Hint produced by each H request has the Hint_Tier that R12.1, R12.2 and R12.4–R12.7 give for the run facts at that request, and is the passcode area Hint naming OBJ_01 while the phone is locked and PIN_Known is not recorded.
-**Validates: Requirements 12.1, 12.2, 12.4, 12.5, 12.6, 12.7, 12.10, 12.11, 12.12, 20.1**
+In every state of every sequence, a Current_Hint, when one is exposed, is valid for that state: the Phase is ACT1 or ACT2; an area Hint names an object among OBJ_01–OBJ_05 that holds an uncollected clue; a Conclusion_Question, Pair_Highlight or Full_Highlight targets one unsolved Conclusion, a Pair_Highlight naming two cards of its requiredClues and a Full_Highlight all of them; a Reconstruct_Pointer appears only while all three Conclusions are solved and no Rewind has happened; a passcode area Hint appears only while CLUE_01 is uncollected; each exposed Hint carries the Text_Key of its kind and target. The Hint produced by each H request has the Hint_Tier that R12.1, R12.2 and R12.4–R12.7 give for the run facts at that request, and is the passcode area Hint naming OBJ_01 while the phone is locked and PIN_Known is not recorded.
+**Validates: Requirements 12.1, 12.2, 12.4, 12.5, 12.6, 12.7, 12.10, 12.11, 12.12, 12.15, 20.1**
 
 ### Property 16: SCARE_01–03 once and event identities unique
 SCARE_01, SCARE_02 and SCARE_03 are each emitted at most once per Run; SCARE_01 is emitted only by the first close of the OBJ_01 close-up after its first opening; every Engine_Event identity (actual runId and seq) is unique within the Run.
@@ -793,12 +844,12 @@ Validating, serializing to JSON and validating again returns an equal value. Gen
 **Validates: Requirements 1.3, 1.4, 1.5, 1.7, 1.8, 1.10, 1.11, 1.12, 1.13, 1.14, 19.3, 19.7**
 
 ### Property 18: Opening and closing the board preserves investigation state
-Opening and closing the Deduction_Board any number of times leaves the collected clues, solved Conclusions, Wrong_Combinations and Scored_Facts unchanged and returns the Phase to ACT1.
+From any state with Phase ACT1 and no Restart_Confirmation exposed, appending k ≥ 1 pairs of opening and closing the Deduction_Board returns the Phase to ACT1 and leaves the collected clues, solved Conclusions, Wrong_Combinations and Scored_Facts unchanged.
 **Validates: Requirements 3.7, 3.13, 8.9**
 
 ### Property 19: The chain and Reconstruct survive reopening the board
-From any state with all three Conclusions solved and no Rewind, closing and reopening the Deduction_Board exposes the Conclusion_Chain and an available Reconstruct_Action again.
-**Validates: Requirements 9.7, 9.8**
+From any state with Phase ACT2, no Restart_Confirmation exposed, all three Conclusions solved and no Rewind, closing the Deduction_Board gives the Reconstruct Stage with the Reconstruct_Action unavailable, and reopening it exposes the Conclusion_Chain and an available Reconstruct_Action again.
+**Validates: Requirements 9.7, 9.8, 9.9**
 
 ### Property 20: Press-transfer then close-warning is idempotent
 From any state where TRAP_01 is active, pressing the Transfer_Button k ≥ 1 times, each press followed by closing the warning, gives the same Run_State as one press followed by closing the warning.
@@ -817,8 +868,8 @@ In every state with Phase ACT4, the Alternative_Consequences are exactly the two
 **Validates: Requirements 17.1, 17.2**
 
 ### Property 24: Phone_Actions enable exactly on the Beat 4 gate
-A choice Action outside Beat 4, or in Beat 4 before Beat4_Presented, leaves Run_State unchanged. The Phone_Actions are exposed as enabled exactly when Beat 4 is exposed and Beat4_Presented is recorded.
-**Validates: Requirements 11.3, 11.8, 11.9**
+A choice Action outside Beat 4, or in Beat 4 before Beat4_Presented, leaves Run_State unchanged. The Phone_Actions are exposed as enabled exactly when Beat 4 is exposed and Beat4_Presented is recorded, and no Phone_Actions are exposed (Unavailable_Result) during Beats 1–3 or while the Consequence is exposed.
+**Validates: Requirements 11.3, 11.8, 11.9, 20.4**
 
 ### Property 25: Preference changes do not affect Run_State or events
 Inserting Language or Reduce_Effects changes anywhere in a sequence gives the same Run_State and the same Engine_Event sequence (same count, types and order) as the sequence without them.
@@ -845,28 +896,36 @@ In every state of every sequence, Beat 4 and the Consequence are never both expo
 **Validates: Requirements 10.4, 10.5, 11.1, 11.2, 11.12**
 
 ### Property 31: Current_Hint changes only on an H request or clearing
-In every sequence, the Current_Hint changes from none, or from one Hint, to a different Hint only on an H request accepted in ACT1 or ACT2; every other change of the Current_Hint is a clearing under R12.10, R12.11 or R12.12.
-**Validates: Requirements 12.10, 12.11, 12.12, 12.13**
+In every sequence, the Current_Hint changes from none, or from one Hint, to a different Hint only on an H request accepted in ACT1 or ACT2; every other change of the Current_Hint is a clearing under R12.10, R12.11, R12.12 or R12.15.
+**Validates: Requirements 12.10, 12.11, 12.12, 12.13, 12.15**
 
 ### Property 32: Engine_Store model equivalence and notification discipline
-For any Action sequence dispatched through one Engine_Store, with State_Listeners and Event_Listeners subscribing, unsubscribing and dispatching re-entrantly at generated points: getState after each dispatch equals the reducer applied to the same sequence; every listener notified for a dispatch reads the committed next state; State_Listeners are notified exactly once for each dispatch that changes Run_State or the Preferences and never for other dispatches; each Event_Listener receives exactly the Engine_Events emitted while it is subscribed, each once, in emission order, compared by actual runId and seq.
-**Validates: Requirements 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13**
+For any Action sequence dispatched through one Engine_Store, with State_Listeners and Event_Listeners subscribing, unsubscribing and dispatching re-entrantly at generated points, and processing order as defined in R18.13: inside a listener notified for the k-th processed Action, getState equals the reducer applied to the first k processed Actions, also right after that listener's own dispatch call returns; after the outermost dispatch call returns with the queue drained, getState equals the reducer applied to every processed Action; State_Listeners are notified exactly once for each dispatch that changes Run_State or the Preferences and never for other dispatches; a listener that subscribes during the notifications of a dispatch is not notified for that dispatch and is notified for every later processed dispatch; a listener that unsubscribes during the notifications receives no further notification from that moment, including later in the same round; each Event_Listener receives each Engine_Event of every dispatch whose notifications began while it was subscribed and which it had not left before its turn, each once, in emission order, compared by actual runId and seq.
+**Validates: Requirements 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13, 18.14**
 
 ### Property 33: No old-Run events after a Restart through the store
 For any s, Restart(T) and t dispatched through one Engine_Store, no Event_Listener receives, after the Restart, an Engine_Event whose actual runId belongs to an earlier Run, and the Run_Identity exposed through getState after the Restart differs from the Run_Identity of every earlier Run of the Session.
 **Validates: Requirements 15.3, 18.8, 18.9**
 
 ### Property 34: Find-passcode and wrong-passcode messages are independent
-For any sequence, the Wrong_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked, and the latest wrong PIN submission of the Run came after the latest opening of OBJ_05; the Find_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked and PIN_Known is not recorded; the two are independent, so both can be exposed at once.
+For any sequence, counting only openings of OBJ_05 and wrong PIN submissions dispatched in ACT1 while no Restart_Confirmation was exposed (wrong PIN submissions also only while the phone was locked), the Wrong_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked, and the latest such wrong PIN submission of the Run came after the latest such opening of OBJ_05; the Find_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked and PIN_Known is not recorded; the two are independent, so both can be exposed at once.
 **Validates: Requirements 6.2, 6.5, 6.8, 6.9, 6.10**
 
 ### Property 35: Selectors return Unavailable_Result outside their Phases
-In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it.
-**Validates: Requirements 3.18, 20.1, 20.2**
+In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it, and also, inside a listed Phase, whenever the narrower condition of the Requirement 20 note does not hold (Beat content for a Beat that is not exposed; the Beat 1 explanation and test deposit result before Confirm; the Phone_Actions outside Beat 4; the Consequence before the Final_Choice).
+**Validates: Requirements 3.18, 20.1, 20.2, 20.4**
 
 ### Property 36: Coming_Soon_Notice round trip and scope
-From any CASE_SELECT state where the Coming_Soon_Notice is not exposed, selecting a COMING_SOON case and then dismissing the Coming_Soon_Notice returns an equal Run_State (round trip). Dismissing while no Coming_Soon_Notice is exposed leaves Run_State unchanged, and no state outside CASE_SELECT exposes the Coming_Soon_Notice.
+From any CASE_SELECT state where the Coming_Soon_Notice is not exposed, selecting a COMING_SOON case exposes the Coming_Soon_Notice as its Text_Key, and then dismissing the Coming_Soon_Notice returns an equal Run_State (round trip). Dismissing while no Coming_Soon_Notice is exposed leaves Run_State unchanged, and no state outside CASE_SELECT exposes the Coming_Soon_Notice.
 **Validates: Requirements 3.12, 3.15, 3.16, 3.17, 3.18**
+
+### Property 37: Solved Conclusions are exposed with their keys in DED order
+In every state of every sequence, the solved-Conclusion selector returns exactly the solved Conclusions in the order DED_01, DED_02, DED_03, each with its heading and text Text_Keys, starting with the Action that solves it.
+**Validates: Requirements 8.1, 8.8, 8.12**
+
+### Property 38: Beat explanations and the chosen Consequence only
+In every state of every sequence in ACT3, a Beat explanation Text_Key is exposed exactly for Beat 1 after Confirm, Beat 2 and Beat 3; none in Beat 4; and while the Consequence is exposed, only the Consequence of the recorded Final_Choice is exposed.
+**Validates: Requirements 10.10, 10.11, 10.12, 11.12, 11.14**
 
 ## Error Handling
 
@@ -874,7 +933,7 @@ The Engine has no I/O and throws nothing on the play path; "errors" are invalid 
 
 ### Invalid actions (play path)
 
-`dispatch` is total. Every handler returns the input Run_State unchanged and emits no event for an Action it does not recognise in the current Phase/Run_State, and ID-bearing Actions resolve against Case_Data/Catalog first so an unknown ID is a no-op (R2.6, P13). There are no thrown errors, no partial state changes and no silent event emission on a rejected Action. The two cross-cutting guards run before phase routing: the Restart_Confirmation guard (so a `SUBMIT_COMBINATION` or any non-confirm Action while a confirmation shows changes nothing, R15.11) and, inside the ACT1 handler, the phone-lock guard (so a thread Action while the phone is locked changes nothing, R6.6).
+`dispatch` is total. Every handler returns the input Run_State unchanged and emits no event for an Action it does not recognise in the current Phase/Run_State, and ID-bearing Actions resolve against Case_Data/Catalog first so an unknown ID is a no-op; for `SUBMIT_COMBINATION` every entry is checked as dispatched, before dedup, so one unknown entry voids the whole submission without counting a Wrong_Combination (R2.6, R8.11, P10, P13). There are no thrown errors, no partial state changes and no silent event emission on a rejected Action. The two cross-cutting guards run before phase routing: the Restart_Confirmation guard (so a `SUBMIT_COMBINATION` or any non-confirm Action while a confirmation shows changes nothing, R15.11) and, inside the ACT1 handler, the phone-lock guard (so a thread Action while the phone is locked changes nothing, R6.6).
 
 ### Data validation (build path)
 
@@ -899,16 +958,16 @@ The Engine imports no clock and no random source (R2.5); the ESLint import-bound
 
 ### Generators (`src/engine/__fixtures__/arbitraries.ts`)
 
-- `actionArb`: an `fc.oneof` over the **entire** Action union, including `DISMISS_COMING_SOON_NOTICE`, out-of-phase actions, unknown `caseId`/clue IDs, malformed PINs and Preference changes, so sequences exercise the no-op paths (P13, P25).
+- `actionArb`: an `fc.oneof` over the **entire** Action union, including `DISMISS_COMING_SOON_NOTICE`, out-of-phase actions, unknown `caseId`/clue IDs, malformed PINs and Preference changes, so sequences exercise the no-op paths (P13, P25). `SUBMIT_COMBINATION.clues` is generated as a list that mixes known clue IDs, duplicated entries and unknown entries (for example `CLUE_99`) at arbitrary positions, plus lists of only known IDs, so both the raw-list rejection and the set evaluation are exercised (P9, P10, P13).
 - `sequenceArb = fc.array(actionArb, { maxLength: ~60 })`.
-- `reachX` helpers: deterministic Action prefixes that drive a Fresh_Run to a target state (phone unlocked, all clues collected, a given solved set, Beat 4 presented, a Consequence, ACT4) so state-conditional properties (P2, P7, P15, P19, P21, P23, P27) start valid, then append `sequenceArb`.
+- `reachX` helpers: deterministic Action prefixes that drive a Fresh_Run to a target state (phone unlocked, TRAP_01 in a given active state with a Mistaken_Transfer, all clues collected, a given solved set, Beat 4 presented, a Consequence, ACT4) so state-conditional properties (P2, P7, P15, P18, P19, P21, P23, P27) start valid, then append `sequenceArb`. Each helper ends in the Phase its property requires (ACT1 for P7 and P18, ACT2 for P19) with `restartConfirmationVisible = false`, and the test asserts both before appending.
 - `solveOrderArb`: the six permutations of the three winning Combinations (P2).
 - `caseMutationArb`: a valid base plus one mutation kind (duplicate id, dangling requiredClues, sourceObject OBJ_06, duplicate requiredClues set, requiredClues with fewer than two or repeated IDs, missing/extra id, caseId ≠ catalog, bad PIN, bad skillTag/outcome, non-https/relative link, equal/misordered scoreDelta, dropped VI/EN entry, empty/whitespace/TODO/Lorem-Ipsum entry) for P17.
-- `storeScenarioArb` (P32, P33): a program of dispatches interleaved with subscribe/unsubscribe/re-entrant-dispatch steps, run through one `Engine_Store`; `fc.commands`/`fc.modelRun` model-based testing compares the store against the pure reducer as the oracle.
+- `storeScenarioArb` (P32, P33): a program of dispatches interleaved with subscribe/unsubscribe/re-entrant-dispatch steps, run through one `Engine_Store`; `fc.commands`/`fc.modelRun` model-based testing compares the store against the pure reducer as the oracle. The oracle keeps the FIFO processing order and, for each processed dispatch, the listener snapshot taken when its notifications begin. It checks (a) inside each listener call for the k-th processed Action, `getState()` equals the reducer folded over the first k processed Actions, both on entry and right after that listener's own `dispatch` returns; (b) after the outermost `dispatch` returns with the queue drained, `getState()` equals the fold over every processed Action; and that each listener is called exactly for the dispatches whose snapshot contains it and that it had not left before its turn.
 
 ### Property tests
 
-One property-based test per Property 1–36, each tagged with a comment referencing this design:
+One property-based test per Property 1–38, each tagged with a comment referencing this design:
 
 ```ts
 // Feature: case-engine, Property 11: Applying the same sequence to two Engines
@@ -926,11 +985,14 @@ Complementing the properties (the requirements' "checked by examples or static c
 - **createEngine** (R1.6, R1.16): one accepted and one rejected `ValidationResult`; the rejected one yields a typed error and no Run.
 - **HUD per Phase/Stage** (R4.1, R4.3–R4.8): one assertion per Stage for objective/question/clock keys, including the Arrival-vs-Phone-locked distinction (OQ-15) and the three clock labels.
 - **Phone & trap examples** (R6.1, R6.2, R5.6): lock-screen messages, PIN_Known on OBJ_01, Leaflet_Read.
-- **Beats walkthrough** (R10.1–R10.3, R10.5, R10.8): one linear run through Beats 1→4 asserting order, the `+2,400,000` result and no auto-advance.
-- **Beat 4 & debrief per outcome** (R11.7, R11.10, R14.1, R14.9, R14.11, R14.12, R14.13, R17.3–R17.8): one run per outcome (A/B/C), with and without a Mistaken_Transfer, asserting consequence money keys, the five Skill_Results and all eleven "what you did" line keys across the reachable pairs, the non-blaming line, the share invitation, the scammed line, the fiction note, the four-step Debrief_Timeline, the two links with EN language notes (and their absence in VI), and the three Rule Card rules.
+- **Beats walkthrough** (R10.1–R10.3, R10.5, R10.8, R10.10–R10.12): one linear run through Beats 1→4 asserting order, the `+2,400,000` result, no auto-advance, no explanation key in Beat 1 before Confirm, `beat.1.explanation` with the deposit result after Confirm, `beat.2.explanation` / `beat.3.explanation` in Beats 2 and 3, and none in Beat 4.
+- **Beat 4 & debrief per outcome** (R11.7, R11.10, R11.14, R14.1, R14.9, R14.11, R14.12, R14.13, R17.3–R17.8): one run per outcome (A/B/C), with and without a Mistaken_Transfer, asserting that `getConsequence` exposes only the chosen outcome's title, text (result + explanation) and money keys, the five Skill_Results and all eleven "what you did" line keys across the reachable pairs, the non-blaming line, the share invitation, the scammed line, the fiction note, the four-step Debrief_Timeline, the two links with EN language notes (and their absence in VI), and the three Rule Card rules.
 - **Catalog & coming-soon** (R3.12, R3.14), **game load** (R16.5).
 - **Store API & composition root** (R18.1, R18.11): the store exposes exactly the four methods and imports no React/Three/DOM/state-lib (static check); one example asserts the `Composition_Root` creates a single store and passes it to both consumers. R18.10 is a consumer obligation checked by the World/UI specs.
-- **Selector Unavailable_Results** (R20.3): one example per Selector confirming its fixed out-of-phase form.
+- **Selector Unavailable_Results** (R20.3): one example per Selector confirming its fixed out-of-phase form, plus `getCaseStatus` with a caseId outside the Case_Catalog returning `'UNAVAILABLE'`.
+- **Key exposure** (R19.1, R19.8): the reachable-state walk described under the Text_Key scheme; the union of keys returned by the Selectors equals `requiredTextKeys(case01)`, and each Consequence `.text` entry in both Languages is checked by the per-outcome run to be non-empty (wording itself is human review, R19.5).
+- **Store worked example** (R18.3, R18.5–R18.7, R18.12–R18.14): the L1/L2/L3, X, Y, E1 and mid-round Event_Listener scenario from the Engine_Store section, asserting exactly the calls listed there.
+- **Modal no-op example** (R15.11, OQ-31): from the P7 start state with `restartConfirmationVisible = true`, the same appended Actions (close-warning, Close_Verify, marking an Officer_Finding) and `OPEN_DEDUCTION_BOARD` leave Run_State unchanged and emit no Engine_Event; after `CANCEL_RESTART`, the P7 Actions end TRAP_01 and collect CLUE_07.
 - **Edge cases folded into generators**: single tab-2 mark keeps CLUE_05 uncollected (R5.3), empty/one-card and uncollected-card combinations (R8.5), duplicate/permuted combinations (R8.2/P10), repeated transfer presses (R7.8/P20), close-before-open of OBJ_01 (R13.6).
 - **Import boundary** (R2.7, R2.8): the ESLint `no-restricted-imports` rule scoped to `src/engine/**` production files (ignoring `*.test.ts` and `__fixtures__/**`) asserts no React, Three, DOM, `src/cases`, `src/locales`, `src/world` or `src/ui` import. Static check, not a property.
 
@@ -944,9 +1006,9 @@ Owner-approved decisions settled for this design; none is an open question.
 
 1. **Case_Catalog** is a fixed engine-side constant (`catalog.ts`) of three entries in catalog order, each with one title Text_Key also used for the Case #01 HUD title; `SELECT_CASE`/`getCaseStatus` resolve against it. `DISMISS_COMING_SOON_NOTICE` is in the Action union, RunState (`comingSoonNoticeVisible`) and selectors (R3.14–R3.18, P36).
 2. **TRAP_01** adds `WARNING → ENDED` on `CLOSE_VERIFY`; the Transfer_Button exists only with the flood (`trap === 'FLOODING'`, R7.14); Mistaken_Transfer and SCARE_04 once per Run; CLUE_07 reachable after a mistake; no countdown, no lockout.
-3. **Hints** separate the pure `computeHintTier` from `run.currentHint`; clearing per R12.10–R12.12 with no auto-replacement; area Hints name only OBJ_01–OBJ_05; deterministic lowest-ID tie-breaks. P15 over every state and per request, P21 over the computed tier, P31 over Current_Hint changes.
+3. **Hints** separate the pure `computeHintTier` from `run.currentHint`; clearing per R12.10–R12.12 and R12.15 with no auto-replacement; area Hints name only OBJ_01–OBJ_05; deterministic lowest-ID tie-breaks. P15 over every state and per request, P21 over the computed tier, P31 over Current_Hint changes.
 4. **Dependency boundaries**: `src/engine` defines `CaseData`, `ValidationResult`, `TextKey`, `CaseCatalog`, the ID unions and `requiredTextKeys`; `src/cases` holds the Zod schema, cross-reference checks, Case #01 data and `validateCaseData`; `src/locales` holds plain VI/EN dictionaries; `EngineState` holds no locales; the engine imports neither `src/cases` nor `src/locales`. The import boundary is an ESLint rule scoped to production files.
-5. **Engine_Store** (`store.ts`): `getState`/`dispatch`/`subscribe`/`subscribeEvents`; pure reducer; commit before notify; state listeners then event listeners; events once, in order, only to current subscribers, no replay; mid-notification unsubscribe honored; no-op dispatch notifies no one; re-entrant dispatch queued; no old-Run event after a Restart; delayed effects discarded by runId. React via `useSyncExternalStore` hooks in each layer; store passed explicitly, not via R3F context.
+5. **Engine_Store** (`store.ts`): `getState`/`dispatch`/`subscribe`/`subscribeEvents`; pure reducer; commit before notify; state listeners then event listeners; events once, in order, only to listeners in the dispatch's eligibility snapshot (decision 23), no replay; mid-notification unsubscribe honored; no-op dispatch notifies no one; re-entrant dispatch queued; no old-Run event after a Restart; delayed effects discarded by runId. React via `useSyncExternalStore` hooks in each layer; store passed explicitly, not via R3F context.
 6. **Composition root**: `src/main.tsx` + `src/app/`; validates Case #01, calls `createEngine`, creates the store, renders World and UI, shows an error screen on validation failure; nothing imports `src/app`.
 7. **Case_Data structural only**; wording from §6/§7/§2; `devTitle` optional; all IDs, `requiredClues`, `phonePin` `2009`, outcomes, `scoreDelta` −30/10/50 and the two shared news URLs preserved.
 8. **Schema/cross-reference** enforces R1.3–R1.5, R1.8, R1.10–R1.14 and R19 coverage, each rejection naming the field/key/Language.
@@ -955,11 +1017,18 @@ Owner-approved decisions settled for this design; none is an open question.
 11. **Collection idempotency**: OBJ_01 first open collects CLUE_01 and records PIN_Known; SCARE_01 on the first close after that opening; distinct Officer_Findings still recorded after CLUE_07; repeated identical interactions are no-ops with no event. See the OBJ_01 note below.
 12. **Debrief**: one four-step timeline (event + tactic per step), five Skill_Results with the 11 line keys, Alternative_Consequences, news links (title, description, EN-only language note), Rule Card rules, scammed line, fiction note, non-blaming line, share invitation.
 13. **Text_Key contract**: the exact language-neutral key list above; `requiredTextKeys` returns exactly it; no `labelEN`-style names (the EN-only key is `debrief.news.<n>.languageNote`).
-14. **Selectors**: every Selector has a fixed out-of-phase Unavailable_Result; `getClockLabel` returns a Text_Key or `null`, never a literal.
+14. **Selectors**: every Selector has a fixed out-of-phase Unavailable_Result that is part of its return type (`getCaseStatus` and `isPhoneLocked` include `'UNAVAILABLE'`); `getClockLabel` returns a Text_Key or `null`, never a literal.
 15. **Reducer routing**: preferences → Restart_Confirmation guard → global restart actions → phase handler; `REQUEST_RESTART` no longer falls into a phase handler.
 16. **Run_Identity**: initial `runId = 0`, `nextRunOrdinal = 1`; each Restart takes `nextRunOrdinal++`; event `seq` resets per Run.
-17. **Properties** P1–P36 mirror requirements exactly; only P6 compares up to Run_Identity; P11, P16, P22, P32, P33 compare actual `runId`/`seq`.
+17. **Properties** P1–P38 mirror requirements exactly; only P6 compares up to Run_Identity; P11, P16, P22, P32, P33 compare actual `runId`/`seq`.
 18. **Toolchain** per the Library-choices table: TypeScript `~5.9`, typescript-eslint `^8.74`, ESLint `^10`, Zod `^4.6`, Vitest `^5.1`, fast-check `^4.11`, @fast-check/vitest `^0.6`, Node ≥22.13 (floor set by ESLint 10); re-verify at scaffold.
+19. **Raw combination validation** (OQ-30): `SUBMIT_COMBINATION` checks every entry as dispatched, before dedup; one entry outside Case_Data makes the Action a no-op with no Wrong_Combination and no event. Valid entries are then evaluated as a set (R2.6, R8.2, R8.11, P10, P13).
+20. **Selector key exposure** (OQ-33): Selectors return every Required_Key_Set key ready-made, so World/UI never build a key: `getComingSoonNotice` returns `caseSelect.comingSoonNotice`; `getSolvedConclusionCards` (every Phase) and `getConclusionChain` return `{ ded, headingKey, textKey }`; `getThread2View.warningKey` returns `phone.trapWarning`; `getCurrentHint` returns a `HintView` whose key is derived on read while `run.currentHint` stays a key-free `Hint`; `getSkillResults` returns skill name, level label and line keys. `requiredTextKeys` equals the union of keys the Selectors can return, checked by an example walk (R8.12, R19.8, P37).
+21. **Passcode-hint clear** (R12.15): `maybeClearHint` clears a `PASSCODE` Current_Hint when CLUE_01 is collected and computes no replacement (P15, P31).
+22. **Phone_Actions narrowing** (R20.4): `getPhoneActions` is non-null only while `phase === 'ACT3' && beat === 4`, with `enabled === beat4Presented`; it is `null` in Beats 1–3, while the Consequence is exposed and outside ACT3 (P24, P35).
+23. **Store eligibility snapshot** (OQ-32): each dispatch's notification round snapshots both listener lists when it begins; listeners added mid-round are not called for that dispatch but are for every later processed one, including queued ones; an unsubscribe takes effect immediately; a dispatch's events exist before its round begins. Model equivalence holds inside a listener (first k processed Actions) and after the outermost dispatch drains the queue (all processed Actions, FIFO) (R18.3, R18.5, R18.13, R18.14, P32).
+24. **Flashback explanations without new state** (OQ-34): Beat 1's line follows `beat1Confirmed`, Beats 2–3 expose their line with the Beat and the UI times its reveal, Beat 4 exposes none, and the Consequence uses the existing `consequence.<outcome>.text` key (§9 Result + Explanation). No Action, RunState field or Scored_Fact is added, because every condition is already a function of `beat`, `beat1Confirmed` and `finalChoice`, and extra flags would only duplicate those facts and enlarge the Restart reset list (R10.7, R10.10–R10.12, R11.14, P38).
+25. **PDC-4 pending**: the `case.case_02.title` entry follows the §2 Case #02 title, currently the locally edited "Case #02 — The Other End" / "Hồ sơ #02 — Đầu dây bên kia" awaiting owner approval. The caseId `case_02`, the LOCKED → COMING_SOON rule, R1.14 and R1.18 are unchanged; if PDC-4 is rejected only that locale entry reverts with the script.
 
 ### One deviation from a decision, reported for the owner
 

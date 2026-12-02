@@ -74,7 +74,7 @@ Each requirement describes what the player observes or what a Selector exposes t
 - **Wrong_Combination**: A submitted Combination that matches no Conclusion.
 - **Hint**: Assistant output for H: an area Hint, a Conclusion_Question, a Highlight, or a Reconstruct_Pointer (§7). Each Hint has a Text_Key (Requirement 19).
 - **Hint_Tier**: The kind of Hint an H request produces, computed at the moment of the request from the run facts at that moment (R12.1, R12.2, R12.4–R12.7). With all seven clues collected and a Conclusion unsolved, the tiers rise in the order Conclusion_Question, Pair_Highlight, Full_Highlight.
-- **Current_Hint**: The Hint exposed after the most recent H request of the Run, or none. Only a later H request replaces it; R12.10–R12.12 clear it.
+- **Current_Hint**: The Hint exposed after the most recent H request of the Run, or none. Only a later H request replaces it; R12.10–R12.12 and R12.15 clear it.
 - **Conclusion_Question**: A Hint asking the question behind one unsolved Conclusion, one Text_Key per Conclusion (§7).
 - **Highlight**: A yellow marking of Clue_Cards on the Deduction_Board (§7). A Pair_Highlight marks two cards of one unsolved Conclusion; a Full_Highlight marks all the requiredClues of one unsolved Conclusion.
 - **Reconstruct_Pointer**: A Hint pointing to the Reconstruct_Action on the Deduction_Board (R12.7).
@@ -134,7 +134,7 @@ Each requirement describes what the player observes or what a Selector exposes t
 3. THE Engine SHALL expose Run_State to World and UI through Selectors and Engine_Events.
 4. WHEN the same Action sequence is applied to two Fresh_Runs with equal Preferences, THE Engine SHALL produce equal Run_State and equal Engine_Event sequences.
 5. THE Engine SHALL compute every rule from Case_Data and the Action sequence, without reading the system clock or a random source.
-6. IF an Action is not valid in the current Phase, names a case ID outside the Case_Catalog, or names any other ID outside Case_Data or outside the fixed set of values that Action accepts, THEN THE Engine SHALL leave Run_State unchanged and emit no Engine_Event.
+6. IF an Action is not valid in the current Phase, names a case ID outside the Case_Catalog, or names any other ID outside Case_Data or outside the fixed set of values that Action accepts, THEN THE Engine SHALL leave Run_State unchanged and emit no Engine_Event; for an Action that carries a list of IDs, this applies when any one entry of the list as dispatched, before duplicates are removed, is outside Case_Data.
 7. THE Engine production source (`src/engine` without its test and fixture files) SHALL import no React, Three.js or DOM module and no module from `src/cases`, `src/locales`, `src/world` or `src/ui`; test and fixture files under `src/engine` may also import Case_Data and test libraries, without changing what production source may import.
 8. THE Engine SHALL hold no Locale_Text and SHALL expose player-facing content only as Text_Keys.
 
@@ -270,7 +270,7 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 #### Acceptance Criteria
 
 1. WHEN the player submits a Combination whose clue set equals the requiredClues of an unsolved Conclusion, THE Engine SHALL mark that Conclusion solved and expose its heading Text_Key and its text Text_Key (§7 "Conclusion unlocked"; wording per R1.17).
-2. THE Engine SHALL evaluate a Combination as a set of clue IDs, so that card order and repeated cards give the same result.
+2. THE Engine SHALL evaluate a Combination as a set of clue IDs, so that card order and repeated cards of clue IDs defined in Case_Data give the same result.
 3. IF a submitted Combination equals no Conclusion's requiredClues, including a strict subset or superset of a required set, THEN THE Engine SHALL count one Wrong_Combination and solve no Conclusion.
 4. IF a submitted Combination equals the requiredClues of a solved Conclusion, THEN THE Engine SHALL leave Run_State unchanged.
 5. IF a submitted Combination contains an uncollected clue or fewer than two cards, THEN THE Engine SHALL leave Run_State unchanged.
@@ -279,6 +279,8 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 8. THE Engine SHALL expose the solved Conclusions and the number solved out of three.
 9. WHEN the player closes the Deduction_Board, THE Engine SHALL keep the collected clues, solved Conclusions and Wrong_Combination count unchanged.
 10. WHEN the player submits a Combination of collected clues before all seven clues are collected, THE Engine SHALL evaluate the Combination under R8.1–R8.5 in the same way as with all seven clues collected.
+11. IF a submitted Combination contains any entry that is not a clue ID of Case_Data, THEN THE Engine SHALL leave Run_State unchanged, including the Wrong_Combination count, and emit no Engine_Event, checking every entry as submitted before duplicates are removed.
+12. THE Engine SHALL expose each solved Conclusion with its heading and text Text_Keys, in the order DED_01, DED_02, DED_03, from the Action that solves it until the Run ends, whether or not the other Conclusions are solved.
 
 ### Requirement 9: Reconstruct and Rewind
 
@@ -300,6 +302,8 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 
 **User Story:** As a player in Ms. Lan's place, I want to see how the manipulation built up day by day before the 23:15 decision, so that I understand the pressure she faced.
 
+Beats 1–3 each end with one explanation line (§9), and the Consequence states the result and explanation of the chosen action (R11.14). Explanations add no Action, no Run_State field and no Scored_Fact (R10.7): the Engine derives them from the exposed Beat, the test deposit Confirm and the Final_Choice already in Run_State.
+
 #### Acceptance Criteria
 
 1. THE Engine SHALL order the Beats as in §9: Beat 1 (Oct 10, the bait), Beat 2 (Oct 12, trusting the group), Beat 3 (Oct 15, the crash), Beat 4 (23:15, the decision).
@@ -311,6 +315,9 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 7. THE Engine SHALL leave the Scored_Facts unchanged by Actions in Beats 1–3.
 8. THE Engine SHALL move from one Beat to the next only in response to the player's advance-beat Action, with no automatic advance.
 9. IF Confirm on the test deposit arrives outside Beat 1, or after Confirm was already pressed in the Run, THEN THE Engine SHALL leave Run_State unchanged.
+10. WHEN the player presses Confirm in Beat 1, THE Engine SHALL expose the Beat 1 explanation Text_Key together with the test deposit result.
+11. WHILE Beat 2 or Beat 3 is exposed, THE Engine SHALL expose that Beat's explanation Text_Key; showing it after the Beat's information is presentation.
+12. WHILE Beat 1 is exposed before Confirm, or Beat 4 is exposed, THE Engine SHALL expose no Beat explanation Text_Key.
 
 ### Requirement 11: Final choice
 
@@ -331,6 +338,7 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 11. IF the UI reports the Beat 4 presentation while Beat 4 is not the exposed Beat, including during Beats 1–3, after the Final_Choice and in any Phase other than ACT3, THEN THE Engine SHALL leave Run_State unchanged.
 12. WHILE the Consequence is exposed, THE Engine SHALL expose no Beat, so that Beat 4 and the Consequence are never exposed at the same time.
 13. IF the player proceeds from the Consequence while no Consequence is exposed, THEN THE Engine SHALL leave Run_State unchanged.
+14. WHEN a Consequence is exposed in ACT3, THE Engine SHALL expose only the Consequence of the recorded Final_Choice, whose text Text_Key states the result and the explanation of §9 for that outcome: for bad, the recovery fee added the loss; for neutral, declining Minh's call kept the 20,000,000 VND but left her alone; for best, answering Minh, saving the evidence and reporting together kept the 20,000,000 VND; for every outcome, the 300,000,000 VND was already lost.
 
 ### Requirement 12: Assistant hints
 
@@ -338,7 +346,7 @@ Close_Verify ends TRAP_01 in every active state, including while the Mistaken_Tr
 
 In R12.2, R12.4 and R12.6, "at least seven distinct clues collected" compares the clue counter X (R4.2) with the seven clues in Case_Data. X cannot exceed seven (R5.2, P1), so the condition holds exactly when every clue is collected.
 
-Each H request accepted in ACT1 or ACT2 computes the Hint_Tier from the run facts at that moment (R12.1, R12.2, R12.4–R12.7) and makes the resulting Hint the Current_Hint. The Current_Hint stays exposed until a later H request replaces it or R12.10–R12.12 clear it. Clearing never reveals a replacement Hint (R12.13).
+Each H request accepted in ACT1 or ACT2 computes the Hint_Tier from the run facts at that moment (R12.1, R12.2, R12.4–R12.7) and makes the resulting Hint the Current_Hint. The Current_Hint stays exposed until a later H request replaces it or R12.10–R12.12 and R12.15 clear it. Clearing never reveals a replacement Hint (R12.13).
 
 #### Acceptance Criteria
 
@@ -356,6 +364,7 @@ Each H request accepted in ACT1 or ACT2 computes the Hint_Tier from the run fact
 12. WHEN the Rewind happens or a Restart completes, THE Engine SHALL clear the Current_Hint, whatever its kind.
 13. THE Engine SHALL set or replace the Current_Hint only in response to an H request, so that a cleared Current_Hint stays cleared until the next H request.
 14. IF the player presses H in a Phase other than ACT1 or ACT2, THEN THE Engine SHALL leave Run_State unchanged.
+15. WHEN CLUE_01 is collected while the Current_Hint is the passcode area Hint, THE Engine SHALL clear the Current_Hint and set no replacement Hint.
 
 ### Requirement 13: Scare events
 
@@ -447,13 +456,15 @@ Default Language and Reduce_Effects values at game load are fixed in the design.
 
 The reducer stays pure; the Engine_Store only commits its result and notifies listeners. No Redux, Zustand or other state library is implied.
 
+The Engine_Events of a dispatch are emitted when the reducer runs, before the notifications for that dispatch begin, so R18.5 and R18.6 agree: a listener subscribed during the notifications of a dispatch receives none of that dispatch's events (R18.14).
+
 #### Acceptance Criteria
 
 1. THE Engine_Store SHALL offer getState, dispatch, subscribe for State_Listeners and subscribeEvents for Event_Listeners, and SHALL import no React, Three.js, DOM or state-management library.
 2. WHEN dispatch is called with an Action, THE Engine_Store SHALL compute the next Engine state and the emitted Engine_Events with the Engine's pure reducer and SHALL commit the next state before notifying any State_Listener or Event_Listener.
-3. WHEN a dispatch changes Run_State or the Preferences, THE Engine_Store SHALL notify each State_Listener subscribed at notification time exactly once for that dispatch.
+3. WHEN a dispatch changes Run_State or the Preferences, THE Engine_Store SHALL notify each State_Listener that was subscribed when the notifications for that dispatch began and has not unsubscribed before its turn, exactly once for that dispatch.
 4. IF a dispatch leaves Run_State and the Preferences unchanged, THEN THE Engine_Store SHALL notify no State_Listener and no Event_Listener.
-5. WHEN a dispatch emits Engine_Events, THE Engine_Store SHALL deliver each emitted Engine_Event exactly once to each Event_Listener subscribed at delivery time, in emission order.
+5. WHEN a dispatch emits Engine_Events, THE Engine_Store SHALL deliver each emitted Engine_Event exactly once to each Event_Listener that was subscribed when the notifications for that dispatch began and has not unsubscribed before its turn, in emission order.
 6. WHEN an Event_Listener subscribes, THE Engine_Store SHALL deliver to that Event_Listener only Engine_Events emitted after the subscription.
 7. WHEN a State_Listener or Event_Listener unsubscribes, THE Engine_Store SHALL deliver no further notification to that listener.
 8. THE Engine_Store SHALL expose the current Run_Identity through getState.
@@ -461,7 +472,8 @@ The reducer stays pure; the Engine_Store only commits its result and notifies li
 10. WHEN a pending Presentation_Effect started from an Engine_Event becomes due, World and UI SHALL play the Presentation_Effect only if the Engine_Event's Run_Identity equals the current Run_Identity exposed by the Engine_Store, and SHALL discard the Presentation_Effect otherwise.
 11. THE Composition_Root SHALL create exactly one Engine_Store and give that same instance to World and UI.
 12. IF a State_Listener or Event_Listener calls dispatch while the Engine_Store is notifying listeners, THEN THE Engine_Store SHALL queue that dispatch and process it after every notification of the current dispatch is delivered, in the order the dispatches were called.
-13. FOR ALL Action sequences dispatched through one Engine_Store, getState after each dispatch SHALL equal the result of applying the Engine's reducer to the same Action sequence from the same initial state (model equivalence).
+13. FOR ALL Action sequences dispatched through one Engine_Store, including dispatches queued under R18.12, with processing order defined as call order with each queued Action processed after the Action being notified, first in first out: inside a listener notified for the k-th processed Action, getState SHALL equal the reducer applied to the first k processed Actions, also right after that listener's own dispatch call returns; when the outermost dispatch call returns and the queue is empty, getState SHALL equal the reducer applied to every processed Action in processing order (model equivalence).
+14. WHEN a State_Listener or Event_Listener subscribes while the Engine_Store is notifying for a dispatch, THE Engine_Store SHALL not notify it for that dispatch and SHALL notify it for each dispatch processed afterwards, including queued ones, under R18.3 and R18.5.
 
 ### Requirement 19: Text_Key contract
 
@@ -472,16 +484,16 @@ Required_Key_Set, at least (the design enumerates the exact keys):
 | Group | Text_Keys | Wording source |
 |---|---|---|
 | Case_Catalog | one title per catalog case (3); the Case #01 title is also the HUD case title | §2 (R1.18, OQ-29) |
-| CASE_SELECT | the Coming_Soon_Notice | authored |
+| CASE_SELECT | the Coming_Soon_Notice, exposed as a Text_Key | authored |
 | HUD | location; clue counter label taking the found and total numbers; objective and open question of each of the 8 Stages | §3, §6, partly authored |
 | Clock labels | `23:40`, `23:15`, and the dates of Beats 1–3 | §3, §9 |
 | Clue_Cards | title and summary of each of CLUE_01–CLUE_07 | §6 "Clue obtained" lines (R1.15) |
 | Conclusions | heading and text of each of DED_01–DED_03; the Reconstruct_Action lead line | §7 (R1.17) |
-| Phone | Find_Passcode_Message, Wrong_Passcode_Message, the Mistaken_Transfer warning | §6 |
-| Hints | area Hint for each of OBJ_01–OBJ_05; the passcode area Hint for OBJ_01 (R12.5); Conclusion_Question for each of DED_01–DED_03; a Pair_Highlight line; a Full_Highlight line; the Reconstruct_Pointer | §7, partly authored |
-| Flashback | the content each Beat exposes (§9), including the Beat 1 test deposit result, the Beat 4 "Lt. Col. Hung" message and Minh's incoming call; the caption of each of the three Phone_Actions | §9 |
-| Consequences | for each outcome: ending title, Consequence text, money result (R11.10) | §9 |
-| Debrief | the four Debrief_Timeline steps; the five skill names; the three Skill_Level labels; the 11 "what you did" lines (R19.3); the non-blaming Mistaken_Transfer line; the Rule Card invitation; the "If you have been scammed" line; the fiction note; the three Rule Card rules; title and description of each news link; the article-in-Vietnamese label (EN only, R19.7) | §1, §10, partly authored |
+| Phone | Find_Passcode_Message, Wrong_Passcode_Message, the Mistaken_Transfer warning (exposed as a Text_Key with the thread 2 view) | §6 |
+| Hints | area Hint for each of OBJ_01–OBJ_05; the passcode area Hint for OBJ_01 (R12.5); Conclusion_Question for each of DED_01–DED_03; a Pair_Highlight line; a Full_Highlight line; the Reconstruct_Pointer; each Hint is exposed with its Text_Key | §7, partly authored |
+| Flashback | the content each Beat exposes (§9), including the Beat 1 test deposit result, the Beat 4 "Lt. Col. Hung" message and Minh's incoming call; one explanation for each of Beats 1–3 (R10.10, R10.11); the caption of each of the three Phone_Actions | §9 |
+| Consequences | for each outcome: ending title, Consequence text stating the result and the explanation of that outcome (§9, R11.14), money result (R11.10) | §9 |
+| Debrief | the four Debrief_Timeline steps; the five skill names and the three Skill_Level labels, exposed with each Skill_Result; the 11 "what you did" lines (R19.3); the non-blaming Mistaken_Transfer line; the Rule Card invitation; the "If you have been scammed" line; the fiction note; the three Rule Card rules; title and description of each news link; the article-in-Vietnamese label (EN only, R19.7) | §1, §10, partly authored |
 
 #### Acceptance Criteria
 
@@ -492,6 +504,7 @@ Required_Key_Set, at least (the design enumerates the exact keys):
 5. THE Locale_Text SHALL use, for each Required_Key_Set entry whose wording the script gives, that wording as written, with VI from the VI script and EN from the EN script.
 6. THE Locale_Text SHALL hold, for each Required_Key_Set entry whose wording the script does not give, complete VI and EN draft text that states no plot fact absent from the script.
 7. THE Required_Key_Set SHALL require a VI entry and an EN entry for every Text_Key except the article-in-Vietnamese news-link label, which requires an EN entry only.
+8. THE Engine SHALL expose every Text_Key of the Required_Key_Set through at least one Selector in some reachable state, so that World and UI never build a Text_Key themselves.
 
 ### Requirement 20: Selector results outside their Phases
 
@@ -507,9 +520,12 @@ Selector availability:
 | Phone lock state, Find_Passcode_Message, Wrong_Passcode_Message, thread 1 and thread 2 views, TRAP_01 view and warning | ACT1 |
 | Conclusion_Chain, Reconstruct_Action and its lead line | ACT2 |
 | Current_Hint | ACT1, ACT2 |
-| Beat, Beat content, test deposit result, Phone_Actions, Consequence | ACT3 |
+| Beat, Beat content, Beat explanation, test deposit result, Consequence | ACT3 |
+| Phone_Actions | ACT3, only while Beat 4 is exposed (before a Final_Choice) |
 | Debrief: Final_Choice outcome, Skill_Results, Debrief_Timeline, Alternative_Consequences, news links, Rule Card rules, extra lines | ACT4 |
 | Restart_Confirmation | ACT1, ACT2, ACT3 |
+
+Some contents are narrower inside their Phases: Beat content only for the exposed Beat; the Beat 1 explanation and the test deposit result only after Confirm; the Phone_Actions only while Beat 4 is exposed, disabled until Beat4_Presented; the Consequence only after the Final_Choice. Outside the narrower condition the Selector returns its Unavailable_Result.
 
 Run facts not in the table (collected clues and the Notebook, solved Conclusions and their count, Wrong_Combination and Hint request counts, the Final_Choice, the Preferences, the Run_Identity) are exposed in every Phase.
 
@@ -518,6 +534,7 @@ Run facts not in the table (collected clues and the Notebook, solved Conclusions
 1. WHILE the Phase is outside the Phases the Selector availability table lists for a Selector content, THE Engine SHALL return the Unavailable_Result of that Selector.
 2. THE Engine SHALL compute every Selector result from the current Run_State and Preferences alone, so that no Selector returns a value left from an earlier state or an earlier Run.
 3. THE Engine SHALL use one fixed Unavailable_Result form per Selector (null, an "unavailable" flag or an empty list), fixed in the design.
+4. WHILE the Phase is listed for a Selector content but its narrower condition in the Requirement 20 note does not hold, THE Engine SHALL return the Unavailable_Result of that Selector.
 
 ## Correctness properties (fast-check)
 
@@ -533,42 +550,48 @@ Run_Identity in comparisons: only P6 compares "up to Run_Identity", ignoring the
 | P4 | For any sequence containing choice Actions (repeated, duplicated or differing, before and after Beat4_Presented), the recorded Final_Choice is the choice mapped from the first choice Action received in Beat 4 after Beat4_Presented, and changes no further. | R11.1, R11.2, R11.3, R11.6, R11.8 |
 | P5 | For any sequence without a choice Action in Beat 4 after Beat4_Presented, no Final_Choice is recorded, no Consequence is exposed and the Phase never reaches ACT4. | R10.6, R11.4, R11.8, R11.13 |
 | P6 | For any sequence s and Restart_Target T offered at the end of s, s + Restart(T) gives Fresh at T up to Run_Identity, with the Preferences equal to those after s. For any s and t, s + Restart(T) + t gives the same Run_State and Skill_Results as t applied to Fresh at T with the same Preferences, up to Run_Identity. | R12.12, R14.8, R15.1, R15.2, R16.3 |
-| P7 | For any ACT1 sequence where the phone is unlocked, TRAP_01 is active, CLUE_07 is uncollected and at least one Mistaken_Transfer is recorded, appending close-warning, Close_Verify and marking one Officer_Finding collects CLUE_07. | R7.4, R7.5, R7.6, R7.7 |
-| P8 | For any sequence, the phone is unlocked exactly when a PIN submission equal to the phonePin occurred in ACT1 of the current Run, whether or not PIN_Known was recorded. Every other submission leaves the phone locked, with no limit on attempts. | R6.4, R6.5, R6.7 |
+| P7 | From any state with Phase ACT1, no Restart_Confirmation exposed, the phone unlocked, TRAP_01 active (flood, warning or calm), CLUE_07 uncollected and a Mistaken_Transfer recorded, appending close-warning (a no-op unless the warning is exposed), Close_Verify and marking one Officer_Finding ends TRAP_01 and collects CLUE_07. | R7.4, R7.5, R7.6, R7.7 |
+| P8 | For any sequence, the phone is unlocked exactly when the current Run contains a submission of the phonePin dispatched in ACT1 while no Restart_Confirmation was exposed (an evaluated submission), whether or not PIN_Known was recorded. Every other evaluated submission leaves the phone locked, with no limit on attempts. A submission dispatched while a Restart_Confirmation is exposed changes nothing. | R6.4, R6.5, R6.7 |
 | P9 | For any Combination of collected clues that does not equal a requiredClues set, submission solves no Conclusion. Every solved Conclusion had its exact requiredClues set submitted, whether or not all seven clues were collected at the time. | R8.1, R8.3, R8.4, R8.5, R8.10 |
-| P10 | Any permutation or duplication of the cards in a Combination gives the same Run_State. | R8.2 |
+| P10 | From the same state, any permutation, or duplication of entries, of a Combination whose entries are all clue IDs of Case_Data gives the same Run_State. Adding an entry that is not a clue ID of Case_Data to any Combination leaves Run_State unchanged, including the Wrong_Combination count, and emits no Engine_Event. Example: with CLUE_03 and CLUE_04 collected, DED_02 unsolved and no Wrong_Combination, [CLUE_03, CLUE_04, CLUE_99] changes nothing, and [CLUE_04, CLUE_03, CLUE_04] solves DED_02 with the count still 0. | R2.6, R8.2, R8.11 |
 | P11 | Applying the same sequence to two Engines created by createEngine from the same Validation_Result gives equal Run_State, including Run_Identity, and equal Engine_Event sequences, including runId and seq. | R2.4, R2.5 |
 | P12 | Two sequences that record the same Scored_Facts give the same Skill_Results, whatever the order of other Actions and whatever Hint requests they contain. | R12.9, R14.2–R14.6, R14.8, R14.10 |
-| P13 | For any state and any Action that the listed requirements make invalid in its Phase or in the current Run_State (for example a thread Action while the phone is locked, closing the OBJ_01 close-up before its first opening, or a Beat 4 presentation report while Beat 4 is not the exposed Beat), or that names an unknown ID, Run_State is unchanged and no Engine_Event is emitted. | R2.6, R3.5, R3.16, R5.4, R6.6, R6.11, R7.11, R7.12, R7.13, R7.14, R10.4, R10.9, R11.3, R11.8, R11.11, R11.13, R12.14, R13.6, R15.9, R15.11 |
+| P13 | For any state and any Action that the listed requirements make invalid in its Phase or in the current Run_State (for example a thread Action while the phone is locked, closing the OBJ_01 close-up before its first opening, a Beat 4 presentation report while Beat 4 is not the exposed Beat, or a Combination containing an unknown clue ID), or that names an unknown ID, Run_State is unchanged and no Engine_Event is emitted. | R2.6, R3.5, R3.16, R5.4, R6.6, R6.11, R7.11, R7.12, R7.13, R7.14, R8.11, R10.4, R10.9, R11.3, R11.8, R11.11, R11.13, R12.14, R13.6, R15.9, R15.11 |
 | P14 | Every Phase change in any sequence is one of the allowed transitions. | R3.10 |
-| P15 | In every state of every sequence, a Current_Hint, when one is exposed, is valid for that state: the Phase is ACT1 or ACT2; an area Hint names an object among OBJ_01–OBJ_05 that holds an uncollected clue; a Conclusion_Question, Pair_Highlight or Full_Highlight targets one unsolved Conclusion, a Pair_Highlight naming two cards of its requiredClues and a Full_Highlight all of them; a Reconstruct_Pointer appears only while all three Conclusions are solved and no Rewind has happened. The Hint produced by each H request has the Hint_Tier that R12.1, R12.2 and R12.4–R12.7 give for the run facts at that request, and is the passcode area Hint naming OBJ_01 while the phone is locked and PIN_Known is not recorded. | R12.1, R12.2, R12.4, R12.5, R12.6, R12.7, R12.10, R12.11, R12.12, R20.1 |
+| P15 | In every state of every sequence, a Current_Hint, when one is exposed, is valid for that state: the Phase is ACT1 or ACT2; an area Hint names an object among OBJ_01–OBJ_05 that holds an uncollected clue; a Conclusion_Question, Pair_Highlight or Full_Highlight targets one unsolved Conclusion, a Pair_Highlight naming two cards of its requiredClues and a Full_Highlight all of them; a Reconstruct_Pointer appears only while all three Conclusions are solved and no Rewind has happened; a passcode area Hint appears only while CLUE_01 is uncollected; each exposed Hint carries the Text_Key of its kind and target. The Hint produced by each H request has the Hint_Tier that R12.1, R12.2 and R12.4–R12.7 give for the run facts at that request, and is the passcode area Hint naming OBJ_01 while the phone is locked and PIN_Known is not recorded. | R12.1, R12.2, R12.4, R12.5, R12.6, R12.7, R12.10, R12.11, R12.12, R12.15, R20.1 |
 | P16 | SCARE_01, SCARE_02 and SCARE_03 are each emitted at most once per Run; SCARE_01 is emitted only by the first close of the OBJ_01 close-up after its first opening; every Engine_Event identity (actual runId and seq) is unique within the Run. | R13.1, R13.2, R13.3, R13.5, R13.6 |
 | P17 | Validating, serializing to JSON and validating again returns an equal value. Generated mutations of the Case #01 data and Locale_Text are rejected with the offending field, key or Language named: duplicate ID, unknown clue reference, sourceObject OBJ_06 or unknown object, duplicate requiredClues set, requiredClues with fewer than two or repeated IDs, missing or extra clue, Conclusion or choice ID, caseId differing from the Case_Catalog, bad PIN, bad skillTag or outcome, non-https or relative news link, equal or misordered scoreDelta, a missing VI or EN entry of a required key (including any of the 11 "what you did" lines, and the EN-only label), and a required entry that is empty, whitespace-only, `TODO` or Lorem Ipsum. | R1.3, R1.4, R1.5, R1.7, R1.8, R1.10, R1.11, R1.12, R1.13, R1.14, R19.3, R19.7 |
-| P18 | Opening and closing the Deduction_Board any number of times leaves the collected clues, solved Conclusions, Wrong_Combinations and Scored_Facts unchanged and returns the Phase to ACT1. | R3.7, R3.13, R8.9 |
-| P19 | From any state with all three Conclusions solved and no Rewind, closing and reopening the Deduction_Board exposes the Conclusion_Chain and an available Reconstruct_Action again. | R9.7, R9.8 |
+| P18 | From any state with Phase ACT1 and no Restart_Confirmation exposed, appending k ≥ 1 pairs of opening and closing the Deduction_Board returns the Phase to ACT1 and leaves the collected clues, solved Conclusions, Wrong_Combinations and Scored_Facts unchanged. | R3.7, R3.13, R8.9 |
+| P19 | From any state with Phase ACT2, no Restart_Confirmation exposed, all three Conclusions solved and no Rewind, closing the Deduction_Board gives the Reconstruct Stage with the Reconstruct_Action unavailable, and reopening it exposes the Conclusion_Chain and an available Reconstruct_Action again. | R9.7, R9.8, R9.9 |
 | P20 | From any state where TRAP_01 is active, pressing the Transfer_Button k ≥ 1 times, each press followed by closing the warning, gives the same Run_State as one press followed by closing the warning. | R7.3, R7.5, R7.8, R7.13, R7.14 |
 | P21 | For any sequence, take in order the H requests of one Run made while all seven clues are collected and at least one Conclusion is unsolved: the Hint_Tier computed at each such request (Conclusion_Question below Pair_Highlight below Full_Highlight) is never lower than the Hint_Tier computed at the previous such request, and the Wrong_Combination count never decreases within a Run. The property is about the computed Hint_Tier, not the Current_Hint, which can be cleared. | R12.2, R12.4, R12.6, R12.8 |
 | P22 | For any s, Restart(T) and continuation t, every Engine_Event exposed after the Restart carries the actual Run_Identity of the current Run, and none carries the Run_Identity of an earlier Run. | R15.3, R15.10 |
 | P23 | In every state with Phase ACT4, the Alternative_Consequences are exactly the two outcomes other than the Final_Choice's outcome, and no Action other than a Restart changes the Final_Choice or any Skill_Result. | R17.1, R17.2 |
-| P24 | A choice Action outside Beat 4, or in Beat 4 before Beat4_Presented, leaves Run_State unchanged. The Phone_Actions are exposed as enabled exactly when Beat 4 is exposed and Beat4_Presented is recorded. | R11.3, R11.8, R11.9 |
+| P24 | A choice Action outside Beat 4, or in Beat 4 before Beat4_Presented, leaves Run_State unchanged. The Phone_Actions are exposed as enabled exactly when Beat 4 is exposed and Beat4_Presented is recorded, and no Phone_Actions are exposed (Unavailable_Result) during Beats 1–3 or while the Consequence is exposed. | R11.3, R11.8, R11.9, R20.4 |
 | P25 | Inserting Language or Reduce_Effects changes anywhere in a sequence gives the same Run_State and the same Engine_Event sequence (same count, types and order) as the sequence without them. | R16.2, R16.6 |
 | P26 | For any sequence, SCARE_04 is emitted at most once per Run. While TRAP_01 is active, every opening of thread 2 exposes the message flood and the Transfer_Button. Close_Verify in any active TRAP_01 state, including while the Mistaken_Transfer warning is exposed, ends TRAP_01, and no later state in the Run exposes the flood, the Transfer_Button or the warning. | R7.1, R7.2, R7.6, R7.9, R7.10 |
 | P27 | In every state with Phase ACT4, "Find the source" and "Analyze" are Pass or Good. | R14.2, R14.3 |
 | P28 | From any state in ACT1, ACT2 or ACT3 without a Restart_Confirmation, requesting "Play this case again" and then cancelling returns an equal Run_State (round trip). | R15.7, R15.8 |
 | P29 | Within a Session, every CASE_SELECT before the first Run that reaches ACT4 exposes Case #02 as LOCKED, and every CASE_SELECT after it exposes Case #02 as COMING_SOON, across Restarts. Case #01 is always UNLOCKED and Case #03 always LOCKED, and the three Case_Catalog entries appear in catalog order. | R3.3, R3.11, R3.14, R16.3, R16.4 |
 | P30 | In every state of every sequence, Beat 4 and the Consequence are never both exposed. Once a Final_Choice is recorded, no Beat is exposed for the rest of the Run, the Consequence is exposed while the Phase is ACT3, and every later choice or advance-beat Action leaves Run_State unchanged. | R10.4, R10.5, R11.1, R11.2, R11.12 |
-| P31 | In every sequence, the Current_Hint changes from none, or from one Hint, to a different Hint only on an H request accepted in ACT1 or ACT2; every other change of the Current_Hint is a clearing under R12.10, R12.11 or R12.12. | R12.10, R12.11, R12.12, R12.13 |
-| P32 | For any Action sequence dispatched through one Engine_Store, with State_Listeners and Event_Listeners subscribing, unsubscribing and dispatching re-entrantly at generated points: getState after each dispatch equals the reducer applied to the same sequence; every listener notified for a dispatch reads the committed next state; State_Listeners are notified exactly once for each dispatch that changes Run_State or the Preferences and never for other dispatches; each Event_Listener receives exactly the Engine_Events emitted while it is subscribed, each once, in emission order, compared by actual runId and seq. | R18.2, R18.3, R18.4, R18.5, R18.6, R18.7, R18.12, R18.13 |
+| P31 | In every sequence, the Current_Hint changes from none, or from one Hint, to a different Hint only on an H request accepted in ACT1 or ACT2; every other change of the Current_Hint is a clearing under R12.10, R12.11, R12.12 or R12.15. | R12.10, R12.11, R12.12, R12.13, R12.15 |
+| P32 | For any Action sequence dispatched through one Engine_Store, with State_Listeners and Event_Listeners subscribing, unsubscribing and dispatching re-entrantly at generated points, and processing order as defined in R18.13: inside a listener notified for the k-th processed Action, getState equals the reducer applied to the first k processed Actions, also right after that listener's own dispatch call returns; after the outermost dispatch call returns with the queue drained, getState equals the reducer applied to every processed Action; State_Listeners are notified exactly once for each dispatch that changes Run_State or the Preferences and never for other dispatches; a listener that subscribes during the notifications of a dispatch is not notified for that dispatch and is notified for every later processed dispatch; a listener that unsubscribes during the notifications receives no further notification from that moment, including later in the same round; each Event_Listener receives each Engine_Event of every dispatch whose notifications began while it was subscribed and which it had not left before its turn, each once, in emission order, compared by actual runId and seq. | R18.2, R18.3, R18.4, R18.5, R18.6, R18.7, R18.12, R18.13, R18.14 |
 | P33 | For any s, Restart(T) and t dispatched through one Engine_Store, no Event_Listener receives, after the Restart, an Engine_Event whose actual runId belongs to an earlier Run, and the Run_Identity exposed through getState after the Restart differs from the Run_Identity of every earlier Run of the Session. | R15.3, R18.8, R18.9 |
-| P34 | For any sequence, the Wrong_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked, and the latest wrong PIN submission of the Run came after the latest opening of OBJ_05; the Find_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked and PIN_Known is not recorded; the two are independent, so both can be exposed at once. | R6.2, R6.5, R6.8, R6.9, R6.10 |
-| P35 | In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it. | R3.18, R20.1, R20.2 |
-| P36 | From any CASE_SELECT state where the Coming_Soon_Notice is not exposed, selecting a COMING_SOON case and then dismissing the Coming_Soon_Notice returns an equal Run_State (round trip). Dismissing while no Coming_Soon_Notice is exposed leaves Run_State unchanged, and no state outside CASE_SELECT exposes the Coming_Soon_Notice. | R3.12, R3.15, R3.16, R3.17, R3.18 |
+| P34 | For any sequence, counting only openings of OBJ_05 and wrong PIN submissions dispatched in ACT1 while no Restart_Confirmation was exposed (wrong PIN submissions also only while the phone was locked), the Wrong_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked, and the latest such wrong PIN submission of the Run came after the latest such opening of OBJ_05; the Find_Passcode_Message is exposed exactly when the Phase is ACT1, the phone is locked and PIN_Known is not recorded; the two are independent, so both can be exposed at once. | R6.2, R6.5, R6.8, R6.9, R6.10 |
+| P35 | In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it, and also, inside a listed Phase, whenever the narrower condition of the Requirement 20 note does not hold (Beat content for a Beat that is not exposed; the Beat 1 explanation and test deposit result before Confirm; the Phone_Actions outside Beat 4; the Consequence before the Final_Choice). | R3.18, R20.1, R20.2, R20.4 |
+| P36 | From any CASE_SELECT state where the Coming_Soon_Notice is not exposed, selecting a COMING_SOON case exposes the Coming_Soon_Notice as its Text_Key, and then dismissing the Coming_Soon_Notice returns an equal Run_State (round trip). Dismissing while no Coming_Soon_Notice is exposed leaves Run_State unchanged, and no state outside CASE_SELECT exposes the Coming_Soon_Notice. | R3.12, R3.15, R3.16, R3.17, R3.18 |
+| P37 | In every state of every sequence, the solved-Conclusion selector returns exactly the solved Conclusions in the order DED_01, DED_02, DED_03, each with its heading and text Text_Keys, starting with the Action that solves it. | R8.1, R8.8, R8.12 |
+| P38 | In every state of every sequence in ACT3, a Beat explanation Text_Key is exposed exactly for Beat 1 after Confirm, Beat 2 and Beat 3; none in Beat 4; and while the Consequence is exposed, only the Consequence of the recorded Final_Choice is exposed. | R10.10, R10.11, R10.12, R11.12, R11.14 |
 
-Checked by examples or static checks instead of properties: R1.1, R1.2, R1.5, R1.9, R1.11, R1.15, R1.17, R1.18, R19.1–R19.4 and R19.7 on the production files (Case #01 fixture, Case_Catalog keys, locale completeness and content); R1.6 and R1.16 (createEngine with an accepted and a rejected Validation_Result); R2.7 and R2.8 (import-boundary lint over production source); R3.12 and R3.14 (catalog entries and coming-soon notice); R4.1 and R4.3–R4.8 (HUD values per Phase and per Stage); R5.6; R6.1; R10.1–R10.3 and R10.5 (one walkthrough of the Beats); R11.7 and R11.10 (one Beat 4 per outcome); R12.3; R14.1, R14.9 and R14.11–R14.13 (one debrief per outcome, with and without a Mistaken_Transfer); R16.5 (game load); R17.3–R17.8 (debrief content in both Languages); R18.1 and R18.11 (store API and the Composition_Root, static check and one example); R18.10 (consumer obligation, verified by the World and UI specs' tests); R19.5 and R19.6 (content review by a human, not automated); R20.3 (one example per Selector).
+Checked by examples or static checks instead of properties: R1.1, R1.2, R1.5, R1.9, R1.11, R1.15, R1.17, R1.18, R19.1–R19.4, R19.7 and R19.8 on the production files (Case #01 fixture, Case_Catalog keys, locale completeness and content); R1.6 and R1.16 (createEngine with an accepted and a rejected Validation_Result); R2.7 and R2.8 (import-boundary lint over production source); R3.12 and R3.14 (catalog entries and coming-soon notice); R4.1 and R4.3–R4.8 (HUD values per Phase and per Stage); R5.6; R6.1; R10.1–R10.3, R10.5 and R10.10–R10.12 (one walkthrough of the Beats, with the explanation of each Beat); R11.7, R11.10 and R11.14 (one Beat 4 per outcome, with its Consequence text); R12.3; R14.1, R14.9 and R14.11–R14.13 (one debrief per outcome, with and without a Mistaken_Transfer); R16.5 (game load); R17.3–R17.8 (debrief content in both Languages); R18.1 and R18.11 (store API and the Composition_Root, static check and one example); one store example: L1 and L2 subscribed; dispatch X changes state and emits E1; inside L1's call for X, L1 subscribes L3, unsubscribes L2 and dispatches Y; L2 and L3 are not notified for X; Y runs after X's notifications; L1 and L3 are notified for Y, L2 is not; an Event_Listener subscribed during X's notifications receives E1 never and Y's events once (R18.3, R18.5–R18.7, R18.12–R18.14); one modal no-op example: from the P7 start state with the Restart_Confirmation exposed, the same appended Actions, and opening the Deduction_Board, leave Run_State unchanged and emit no Engine_Event (R15.11); after cancelling, the P7 Actions collect CLUE_07; R18.10 (consumer obligation, verified by the World and UI specs' tests); R19.5 and R19.6 (content review by a human, not automated); R20.3 (one example per Selector).
 
 ## Proposed design changes
 
-No proposal is pending. Earlier proposals keep their IDs and final status:
+One proposal is pending:
+
+- **PDC-4** Pending owner approval. The Case #02 title in §2 of the EN and VI scripts becomes "Case #02 — The Other End" / "Hồ sơ #02 — Đầu dây bên kia" (edited locally, uncommitted; revert if rejected). The caseId `case_02`, the LOCKED -> COMING_SOON rule, R1.14 and R1.18 stay as they are; the Case #02 title Text_Key takes the new §2 wording through R1.18. Case #02 content lives in its own brief, and a later separate spec decides when it becomes playable; no Case #02 rule enters Case #01.
+
+Earlier proposals keep their IDs and final status:
 
 - **PDC-1** Approved and merged (OQ-4). The Deduction_Board is a 2D screen the player can open and leave at any time in Act 1, and §2 now says ACT1 and ACT2 alternate until the Rewind. See R3.7, R3.13, R8.9, R8.10.
 - **PDC-2** Withdrawn (OQ-5). "Share responsibly" stays tied to the Final_Choice as in §10.2; Act 1 evidence marking counts toward "Analyze" instead. See R14.3, R14.6.
@@ -609,6 +632,11 @@ Former open questions, decided by the user. The script has been updated to match
 | OQ-27 | A complete Text_Key contract with language-neutral keys, clock and date labels as keys, exactly 11 "what you did" lines and area Hints for OBJ_01–OBJ_05 only. Selectors return explicit Unavailable_Results outside their Phases. | R1.3, R12.1, Requirement 19, Requirement 20 |
 | OQ-28 | Option: §6/§7 wording. Each clue's title Text_Key holds the bracketed clue name of its §6 "Clue obtained" line, without the brackets, and its summary Text_Key holds the text after the dash on that line. Each Conclusion has two Text_Keys, a heading (the bold heading of its §7 "Conclusion unlocked" cell, without the closing colon) and a text (the sentence after the heading), so the Deduction_Board and the Conclusion_Chain can lay them out separately. EN comes from the EN script and VI from the VI script. The §11 `title`, `summary` and `conclusion` strings are a data sample for agents only, so the Case_Catalog titles are worded from §2 instead (HUD form: OQ-29). The note under §11 in both scripts says so. | R1.1, R1.15, R1.17, R1.18, R8.1, R19.1 (Requirement 19 table: Case_Catalog, Clue_Cards and Conclusions rows); glossary: Case_Data, Clue_Card, Conclusion, Conclusion_Chain |
 | OQ-29 | One title Text_Key per Case_Catalog entry, worded from its §2 case name, for Case #01 `Case #01 — The Torn Passbook` (VI `Hồ sơ #01 — Đêm Xé Sổ`). The same Text_Key is used in CASE_SELECT and for the HUD case title (R4.1); no separate HUD case-name Text_Key exists. The all-caps look of the §3 HUD case name is rendering, and UI may uppercase the text. The "—" of §2 in place of the ":" of §3 is accepted, so the HUD shows the §2 wording. | R1.18, R4.1, R19.1 (Requirement 19 table: Case_Catalog row); glossary: Case_Catalog |
+| OQ-30 | SUBMIT_COMBINATION is validated on the raw list: if any entry as dispatched, before duplicates are removed, is not a clue ID of Case_Data, the Action is a no-op (no Wrong_Combination, no Engine_Event). Order and repetition of valid clue IDs still give the same result. | R2.6, R8.2, R8.11, P10, P13 |
+| OQ-31 | Property start states are stated explicitly: P7, P18 and P19 start in their Phase with no Restart_Confirmation exposed; P8 and P34 count only submissions and openings evaluated outside the Restart_Confirmation. One example checks that the same Actions are no-ops while the Restart_Confirmation is exposed and take effect after cancelling. | R6.4, R6.5, R6.7, R6.8, R7.4–R7.7, R9.7–R9.9, R15.11, P7, P8, P18, P19, P34 |
+| OQ-32 | Listener eligibility is a snapshot taken when the notifications of a dispatch begin: a listener subscribed mid-round is not notified for that dispatch but is for every later one, including queued ones; an unsubscribe takes effect immediately. Model equivalence holds inside a listener (first k processed Actions, also right after its own dispatch call returns) and after the outermost dispatch drains the queue (all processed Actions). | R18.3, R18.5, R18.6, R18.13, R18.14, P32 |
+| OQ-33 | Selectors expose every Required_Key_Set Text_Key, so World and UI never build keys: solved Conclusions with heading and text keys from the moment they are solved, each Hint with its Text_Key, the Mistaken_Transfer warning, the Coming_Soon_Notice and the skill name and Skill_Level labels as keys. The passcode area Hint is cleared when CLUE_01 is collected. The Phone_Actions are exposed only while Beat 4 is exposed. | R8.12, R12.15, R19.8, R20.4, P15, P24, P31, P35, P36, P37 |
+| OQ-34 | Beats 1–3 each end with one explanation line (Beat 1 after Confirm), Beat 4 has none before the choice, and the Consequence text states the result and explanation of the chosen action only (§9). Explanations add no Action, no Run_State field and no Scored_Fact; §10 is unchanged. | R10.7, R10.10, R10.11, R10.12, R11.14, P38 |
 
 ## Open questions
 

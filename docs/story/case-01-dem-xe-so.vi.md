@@ -18,7 +18,7 @@ Trong mỗi vụ, người chơi điều tra hậu quả trước, rồi mới n
 1. `START_MENU`: Chọn ngôn ngữ (`VI` / `EN`), tùy chọn **Giảm hiệu ứng**, nút **Bắt đầu**. Ngôn ngữ và Giảm hiệu ứng là tùy chọn của người chơi: đổi được cả trong menu tạm dừng mà không mất tiến độ, và được giữ khi chơi lại.
 2. `CASE_SELECT`: Bảng hồ sơ vụ án.
    - **Hồ sơ #01 — Đêm Xé Sổ** (`UNLOCKED` — vào thẳng vụ này).
-   - **Hồ sơ #02 — Phòng Trọ Khóa Trái (Bắt cóc Online)** (`LOCKED`; sau khi hoàn thành vụ 1 thì hiện `SẮP RA MẮT`, bấm vào chỉ hiện thông báo. Bản demo không có Hồ sơ #02 chơi được. Trạng thái "đã xong Hồ sơ #01" được giữ qua các lần chơi lại trong phiên, không lưu khi tải lại trang).
+   - **Hồ sơ #02 — Đầu dây bên kia** (`LOCKED`; sau khi hoàn thành vụ 1 thì hiện `SẮP RA MẮT`, bấm vào chỉ hiện thông báo. Bản demo không có Hồ sơ #02 chơi được. Trạng thái "đã xong Hồ sơ #01" được giữ qua các lần chơi lại trong phiên, không lưu khi tải lại trang).
    - **Hồ sơ #03 — Chuyến Xuồng Lúc 2 Giờ Sáng** (`LOCKED`).
 3. `CASE_BRIEFING`: Màn hình tiếp nhận vụ án (2D Overlay + âm thanh cuộc gọi cầu cứu). Người chơi bấm **Tiếp nhận hồ sơ & Đến hiện trường**.
 4. `ACT1_INVESTIGATION_3D`: Góc nhìn thứ nhất trong căn phòng 3D ở trạng thái **Hiện tại (23:40)**. Người chơi đi lại (WASD + chuột), tương tác (`E`) với vật thể để thấy hậu quả và thu thập 7 Thẻ Manh Mối (`CLUE_01` -> `CLUE_07`), đồng thời đối mặt với bẫy tâm lý & hù nhẹ.
@@ -183,18 +183,21 @@ Sau khi người chơi bấm **Tái dựng vụ án**, game đưa người chơi
 
 ### Diễn biến (các nhịp có mốc ngày đều ngắn; quyết định không giới hạn thời gian):
 
-Mỗi nhịp chạy hiệu ứng ngắn của nó rồi chờ; người chơi bấm để sang nhịp tiếp theo. Không có gì tự chuyển.
+Mỗi nhịp chạy hiệu ứng ngắn của nó rồi chờ; người chơi bấm để sang nhịp tiếp theo. Không có gì tự chuyển. Nhịp 1–3 mỗi nhịp kết thúc bằng một câu giải thích ngắn, hiện sau hành động hoặc thông tin mà câu đó giải thích; người chơi bấm để đi tiếp. Nhịp 4 không có lời giải thích trước khi chọn: sau khi chọn, màn hệ quả chỉ hiện kết quả và lời giải thích của thao tác đã chọn. Lời giải thích không cộng điểm và không thêm bước nào.
 1. **Nhịp 1 — Ngày 10/10: Mồi nhử:**
    - Cô Lan thấy quảng cáo của "Thầy Quang" hứa "Cam kết lợi nhuận 20%/ngày".
    - Màn hình laptop hiện lệnh nạp thử 2 triệu -> Người chơi bấm `[Xác nhận]`.
    - Màn hình lóe sáng xanh rực rỡ, hiệu ứng pháo hoa nhỏ, tiếng *"Ting!"* vui tai: **`+2.400.000 VNĐ ĐÃ VỀ TÀI KHOẢN`**.
+   - **Giải thích (hiện dưới kết quả sau khi bấm Xác nhận):** *"Khoản lãi đầu tiên là tiền thật, được trả để lấy lòng tin trước khi cô nạp khoản lớn."*
 2. **Nhịp 2 — Ngày 12/10: Tin vào nhóm:**
    - Cô nạp thêm 10 triệu và rút được 12,5 triệu.
    - Tin nhắn nhóm nhảy liên tục: *"Chúc mừng chị Lan!"*, *"Vào gói VIP 300tr đi chị ơi kẻo hết suất!"*.
+   - **Giải thích (hiện sau tin nhắn nhóm):** *"Phần lớn những người reo hò trong nhóm là tài khoản ảo. Khi ai cũng có vẻ đang thắng, người ta ngại nghi ngờ."*
 3. **Nhịp 3 — Ngày 15/10: Cú sập bất ngờ:**
    - "Thầy Quang" báo tối nay là suất VIP cuối cùng và dặn không được kể cho Minh.
    - Chuyển cảnh cắt nhanh: Số dư `300.000.000đ` vừa nạp xong lập tức chuyển đỏ rực: **`TÀI KHOẢN ĐÓNG BĂNG — LỖI CÚ PHÁP`**.
    - Ánh sáng phòng 3D chuyển tông đỏ lạnh. Màn hình rung nhẹ. Tin nhắn từ "Thầy Quang" biến mất (`Người dùng không tồn tại`).
+   - **Giải thích (hiện sau khi tin nhắn biến mất):** *"'Suất cuối' và 'đừng kể cho Minh' để hối thúc cô và tách cô khỏi gia đình. Khi 300 triệu đã vào, tài khoản bị đóng băng và 'thầy' biến mất."*
 4. **Nhịp 4 — Đêm nay, 23:15 (thời gian thực): Cái bẫy kép vây hãm (Thời khắc Quyết định):**
    - Điện thoại cạnh tay rung điên cuồng. Cửa sổ tin nhắn từ **"Trung tá Hùng - Thu hồi vốn"** bung lên:
      > *"Chị Lan! Hồ sơ thu hồi 300 triệu của chị đã duyệt xong, chỉ cần chuyển 20 triệu phí xác minh trước 00h00 là tiền về ngay. Tuyệt đối KHÔNG báo con trai hay công an phường kẻo lộ chuyên án là mất trắng 300 triệu!"*
@@ -203,10 +206,13 @@ Mỗi nhịp chạy hiệu ứng ngắn của nó rồi chờ; người chơi b�
    - Các lựa chọn là thao tác trên điện thoại của cô Lan, mỗi thao tác có một dòng chú thích ngắn nói rõ ý nghĩa: **`Chuyển 20.000.000đ`** trong khung chat với "Trung tá Hùng" là Lựa chọn A; **`Từ chối`** cuộc gọi đến của Minh (sau đó máy tắt) là Lựa chọn B; **`Nghe`** cuộc gọi của Minh là Lựa chọn C. Các thao tác chỉ nhận click sau khi tin nhắn và cuộc gọi đã hiện đủ, để cú bấm thừa từ nhịp trước không thể thành một lựa chọn:
      - **Lựa chọn A:** *Nghe theo "Trung tá Hùng", bấm chuyển 20 triệu tiền vay nóng để cứu 300 triệu.*
        - **Kết quả (Bad Ending):** Tiền trừ ngay lập tức -> tài khoản "Trung tá Hùng" chặn liên lạc -> mất tổng cộng 320 triệu và gánh thêm nợ vay nóng. Lựa chọn đêm nay làm mất thêm 20 triệu; 300 triệu đầu tiên đã mất trước 23:15.
+       - **Giải thích (trên màn hệ quả, chỉ cho thao tác đã chọn):** *"Không cơ quan nhà nước nào thu phí thu hồi tiền bị lừa, nên khoản 'phí xác minh' chỉ làm mất thêm 20 triệu."*
      - **Lựa chọn B:** *Tắt máy, không chuyển thêm, nhưng cũng tắt luôn cuộc gọi của con trai vì sợ con lo và xấu hổ.*
        - **Kết quả (Neutral Ending):** Tránh được bẫy kép 20 triệu, nhưng bỏ lỡ thời điểm vàng trình báo ngân hàng/công an và rơi vào khủng hoảng tâm lý vì chịu đựng một mình. Cô giữ được 20 triệu; 300 triệu đã mất trước 23:15.
+       - **Giải thích (trên màn hệ quả, chỉ cho thao tác đã chọn):** *"Từ chối cuộc gọi giúp cô giữ 20 triệu, nhưng cô vẫn chịu đựng một mình và không ai giúp cô kịp trình báo."*
      - **Lựa chọn C:** *Ngắt liên lạc với kẻ giả danh, chụp màn hình toàn bộ bằng chứng (tên miền, STK, lịch sử chat), nghe máy kể thật với con trai và cùng ra Công an phường trình báo ngay.*
        - **Kết quả (Best Ending):** Chặn đứng hoàn toàn bẫy kép, bảo toàn 20 triệu, kịp thời lưu trữ chứng cứ số để cơ quan chức năng xử lý và ngăn kẻ gian lừa tiếp người khác. 300 triệu đã mất trước 23:15, và kết cục này không hứa tiền sẽ được lấy lại. Màn hệ quả cho thấy cô kể thật với Minh, chụp lại tên miền, số tài khoản, lịch sử chat và cùng Minh ra Công an phường.
+       - **Giải thích (trên màn hệ quả, chỉ cho thao tác đã chọn):** *"Nghe máy Minh đã phá thế cô lập. Hai mẹ con lưu lại chứng cứ, cùng đi trình báo, và cô giữ được 20 triệu."*
 
 ---
 

@@ -5,7 +5,7 @@
 ## 1. PROJECT OVERVIEW
 - **Genre:** 3D first-person psychological detective game for the web (low-poly / low-budget visuals, dark and mildly eerie atmosphere, combined with simulated interactive 2D screens).
 - **Target play time (MVP demo):** 6–10 minutes.
-- **Educational core:** Train critical thinking and 5 Media Literacy skills: (1) Find the source, (2) Analyze, (3) Evaluate, (4) Create/share content respDuyệt thionsibly, (5) Act correctly.
+- **Educational core:** Train critical thinking and 5 Media Literacy skills: (1) Find the source, (2) Analyze, (3) Evaluate, (4) Create/share content responsibly, (5) Act correctly.
 - **UI/UX style:** Dark interface with a psychological-horror feel (film grain, light glitch, red vignette pulsing with the heartbeat under stress), but text always stays sharp and readable.
 - **Horror level:** Light psychological scares (flickering lights, knocks on the door, a shadow passing the window, glitching AI faces). NO heavy jumpscares that are offensive or hide investigation information.
 
@@ -18,7 +18,7 @@ In every case, the player first investigates the aftermath, then plays the insid
 1. `START_MENU`: Choose language (`VI` / `EN`), a **Reduce effects** option, **Start** button. Language and Reduce effects are player preferences: they can also be changed from the pause menu without losing progress, and a restart keeps them.
 2. `CASE_SELECT`: Case file board.
    - **Case #01 — The Torn Passbook** (`UNLOCKED` — goes straight into this case).
-   - **Case #02 — The Locked Rented Room (Online Kidnapping)** (`LOCKED`; after finishing case 1 it shows as `COMING SOON`, and selecting it only shows a notice. The demo has no playable Case #02. "Case #01 finished" survives restarts during the session and is not saved when the page reloads).
+   - **Case #02 — The Other End** (`LOCKED`; after finishing case 1 it shows as `COMING SOON`, and selecting it only shows a notice. The demo has no playable Case #02. "Case #01 finished" survives restarts during the session and is not saved when the page reloads).
    - **Case #03 — The 2 A.M. Boat Ride** (`LOCKED`).
 3. `CASE_BRIEFING`: Case intake screen (2D overlay + distress call audio). The player presses **Accept the case & Go to the scene**.
 4. `ACT1_INVESTIGATION_3D`: First-person view inside the 3D room in the **Present (23:40)** state. The player walks around (WASD + mouse) and interacts (`E`) with objects to see the aftermath and collect 7 Clue Cards (`CLUE_01` -> `CLUE_07`), while facing psychological traps and light scares.
@@ -183,18 +183,21 @@ After the player presses **Reconstruct the case**, the game puts the player **di
 
 ### Sequence (the dated beats are short; the decision has no time limit):
 
-Each beat plays its short effect, then waits; the player presses to move to the next beat. Nothing advances on its own.
+Each beat plays its short effect, then waits; the player presses to move to the next beat. Nothing advances on its own. Beats 1–3 each end with one short explanation line, shown after the action or information it explains; the player then presses to continue. Beat 4 has no explanation before the choice: after the choice, the consequence screen shows the result and explanation of the chosen action only. Explanations add no score and no extra step.
 1. **Beat 1 — Oct 10: The bait:**
    - Ms. Lan sees "Master Quang"'s ad promising "Guaranteed 20% profit per day".
    - The laptop shows a 2 million test deposit order -> the player presses `[Confirm]`.
    - The screen flashes bright green, small fireworks, a cheerful *"Ting!"*: **`+2,400,000 VND RECEIVED`**.
+   - **Explanation (shown under the result after Confirm):** *"The first win is real money, paid to win her trust before the big deposit."*
 2. **Beat 2 — Oct 12: Trusting the group:**
    - She deposits 10 million and withdraws 12.5 million.
    - Group messages keep popping up: *"Congrats sister Lan!"*, *"Get the 300M VIP package before the slots run out!"*.
+   - **Explanation (shown after the group messages):** *"Most of the cheering group are fake accounts. When everyone seems to be winning, doubting feels foolish."*
 3. **Beat 3 — Oct 15: The sudden crash:**
    - "Master Quang" says tonight is the last VIP slot and she must not tell Minh.
    - Quick cut: the balance of `300,000,000 VND` just deposited instantly turns bright red: **`ACCOUNT FROZEN — SYNTAX ERROR`**.
    - The 3D room lighting turns cold red. The screen shakes slightly. Messages from "Master Quang" disappear (`User does not exist`).
+   - **Explanation (shown after the messages disappear):** *"'Last slot' and 'don't tell Minh' rushed her and cut her off from family. Once the 300 million was in, the account froze and the 'expert' was gone."*
 4. **Beat 4 — Tonight, 23:15 (real time): The double trap closes in (Moment of Decision):**
    - The phone next to her hand vibrates wildly. A message window from **"Lt. Col. Hung - Capital Recovery"** pops up:
      > *"Ms. Lan! Your 300 million recovery file has been approved. Just transfer the 20 million verification fee before 00:00 and the money comes back right away. Absolutely DO NOT tell your son or the ward police, or the operation will leak and you'll lose all 300 million!"*
@@ -203,10 +206,13 @@ Each beat plays its short effect, then waits; the player presses to move to the 
    - The choices are actions on Ms. Lan's phone, each with a short caption saying what it means: **`Transfer 20,000,000 VND`** in the chat with "Lt. Col. Hung" is Choice A; **`Decline`** on Minh's incoming call (the phone then turns off) is Choice B; **`Answer`** on Minh's call is Choice C. The actions accept clicks only after the messages and the call are fully shown, so a leftover click from the previous beat cannot make a choice:
      - **Choice A:** *Listen to "Lt. Col. Hung" and transfer the 20 million emergency loan to save the 300 million.*
        - **Result (Bad Ending):** The money is deducted immediately -> the "Lt. Col. Hung" account blocks her -> a total loss of 320 million plus the emergency loan debt. Tonight's choice cost the extra 20 million; the first 300 million was lost before 23:15.
+       - **Explanation (on the consequence screen, chosen action only):** *"No government agency charges a fee to recover scammed money, so paying the 'verification fee' only lost another 20 million."*
      - **Choice B:** *Turn off the phone and not transfer more, but also reject her son's call out of fear of worrying him and shame.*
        - **Result (Neutral Ending):** Avoids the 20 million double trap, but misses the golden window to report to the bank/police and falls into a mental crisis enduring it alone. She keeps the 20 million; the 300 million was already lost before 23:15.
+       - **Explanation (on the consequence screen, chosen action only):** *"Declining the call kept the 20 million, but she still faced it alone, and nobody helped her report in time."*
      - **Choice C:** *Cut contact with the impersonator, screenshot all the evidence (domain, account number, chat history), answer her son's call, tell him the truth and go to the ward police together right away.*
        - **Result (Best Ending):** Completely stops the double trap, keeps the 20 million, preserves digital evidence in time for the authorities, and helps stop the scammers from tricking others. The 300 million was already lost before 23:15, and this ending does not promise it will come back. The consequence scene shows her telling Minh the truth, saving screenshots of the domain, account number and chat, and going to the ward police with him.
+       - **Explanation (on the consequence screen, chosen action only):** *"Answering Minh broke the isolation. Together they saved the evidence and reported it, and she kept the 20 million."*
 
 ---
 
