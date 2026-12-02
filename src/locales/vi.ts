@@ -108,13 +108,13 @@ export const vi: Record<string, string> = {
   'choice.CHOICE_C.caption': `Ngắt liên lạc với kẻ giả danh, chụp màn hình toàn bộ bằng chứng (tên miền, STK, lịch sử chat), nghe máy kể thật với con trai và cùng ra Công an phường trình báo ngay.`,
 
   // Consequences (script section 9): .text is the Result sentence, then the Explanation
-  'consequence.bad.title': `Bad Ending`,
+  'consequence.bad.title': `Kết cục xấu`,
   'consequence.bad.text': `Tiền trừ ngay lập tức, rồi tài khoản "Trung tá Hùng" chặn liên lạc: mất tổng cộng 320 triệu và gánh thêm nợ vay nóng. Lựa chọn đêm nay làm mất thêm 20 triệu; 300 triệu đầu tiên đã mất trước 23:15. Không cơ quan nhà nước nào thu phí thu hồi tiền bị lừa, nên khoản 'phí xác minh' chỉ làm mất thêm 20 triệu.`,
   'consequence.bad.money': `300.000.000 VNĐ đã mất trước 23:15. Lựa chọn này làm mất thêm 20.000.000 VNĐ: tổng cộng 320.000.000 VNĐ, cộng khoản nợ vay nóng.`,
-  'consequence.neutral.title': `Neutral Ending`,
+  'consequence.neutral.title': `Kết cục trung lập`,
   'consequence.neutral.text': `Tránh được bẫy kép 20 triệu, nhưng bỏ lỡ thời điểm vàng trình báo ngân hàng/công an và rơi vào khủng hoảng tâm lý vì chịu đựng một mình. Cô giữ được 20 triệu; 300 triệu đã mất trước 23:15. Từ chối cuộc gọi giúp cô giữ 20 triệu, nhưng cô vẫn chịu đựng một mình và không ai giúp cô kịp trình báo.`,
   'consequence.neutral.money': `300.000.000 VNĐ đã mất trước 23:15. Cô giữ được 20.000.000 VNĐ.`,
-  'consequence.best.title': `Best Ending`,
+  'consequence.best.title': `Kết cục tốt nhất`,
   'consequence.best.text': `Chặn đứng hoàn toàn bẫy kép, bảo toàn 20 triệu, kịp thời lưu trữ chứng cứ số để cơ quan chức năng xử lý và ngăn kẻ gian lừa tiếp người khác. 300 triệu đã mất trước 23:15, và kết cục này không hứa tiền sẽ được lấy lại. Cô kể thật với Minh, chụp lại tên miền, số tài khoản, lịch sử chat và cùng Minh ra Công an phường. Nghe máy Minh đã phá thế cô lập. Hai mẹ con lưu lại chứng cứ, cùng đi trình báo, và cô giữ được 20 triệu.`,
   'consequence.best.money': `300.000.000 VNĐ đã mất trước 23:15. Cô giữ được 20.000.000 VNĐ. Kết cục này không hứa 300.000.000 VNĐ sẽ được lấy lại.`,
 

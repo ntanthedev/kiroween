@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CASE_CATALOG, requiredTextKeys } from '../engine';
 import { en, locales, vi } from '../locales';
+import { isPlaceholderText } from './crossref';
 import { case01, validateCaseData } from './index';
 
 const readScript = (name: string): string =>
@@ -152,7 +153,7 @@ describe('the production locales (R1.5, R1.11, R19.1-R19.4, R19.7)', () => {
     for (const [name, dictionary] of [['vi', vi], ['en', en]] as const) {
       for (const [key, text] of Object.entries(dictionary)) {
         expect(text.trim(), `${name} ${key}`).not.toBe('');
-        expect(text, `${name} ${key}`).not.toMatch(/todo|lorem ipsum/i);
+        expect(isPlaceholderText(text), `${name} ${key}`).toBe(false);
         expect(text, `${name} ${key}`).toBe(text.normalize('NFC'));
       }
     }

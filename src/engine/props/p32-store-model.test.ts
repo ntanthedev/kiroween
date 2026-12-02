@@ -557,11 +557,16 @@ function runScenario(
   );
 }
 
+// 500 model runs take about 2 s alone and about 5 s while the whole suite runs in
+// parallel, so both properties get their own timeout instead of Vitest's 5 s default.
+const P32_TIMEOUT_MS = 30_000;
+
 test.prop([startLabelArb, commandsArb], { numRuns: 500 })(
   'Engine_Store model equivalence and notification discipline (P32)',
   (start, commands) => {
     runScenario(start, commands);
   },
+  P32_TIMEOUT_MS,
 );
 
 test.prop([startLabelArb, commandsArb], { numRuns: 200 })(
@@ -574,4 +579,5 @@ test.prop([startLabelArb, commandsArb], { numRuns: 200 })(
       multiEvent.on = false;
     }
   },
+  P32_TIMEOUT_MS,
 );

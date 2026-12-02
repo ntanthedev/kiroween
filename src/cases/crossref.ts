@@ -79,12 +79,26 @@ function checkChoices(data: CaseData): ValidationIssue[] {
   return issues;
 }
 
-const PLACEHOLDER = /todo|lorem ipsum/i;
+/**
+ * The placeholder markers of R1.11, both whole words in any letter case: `TODO`
+ * or its plural `TODOs`, and `lorem ipsum` with any whitespace between its two
+ * words. Only a letter or
+ * a combining mark next to a marker makes it part of a longer word, so
+ * `Mastodon`, `custodian` and `dolorem ipsum` are ordinary text, while a digit,
+ * `_` or punctuation does not hide it (`TODO1`, `TODO_fix` and `TODO:` are
+ * markers). Unicode-aware, so a Vietnamese letter next to `todo` also counts as
+ * part of the word, whether the text is precomposed (NFC) or decomposed (NFD,
+ * base letter plus combining marks).
+ */
+const PLACEHOLDER = /(?<![\p{L}\p{M}])(?:todos?|lorem\s+ipsum)(?![\p{L}\p{M}])/iu;
+
+/** Whether `text` holds a placeholder marker of R1.11. */
+export const isPlaceholderText = (text: string): boolean => PLACEHOLDER.test(text);
 
 /**
  * Check 6: every Required_Key_Set key has an entry in each Language that
  * requires it, and no required entry is empty, whitespace-only, or contains
- * `TODO` or `lorem ipsum` in any letter case (R1.5, R1.11, R19.7).
+ * `TODO` as a whole word or `lorem ipsum`, in any letter case (R1.5, R1.11, R19.7).
  */
 function checkLocales(data: CaseData, locales: Locales): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -103,7 +117,7 @@ function checkLocales(data: CaseData, locales: Locales): ValidationIssue[] {
       const text = dictionary[key] ?? '';
       if (text.trim() === '') {
         issues.push(issue(path, `Empty ${language} text for ${key}`));
-      } else if (PLACEHOLDER.test(text)) {
+      } else if (isPlaceholderText(text)) {
         issues.push(issue(path, `Placeholder text in ${language} text for ${key}`));
       }
     }

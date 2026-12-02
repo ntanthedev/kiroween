@@ -142,8 +142,51 @@ describe('check 6: locale coverage (R1.5, R1.11, R19.7)', () => {
     ]);
   });
 
-  it('rejects TODO and lorem ipsum in any letter case, anywhere in the entry', () => {
-    for (const text of ['TODO', 'todo', 'To be done: ToDo later', 'Lorem Ipsum dolor', 'LOREM IPSUM']) {
+  it('accepts TODO inside a longer word as ordinary text (R1.11)', () => {
+    for (const text of ['Mastodon', 'Mastodons', 'custodian', 'todosomething', 'TODOse', 'Xem mastodon', 'ểtodo', 'todoế']) {
+      expect(validateCaseData(case01, withEntry('en', 'hint.reconstruct', text)).ok, text).toBe(true);
+    }
+  });
+
+  it('accepts lorem ipsum inside longer words as ordinary text (R1.11)', () => {
+    for (const text of ['dolorem ipsum', 'Dolorem ipsum quia', 'lorem ipsumque', 'xlorem ipsum', 'lorem ipsumế']) {
+      expect(validateCaseData(case01, withEntry('en', 'hint.reconstruct', text)).ok, text).toBe(true);
+    }
+  });
+
+  it('treats a combining mark next to TODO as part of the word, in decomposed (NFD) text too', () => {
+    // `todó`, `todoế` and `ểtodo` written as base letters plus combining marks.
+    for (const text of ['todo\u0301', 'todoe\u0302\u0301', 'e\u0302\u0309todo', 'todó'.normalize('NFD')]) {
+      expect(text.normalize('NFD'), JSON.stringify(text)).toBe(text);
+      expect(validateCaseData(case01, withEntry('vi', 'hint.reconstruct', text)).ok, JSON.stringify(text)).toBe(true);
+    }
+    // A combining mark elsewhere does not hide a whole-word TODO.
+    const marked = 'Vie\u0302\u0323t TODO'.normalize('NFD');
+    expect(pathsOf(issuesOf(case01, withEntry('vi', 'hint.reconstruct', marked)))).toEqual(['vi:hint.reconstruct']);
+  });
+
+  it('rejects TODO as a whole word and lorem ipsum in any letter case, anywhere in the entry', () => {
+    for (const text of [
+      'TODO',
+      'todo',
+      'To be done: ToDo later',
+      'TODO: viết lại',
+      '(todo)',
+      'Xem lại TODO.',
+      'Lorem Ipsum dolor',
+      'LOREM IPSUM',
+      'lorem\n ipsum',
+      'TODOs',
+      'todos',
+      'TODOs: rewrite',
+      'Hai TODOs.',
+      'TODO1',
+      'TODO_fix',
+      'todo_list',
+      '2TODO',
+      '(lorem ipsum)',
+      'lorem ipsum.',
+    ]) {
       const issues = issuesOf(case01, withEntry('en', 'hint.reconstruct', text));
       expect(pathsOf(issues), text).toEqual(['en:hint.reconstruct']);
       expect(issues[0]!.message).toContain('Placeholder');
