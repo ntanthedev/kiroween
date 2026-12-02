@@ -125,7 +125,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.5: M1 selectors`. Commands: green. Note fields: Task case-engine/3.5, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: none expected.
     - _Requirements: 2.3, 3.3, 3.11, 3.14, 3.18, 4.2, 4.7, 15.7, 15.10, 16.1, 18.8_
 
-  - [ ] 3.6 Implement the Engine_Store and the engine public API
+  - [x] 3.6 Implement the Engine_Store and the engine public API
     - ID: case-engine/3.6
     - Covers: R18.1–R18.9, R18.12–R18.14
     - Depends on: 3.4, 3.5
