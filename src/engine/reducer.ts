@@ -8,6 +8,7 @@
 import type { Action } from './actions';
 import type { EngineEvent, EventId } from './events';
 import { handleDeduction } from './handlers/deduction';
+import { maybeClearHint } from './hints';
 import { handleInvestigation } from './handlers/investigation';
 import { handleMenu } from './handlers/menu';
 import { routePreferences } from './handlers/preferences';
@@ -60,12 +61,6 @@ const PHASE_HANDLERS: Readonly<Record<Phase, PhaseHandler>> = {
   ACT4: noActions,
 };
 
-/**
- * Hint clearing runs after the Phase handler (design routing step 5). It is a
- * pass-through until task 10.1 adds the Current_Hint rules (R12.10–R12.12).
- */
-const clearStaleHint = (run: RunState): RunState => run;
-
 function stamp(draft: EventDraft, id: EventId): EngineEvent {
   switch (draft.kind) {
     case 'SCARE':
@@ -108,7 +103,7 @@ export function dispatch(state: EngineState, action: Action): DispatchResult {
     { caseData: state.caseData, prefs: state.prefs },
     emit,
   );
-  const cleared = clearStaleHint(handled);
+  const cleared = maybeClearHint(handled, state.caseData);
   const nextRun = seq === run.nextSeq ? cleared : { ...cleared, nextSeq: seq };
 
   if (nextRun === run) return { state, events };

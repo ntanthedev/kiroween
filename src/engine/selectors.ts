@@ -15,10 +15,14 @@ import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './cata
 import { isReconstructAvailable } from './handlers/deduction';
 import type { ClueId, DedId } from './ids';
 import type { Phase } from './phase';
-import type { EngineState, IdSet, Preferences } from './state';
+import type { EngineState, Hint, IdSet, Preferences } from './state';
 import {
   CLOCK_KEYS,
   FIND_PASSCODE_KEY,
+  HINT_FULL_HIGHLIGHT_KEY,
+  HINT_PAIR_HIGHLIGHT_KEY,
+  HINT_PASSCODE_KEY,
+  HINT_RECONSTRUCT_KEY,
   HUD_CLUE_COUNTER_KEY,
   HUD_LOCATION_KEY,
   RECONSTRUCT_LEAD_LINE_KEY,
@@ -28,6 +32,8 @@ import {
   clueTitleKey,
   dedHeadingKey,
   dedTextKey,
+  hintAreaKey,
+  hintQuestionKey,
   stageObjectiveKey,
   stageQuestionKey,
   type StageId,
@@ -103,6 +109,11 @@ export type ReconstructView = {
   leadLineKey: TextKey;
 };
 
+/**
+ * The Current_Hint as a Selector returns it: the stored, key-free `Hint` plus the
+ * Text_Key for its kind (R19.8).
+ */
+export type HintView = Hint & { textKey: TextKey };
 /** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
 const COMING_SOON_NOTICE_KEY: TextKey = 'caseSelect.comingSoonNotice';
 
@@ -370,6 +381,42 @@ export function getClockLabel(state: EngineState): TextKey | null {
     case null:
       return run.finalChoice !== null ? CLOCK_KEYS.decision : CLOCK_KEYS.present;
   }
+}
+// ---------------------------------------------------------------------------
+// Hints
+// ---------------------------------------------------------------------------
+
+/** The Text_Key of one Hint, derived on read: `run.currentHint` holds no key (R19.8). */
+function hintTextKey(hint: Hint): TextKey {
+  switch (hint.tier) {
+    case 'AREA':
+      return hintAreaKey(hint.object);
+    case 'PASSCODE':
+      return HINT_PASSCODE_KEY;
+    case 'CONCLUSION_QUESTION':
+      return hintQuestionKey(hint.ded);
+    case 'PAIR_HIGHLIGHT':
+      return HINT_PAIR_HIGHLIGHT_KEY;
+    case 'FULL_HIGHLIGHT':
+      return HINT_FULL_HIGHLIGHT_KEY;
+    case 'RECONSTRUCT_POINTER':
+      return HINT_RECONSTRUCT_KEY;
+  }
+}
+
+/**
+ * The Current_Hint with its Text_Key, while one is set (R12.*, R19.8, P15).
+ * Available in ACT1 and ACT2; `null` in every other Phase and while no Hint is set.
+ */
+export function getCurrentHint(state: EngineState): HintView | null {
+  const hint = state.run.currentHint;
+  if (!inPhase(state, 'ACT1', 'ACT2') || hint === null) return null;
+  return { ...hint, textKey: hintTextKey(hint) };
+}
+
+/** The H requests made in ACT1 and ACT2 of the Run (R12.3). Available in every Phase. */
+export function getHintRequestCount(state: EngineState): number {
+  return state.run.hintRequestCount;
 }
 // ---------------------------------------------------------------------------
 // Run facts exposed in every Phase

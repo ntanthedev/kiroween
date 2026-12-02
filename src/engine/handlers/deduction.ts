@@ -1,7 +1,8 @@
 // ACT2: the Deduction_Board (design "Deduction board" and "Reconstruct / Rewind";
 // R3.7, R3.8, R3.13, R8.1-R8.11, R9.1-R9.5, R9.9, R13.4). Closing the board,
-// submitting a Combination and pressing the Reconstruct_Action are handled here;
-// opening the board belongs to the ACT1 handler.
+// submitting a Combination, pressing the Reconstruct_Action and the Hint request
+// (R12) are handled here; opening the board belongs to the ACT1 handler.
+import { requestHint } from '../hints';
 import type { ClueId } from '../ids';
 import type { Emit, PhaseHandler } from '../reducer';
 import { addToIdSet, type CaseData, type RunState } from '../state';
@@ -75,6 +76,8 @@ export const handleDeduction: PhaseHandler = (run, action, context, emit) => {
       return submitCombination(run, action.clues, context.caseData);
     case 'PRESS_RECONSTRUCT':
       return pressReconstruct(run, context.caseData, emit);
+    case 'REQUEST_HINT':
+      return requestHint(run, context.caseData);
     default:
       return run;
   }
