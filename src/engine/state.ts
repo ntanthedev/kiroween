@@ -178,12 +178,36 @@ export function freshRun(phase: Phase, runId: number): RunState {
   };
 }
 
-function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
+/**
+ * A frozen copy of `data` built field by field from the known Case_Data shape.
+ * Only strings, numbers and arrays of them are read, so for any value of type
+ * `CaseData` this cannot throw and cannot loop: there is no generic clone that
+ * could meet a function, a symbol or a cycle. Fields outside the shape are not
+ * copied (the Case_Schema is strict, so accepted data has none).
+ */
+function frozenCaseData(data: CaseData): CaseData {
+  const copy: CaseData = {
+    caseId: data.caseId,
+    ...(data.devTitle === undefined ? {} : { devTitle: data.devTitle }),
+    phonePin: data.phonePin,
+    clues: Object.freeze(
+      data.clues.map((c) =>
+        Object.freeze({ id: c.id, sourceObject: c.sourceObject, skillTag: c.skillTag }),
+      ),
+    ),
+    deductions: Object.freeze(
+      data.deductions.map((d) =>
+        Object.freeze({ id: d.id, requiredClues: Object.freeze([...d.requiredClues]) }),
+      ),
+    ),
+    flashbackChoices: Object.freeze(
+      data.flashbackChoices.map((f) =>
+        Object.freeze({ id: f.id, outcome: f.outcome, scoreDelta: f.scoreDelta }),
+      ),
+    ),
+    newsLinks: Object.freeze([...data.newsLinks]),
+  };
+  return Object.freeze(copy);
 }
 
 /**
@@ -191,14 +215,14 @@ function deepFreeze<T>(value: T): T {
  * START_MENU with Run_Identity 0, `nextRunOrdinal` 1 and the default
  * Preferences (R3.1, R16.5). It does not validate; use `createEngine` for that.
  *
- * The Engine keeps its own deep-frozen copy of `caseData`, so the Case_Data is
+ * The Engine keeps its own frozen copy of `caseData`, so the Case_Data is
  * immutable for the Session and the caller's object is neither shared nor frozen.
  */
 export function freshEngine(caseData: CaseData): EngineState {
   return {
     prefs: { language: 'VI', reduceEffects: false, case01Finished: false },
     nextRunOrdinal: 1,
-    caseData: deepFreeze(structuredClone(caseData)),
+    caseData: frozenCaseData(caseData),
     run: freshRun('START_MENU', 0),
   };
 }
@@ -217,7 +241,9 @@ export type CreateEngineResult =
 /**
  * The Engine entry point. An accepted Validation_Result gives the initial
  * Engine state (R3.1). A rejection gives a typed error that carries the
- * rejection's issues, and no Run is created (R1.6). It never throws.
+ * rejection's issues, and no Run is created (R1.6). For any argument of type
+ * `ValidationResult` it does not throw: the accepted data is copied field by
+ * field (`frozenCaseData`), with no generic clone or recursive freeze.
  *
  * The error holds its own copy of the issues, so a caller that later changes or
  * reuses the Validation_Result cannot change an error already returned.
