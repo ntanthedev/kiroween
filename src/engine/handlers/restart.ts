@@ -33,8 +33,8 @@ function restartTo(state: EngineState, target: Phase): EngineState {
  * - Otherwise REQUEST_RESTART exposes the Restart_Confirmation in ACT1, ACT2 and
  *   ACT3 and changes nothing else (R15.7). A Restart_Action out of context is a
  *   no-op (R15.9).
- * - RESTART_PLAY_AGAIN and RESTART_TO_BOARD are claimed but do nothing yet: the
- *   debrief Restarts from ACT4 (R15.4, R15.5) are added by task 16.1.
+ * - In ACT4, RESTART_PLAY_AGAIN restarts at CASE_BRIEFING (R15.4) and
+ *   RESTART_TO_BOARD at CASE_SELECT (R15.5). Out of ACT4 both do nothing (R15.9).
  */
 export function routeRestart(state: EngineState, action: Action): EngineState | null {
   const { run } = state;
@@ -56,7 +56,9 @@ export function routeRestart(state: EngineState, action: Action): EngineState | 
         ? { ...state, run: { ...run, restartConfirmationVisible: true } }
         : state;
     case 'RESTART_PLAY_AGAIN':
+      return run.phase === 'ACT4' ? restartTo(state, 'CASE_BRIEFING') : state;
     case 'RESTART_TO_BOARD':
+      return run.phase === 'ACT4' ? restartTo(state, 'CASE_SELECT') : state;
     case 'CONFIRM_RESTART':
     case 'CANCEL_RESTART':
       return state;
