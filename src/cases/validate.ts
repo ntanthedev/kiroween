@@ -2,29 +2,28 @@
 // Validation_Result the Engine consumes (R1.16). Runs outside the Engine.
 import type { ValidationIssue, ValidationResult } from '../engine/state';
 import type { Locales } from '../locales';
+import { crossReferenceIssues } from './crossref';
 import { CaseDataSchema } from './schema';
 
 export type ValidateCaseData = (data: unknown, locales: Locales) => ValidationResult;
 
 /**
- * SHAPE CHECKS ONLY until case-engine task 5.3. `{ ok: true }` does not prove
- * that `locales` covers the Required_Key_Set (R1.5, R1.11): `locales` is not
- * read yet, and the production `vi` and `en` dictionaries stay empty until 5.2
- * authors them, so this returns `ok: true` for `case01` against empty
- * dictionaries. Do not treat `ok: true` as full validation before 5.3 lands.
- *
  * Checks `data` against `CaseDataSchema` and maps each Zod issue to
  * `{ path, message }`, with `path` naming the offending field (R1.4, R1.8). An
  * unknown key is reported once per key, with the key in `path`.
  *
- * The remaining cross-reference checks (shared `requiredClues` sets, caseId,
- * choice order) and the locale coverage checks arrive in task 5.3, which is
- * also when `locales` is first read. The two-argument type is fixed now so
- * callers do not change then.
+ * When the schema accepts the data, the cross-reference and locale coverage
+ * checks of `crossref.ts` run against `locales` (shared `requiredClues` sets,
+ * caseId, one choice per outcome in score order, and a non-empty VI and EN
+ * entry for every Text_Key the Required_Key_Set asks for), so `{ ok: true }`
+ * means the data and the Locale_Text are both complete (R1.2, R1.5, R1.11).
  */
-export const validateCaseData: ValidateCaseData = (data) => {
+export const validateCaseData: ValidateCaseData = (data, locales) => {
   const parsed = CaseDataSchema.safeParse(data);
-  if (parsed.success) return { ok: true, data: parsed.data };
+  if (parsed.success) {
+    const issues = crossReferenceIssues(parsed.data, locales);
+    return issues.length === 0 ? { ok: true, data: parsed.data } : { ok: false, issues };
+  }
   const issues: ValidationIssue[] = parsed.error.issues.flatMap((issue) => {
     const path = issue.path.map((segment) => (typeof segment === 'symbol' ? segment.toString() : segment));
     // Zod reports an unknown key on its parent object, so `path` would not name
