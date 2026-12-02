@@ -78,7 +78,7 @@ This plan builds `src/engine`, `src/cases`, `src/locales`, the minimal compositi
 The head commit of checkpoint task 4 is the earliest milestone commit. World and UI specs may take it as their base: it ships one Engine_Store created by the Composition_Root, the menu flow into ACT1, the OBJ_01 notebook interaction with CLUE_01 and SCARE_01, the Restart_Confirmation path, and the full Action type union.
 
 - [ ] 3. Build the engine core, the Engine_Store and the composition root
-  - [ ] 3.1 Define the core engine types and constants
+  - [x] 3.1 Define the core engine types and constants
     - ID: case-engine/3.1
     - Covers: R2.8, R3.10 (transition table), R3.14 (catalog constant), R13.5 and R15.10 (EventId shape), R19.2
     - Depends on: 2
@@ -88,7 +88,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.1: core engine types and constants`. Commands: `npx vitest --run src/engine/core-types.test.ts` → pass; green. Note fields: Task case-engine/3.1, Base/Head shas, Files = Owns, Try it: run the test file, Open: none expected.
     - _Requirements: 2.8, 3.10, 3.14, 13.5, 15.10, 19.2_
 
-  - [ ] 3.2 Implement EngineState, freshRun and createEngine
+  - [x] 3.2 Implement EngineState, freshRun and createEngine
     - ID: case-engine/3.2
     - Covers: R1.6, R2.1, R2.8, R3.1, R16.1, R16.5
     - Depends on: 3.1
