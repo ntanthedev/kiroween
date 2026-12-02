@@ -270,8 +270,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M3 — ACT1 investigation: clues, phone PIN, TRAP_01, scares
 
-- [ ] 7. Implement the remaining investigation rules
-  - [ ] 7.1 Implement the OBJ_02–OBJ_04 Collecting_Interactions, SCARE_02 and SCARE_03
+- [x] 7. Implement the remaining investigation rules
+  - [x] 7.1 Implement the OBJ_02–OBJ_04 Collecting_Interactions, SCARE_02 and SCARE_03
     - ID: case-engine/7.1
     - Covers: R5.1–R5.6, R5.8, R13.2, R13.3
     - Depends on: 6
@@ -281,7 +281,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.1: OBJ_02–OBJ_04 clues and scares`; green. Note: Task case-engine/7.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/handlers` after 7.11, Open: none expected.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8, 13.2, 13.3_
 
-  - [ ] 7.2 Implement the phone PIN gate, thread 1 X-Ray and TRAP_01
+  - [x] 7.2 Implement the phone PIN gate, thread 1 X-Ray and TRAP_01
     - ID: case-engine/7.2
     - Covers: R5.1 (CLUE_06, CLUE_07), R6.2, R6.4–R6.11, R7.1–R7.14, R13.4 (SCARE_04)
     - Depends on: 7.1
@@ -291,7 +291,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.2: phone PIN and TRAP_01`; green. Note: Task case-engine/7.2, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/props/p26-trap.test.ts` after 7.9, Open: none expected.
     - _Requirements: 5.1, 6.2, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13, 7.14, 13.4_
 
-  - [ ] 7.3 Implement the ACT1 phone Selectors and phone reach helpers
+  - [x] 7.3 Implement the ACT1 phone Selectors and phone reach helpers
     - ID: case-engine/7.3
     - Covers: R6.2, R6.5, R6.8, R6.9, R6.10, R7.3, R7.5, R7.6, R7.10, R19.8 (`phone.trapWarning`)
     - Depends on: 7.2
@@ -301,7 +301,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.3: phone selectors`; green. Note: Task case-engine/7.3, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: none expected.
     - _Requirements: 6.2, 6.5, 6.8, 6.9, 6.10, 7.3, 7.5, 7.6, 7.10, 19.8_
 
-  - [ ]* 7.4 Write property test for clue collection
+  - [x]* 7.4 Write property test for clue collection
     - ID: case-engine/7.4 · Depends on: 7.3 · Owns: `src/engine/props/p01-clue-collection.test.ts`
     - **Property 1: Collected set is duplicate-free and counted once**
     - **Validates: Requirements 4.2, 5.1, 5.2, 5.3, 5.7, 5.8, 7.7**
@@ -309,7 +309,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.4: property P1`; `npx vitest --run src/engine/props/p01-clue-collection.test.ts` → pass; green. Note: Task case-engine/7.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 4.2, 5.1, 5.2, 5.3, 5.7, 5.8, 7.7_
 
-  - [ ]* 7.5 Write property test for CLUE_07 after a Mistaken_Transfer
+  - [x]* 7.5 Write property test for CLUE_07 after a Mistaken_Transfer
     - ID: case-engine/7.5 · Depends on: 7.3 · Owns: `src/engine/props/p07-clue07-after-mistake.test.ts`
     - **Property 7: CLUE_07 is still collectable after a mistaken transfer**
     - **Validates: Requirements 7.4, 7.5, 7.6, 7.7**
@@ -317,7 +317,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.5: property P7`; `npx vitest --run src/engine/props/p07-clue07-after-mistake.test.ts` → pass; green. Note: Task case-engine/7.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 7.4, 7.5, 7.6, 7.7_
 
-  - [ ]* 7.6 Write property test for the phone unlock
+  - [x]* 7.6 Write property test for the phone unlock
     - ID: case-engine/7.6 · Depends on: 7.3 · Owns: `src/engine/props/p08-phone-unlock.test.ts`
     - **Property 8: Phone unlocks exactly on the correct PIN**
     - **Validates: Requirements 6.4, 6.5, 6.7**
@@ -325,7 +325,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.6: property P8`; `npx vitest --run src/engine/props/p08-phone-unlock.test.ts` → pass; green. Note: Task case-engine/7.6, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 6.4, 6.5, 6.7_
 
-  - [ ]* 7.7 Write property test for SCARE_01–SCARE_03 and event identities
+  - [x]* 7.7 Write property test for SCARE_01–SCARE_03 and event identities
     - ID: case-engine/7.7 · Depends on: 7.3 · Owns: `src/engine/props/p16-scares-once.test.ts`
     - **Property 16: SCARE_01–03 once and event identities unique**
     - **Validates: Requirements 13.1, 13.2, 13.3, 13.5, 13.6**
@@ -333,7 +333,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.7: property P16`; `npx vitest --run src/engine/props/p16-scares-once.test.ts` → pass; green. Note: Task case-engine/7.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 13.1, 13.2, 13.3, 13.5, 13.6_
 
-  - [ ]* 7.8 Write property test for repeated transfer presses
+  - [x]* 7.8 Write property test for repeated transfer presses
     - ID: case-engine/7.8 · Depends on: 7.3 · Owns: `src/engine/props/p20-transfer-idempotent.test.ts`
     - **Property 20: Press-transfer then close-warning is idempotent**
     - **Validates: Requirements 7.3, 7.5, 7.8, 7.13, 7.14**
@@ -341,7 +341,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.8: property P20`; `npx vitest --run src/engine/props/p20-transfer-idempotent.test.ts` → pass; green. Note: Task case-engine/7.8, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 7.3, 7.5, 7.8, 7.13, 7.14_
 
-  - [ ]* 7.9 Write property test for the TRAP_01 lifecycle
+  - [x]* 7.9 Write property test for the TRAP_01 lifecycle
     - ID: case-engine/7.9 · Depends on: 7.3 · Owns: `src/engine/props/p26-trap.test.ts`
     - **Property 26: TRAP_01 lifecycle and SCARE_04 once**
     - **Validates: Requirements 7.1, 7.2, 7.6, 7.9, 7.10**
@@ -349,7 +349,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.9: property P26`; `npx vitest --run src/engine/props/p26-trap.test.ts` → pass; green. Note: Task case-engine/7.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 7.1, 7.2, 7.6, 7.9, 7.10_
 
-  - [ ]* 7.10 Write property test for the passcode messages
+  - [x]* 7.10 Write property test for the passcode messages
     - ID: case-engine/7.10 · Depends on: 7.3 · Owns: `src/engine/props/p34-passcode-messages.test.ts`
     - **Property 34: Find-passcode and wrong-passcode messages are independent**
     - **Validates: Requirements 6.2, 6.5, 6.8, 6.9, 6.10**
@@ -357,14 +357,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/7.10: property P34`; `npx vitest --run src/engine/props/p34-passcode-messages.test.ts` → pass; green. Note: Task case-engine/7.10, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 6.2, 6.5, 6.8, 6.9, 6.10_
 
-  - [ ]* 7.11 Write example tests for the phone, the Leaflet and the modal no-op
+  - [x]* 7.11 Write example tests for the phone, the Leaflet and the modal no-op
     - ID: case-engine/7.11 · Depends on: 7.3 · Owns: `src/engine/handlers/investigation.test.ts`
     - Covers: R5.6, R6.1, R6.2, R15.11
     - Checkable behavior: lock-screen messages before and after OBJ_01; Leaflet_Read collects nothing; from the P7 start state with the Restart_Confirmation exposed, close-warning, Close_Verify, an Officer_Finding mark and OPEN_DEDUCTION_BOARD change nothing and emit nothing, and after CANCEL_RESTART the same Actions collect CLUE_07.
     - Handoff evidence: commit `case-engine/7.11: phone and modal examples`; `npx vitest --run src/engine/handlers/investigation.test.ts` → pass; green. Note: Task case-engine/7.11, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 5.6, 6.1, 6.2, 15.11_
 
-- [ ] 8. Checkpoint M3 — ACT1 investigation complete
+- [x] 8. Checkpoint M3 — ACT1 investigation complete
   - ID: case-engine/8 · Depends on: 7.1–7.11 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; all seven clues are collectable through Actions in ACT1.
   - Handoff evidence: commit `case-engine/8: M3 investigation green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/props`, Open: none expected.
