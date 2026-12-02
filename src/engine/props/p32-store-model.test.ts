@@ -58,7 +58,9 @@ import {
   closeObj01Closeup,
   confirmRestart,
   createStore,
+  markTab2Anomaly,
   openObj01Closeup,
+  pickUpLoanNote,
   dispatch as reduce,
   requestRestart,
   selectCase,
@@ -77,9 +79,12 @@ import type { DispatchResult } from '../reducer';
 // Several Engine_Events per Action (R18.5)
 // ---------------------------------------------------------------------------
 //
-// Every M1 Action emits at most one Engine_Event, so with the real reducer the
-// order of several events within one dispatch is never exercised. The second
-// property below therefore runs with `multiEvent.on`: the reducer module seen
+// Since task 7.1 two real Actions emit two Engine_Events in one dispatch
+// (PICK_UP_LOAN_NOTE: CLUE_COLLECTED then SCARE_02; the second tab 2 anomaly:
+// CLUE_COLLECTED(CLUE_05) and, for the six-finger mark, SCARE_03), and
+// `m1ActionArb` draws both, so the first property exercises the order within
+// one dispatch with the real reducer. The second property runs with
+// `multiEvent.on`, for dispatches with more events: the reducer module seen
 // by both the store and the model (through `../index`) then follows each
 // emitted event with a copy carrying the next `seq`, and advances `nextSeq`
 // to match, so every event-emitting Action emits two events in a known order.
@@ -108,21 +113,24 @@ vi.mock('../reducer', async (importOriginal) => {
 // ---------------------------------------------------------------------------
 //
 // Half of the steps come from the shared `storeStepArb`. Its Actions span the
-// whole alphabet, and most of them are still no-ops in M1: over 200 runs of
-// `storeStepArb` alone, about 13% of the processed Actions changed the state
-// and about 10% of the runs delivered an Engine_Event. The other half come from
-// `m1StepArb`, whose Actions are the ones M1 handles, weighted towards the two
-// Engine_Event sources. With the mix, about twice as many runs deliver an
-// Engine_Event or process a queued Action that changes the state.
+// whole alphabet, and many of them are no-ops in the Phases the scenarios
+// reach. The other half come from `m1StepArb`, whose Actions are the menu flow,
+// the Restart, the Preferences and the ACT1 Actions that emit Engine_Events,
+// one or two per dispatch, so state changes and events are frequent.
 
 /** Picks one of `actions`, each frozen like the fixture's Actions. */
 const oneOfActions = (...actions: Action[]): fc.Arbitrary<Action> =>
   fc.constantFrom(...actions.map((action) => Object.freeze(action)));
 
-/** The Actions M1 handles; each changes the state in some Phase. */
+/** Actions that change the state in some Phase, weighted towards those that emit Engine_Events. */
 const m1ActionArb: fc.Arbitrary<Action> = fc.oneof(
   // CLUE_COLLECTED on the first opening in a Run, SCARE on the first closing after it.
   { weight: 4, arbitrary: oneOfActions(openObj01Closeup(), closeObj01Closeup()) },
+  // Two Engine_Events in one dispatch (task 7.1).
+  {
+    weight: 3,
+    arbitrary: oneOfActions(pickUpLoanNote(), markTab2Anomaly('SIX_FINGER'), markTab2Anomaly('CERT_TEXT')),
+  },
   // The Restart that starts a new Run, in which both events can fire again.
   { weight: 3, arbitrary: oneOfActions(requestRestart(), confirmRestart(), cancelRestart()) },
   // The menu flow into ACT1.
