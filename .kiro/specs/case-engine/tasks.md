@@ -145,7 +145,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.7: Case #01 data and schema`. Commands: `npx vitest --run src/cases/validate.test.ts` → pass; green. Note fields: Task case-engine/3.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 1.1, 1.4, 1.8, 1.9, 1.16_
 
-  - [ ] 3.8 Implement the minimal composition root creating exactly one store
+  - [x] 3.8 Implement the minimal composition root creating exactly one store
     - ID: case-engine/3.8
     - Covers: R1.6 (error screen), R18.11
     - Depends on: 3.6, 3.7
@@ -155,14 +155,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/3.8: composition root with one store`. Commands: `npx vitest --run src/app/compose.test.ts` → pass; green. Note fields: Task case-engine/3.8, Base/Head shas, Files = Owns, Try it: `npx vite` manually, open the printed URL and see the "ok" placeholder with `START_MENU`, Open: none expected.
     - _Requirements: 1.6, 18.11_
 
-  - [ ] 3.9 Write the Engine_Store worked-example and API tests
+  - [x] 3.9 Write the Engine_Store worked-example and API tests
     - ID: case-engine/3.9 · Depends on: 3.6 · Owns: `src/engine/store.test.ts` · Required (M1 store contract)
     - Covers: R18.1, R18.3, R18.4, R18.5, R18.6, R18.7, R18.12, R18.13, R18.14
     - Checkable behavior: the design worked example (L1, L2, L3, X, Y, E1 and a mid-round Event_Listener) produces exactly the listed calls; a no-op dispatch notifies nobody; the store exposes exactly the four methods; a static check reads `store.ts` and finds no import of React, Three, DOM, Redux or Zustand.
     - Handoff evidence: commit `case-engine/3.9: store worked example`; `npx vitest --run src/engine/store.test.ts` → pass; green. Note: Task case-engine/3.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 18.1, 18.3, 18.4, 18.5, 18.6, 18.7, 18.12, 18.13, 18.14_
 
-  - [ ] 3.10 Add the shared test fixtures: arbitraries and reach helpers
+  - [x] 3.10 Add the shared test fixtures: arbitraries and reach helpers
     - ID: case-engine/3.10 · Depends on: 3.4, 3.7 · Owns: `src/engine/__fixtures__/arbitraries.ts`, `src/engine/__fixtures__/reach.ts` · Required (P32, P33 need it)
     - Covers: design "Generators"
     - Work: `actionArb` over the full Action union (out-of-phase actions, unknown caseIds and clue IDs, malformed PINs, Preference changes; `SUBMIT_COMBINATION.clues` mixing known, duplicated and unknown entries); `sequenceArb` (max length about 60); `storeScenarioArb` (dispatches interleaved with subscribe, unsubscribe and re-entrant dispatch steps); `freshEngineForTest()` from `case01`; `reachAct1()` and `restartTo('CASE_BRIEFING')` helpers that assert their end Phase and no Restart_Confirmation.
