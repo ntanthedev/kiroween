@@ -58,4 +58,5 @@ The scripts were added to `package.json` by `case-engine/1.1`. Only list command
 |---|---|
 | `npm run typecheck` | TypeScript strict type check (`tsc --noEmit`) |
 | `npm run test` | Vitest single run (`vitest --run`) |
-| `npm run lint` | ESLint over the repo (`eslint .`), including the `src/engine` import boundary |
+| `npm run lint` | ESLint over the repo (`eslint .`), including the import boundaries of `src/engine`, `src/world`, `src/ui`, `src/interaction` and `src/presentation` |
+| `npm run build` | Type check, then the Vite production build to `dist/` (`tsc --noEmit && vite build`) |

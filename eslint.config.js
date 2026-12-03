@@ -126,9 +126,109 @@ const engineBoundary = {
   },
 };
 
+// DD-18, R2.3, R2.4: import boundaries of the other source areas. Test and
+// fixture files are exempt, as for the engine, so tests can wire real modules.
+const exemptFiles = (area) => [`${area}/**/*.test.${SOURCE_EXT}`, `${area}/**/__fixtures__/**`];
+const uiLibraries = [
+  'react',
+  'react/*',
+  'react-dom',
+  'react-dom/*',
+  'three',
+  'three/*',
+  '@react-three/*',
+];
+const importsRule = (patterns) => ({
+  'no-restricted-imports': ['error', { patterns }],
+});
+
+// src/world: no src/ui, src/app, src/cases, src/locales (R2.5: World takes no text).
+const worldBoundary = {
+  files: [`src/world/**/*.${SOURCE_EXT}`],
+  ignores: exemptFiles('src/world'),
+  rules: importsRule([
+    {
+      regex: '(?:^|/)(?:ui|app|cases|locales)(?:/|$)',
+      message: 'src/world must not import src/ui, src/app, src/cases or src/locales (R2.3, R2.5).',
+    },
+  ]),
+};
+
+// src/ui: no src/world, src/app (the composition root composes both).
+const uiBoundary = {
+  files: [`src/ui/**/*.${SOURCE_EXT}`],
+  ignores: exemptFiles('src/ui'),
+  rules: importsRule([
+    {
+      regex: '(?:^|/)(?:world|app)(?:/|$)',
+      message: 'src/ui must not import src/world or src/app (R2.4).',
+    },
+  ]),
+};
+
+// src/interaction: plain TypeScript that imports only src/engine.
+const interactionBoundary = {
+  files: [`src/interaction/**/*.${SOURCE_EXT}`],
+  ignores: exemptFiles('src/interaction'),
+  rules: {
+    ...importsRule([
+      {
+        group: uiLibraries,
+        message: 'src/interaction is plain TypeScript: no React or Three imports (DD-18).',
+      },
+      {
+        // Any parent-relative import that does not go to src/engine, and any
+        // alias that names a source area directly.
+        regex: '^(?:\\./)?(?:\\.\\./)+(?!\\.\\./|engine(?:/|$))|^(?:src/|@/)',
+        message: 'src/interaction imports only src/engine (DD-18).',
+      },
+    ]),
+    'no-restricted-globals': [
+      'error',
+      ...domGlobals.map(restrictedGlobal('src/interaction must not use DOM globals (DD-18).')),
+    ],
+  },
+};
+
+// src/presentation: plain TypeScript that imports only src/engine and
+// src/interaction, with the same restricted globals as the engine rule.
+const presentationBoundary = {
+  files: [`src/presentation/**/*.${SOURCE_EXT}`],
+  ignores: exemptFiles('src/presentation'),
+  rules: {
+    ...importsRule([
+      {
+        group: uiLibraries,
+        message: 'src/presentation is plain TypeScript: no React or Three imports (DD-18).',
+      },
+      {
+        regex: '^(?:\\./)?(?:\\.\\./)+(?!\\.\\./|(?:engine|interaction)(?:/|$))|^(?:src/|@/)',
+        message: 'src/presentation imports only src/engine and src/interaction (DD-18).',
+      },
+    ]),
+    'no-restricted-globals': [
+      'error',
+      ...domGlobals.map(restrictedGlobal('src/presentation must not use DOM globals (DD-18).')),
+      ...globalEscapes.map(
+        restrictedGlobal('src/presentation must not reach globals through globalThis/self (DD-18).'),
+      ),
+      ...nondeterministicGlobals.map(
+        restrictedGlobal('src/presentation must not read a clock or random source (DD-18).'),
+      ),
+      ...timerGlobals.map(
+        restrictedGlobal('src/presentation schedules through its ports, not timer globals (DD-18).'),
+      ),
+    ],
+  },
+};
+
 export default defineConfig(
-  { ignores: ['dist/', 'node_modules/'] },
+  { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   engineBoundary,
+  worldBoundary,
+  uiBoundary,
+  interactionBoundary,
+  presentationBoundary,
 );
