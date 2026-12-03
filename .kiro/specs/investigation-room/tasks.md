@@ -158,9 +158,9 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.7: minimal start menu, case select and briefing`. Note fields: Task investigation-room/2.7, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/screens`, Open: none expected.
     - _Requirements: 3.1, 3.8, 4.4, 5.1, 5.2, 5.3, 6.1, 6.3, 24.1, 25.1_
 
-- [ ] 3. Build the Room, the controls, the HUD and the OBJ_01 close-up
+- [x] 3. Build the Room, the controls, the HUD and the OBJ_01 close-up
   - Parallel: 3.1, 3.2, 3.3 and 3.4 own disjoint files and run together in wave 2, next to 2.2, 2.4 and 2.5. `Scene` takes the Room and the slot content as props, so 3.2 does not import 3.1; the wiring task 4.1 composes them.
-  - [ ] 3.1 Build the Room blockout and the IR-M1 PresentProps
+  - [x] 3.1 Build the Room blockout and the IR-M1 PresentProps
     - ID: investigation-room/3.1
     - Covers: R7.1, R7.3 (Desk and OBJ_01 rendered in view), R7.4 (OBJ_01 in the Notebook_Zone), R7.5 (credits file); design "Room blockout", "`PresentProps`", DD-13
     - Depends on: 1.1, 2.3
@@ -170,7 +170,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/3.1: room blockout and IR-M1 present props`. Note fields: Task investigation-room/3.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 7.1, 7.3, 7.4, 7.5_
 
-  - [ ] 3.2 Build the Scene, PlayerRig, Targeting, PointerLockGate, InteractionMarkers and cameraOwner
+  - [x] 3.2 Build the Scene, PlayerRig, Targeting, PointerLockGate, InteractionMarkers and cameraOwner
     - ID: investigation-room/3.2
     - Covers: R3.1, R3.2, R3.8, R7.3 (spawn placement), R8.1–R8.7, R9.3 (Lock_Target click), R9.9 (no Drei controls), R9.11, R10.1, R10.2 (Target marked in the Room), R10.6, R6.5 and R8.7 (IR-M1 entry flag); design "`src/world`", "Spawn and pose-keep", "One camera owner per phase", DD-13
     - Depends on: 1.1, 2.1, 2.3
@@ -187,7 +187,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/3.2: scene, player rig, targeting and lock gate`. Note fields: Task investigation-room/3.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: the mouse-look sensitivity chosen.
     - _Requirements: 3.1, 3.2, 3.8, 6.5, 7.3, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.3, 9.9, 9.11, 10.1, 10.2, 10.6_
 
-  - [ ] 3.3 Build the IR-M1 HUD: counter, crosshair, Label_Bar, Clue_Notice and Click_To_Continue
+  - [x] 3.3 Build the IR-M1 HUD: counter, crosshair, Label_Bar, Clue_Notice and Click_To_Continue
     - ID: investigation-room/3.3
     - Covers: R3.3, R3.6, R9.1, R9.2, R9.6, R9.7 (Click_To_Continue; the Pause button arrives in 9.7), R9.8, R10.2, R10.3, R11.9 (counter and Clue_Notice uncovered), R12.1, R12.5, R12.6, R25.1
     - Depends on: 1.1, 2.1, 2.7
@@ -197,7 +197,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/3.3: IR-M1 HUD`. Note fields: Task investigation-room/3.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/hud`, Open: none expected.
     - _Requirements: 3.3, 3.6, 9.1, 9.2, 9.6, 9.7, 9.8, 10.2, 10.3, 11.9, 12.1, 12.5, 12.6, 25.1_
 
-  - [ ] 3.4 Build the key router and the OBJ_01 close-up with Esc and X
+  - [x] 3.4 Build the key router and the OBJ_01 close-up with Esc and X
     - ID: investigation-room/3.4
     - Covers: R9.3, R9.4, R9.5, R9.10, R10.4 (OBJ_01), R10.5, R11.1, R11.2, R11.5, R11.9 (layout), R14.1–R14.4, R24.1, R25.1; design "E key dispatch table", "Key routing and what Tab does", DD-8, DD-11
     - Depends on: 1.1, 2.1, 2.7
