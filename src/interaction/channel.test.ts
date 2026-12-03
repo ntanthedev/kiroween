@@ -142,6 +142,22 @@ describe('display fields', () => {
     channel.transitionPlaying.set(true);
     expect(onTransition).toHaveBeenCalledTimes(1);
   });
+
+  test('target holds OBJ_06 (the wall photo) and a Run change clears it', () => {
+    const { store, channel } = setUp();
+    const oldRun = getRunIdentity(store.getState());
+    const onTarget = vi.fn();
+    channel.target.subscribe(onTarget);
+    channel.target.set('OBJ_06');
+    expect(channel.target.get()).toBe('OBJ_06');
+    expect(onTarget).toHaveBeenCalledTimes(1);
+
+    dispatchAll(store, RESTART_PREFIX);
+
+    expect(getRunIdentity(store.getState())).not.toBe(oldRun);
+    expect(channel.target.get()).toBeNull();
+    expect(onTarget).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('Pointer Lock request and grant (R9.2, R9.6, R9.7, R9.11)', () => {

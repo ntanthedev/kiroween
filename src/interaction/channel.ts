@@ -13,10 +13,10 @@ import {
   getRestartConfirmation,
   getRunIdentity,
   type EngineStore,
-  type ObjId,
   type Phase,
 } from '../engine';
 import { inputGate } from './inputGate';
+import type { PointId } from './targetGeometry';
 import { pointerLockReducer, type LockToken, type PointerLockEvent, type PointerLockState } from './pointerLock';
 import {
   createPresentationContract,
@@ -53,7 +53,8 @@ export type PointerLockHandle = {
 };
 
 export type InteractionChannel = {
-  readonly target: ChannelField<ObjId | null>;
+  /** The Interaction_Point under the crosshair: OBJ_01..OBJ_06 (OBJ_06 is the wall photo). */
+  readonly target: ChannelField<PointId | null>;
   readonly overlay: ChannelField<OverlayKind | null>;
   /** The §4 transition or a Scripted_Camera_Move is running; input is off (R6.5, R8.7). */
   readonly transitionPlaying: ChannelField<boolean>;
@@ -208,7 +209,7 @@ export function createInteractionChannel(
   };
 
   // --- Display fields -----------------------------------------------------
-  const target = createField<ObjId | null>(null, () => {});
+  const target = createField<PointId | null>(null, () => {});
   const overlay = createField<OverlayKind | null>(null, (previous, next) => {
     if (previous === null && next !== null) release();
   });
