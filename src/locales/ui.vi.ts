@@ -152,4 +152,59 @@ export const uiVi: Record<string, string> = {
   'ui.phone.flood.msg2': 'Không chuyển ngay là mất trắng 300 triệu đấy!',
   'ui.phone.transfer.button': '[CHUYỂN NGAY 20.000.000Đ]',
   'ui.phone.closeVerify.button': '[Đóng / Kiểm chứng]',
+
+  // rewind-and-debrief: nhịp hồi ức ACT3 và màn tổng kết ACT4 (kịch bản mục 9 và 10).
+  // Lời lấy từ kịch bản VI ở những chỗ kịch bản có viết; phần còn lại do tác giả viết.
+  'ui.flashback.pause': 'II',
+  'ui.flashback.pause.label': 'Tạm dừng',
+  'ui.flashback.continue': 'Tiếp tục',
+
+  'ui.flashback.region.laptop': 'Màn hình laptop',
+  'ui.flashback.region.phone': 'Điện thoại',
+  'ui.flashback.region.thread': 'Chuỗi tin nhắn',
+  'ui.flashback.region.phoneActions': 'Thao tác trên điện thoại',
+
+  'ui.flashback.beat1.confirm': '[Xác nhận]',
+  'ui.flashback.beat1.ad': 'Thầy Quang: "Cam kết lợi nhuận 20%/ngày"',
+  'ui.flashback.beat1.order': 'Lệnh nạp thử: 2.000.000đ',
+
+  'ui.flashback.beat2.deposit': 'Nạp: 10.000.000đ',
+  'ui.flashback.beat2.withdrawal': 'Rút: 12.500.000đ',
+  'ui.flashback.beat2.groupTitle': 'CLB ĐẦU TƯ THỰC CHIẾN VIP (48 thành viên)',
+  'ui.flashback.beat2.group.1': 'Chúc mừng chị Lan!',
+  'ui.flashback.beat2.group.2': 'Vào gói VIP 300tr đi chị ơi kẻo hết suất!',
+  'ui.flashback.beat2.group.3': 'Thầy Quang quá đỉnh. Mọi người đừng bỏ lỡ suất VIP nhé!',
+  'ui.flashback.beat2.group.4': 'Hôm nay lại thêm 50tr tiền lãi. Cảm ơn thầy!',
+
+  'ui.flashback.beat3.lastSlot': 'Thầy Quang: Tối nay là suất VIP cuối cùng. Đừng kể cho Minh.',
+  'ui.flashback.beat3.balance': 'Số dư: 300.000.000đ',
+  'ui.flashback.beat3.frozen': 'TÀI KHOẢN ĐÓNG BĂNG — LỖI CÚ PHÁP',
+  'ui.flashback.beat3.gone': 'Người dùng không tồn tại',
+
+  'ui.flashback.beat4.followup.1': 'Chị Lan ơi, hệ thống sắp đóng hồ sơ của chị rồi!',
+  'ui.flashback.beat4.followup.2': 'Không chuyển ngay là mất trắng 300 triệu đấy!',
+  'ui.flashback.beat4.thread': 'Trung tá Hùng - Thu hồi vốn',
+  'ui.flashback.phone.transfer': 'Chuyển 20.000.000đ',
+  'ui.flashback.phone.decline': 'Từ chối',
+  'ui.flashback.phone.answer': 'Nghe',
+
+  'ui.flashback.scene.bad':
+    'Tiền 20.000.000đ bị trừ ngay lập tức, rồi tài khoản "Trung tá Hùng" chặn liên lạc với cô Lan.',
+  'ui.flashback.scene.neutral':
+    'Cuộc gọi của Minh bị từ chối và điện thoại tắt máy. Cô Lan ở lại một mình trong phòng.',
+  'ui.flashback.scene.best':
+    'Cô Lan kể thật với Minh, chụp lại tên miền, số tài khoản, lịch sử chat và cùng Minh ra Công an phường.',
+
+  'ui.debrief.stamp': 'ĐÃ GIẢI MÃ',
+  'ui.debrief.heading': 'Tổng kết Vụ án #01',
+  'ui.debrief.timeline': 'Dòng thời gian vụ án',
+  'ui.debrief.skills': 'Kỹ năng Media Literacy',
+  'ui.debrief.alternatives': 'Nếu cô Lan chọn khác',
+  'ui.debrief.news': 'Đọc thêm vụ việc thực tế',
+  'ui.debrief.download': '[Tải Thẻ Quy Tắc Gửi Gia Đình]',
+  'ui.debrief.cardError': 'Không tạo được Thẻ Quy Tắc. Vui lòng thử lại.',
+  'ui.debrief.playAgain': 'Chơi lại Hồ sơ #01',
+  'ui.debrief.backToBoard': 'Về bảng hồ sơ',
+  'ui.debrief.language': 'Ngôn ngữ',
+  'ui.debrief.unavailable': 'Không có bản tổng kết cho lượt chơi này.',
 };
