@@ -295,7 +295,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/8.1: IR-M2 UI text, sound ports and no-remote lint`. Note fields: Task investigation-room/8.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/locale.test.ts`, Open: keys written without script wording (R25.7), listed for the copy review at checkpoint 13.
     - _Requirements: 24.5, 25.3, 25.4, 25.6, 25.7, 25.8, 26.4_
 
-- [ ] 9. Build the IR-M2 scene, effects, settings and first evidence screens
+- [x] 9. Build the IR-M2 scene, effects, settings and first evidence screens
   - Parallel: 9.1–9.16 own disjoint files and all run in wave 7 once 8.1 is merged; 9.10 also needs case-engine/23. Within the wave no task imports a file another wave-7 task creates.
   - [x] 9.1 Complete the Present state and place OBJ_02–OBJ_06
     - ID: investigation-room/9.1
@@ -377,7 +377,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.8: coming-soon notice and briefing call sound`. Note fields: Task investigation-room/9.8, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 5.4, 5.5, 6.1, 6.2_
 
-  - [ ] 9.9 Build the cabinet screen and the Notebook
+  - [x] 9.9 Build the cabinet screen and the Notebook
     - ID: investigation-room/9.9
     - Covers: R11.1, R11.6, R11.7, R13.2, R13.3, R13.4 (X), R16.1, R24.1, R24.5, R24.6
     - Depends on: 8.1
@@ -387,7 +387,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.9: cabinet screen and notebook`. Note fields: Task investigation-room/9.9, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 11.1, 11.6, 11.7, 13.2, 13.3, 13.4, 16.1, 24.1, 24.5, 24.6_
 
-  - [ ] 9.10 Build the wastebasket screen
+  - [x] 9.10 Build the wastebasket screen
     - ID: investigation-room/9.10
     - Covers: R3.11, R11.1, R11.6, R11.7, R15.1–R15.5, R24.1
     - Depends on: 8.1, case-engine/23
@@ -397,7 +397,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.10: wastebasket screen`. Note fields: Task investigation-room/9.10, Base/Head shas (the base contains case-engine/23), Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 3.11, 11.1, 11.6, 11.7, 15.1, 15.2, 15.3, 15.4, 15.5, 24.1_
 
-  - [ ] 9.11 Build the phone screen shell, the lock screen and the PIN entry
+  - [x] 9.11 Build the phone screen shell, the lock screen and the PIN entry
     - ID: investigation-room/9.11
     - Covers: R11.1, R11.6, R11.7, R18.1–R18.5, R19.1, R23.14; DD-17
     - Depends on: 8.1
@@ -407,7 +407,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.11: phone shell, lock screen and PIN`. Note fields: Task investigation-room/9.11, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test files, Open: none expected.
     - _Requirements: 11.1, 11.6, 11.7, 18.1, 18.2, 18.3, 18.4, 18.5, 19.1, 23.14_
 
-  - [ ] 9.12 Extend the key router: E on OBJ_02–OBJ_05, Tab for the Notebook, Esc on every Object_Screen
+  - [x] 9.12 Extend the key router: E on OBJ_02–OBJ_05, Tab for the Notebook, Esc on every Object_Screen
     - ID: investigation-room/9.12
     - Covers: R9.10 (Tab close), R10.4 (OBJ_02–OBJ_05), R11.1, R11.5, R11.8 (router silent under the Restart_Confirmation), R13.1, R13.4, R13.5; DD-11
     - Depends on: 8.1
@@ -417,7 +417,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.12: router rows for OBJ_02-OBJ_05 and the notebook`. Note fields: Task investigation-room/9.12, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 9.10, 10.4, 11.1, 11.5, 11.8, 13.1, 13.4, 13.5_
 
-  - [ ] 9.13 Add the shared network recorder and wrap the IR-M1 journey
+  - [x] 9.13 Add the shared network recorder and wrap the IR-M1 journey
     - ID: investigation-room/9.13
     - Covers: R26.2, R26.3, R27.8
     - Depends on: 6
@@ -460,9 +460,9 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.16: property P7`. Note fields: Task investigation-room/9.16, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the file, Open: none expected.
     - _Requirements: 23.10, 25.2_
 
-- [ ] 10. Build the laptop, the phone threads with TRAP_01, and the menu settings
+- [x] 10. Build the laptop, the phone threads with TRAP_01, and the menu settings
   - Parallel: 10.1, 10.2, 10.3 and 10.4 own disjoint files and run in wave 8; 10.1 and 10.2 need case-engine/23.
-  - [ ] 10.1 Build the laptop screen
+  - [x] 10.1 Build the laptop screen
     - ID: investigation-room/10.1
     - Covers: R3.11, R11.1, R11.6, R11.7, R17.1–R17.9, R23.3, R24.1, R24.2 (glitch exception), R28.1, R28.7; D-13
     - Depends on: 8.1, 9.4, 9.5, case-engine/23
@@ -472,7 +472,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/10.1: laptop screen`. Note fields: Task investigation-room/10.1, Base/Head shas (the base contains case-engine/23), Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 3.11, 11.1, 11.6, 11.7, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 23.3, 24.1, 24.2, 28.1, 28.7_
 
-  - [ ] 10.2 Build the phone threads, TRAP_01 and the ACT1 pressure writer
+  - [x] 10.2 Build the phone threads, TRAP_01 and the ACT1 pressure writer
     - ID: investigation-room/10.2
     - Covers: R3.11, R19.2–R19.14, R23.4 (border with heartbeat during the flood), R23.12, R24.4, R28.1, R28.7, R29.2 (ACT1 `pressure`); DD-14, DD-20
     - Depends on: 8.1, 9.5, 9.11, case-engine/23
@@ -486,7 +486,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/10.2: phone threads, TRAP_01 and flood pressure`. Note fields: Task investigation-room/10.2, Base/Head shas (the base contains case-engine/23), Files = Owns, Commands → actual results, Try it: run the test files, Open: none expected.
     - _Requirements: 3.11, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 19.10, 19.11, 19.12, 19.13, 19.14, 23.4, 23.12, 24.4, 28.1, 28.7, 29.2_
 
-  - [ ] 10.3 Add Language and Reduce effects to the start menu
+  - [x] 10.3 Add Language and Reduce effects to the start menu
     - ID: investigation-room/10.3
     - Covers: R4.1, R4.2, R4.3, R4.5, R25.2
     - Depends on: 9.6
@@ -507,9 +507,9 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/10.4: property P5`. Note fields: Task investigation-room/10.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the file, Open: none expected.
     - _Requirements: 3.6, 3.7, 3.9, 3.10, 23.7_
 
-- [ ] 11. Wire IR-M2 in the Composition_Root
+- [x] 11. Wire IR-M2 in the Composition_Root
   - Parallel: 11.1 runs alone in wave 9.
-  - [ ] 11.1 Wire the effects, sound ports, Top_Layer, Overlay routes and the document language (Integration, wiring)
+  - [x] 11.1 Wire the effects, sound ports, Top_Layer, Overlay routes and the document language (Integration, wiring)
     - ID: investigation-room/11.1
     - Covers: R2.6 (layers filled), R3.5, R3.10, R4.6, R6.2, R11.10, R23.1–R23.4 (sounds), R25.5, R26.3, R26.4, R27.7 (marker), R29.1, R29.3; design "`src/app`", DD-14
     - Depends on: 9.1–9.13, 10.1, 10.2, 10.3

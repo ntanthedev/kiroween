@@ -1,11 +1,11 @@
-// START_MENU (script section 2, R4.4). IR-M1 shows the Start button only; the
-// Language and Reduce effects controls arrive in task 10.3.
+// START_MENU (script section 2, R4.1-R4.5). The Language and Reduce effects
+// controls (shared with the Pause_Menu) sit next to the Start button.
 import { useEffect, useRef } from 'react';
 import { startGame, type EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
 import { activateProps, useLanguage } from '../hooks';
+import { SettingsControls } from '../settings/SettingsControls';
 import { UI_KEYS } from '../uiKeys';
-
 export function StartMenu({ store }: { store: EngineStore }) {
   const language = useLanguage(store);
   const start = useRef<HTMLButtonElement>(null);
@@ -22,6 +22,7 @@ export function StartMenu({ store }: { store: EngineStore }) {
       >
         {t(language, UI_KEYS.startButton)}
       </button>
+      <SettingsControls store={store} />
     </main>
   );
 }

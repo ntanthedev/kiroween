@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createStore } from '../engine';
@@ -6,6 +6,7 @@ import { ACT1_PREFIX, freshEngineForTest } from '../engine/__fixtures__/reach';
 import { createInteractionChannel } from '../interaction/channel';
 import { DomPorts } from './DomPorts';
 import { createPointerLockPort } from './pointerLockPort';
+import type { AudioGate } from './sound';
 
 // jsdom has no Pointer Lock API: give it the two members the port reads.
 afterEach(() => {
@@ -81,5 +82,75 @@ describe('DomPorts', () => {
     Object.defineProperty(document, 'exitPointerLock', { configurable: true, value: exit });
     port.exit();
     expect(exit).not.toHaveBeenCalled();
+  });
+});
+
+describe('DomPorts first-gesture listener (R4.6)', () => {
+  const fakeGate = () => {
+    const unlock = vi.fn();
+    const gate: AudioGate = { unlocked: false, unlock, context: () => null };
+    return { gate, unlock };
+  };
+
+  test('the first pointer press or key press opens the gate once, then the listeners are gone', () => {
+    const { channel, port } = setUp();
+    const { gate, unlock } = fakeGate();
+    render(<DomPorts channel={channel} port={port} audio={gate} />);
+    expect(unlock).not.toHaveBeenCalled();
+    act(() => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+    act(() => {
+      fireEvent.keyDown(window, { code: 'KeyA' });
+      fireEvent.pointerDown(document.body);
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+  });
+
+  test('a key press alone opens the gate', () => {
+    const { channel, port } = setUp();
+    const { gate, unlock } = fakeGate();
+    render(<DomPorts channel={channel} port={port} audio={gate} />);
+    act(() => {
+      fireEvent.keyDown(window, { code: 'Space' });
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+  });
+
+  test('under StrictMode exactly one listener is active, and unmount removes it', () => {
+    const { channel, port } = setUp();
+    const { gate, unlock } = fakeGate();
+    const { unmount } = render(
+      <StrictMode>
+        <DomPorts channel={channel} port={port} audio={gate} />
+      </StrictMode>,
+    );
+    unmount();
+    act(() => {
+      fireEvent.pointerDown(document.body);
+      fireEvent.keyDown(window, { code: 'KeyA' });
+    });
+    expect(unlock).not.toHaveBeenCalled();
+    render(
+      <StrictMode>
+        <DomPorts channel={channel} port={port} audio={gate} />
+      </StrictMode>,
+    );
+    act(() => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+  });
+
+  test('an already open gate attaches no listener', () => {
+    const { channel, port } = setUp();
+    const unlock = vi.fn();
+    const gate: AudioGate = { unlocked: true, unlock, context: () => null };
+    render(<DomPorts channel={channel} port={port} audio={gate} />);
+    act(() => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(unlock).not.toHaveBeenCalled();
   });
 });

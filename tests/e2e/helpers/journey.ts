@@ -9,7 +9,7 @@ export type CameraPose = { x: number; z: number; yawDeg: number };
 /** Start -> Case #01 -> Accept -> the Room is shown with Click_To_Continue, then click it and wait for the lock. */
 export async function playToRoom(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByTestId('start-menu').getByRole('button').click();
+  await page.getByTestId('start-menu').locator('button.primary').click();
   await page.locator('[data-case-id="case_01_dem_xe_so"]').click();
   await page.getByTestId('case-briefing').getByRole('button').click();
   await expect(page.getByTestId('click-to-continue')).toBeVisible();
