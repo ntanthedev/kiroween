@@ -27,9 +27,11 @@ src/main.tsx     Vite entry: mounts src/app
 src/app/         composition root: validates the case, creates the engine + store, renders world/ui (nothing imports src/app)
 src/engine/      state, actions, selectors, phase transitions, scoring, the shared Engine_Store
 src/cases/       case data with schema
+src/interaction/ plain TS: Interaction_Channel, Presentation_Contract, Pointer Lock reducer
+src/presentation/ plain TS: ACT3 sequencer, controller, choice gate (rewind-and-debrief)
 src/world/       3D room, camera, lighting, interaction points, two room states
 src/ui/          HUD, laptop, phone, deduction board, flashback, debrief
-src/locales/     VI, EN
+src/locales/     VI, EN: engine text (vi.ts, en.ts), UI text (ui.vi.ts, ui.en.ts)
 tests/e2e/       Playwright, opens the game as a player
 ```
 

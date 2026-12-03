@@ -495,6 +495,11 @@ type PhoneActionsView = {
   // TRANSFER->CHOICE_A, DECLINE->CHOICE_B, ANSWER->CHOICE_C; captionKey = choice.<CHOICE>.caption
 };
 type BeatContentView = { beat: 1 | 2 | 3 | 4; contentKeys: TextKey[]; explanationKey: TextKey | null };
+type EvidenceMarksView = {                                // getEvidenceMarks, ACT1 only (Requirement 21)
+  tab2Anomalies: readonly ('SIX_FINGER' | 'CERT_TEXT')[]; // fixed order SIX_FINGER, CERT_TEXT
+  officerFindings: readonly OfficerFinding[];             // fixed order INSIGNIA, NAMEPLATE, ACCOUNT
+  leafletRead: boolean;                                   // === run.leafletRead
+};
 ```
 
 | Selector | Returns | Available in | Narrower condition | Unavailable_Result | Requirements |
@@ -513,6 +518,7 @@ type BeatContentView = { beat: 1 | 2 | 3 | 4; contentKeys: TextKey[]; explanatio
 | `getWrongPasscodeMessage` | `TextKey \| null` (`phone.wrongPasscode`) | ACT1 | phone locked and `wrongPasscodeVisible` | `null` | R6.5, R6.8–R6.10, P34 |
 | `getThread1View` | `{ xRayEnabled }` | ACT1 | — | `null` | R5.* |
 | `getThread2View` | `{ floodVisible, transferButtonVisible, warningVisible, warningKey: TextKey \| null, messagesReadable, closeVerifyAvailable, officerMarkingEnabled }`; `warningKey` is `phone.trapWarning` while the warning is exposed (`trap === 'WARNING'`), else `null` | ACT1 | — | `null` | R7.*, R19.8 |
+| `getEvidenceMarks` | `EvidenceMarksView \| null`: `{ tab2Anomalies, officerFindings, leafletRead }` in the fixed orders SIX_FINGER, CERT_TEXT and INSIGNIA, NAMEPLATE, ACCOUNT | ACT1 | — | `null` | R21.1–R21.8, P35 |
 | `getSolvedConclusions` / `getSolvedCount` | set / `0..3` | every Phase | — | — | R8.8 |
 | `getSolvedConclusionCards` | `SolvedConclusionCard[]`, solved ones only, in DED_01, DED_02, DED_03 order | every Phase | — | `[]` (none solved) | R8.1, R8.8, R8.12, P37 |
 | `getConclusionChain` | `SolvedConclusionCard[]` of all three, in DED order | ACT2 | all three solved | `null` | R9.3, R9.6 |
@@ -533,6 +539,8 @@ type BeatContentView = { beat: 1 | 2 | 3 | 4; contentKeys: TextKey[]; explanatio
 | `getRunIdentity` | `number` | every Phase | — | — | R15.10, R18.8 |
 
 `getClockLabel` returns a Text_Key, never a literal: `clock.present` (23:40) in ACT1/ACT2 and as the ACT3 default; `clock.beat1Date`/`clock.beat2Date`/`clock.beat3Date` while Beat 1/2/3 is exposed; `clock.decision` (23:15) while Beat 4 or the Consequence is exposed (R4.4–R4.6, R19.4). `getThread2View` fields are all `false` (and `warningKey` is `null`) while the phone is locked. `getConsequence` returns `null` unless `phase === 'ACT3' && finalChoice !== null`, and `getPhoneActions` returns `null` unless `phase === 'ACT3' && beat === 4`; since a valid `CHOOSE` sets `beat = null`, Beat 4 and the Consequence are never both exposed (R11.12, R20.4).
+
+`getEvidenceMarks` (Requirement 21, appendix task case-engine/22) reads only `run.tab2.sixFinger`, `run.tab2.certText`, `run.officerFindings` and `run.leafletRead` (`src/engine/state.ts`), and no other Run_State field, Preference or Case_Data (R21.7). It builds each list by filtering a fixed order list, `['SIX_FINGER', 'CERT_TEXT']` for `tab2Anomalies` and `OFFICER_FINDINGS` (INSIGNIA, NAMEPLATE, ACCOUNT, `ids.ts`) for `officerFindings`, keeping each entry that is recorded; it never follows insertion order or the order the player marked them in (R21.2, R21.3). Because the result depends on those four facts alone, a close and reopen of the laptop, phone or wastebasket screen, which records none of them, gives a result equal by value (R21.4), and the Fresh_Run of a Restart gives `{ tab2Anomalies: [], officerFindings: [], leafletRead: false }` once the Phase is ACT1 again (R21.5). Outside ACT1 it returns `null`, the same in every other Phase (R21.6, P35). The call dispatches nothing, changes no Run_State and emits no Engine_Event (R21.8). `EvidenceMarksView` is declared and exported in `src/engine/selectors.ts` next to `getEvidenceMarks`, as `Thread2View` is, and both become public through the existing `export * from './selectors'` in `src/engine/index.ts`, so `index.ts` needs no edit (R21.1). It follows the allocation and caller contract in the `selectors.ts` header for Selectors that build a new array or object: each call returns a new object with new arrays, and a caller that needs a stable value across renders memoizes on the state snapshot ("React integration").
 
 ### HUD Stage model
 
@@ -912,8 +920,8 @@ For any sequence, counting only openings of OBJ_05 and wrong PIN submissions dis
 **Validates: Requirements 6.2, 6.5, 6.8, 6.9, 6.10**
 
 ### Property 35: Selectors return Unavailable_Result outside their Phases
-In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it, and also, inside a listed Phase, whenever the narrower condition of the Requirement 20 note does not hold (Beat content for a Beat that is not exposed; the Beat 1 explanation and test deposit result before Confirm; the Phone_Actions outside Beat 4; the Consequence before the Final_Choice).
-**Validates: Requirements 3.18, 20.1, 20.2, 20.4**
+In every state of every sequence, each Selector content of the Requirement 20 table returns its Unavailable_Result whenever the Phase is outside the Phases listed for it, and also, inside a listed Phase, whenever the narrower condition of the Requirement 20 note does not hold (Beat content for a Beat that is not exposed; the Beat 1 explanation and test deposit result before Confirm; the Phone_Actions outside Beat 4; the Consequence before the Final_Choice). The Evidence_Marks_Selector `getEvidenceMarks` (Requirement 21) returns null in every state whose Phase is other than ACT1.
+**Validates: Requirements 3.18, 20.1, 20.2, 20.4, 21.6**
 
 ### Property 36: Coming_Soon_Notice round trip and scope
 From any CASE_SELECT state where the Coming_Soon_Notice is not exposed, selecting a COMING_SOON case exposes the Coming_Soon_Notice as its Text_Key, and then dismissing the Coming_Soon_Notice returns an equal Run_State (round trip). Dismissing while no Coming_Soon_Notice is exposed leaves Run_State unchanged, and no state outside CASE_SELECT exposes the Coming_Soon_Notice.
@@ -990,6 +998,7 @@ Complementing the properties (the requirements' "checked by examples or static c
 - **Catalog & coming-soon** (R3.12, R3.14), **game load** (R16.5).
 - **Store API & composition root** (R18.1, R18.11): the store exposes exactly the four methods and imports no React/Three/DOM/state-lib (static check); one example asserts the `Composition_Root` creates a single store and passes it to both consumers. R18.10 is a consumer obligation checked by the World/UI specs.
 - **Selector Unavailable_Results** (R20.3): one example per Selector confirming its fixed out-of-phase form, plus `getCaseStatus` with a caseId outside the Case_Catalog returning `'UNAVAILABLE'`.
+- **Evidence marks** (R21.1–R21.5, R21.7, R21.8), in `src/engine/selectors.test.ts`, importing `getEvidenceMarks` from `src/engine/index.ts`: in ACT1, marking CERT_TEXT then SIX_FINGER, and ACCOUNT, NAMEPLATE, INSIGNIA, returns `tab2Anomalies` `['SIX_FINGER', 'CERT_TEXT']` and `officerFindings` `['INSIGNIA', 'NAMEPLATE', 'ACCOUNT']`; a close and reopen of the laptop, phone and wastebasket screens (the Actions those screens send, such as `OPEN_PHONE` and `OPEN_THREAD`, plus repeated marks and Leaflet reads) leaves the result equal by value; after marks, a Restart and the way back to ACT1, the result is `{ tab2Anomalies: [], officerFindings: [], leafletRead: false }`; one example per Phase other than ACT1 returns the same fixed `null`; and the call changes no state (the state equals a copy taken before the call) and emits no event (an Event_Listener on an Engine_Store receives nothing). `src/engine/spec-coverage.test.ts` needs no change, because Requirement 21 adds no property number and no example file: it checks that each tag P1–P38 appears once under `src/engine/props` and `src/cases/props` (the P35 tag is in `src/engine/props/p35-unavailable.test.ts`) and that a fixed list of example files exists, which already includes `src/engine/selectors.test.ts`. The task still runs it and edits it only if that turns out false.
 - **Key exposure** (R19.1, R19.8): the reachable-state walk described under the Text_Key scheme; the union of keys returned by the Selectors equals `requiredTextKeys(case01)`, and each Consequence `.text` entry in both Languages is checked by the per-outcome run to be non-empty (wording itself is human review, R19.5).
 - **Store worked example** (R18.3, R18.5–R18.7, R18.12–R18.14): the L1/L2/L3, X, Y, E1 and mid-round Event_Listener scenario from the Engine_Store section, asserting exactly the calls listed there.
 - **Modal no-op example** (R15.11, OQ-31): from the P7 start state with `restartConfirmationVisible = true`, the same appended Actions (close-warning, Close_Verify, marking an Officer_Finding) and `OPEN_DEDUCTION_BOARD` leave Run_State unchanged and emit no Engine_Event; after `CANCEL_RESTART`, the P7 Actions end TRAP_01 and collect CLUE_07.
@@ -1029,6 +1038,7 @@ Owner-approved decisions settled for this design; none is an open question.
 23. **Store eligibility snapshot** (OQ-32): each dispatch's notification round snapshots both listener lists when it begins; listeners added mid-round are not called for that dispatch but are for every later processed one, including queued ones; an unsubscribe takes effect immediately; a dispatch's events exist before its round begins. Model equivalence holds inside a listener (first k processed Actions) and after the outermost dispatch drains the queue (all processed Actions, FIFO) (R18.3, R18.5, R18.13, R18.14, P32).
 24. **Flashback explanations without new state** (OQ-34): Beat 1's line follows `beat1Confirmed`, Beats 2–3 expose their line with the Beat and the UI times its reveal, Beat 4 exposes none, and the Consequence uses the existing `consequence.<outcome>.text` key (§9 Result + Explanation). No Action, RunState field or Scored_Fact is added, because every condition is already a function of `beat`, `beat1Confirmed` and `finalChoice`, and extra flags would only duplicate those facts and enlarge the Restart reset list (R10.7, R10.10–R10.12, R11.14, P38).
 25. **PDC-4 pending**: the `case.case_02.title` entry follows the §2 Case #02 title, currently the locally edited "Case #02 — The Other End" / "Hồ sơ #02 — Đầu dây bên kia" awaiting owner approval. The caseId `case_02`, the LOCKED → COMING_SOON rule, R1.14 and R1.18 are unchanged; if PDC-4 is rejected only that locale entry reverts with the script.
+26. **Evidence_Marks_Selector appendix** (2026-12-03, OQ-35): Requirement 21 adds `getEvidenceMarks` as appendix task case-engine/22, after the case-engine/21 checkpoint. It closes investigation-room dependency CE-M8 and blocks investigation-room milestone M2 (IR-M2) only; IR-M1 does not need it. It adds no Action, RunState field, Engine_Event, Text_Key or property number; P35 covers its `null` outside ACT1 (R21.1–R21.8, P35).
 
 ### One deviation from a decision, reported for the owner
 
