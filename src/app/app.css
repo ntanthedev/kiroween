@@ -1,0 +1,205 @@
+/* Layers and base look (design "DOM layers", R2.6, R11.9, R24.1). Text on
+   evidence stays high contrast and at least 16 px at 1280x720. */
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #05070b;
+  color: #eceff4;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Phase screens: centered column, no Canvas. */
+.phase-screen {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+.phase-screen ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.phase-screen button,
+button.primary {
+  min-width: 16rem;
+  padding: 0.75rem 1.25rem;
+  color: #eceff4;
+  background: #1c2433;
+  border: 1px solid #5b6b8a;
+  border-radius: 6px;
+}
+.phase-screen button:hover,
+.phase-screen button:focus-visible,
+button.primary:hover,
+button.primary:focus-visible {
+  background: #2a3a58;
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+.case-select .case-status {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.case-briefing blockquote {
+  max-width: 44rem;
+  margin: 1rem 0;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* The game: five sibling layers, fixed order and z-index bands. */
+.game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+}
+.layer-canvas {
+  z-index: 0;
+}
+.layer-effects {
+  z-index: 10;
+  pointer-events: none;
+}
+.layer-hud {
+  z-index: 20;
+  pointer-events: none;
+}
+.layer-hud button {
+  pointer-events: auto;
+}
+.layer-overlay {
+  z-index: 30;
+  pointer-events: none;
+}
+.layer-top {
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* HUD. */
+.hud-top-left {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(5, 7, 11, 0.7);
+  border-left: 3px solid #ffd36b;
+  line-height: 1.4;
+}
+.hud-case-title {
+  font-weight: 700;
+}
+.hud-location {
+  opacity: 0.85;
+}
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.label-bar {
+  position: absolute;
+  top: calc(50% + 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.75rem;
+  background: rgba(5, 7, 11, 0.8);
+  border: 1px solid #ffd36b;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.clue-notice {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  background: rgba(20, 40, 24, 0.9);
+  border: 1px solid #6fd08c;
+  border-radius: 4px;
+}
+.click-to-continue {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.75rem 1.5rem;
+  color: #05070b;
+  background: #ffd36b;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+/* Object_Screens sit below the HUD's top-left band and never cover the counter. */
+.object-screen {
+  box-sizing: border-box;
+  width: min(44rem, calc(100% - 4rem));
+  max-height: calc(100% - 9rem);
+  overflow: auto;
+  padding: 1rem 1.5rem;
+  color: #f4f1e6;
+  background: rgba(14, 16, 22, 0.96);
+  border: 1px solid #5b6b8a;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.object-screen header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.object-screen h2,
+.object-screen h3 {
+  margin: 0.25rem 0;
+}
+.object-screen .close {
+  min-width: 2.5rem;
+  padding: 0.25rem 0.6rem;
+  color: #eceff4;
+  background: #3a2230;
+  border: 1px solid #a05a73;
+  border-radius: 4px;
+}
+.object-screen .sticky-note {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  color: #2a2300;
+  background: #ffe97a;
+  border-radius: 2px;
+  transform: rotate(-1.5deg);
+}
+.object-screen .sticky-note p {
+  margin: 0.15rem 0;
+}
