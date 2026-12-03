@@ -191,7 +191,7 @@ function ringCycle(ctx: AudioContext, at: number, built: Built = emptyBuilt()): 
   return built;
 }
 
-/** Cues that go on until stopAll(): the port builds uild again every veryS seconds. */
+/** Cues that go on until stopAll(): the port schedules the next cycle again every few seconds. */
 type Repeat = { everyS: number; build: Builder };
 
 const UI_REPEATS: Partial<Record<UiSoundCue, Repeat>> = {
