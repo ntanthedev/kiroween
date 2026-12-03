@@ -574,7 +574,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.9: HUD examples`; `npx vitest --run src/engine/hud.test.ts` → pass; green. Note: Task case-engine/12.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8_
 
-- [ ] 13. Checkpoint M5 — flashback and final choice
+- [x] 13. Checkpoint M5 — flashback and final choice
   - ID: case-engine/13 · Depends on: 12.1–12.9 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; a run reaches ACT4 through Actions only, with each of CHOICE_A, CHOICE_B and CHOICE_C.
   - Handoff evidence: commit `case-engine/13: M5 flashback green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/handlers/flashback.test.ts`, Open: none expected.
