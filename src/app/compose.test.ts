@@ -1,7 +1,17 @@
 // Composition_Root (case-engine task 3.8, R1.6, R18.11; investigation-room 4.1, R2.1, R2.2, R2.7).
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { case01 } from '../cases';
-import { createStore, type EngineState, type EngineStore } from '../engine';
+import {
+  acceptCase,
+  confirmRestart,
+  createStore,
+  getRunIdentity,
+  requestRestart,
+  selectCase,
+  startGame,
+  type EngineState,
+  type EngineStore,
+} from '../engine';
 import { composeApp } from './compose';
 import { createPointerLockPort } from './pointerLockPort';
 
@@ -94,5 +104,77 @@ describe('the Interaction_Channel in the result (R2.1, R2.2)', () => {
     expect(result.port).toBe(port);
     // No Canvas yet: a request has no target and does nothing, with no DOM in this node test.
     expect(() => result.channel.pointerLock.request()).not.toThrow();
+  });
+});
+
+describe('the sound ports (R4.6, R3.10, R26.3)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A recording stand-in for the AudioContext members the ports use. */
+  function fakeAudio() {
+    const sources: { stop: ReturnType<typeof vi.fn> }[] = [];
+    const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+    const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+    const source = () => {
+      const made = { ...node(), start: vi.fn(), stop: vi.fn(), onended: null, loop: false, type: '', buffer: null, frequency: param() };
+      sources.push(made);
+      return made;
+    };
+    const ctx = {
+      state: 'running',
+      currentTime: 0,
+      sampleRate: 8000,
+      destination: node(),
+      resume: vi.fn(() => Promise.resolve()),
+      createOscillator: source,
+      createBufferSource: source,
+      createGain: () => ({ ...node(), gain: param() }),
+      createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
+      createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
+    };
+    const factory = vi.fn(() => ctx as unknown as AudioContext);
+    const portStops = (s: { stop: ReturnType<typeof vi.fn> }) => s.stop.mock.calls.filter((call) => call.length === 0).length;
+    return { factory, sources, portStops };
+  }
+
+  test('the result carries the UI, World and heartbeat ports and the gate; no context exists yet (R4.6)', () => {
+    const { factory } = fakeAudio();
+    const result = composeOk({ audioContext: factory });
+    expect(typeof result.ui.sound.play).toBe('function');
+    expect(typeof result.world.sound.play).toBe('function');
+    expect(typeof result.audio.heartbeat.start).toBe('function');
+    expect(result.audio.gate.unlocked).toBe(false);
+    result.ui.sound.play('rain');
+    result.world.sound.play('lowThunder');
+    result.audio.heartbeat.start(600);
+    result.audio.heartbeat.stop();
+    expect(factory).not.toHaveBeenCalled();
+  });
+
+  test('a Restart stops the sounds of every port in the same callback, and the heartbeat loop ends (R3.10)', () => {
+    vi.useFakeTimers();
+    const { factory, sources, portStops } = fakeAudio();
+    const result = composeOk({ audioContext: factory });
+    const { store } = result;
+    store.dispatch(startGame());
+    store.dispatch(selectCase('case_01_dem_xe_so'));
+    store.dispatch(acceptCase());
+    result.audio.gate.unlock();
+    result.ui.sound.play('rain');
+    result.world.sound.play('doorKnocks');
+    result.audio.heartbeat.start(600);
+    const started = sources.length;
+    expect(started).toBeGreaterThan(0);
+    for (const source of sources) expect(portStops(source)).toBe(0);
+    const run = getRunIdentity(store.getState());
+    store.dispatch(requestRestart());
+    store.dispatch(confirmRestart());
+    expect(getRunIdentity(store.getState())).not.toBe(run);
+    // Checked straight after the dispatch: no timer or render has run in between.
+    for (const source of sources) expect(portStops(source)).toBe(1);
+    vi.advanceTimersByTime(5000);
+    expect(sources).toHaveLength(started);
   });
 });

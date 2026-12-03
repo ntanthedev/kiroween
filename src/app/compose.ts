@@ -7,6 +7,7 @@
 import {
   createEngine,
   createStore as createEngineStore,
+  getPreferences,
   type EngineState,
   type EngineStore,
   type ValidationIssue,
@@ -15,7 +16,12 @@ import { case01, validateCaseData } from '../cases';
 import { createInteractionChannel, type InteractionChannel } from '../interaction/channel';
 import type { PressureWriter } from '../interaction/presentationContract';
 import { locales as productionLocales, type Locales } from '../locales';
+import type { HeartbeatAudio } from '../ui/effects/HeartbeatPlayer';
+import type { UiSound } from '../ui/sound';
+import type { WorldSound } from '../world/sound';
+import { createHeartbeatAudio } from './heartbeatAudio';
 import { createPointerLockPort, type AppPointerLockPort } from './pointerLockPort';
+import { createAudioGate, createUiSound, createWorldSound, type AudioContextFactory, type AudioGate } from './sound';
 
 export type ComposeDeps = {
   /** Store factory. Default: the Engine's `createStore`. A test injects a counting wrapper. */
@@ -26,7 +32,12 @@ export type ComposeDeps = {
   locales?: Locales;
   /** The native Pointer Lock port. Default: the real one. */
   port?: AppPointerLockPort;
+  /** Creates the Session's AudioContext at the first gesture. Default: the browser's. A test injects a fake. */
+  audioContext?: AudioContextFactory;
 };
+
+/** The audio the Composition_Root builds: the gate the first gesture opens, and the one heartbeat port. */
+export type AppAudio = { gate: AudioGate; heartbeat: HeartbeatAudio };
 
 export type ComposeResult =
   | {
@@ -35,9 +46,11 @@ export type ComposeResult =
       channel: InteractionChannel;
       /** The native Pointer Lock port; App hands the Canvas node to it and DomPorts listens for its events. */
       port: AppPointerLockPort;
-      world: { store: EngineStore; channel: InteractionChannel };
+      /** The audio gate (opened by `DomPorts` at the first gesture) and the one heartbeat port (R4.6, R23.11). */
+      audio: AppAudio;
+      world: { store: EngineStore; channel: InteractionChannel; sound: WorldSound };
       /** `pressureWriter` goes only to this spec's FloodPressureSource (DD-14). */
-      ui: { store: EngineStore; channel: InteractionChannel; pressureWriter: PressureWriter };
+      ui: { store: EngineStore; channel: InteractionChannel; pressureWriter: PressureWriter; sound: UiSound };
     }
   | { ok: false; issues: ValidationIssue[] };
 
@@ -47,6 +60,7 @@ export type ComposeResult =
  * factory is called exactly once, and World and UI receive that same instance
  * and that one channel (R18.11). The `writers` of the channel (pressure, step)
  * and the contract reset never leave this function except `pressureWriter`.
+ * Every sound port stops its sounds in the same callback as a Run change (R3.10).
  *
  * Call it once per page load, outside any React component: a component body
  * may run more than once (StrictMode), which would create a second store.
@@ -60,12 +74,35 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
   const store = createStore(engine.state);
   const port = deps.port ?? createPointerLockPort();
   const { channel, writers } = createInteractionChannel(store, port);
+  const gate = createAudioGate(deps.audioContext);
+  const uiSound = createUiSound(gate);
+  const worldSound = createWorldSound(gate);
+  const heartbeat = createHeartbeatAudio(gate);
+  // The composition root lives as long as the page, so this registration is never removed.
+  channel.onRunReset(() => {
+    uiSound.stopAll();
+    worldSound.stopAll();
+    heartbeat.stop();
+  });
   return {
     ok: true,
     store,
     channel,
     port,
-    world: { store, channel },
-    ui: { store, channel, pressureWriter: writers.pressure },
+    audio: { gate, heartbeat },
+    world: { store, channel, sound: worldSound },
+    ui: { store, channel, pressureWriter: writers.pressure, sound: uiSound },
   };
+}
+
+/**
+ * Keeps `lang` of the document element equal to the Language Preference (R25.5):
+ * set now and again on every change. Returns the function that stops following.
+ */
+export function syncDocumentLanguage(store: EngineStore, root: { lang: string }): () => void {
+  const apply = (): void => {
+    root.lang = getPreferences(store.getState()).language.toLowerCase();
+  };
+  apply();
+  return store.subscribe(apply);
 }
