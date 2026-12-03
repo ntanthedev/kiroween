@@ -37,6 +37,7 @@ import { describe, expect, it } from 'vitest';
 import { actionArb, sequenceArb } from '../__fixtures__/arbitraries';
 import {
   applyAll,
+  cachedStarts,
   freshEngineForTest,
   reachAct1,
   reachAct3,
@@ -149,12 +150,8 @@ const STARTS: readonly StartSpec[] = [
   { name: 'Consequence of CHOICE_C', beat: null, confirmed: true, presented: true, choice: 'CHOICE_C' },
 ];
 
-const startCache = new Map<string, EngineState>();
-
 /** The ACT3 state of `spec`, built through the reach helpers and asserted. */
-function startOf(spec: StartSpec): EngineState {
-  const cached = startCache.get(spec.name);
-  if (cached !== undefined) return cached;
+const startOf = cachedStarts((spec: StartSpec): EngineState => {
   let state: EngineState;
   if (spec.choice !== null) {
     state = reachConsequence(spec.choice);
@@ -172,9 +169,8 @@ function startOf(spec: StartSpec): EngineState {
   expect(state.run.beat1Confirmed).toBe(spec.confirmed);
   expect(state.run.beat4Presented).toBe(spec.presented);
   expect(state.run.finalChoice).toBe(spec.choice);
-  startCache.set(spec.name, state);
   return state;
-}
+}, (spec) => spec.name);
 
 // ---------------------------------------------------------------------------
 // The model

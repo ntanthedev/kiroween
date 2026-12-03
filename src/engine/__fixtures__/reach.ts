@@ -450,3 +450,22 @@ export function restartTo(state: EngineState, target: 'CASE_BRIEFING' | 'CASE_SE
   }
   return next;
 }
+/**
+ * Builds each start state at most once per key. Call it at the top level of one
+ * test file: every call owns a new cache, so no state is shared between test
+ * files or between two helpers of the same file.
+ */
+export function cachedStarts<Key>(
+  build: (key: Key) => EngineState,
+  keyOf: (key: Key) => string = String,
+): (key: Key) => EngineState {
+  const cache = new Map<string, EngineState>();
+  return (key) => {
+    const id = keyOf(key);
+    const cached = cache.get(id);
+    if (cached !== undefined) return cached;
+    const built = build(key);
+    cache.set(id, built);
+    return built;
+  };
+}

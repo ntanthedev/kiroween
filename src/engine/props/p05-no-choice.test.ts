@@ -34,7 +34,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { actionArb, sequenceArb } from '../__fixtures__/arbitraries';
-import { applyAll, reachAct3, reachBeat4 } from '../__fixtures__/reach';
+import { applyAll, cachedStarts, reachAct3, reachBeat4 } from '../__fixtures__/reach';
 import {
   advanceBeat,
   cancelRestart,
@@ -74,12 +74,8 @@ const STARTS: readonly StartSpec[] = [
   BEAT4_REPORTED,
 ];
 
-const startCache = new Map<string, EngineState>();
-
 /** The ACT3 state of `spec`, built through the reach helpers and asserted. */
-function startOf(spec: StartSpec): EngineState {
-  const cached = startCache.get(spec.name);
-  if (cached !== undefined) return cached;
+const startOf = cachedStarts((spec: StartSpec): EngineState => {
   let state: EngineState;
   if (spec.beat === 4) {
     state = reachBeat4(spec.presented);
@@ -95,9 +91,8 @@ function startOf(spec: StartSpec): EngineState {
   expect(state.run.beat1Confirmed).toBe(spec.confirmed);
   expect(state.run.beat4Presented).toBe(spec.presented);
   expect(state.run.finalChoice).toBeNull();
-  startCache.set(spec.name, state);
   return state;
-}
+}, (spec) => spec.name);
 
 // ---------------------------------------------------------------------------
 // The model: the Beats before any choice
