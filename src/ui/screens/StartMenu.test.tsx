@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { composeApp } from '../../app/compose';
-import { getPhase, setLanguage, type Action, type EngineStore } from '../../engine';
+import { getPhase, getPreferences, setLanguage, setReduceEffects, type Action, type EngineStore } from '../../engine';
 import { uiEn } from '../../locales/ui.en';
 import { uiVi } from '../../locales/ui.vi';
 import { UI_KEYS } from '../uiKeys';
@@ -22,11 +22,18 @@ function recordingStore(): { store: EngineStore; actions: Action[] } {
   return { store, actions };
 }
 
+/** The Start button is the one primary button of the menu. */
+function startButton(): HTMLElement {
+  const button = document.querySelector<HTMLElement>('button.primary');
+  if (button === null) throw new Error('no Start button');
+  return button;
+}
+
 describe('StartMenu', () => {
   test('the Start button is focused on mount and shows the EN or VI text from t()', () => {
     const { store } = recordingStore();
     render(<StartMenu store={store} />);
-    const button = screen.getByRole('button');
+    const button = startButton();
     expect(document.activeElement).toBe(button);
     expect(button.textContent).toBe(uiVi[UI_KEYS.startButton]);
   });
@@ -35,13 +42,13 @@ describe('StartMenu', () => {
     const { store } = recordingStore();
     store.dispatch(setLanguage('EN'));
     render(<StartMenu store={store} />);
-    expect(screen.getByRole('button').textContent).toBe(uiEn[UI_KEYS.startButton]);
+    expect(startButton().textContent).toBe(uiEn[UI_KEYS.startButton]);
   });
 
   test('a click dispatches startGame once and leaves START_MENU', () => {
     const { store, actions } = recordingStore();
     render(<StartMenu store={store} />);
-    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(startButton());
     expect(actions.filter((a) => a.type === 'START_GAME')).toHaveLength(1);
     expect(getPhase(store.getState())).toBe('CASE_SELECT');
   });
@@ -49,7 +56,7 @@ describe('StartMenu', () => {
   test('Enter dispatches startGame once, and a held Enter does not repeat it', () => {
     const { store, actions } = recordingStore();
     render(<StartMenu store={store} />);
-    const button = screen.getByRole('button');
+    const button = startButton();
     fireEvent.keyDown(button, { key: 'Enter' });
     fireEvent.keyDown(button, { key: 'Enter', repeat: true });
     expect(actions.filter((a) => a.type === 'START_GAME')).toHaveLength(1);
@@ -58,7 +65,50 @@ describe('StartMenu', () => {
   test('other keys do nothing', () => {
     const { store, actions } = recordingStore();
     render(<StartMenu store={store} />);
-    fireEvent.keyDown(screen.getByRole('button'), { key: 'a' });
+    fireEvent.keyDown(startButton(), { key: 'a' });
     expect(actions).toHaveLength(0);
+  });
+
+  test('shows the Language choice and Reduce effects with the values of getPreferences, next to Start', () => {
+    const { store } = recordingStore();
+    store.dispatch(setLanguage('EN'));
+    store.dispatch(setReduceEffects(true));
+    render(<StartMenu store={store} />);
+    expect(getPreferences(store.getState())).toMatchObject({ language: 'EN', reduceEffects: true });
+    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('settings-reduce-effects').getAttribute('aria-checked')).toBe('true');
+    expect(startButton().parentElement).toBe(screen.getByTestId('settings-controls').parentElement);
+  });
+
+  test('picking a Language dispatches setLanguage once and all visible text follows, including Start', () => {
+    const { store, actions } = recordingStore();
+    render(<StartMenu store={store} />);
+    expect(startButton().textContent).toBe(uiVi[UI_KEYS.startButton]);
+    fireEvent.click(screen.getByTestId('settings-language-EN'));
+    expect(actions).toEqual([setLanguage('EN')]);
+    expect(startButton().textContent).toBe(uiEn[UI_KEYS.startButton]);
+    expect(screen.getByTestId('settings-language-EN').textContent).toBe(uiEn[UI_KEYS.settingsLanguageEn]);
+    expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiEn[UI_KEYS.settingsReduceEffects]);
+    expect(getPhase(store.getState())).toBe('START_MENU');
+  });
+
+  test('toggling Reduce effects dispatches setReduceEffects with the new value', () => {
+    const { store, actions } = recordingStore();
+    render(<StartMenu store={store} />);
+    fireEvent.click(screen.getByTestId('settings-reduce-effects'));
+    expect(actions).toEqual([setReduceEffects(true)]);
+    expect(getPreferences(store.getState()).reduceEffects).toBe(true);
+    fireEvent.click(screen.getByTestId('settings-reduce-effects'));
+    expect(actions).toEqual([setReduceEffects(true), setReduceEffects(false)]);
+  });
+
+  test('Language and Reduce effects changes do not start the game', () => {
+    const { store, actions } = recordingStore();
+    render(<StartMenu store={store} />);
+    fireEvent.click(screen.getByTestId('settings-language-EN'));
+    fireEvent.click(screen.getByTestId('settings-reduce-effects'));
+    expect(actions.some((a) => a.type === 'START_GAME')).toBe(false);
+    expect(getPhase(store.getState())).toBe('START_MENU');
   });
 });
