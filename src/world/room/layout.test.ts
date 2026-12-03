@@ -1,19 +1,26 @@
 import { describe, expect, test } from 'vitest';
-import { pickTarget, type Box3, type PointId } from '../../interaction/targetGeometry';
+import { forwardVector, pickTarget, type Box3, type Point3, type PointId } from '../../interaction/targetGeometry';
 import { resolveMove } from '../collision';
 import { walkDisplacement } from '../movement';
 import {
+  ASPECT_16_9,
   COLLISION_SET,
   DESK,
+  DESK_ANCHOR,
+  FOV_VERTICAL_DEG,
   INTERACTION_RADIUS,
   INTERACTION_RANGE,
   OBJ_ANCHORS,
   OCCLUDERS,
+  PLACED_POINTS,
+  PLAYER_RADIUS,
   POINT_IDS,
   ROOM_BOUNDS,
+  SHELF_PARTS,
   SPAWN_POINT,
   WALK_SPEED,
 } from './layout';
+import { PRESENT_BLOCKS } from './roomBlocks';
 
 // The design's pose table ("Collision_Set vs Occluder_Set"). Every pose is
 // reached by walking the legs from SPAWN_POINT through walkDisplacement and
@@ -43,9 +50,10 @@ const ROWS: Row[] = [
   },
   {
     id: 'OBJ_05',
-    legs: [{ yawDeg: 90, meters: 2.6 }, { yawDeg: 180, meters: 2.1 }],
-    end: { x: 1.5, z: 0.4 },
-    aim: { yawDeg: 90, pitchDeg: -40 },
+    // The phone lies on the side shelf at the Desk's +X end (task 9.1 moved it from the +X wall).
+    legs: [{ yawDeg: 90, meters: 1.6 }, { yawDeg: 180, meters: 2.8 }],
+    end: { x: 0.5, z: -0.3 },
+    aim: { yawDeg: 227, pitchDeg: -38.5 },
   },
   { id: 'OBJ_06', legs: [{ yawDeg: 180 }], end: { x: -1.1, z: -0.25 }, aim: { yawDeg: 241.5, pitchDeg: -3.6 } },
 ];
@@ -105,7 +113,7 @@ describe('Room layout and the six reachable poses', () => {
 
   test('at the OBJ_05 pose a level look returns null', () => {
     const row = ROWS.find((r) => r.id === 'OBJ_05')!;
-    expect(pick(walk(row.legs), { yawDeg: 90, pitchDeg: 0 })).toBeNull();
+    expect(pick(walk(row.legs), { yawDeg: 227, pitchDeg: 0 })).toBeNull();
   });
 
   test('at the OBJ_03 pose a pitch above -12 degrees misses', () => {
@@ -136,6 +144,53 @@ describe('Room layout and the six reachable poses', () => {
     expect(ROOM_BOUNDS.maxZ - ROOM_BOUNDS.minZ).toBe(6);
   });
 
+  test('the placed points are OBJ_01 to OBJ_05 (OBJ_06 joins in task 15.4)', () => {
+    expect([...PLACED_POINTS]).toEqual(['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05']);
+  });
+  test('OBJ_05 lies at the Desk end, farther than the hit radius from the x = -1.1 walk line', () => {
+    const phone = OBJ_ANCHORS.OBJ_05;
+    expect(phone.x).toBeGreaterThan(DESK.box.maxX);
+    expect(Math.abs(phone.x - SPAWN_POINT.x)).toBeGreaterThan(INTERACTION_RADIUS + 0.2);
+    expect(Math.abs(phone.x - OBJ_ANCHORS.OBJ_04.x)).toBeGreaterThan(INTERACTION_RADIUS);
+  });
+  test('the side shelf stands against the Desk end, out of the Player body reach (it has no collider)', () => {
+    const shelf = SHELF_PARTS.map((part) => part.box);
+    expect(Math.min(...shelf.map((b) => b.minX))).toBeGreaterThanOrEqual(DESK.box.maxX);
+    // The body centre stays at least PLAYER_RADIUS from the Desk box, so it never enters the shelf.
+    expect(Math.max(...shelf.map((b) => b.maxX))).toBeLessThanOrEqual(DESK.box.maxX + PLAYER_RADIUS + 1e-9);
+    expect(OBJ_ANCHORS.OBJ_05.x).toBeLessThan(Math.max(...shelf.map((b) => b.maxX)));
+    for (const b of shelf) {
+      expect(b.minZ).toBeGreaterThanOrEqual(DESK.box.minZ);
+      expect(b.maxZ).toBeLessThanOrEqual(DESK.box.maxZ);
+    }
+  });
+  test('R7.3: from the Spawn_Point the torn passbook, the red laptop screen and the phone are in view', () => {
+    const f = forwardVector(SPAWN_POINT.yawDeg, SPAWN_POINT.pitchDeg);
+    const rightLen = Math.hypot(f.z, f.x);
+    const right = { x: f.z / rightLen, y: 0, z: -f.x / rightLen };
+    const up = {
+      x: right.y * f.z - right.z * f.y,
+      y: right.z * f.x - right.x * f.z,
+      z: right.x * f.y - right.y * f.x,
+    };
+    const tanV = Math.tan((FOV_VERTICAL_DEG / 2) * (Math.PI / 180));
+    const tanH = tanV * ASPECT_16_9;
+    const inView = (p: Point3) => {
+      const d = { x: p.x - SPAWN_POINT.x, y: p.y - SPAWN_POINT.y, z: p.z - SPAWN_POINT.z };
+      const depth = d.x * f.x + d.y * f.y + d.z * f.z;
+      const side = d.x * right.x + d.y * right.y + d.z * right.z;
+      const vert = d.x * up.x + d.y * up.y + d.z * up.z;
+      // Keep 0.05 of the half-extent as a margin so a small FOV change cannot flip it silently.
+      return depth > 0 && Math.abs(side / depth) <= tanH * 0.95 && Math.abs(vert / depth) <= tanV * 0.95;
+    };
+    for (const id of ['passbook-left', 'passbook-right', 'laptop-screen', 'phone-body']) {
+      const block = PRESENT_BLOCKS.find((b) => b.id === id);
+      expect(block, id).toBeDefined();
+      const [x, y, z] = block!.position;
+      expect(inView({ x, y, z }), id).toBe(true);
+    }
+    expect(inView(DESK_ANCHOR)).toBe(true);
+  });
   test('the desk zones tile the Desk box in X', () => {
     expect(DESK.notebookZone.minX).toBe(DESK.box.minX);
     expect(DESK.notebookZone.maxX).toBe(DESK.laptopZone.minX);

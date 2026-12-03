@@ -38,8 +38,10 @@ export const DESK_ANCHOR: Point3 = { x: -1.1, y: 0.74, z: -0.95 };
 
 export const CHAIR = { x: -0.5, z: -0.1, facingDeg: 160 }; // toppled to one side in the Present state (not a collider)
 export const CABINET = { x: 1.9, z: -2.3 };
-export const SHELF = { x: 2.2, z: 0.4 }; // the phone's side shelf on the +X wall
-export const WALL_PHOTO: Point3 = { x: -2.5, y: 1.5, z: -1.0 }; // OBJ_06, on the -X wall
+/** The side shelf at the desk's +X end (script section 6, "Side shelf / desk end"): the phone lies on it, inside the spawn view (R7.3). */
+export const SHELF = { x: -0.25, z: -0.95 };
+/** The wall window on the north wall, behind the Desk; rain falls outside it. */
+export const WINDOW = { x: 0.2, y: 1.5, width: 1.2, height: 1.0, z: ROOM_BOUNDS.minZ };export const WALL_PHOTO: Point3 = { x: -2.5, y: 1.5, z: -1.0 }; // OBJ_06, on the -X wall
 
 /** Just inside the door, aligned in X with OBJ_01 so a straight -Z walk aims at it (R10.6). */
 export const SPAWN_POINT: CameraPose = { x: -1.1, y: EYE_HEIGHT, z: 2.5, yawDeg: 180, pitchDeg: -38 };
@@ -49,7 +51,7 @@ export const OBJ_ANCHORS: Readonly<Record<PointId, Point3>> = {
   OBJ_02: { x: -1.1, y: 0.12, z: -0.95 }, // under the Desk
   OBJ_03: { x: 1.9, y: 1.0, z: -2.26 }, // on the cabinet
   OBJ_04: { x: -0.65, y: 0.8, z: -0.95 }, // Laptop_Zone, 0.45 m off the walk line (not targeted en route)
-  OBJ_05: { x: 2.16, y: 1.05, z: 0.4 }, // side shelf
+  OBJ_05: { x: -0.2, y: 0.84, z: -0.95 }, // side shelf at the desk end, 0.4+ m off the x = -1.1 walk line
   OBJ_06: { x: -2.48, y: 1.5, z: -1.0 }, // -X wall
 };
 
@@ -71,7 +73,29 @@ const LEG = 0.06;
 const SLAB = { minY: 0.7, maxY: 0.74 };
 const LEG_HEIGHT = SLAB.minY;
 const { box: desk } = DESK;
-
+/** The wooden cabinet: OBJ_03 rests on its top. */
+export const CABINET_BOX: Box3 = {
+  minX: CABINET.x - 0.2,
+  maxX: CABINET.x + 0.4,
+  minZ: CABINET.z - 0.45,
+  maxZ: CABINET.z + 0.45,
+  minY: 0,
+  maxY: 0.9,
+};
+/**
+ * The side shelf: a top board, a lower board and two end panels, 0.3 m wide
+ * (X) and 0.5 m deep (Z). It stands against the Desk's +X end, so the Desk
+ * box keeps the Player's body at least 0.1 m from it and the shelf needs no
+ * collider of its own.
+ */
+const SHELF_BOX = { minX: -0.4, maxX: -0.1, minZ: SHELF.z - 0.25, maxZ: SHELF.z + 0.25 };
+const SHELF_PANEL = 0.03;
+export const SHELF_PARTS: readonly { id: string; box: Box3 }[] = [
+  { id: 'shelf-top', box: { ...SHELF_BOX, minY: 0.78, maxY: 0.8 } },
+  { id: 'shelf-board', box: { ...SHELF_BOX, minY: 0.4, maxY: 0.42 } },
+  { id: 'shelf-panel-near', box: { ...SHELF_BOX, minZ: SHELF_BOX.maxZ - SHELF_PANEL, minY: 0, maxY: 0.78 } },
+  { id: 'shelf-panel-far', box: { ...SHELF_BOX, maxZ: SHELF_BOX.minZ + SHELF_PANEL, minY: 0, maxY: 0.78 } },
+];
 export const OCCLUDERS: readonly Box3[] = [
   // Wall planes (the Room bounds, a thickness outside them), floor and ceiling.
   { minX: ROOM_BOUNDS.minX - WALL, maxX: ROOM_BOUNDS.minX, minZ: ROOM_BOUNDS.minZ - WALL, maxZ: ROOM_BOUNDS.maxZ + WALL, minY: 0, maxY: ROOM_HEIGHT },
@@ -86,10 +110,10 @@ export const OCCLUDERS: readonly Box3[] = [
   { minX: desk.maxX - LEG, maxX: desk.maxX, minZ: desk.minZ, maxZ: desk.minZ + LEG, minY: 0, maxY: LEG_HEIGHT },
   { minX: desk.minX, maxX: desk.minX + LEG, minZ: desk.maxZ - LEG, maxZ: desk.maxZ, minY: 0, maxY: LEG_HEIGHT },
   { minX: desk.maxX - LEG, maxX: desk.maxX, minZ: desk.maxZ - LEG, maxZ: desk.maxZ, minY: 0, maxY: LEG_HEIGHT },
-  // Cabinet (OBJ_03 rests on its top) and the side shelf slab (OBJ_05 rests on it).
-  { minX: CABINET.x - 0.2, maxX: CABINET.x + 0.4, minZ: CABINET.z - 0.45, maxZ: CABINET.z + 0.45, minY: 0, maxY: 0.9 },
-  { minX: 1.9, maxX: ROOM_BOUNDS.maxX, minZ: SHELF.z - 0.4, maxZ: SHELF.z + 0.4, minY: 0.95, maxY: 1.0 },
+  // Cabinet (OBJ_03 rests on its top) and the side shelf (OBJ_05 rests on its top board).
+  CABINET_BOX,
+  ...SHELF_PARTS.map((part) => part.box),
 ];
 
-/** The Interaction_Points the Room renders and Targeting considers. IR-M2 and IR-M3 extend it. */
-export const PLACED_POINTS: readonly PointId[] = ['OBJ_01'];
+/** The Interaction_Points the Room renders and Targeting considers. OBJ_06 joins in task 15.4. */
+export const PLACED_POINTS: readonly PointId[] = ['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05'];
