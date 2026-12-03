@@ -16,12 +16,14 @@ import {
   reachAllSolved,
   reachBeat4,
   reachConsequence,
+  restartTo,
 } from './__fixtures__/reach';
 import {
   dispatch,
   getDebrief,
   getSkillResults,
   openDeductionBoard,
+  proceedFromConsequence,
   selectCase,
   setLanguage,
   startGame,
@@ -328,5 +330,56 @@ describe('outside ACT4 (R14.1)', () => {
     const atConsequence = reachConsequence('CHOICE_C');
     expect(getDebrief(atConsequence)).toBeNull();
     expect(getDebrief(reachAct4({ choice: 'CHOICE_C' }))).not.toBeNull();
+  });
+});
+
+describe('review gaps (R14.5, R14.1 and R20, R16.4)', () => {
+  /** The same Run with the scoreDelta of each choice replaced, so only the ranking can explain a level. */
+  const withDeltas = (state: EngineState, deltas: Record<ChoiceId, number>): EngineState => ({
+    ...state,
+    caseData: {
+      ...state.caseData,
+      flashbackChoices: state.caseData.flashbackChoices.map((choice) => ({
+        ...choice,
+        scoreDelta: deltas[choice.id],
+      })),
+    },
+  });
+  const actCorrectlyOf = (state: EngineState) =>
+    getSkillResults(state).find((result) => result.skill === 'actCorrectly')?.level;
+  const shareResponsiblyOf = (state: EngineState) =>
+    getSkillResults(state).find((result) => result.skill === 'shareResponsibly')?.level;
+
+  it('"Act correctly" ranks the recorded choice by its scoreDelta in the Case_Data, not by its ID (R14.5)', () => {
+    const chosenA = reachAct4({ choice: 'CHOICE_A' });
+    expect(actCorrectlyOf(chosenA)).toBe('needsAttention'); // -30 is the lowest of -30, 10, 50
+    expect(actCorrectlyOf(withDeltas(chosenA, { CHOICE_A: 90, CHOICE_B: 10, CHOICE_C: -5 }))).toBe('good');
+    expect(actCorrectlyOf(withDeltas(chosenA, { CHOICE_A: 20, CHOICE_B: 90, CHOICE_C: -5 }))).toBe('pass');
+    expect(actCorrectlyOf(withDeltas(chosenA, { CHOICE_A: -50, CHOICE_B: 10, CHOICE_C: 5 }))).toBe('needsAttention');
+    const chosenC = reachAct4({ choice: 'CHOICE_C' });
+    expect(actCorrectlyOf(withDeltas(chosenC, { CHOICE_A: 50, CHOICE_B: 10, CHOICE_C: -30 }))).toBe('needsAttention');
+    // "Share responsibly" follows the choice, not the scoreDelta (R14.6).
+    expect(shareResponsiblyOf(withDeltas(chosenA, { CHOICE_A: 90, CHOICE_B: 10, CHOICE_C: -5 }))).toBe('needsAttention');
+    expect(shareResponsiblyOf(withDeltas(chosenC, { CHOICE_A: 50, CHOICE_B: 10, CHOICE_C: -30 }))).toBe('good');
+  });
+
+  it('after a Restart from ACT4 nothing of the finished Run is left in the debrief Selectors (R14.1, R20.2)', () => {
+    const finished = reachAct4({ mistakenTransfer: true, choice: 'CHOICE_A' });
+    expect(getDebrief(finished)).not.toBeNull();
+    for (const target of ['CASE_BRIEFING', 'CASE_SELECT'] as const) {
+      const restarted = restartTo(finished, target);
+      expect(getSkillResults(restarted)).toEqual([]);
+      expect(getDebrief(restarted)).toBeNull();
+    }
+  });
+
+  it('Case_01_Finished is set when the Phase becomes ACT4 and not before (R16.4)', () => {
+    for (const before of [reachAllSolved(), reachAct3(), reachBeat4(true), reachConsequence('CHOICE_B')]) {
+      expect(before.prefs.case01Finished).toBe(false);
+    }
+    const consequence = reachConsequence('CHOICE_B');
+    const proceeded = dispatch(consequence, proceedFromConsequence()).state;
+    expect(proceeded.run.phase).toBe('ACT4');
+    expect(proceeded.prefs.case01Finished).toBe(true);
   });
 });

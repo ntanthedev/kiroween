@@ -632,8 +632,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M7 — Restart from ACT4, Preferences, Case_Status and cross-cutting properties
 
-- [ ] 16. Complete Restart and prove the cross-cutting properties
-  - [ ] 16.1 Implement the ACT4 Restart_Actions
+- [x] 16. Complete Restart and prove the cross-cutting properties
+  - [x] 16.1 Implement the ACT4 Restart_Actions
     - ID: case-engine/16.1
     - Covers: R3.11, R15.1, R15.2, R15.4, R15.5, R15.9, R15.12, R16.3
     - Depends on: 15
@@ -643,7 +643,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.1: ACT4 restarts`; `npx vitest --run src/engine/props/p33-store-restart.test.ts` → pass; green. Note: Task case-engine/16.1, Base/Head shas, Files = Owns, Try it: run the P33 file, Open: none expected.
     - _Requirements: 3.11, 15.1, 15.2, 15.4, 15.5, 15.9, 15.12, 16.3_
 
-  - [ ]* 16.2 Write property test for a clean Restart
+  - [x]* 16.2 Write property test for a clean Restart
     - ID: case-engine/16.2 · Depends on: 16.1 · Owns: `src/engine/props/p06-restart-clean.test.ts`
     - **Property 6: Restart gives a clean run that keeps Preferences**
     - **Validates: Requirements 12.12, 14.8, 15.1, 15.2, 16.3**
@@ -651,7 +651,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.2: property P6`; `npx vitest --run src/engine/props/p06-restart-clean.test.ts` → pass; green. Note: Task case-engine/16.2, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.12, 14.8, 15.1, 15.2, 16.3_
 
-  - [ ]* 16.3 Write property test for events after a Restart
+  - [x]* 16.3 Write property test for events after a Restart
     - ID: case-engine/16.3 · Depends on: 16.1 · Owns: `src/engine/props/p22-restart-events.test.ts`
     - **Property 22: Events after a Restart carry only the new Run_Identity**
     - **Validates: Requirements 15.3, 15.10**
@@ -659,7 +659,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.3: property P22`; `npx vitest --run src/engine/props/p22-restart-events.test.ts` → pass; green. Note: Task case-engine/16.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 15.3, 15.10_
 
-  - [ ]* 16.4 Write property test for request-restart then cancel
+  - [x]* 16.4 Write property test for request-restart then cancel
     - ID: case-engine/16.4 · Depends on: 16.1 · Owns: `src/engine/props/p28-restart-cancel.test.ts`
     - **Property 28: Request-restart then cancel is a round trip**
     - **Validates: Requirements 15.7, 15.8**
@@ -667,7 +667,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.4: property P28`; `npx vitest --run src/engine/props/p28-restart-cancel.test.ts` → pass; green. Note: Task case-engine/16.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 15.7, 15.8_
 
-  - [ ]* 16.5 Write property test for Case_Status across the Session
+  - [x]* 16.5 Write property test for Case_Status across the Session
     - ID: case-engine/16.5 · Depends on: 16.1 · Owns: `src/engine/props/p29-case-status.test.ts`
     - **Property 29: Case_Status across the Session**
     - **Validates: Requirements 3.3, 3.11, 3.14, 16.3, 16.4**
@@ -675,7 +675,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.5: property P29`; `npx vitest --run src/engine/props/p29-case-status.test.ts` → pass; green. Note: Task case-engine/16.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 3.3, 3.11, 3.14, 16.3, 16.4_
 
-  - [ ]* 16.6 Write property test for Preference changes
+  - [x]* 16.6 Write property test for Preference changes
     - ID: case-engine/16.6 · Depends on: 16.1 · Owns: `src/engine/props/p25-preferences.test.ts`
     - **Property 25: Preference changes do not affect Run_State or events**
     - **Validates: Requirements 16.2, 16.6**
@@ -683,7 +683,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.6: property P25`; `npx vitest --run src/engine/props/p25-preferences.test.ts` → pass; green. Note: Task case-engine/16.6, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 16.2, 16.6_
 
-  - [ ]* 16.7 Write property test for determinism across engines
+  - [x]* 16.7 Write property test for determinism across engines
     - ID: case-engine/16.7 · Depends on: 16.1 · Owns: `src/engine/props/p11-determinism.test.ts`
     - **Property 11: Determinism across engines**
     - **Validates: Requirements 2.4, 2.5**
@@ -691,7 +691,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.7: property P11`; `npx vitest --run src/engine/props/p11-determinism.test.ts` → pass; green. Note: Task case-engine/16.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 2.4, 2.5_
 
-  - [ ]* 16.8 Write property test for allowed Phase transitions
+  - [x]* 16.8 Write property test for allowed Phase transitions
     - ID: case-engine/16.8 · Depends on: 16.1 · Owns: `src/engine/props/p14-transitions.test.ts`
     - **Property 14: Only allowed Phase transitions occur**
     - **Validates: Requirements 3.10**
@@ -699,7 +699,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.8: property P14`; `npx vitest --run src/engine/props/p14-transitions.test.ts` → pass; green. Note: Task case-engine/16.8, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 3.10_
 
-  - [ ]* 16.9 Write property test for invalid Actions
+  - [x]* 16.9 Write property test for invalid Actions
     - ID: case-engine/16.9 · Depends on: 16.1 · Owns: `src/engine/props/p13-invalid-noop.test.ts`
     - **Property 13: Invalid actions are no-ops**
     - **Validates: Requirements 2.6, 3.5, 3.16, 5.4, 6.6, 6.11, 7.11, 7.12, 7.13, 7.14, 8.11, 10.4, 10.9, 11.3, 11.8, 11.11, 11.13, 12.14, 13.6, 15.9, 15.11**
@@ -707,7 +707,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.9: property P13`; `npx vitest --run src/engine/props/p13-invalid-noop.test.ts` → pass; green. Note: Task case-engine/16.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 2.6, 3.5, 3.16, 5.4, 6.6, 6.11, 7.11, 7.12, 7.13, 7.14, 8.11, 10.4, 10.9, 11.3, 11.8, 11.11, 11.13, 12.14, 13.6, 15.9, 15.11_
 
-- [ ] 17. Checkpoint M7 — Restart and cross-cutting properties
+- [x] 17. Checkpoint M7 — Restart and cross-cutting properties
   - ID: case-engine/17 · Depends on: 16.1–16.9 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; every Phase and every Restart_Target is reachable through Actions.
   - Handoff evidence: commit `case-engine/17: M7 restart green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/props`, Open: none expected.
