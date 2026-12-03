@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { case01 } from '../cases';
@@ -84,7 +84,7 @@ describe('App', () => {
     expect(screen.getAllByTestId('scene-mock')).toHaveLength(1);
   });
 
-  test('the HUD shows Click_To_Continue in the room and hides it while the entry flag is set', () => {
+  test('the entry flag is set when the room is shown: no Click_To_Continue and no E until PlayerRig clears it', () => {
     const result = composeOk();
     const { store, channel } = result;
     store.dispatch(startGame());
@@ -92,11 +92,22 @@ describe('App', () => {
     store.dispatch(setLanguage('EN'));
     store.dispatch(acceptCase());
     render(<App result={result} />);
-    expect(screen.getByTestId('click-to-continue')).toBeTruthy();
-    act(() => channel.transitionPlaying.set(true));
+    // The Scene is mocked, so no PlayerRig has cleared the flag yet.
+    expect(channel.transitionPlaying.get()).toBe(true);
     expect(screen.queryByTestId('click-to-continue')).toBeNull();
+    channel.target.set('OBJ_01');
+    act(() => {
+      fireEvent.keyDown(window, { code: 'KeyE' });
+    });
+    expect(channel.overlay.get()).toBeNull();
+
+    // PlayerRig clears it after the first frame at the Spawn_Point.
     act(() => channel.transitionPlaying.set(false));
     expect(screen.getByTestId('click-to-continue')).toBeTruthy();
+    act(() => {
+      fireEvent.keyDown(window, { code: 'KeyE' });
+    });
+    expect(channel.overlay.get()).toBe('OBJ_01');
   });
 
   test('rejected Case_Data shows the error screen and creates no channel (R2.7)', () => {

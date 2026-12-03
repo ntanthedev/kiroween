@@ -7,7 +7,7 @@
 // The error screen is hard-coded English developer text on purpose: it is shown
 // exactly when the Case_Data or the Locale_Text failed validation, so it must
 // not depend on locale data (R2.7).
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { getPhase, type EngineStore, type ValidationIssue } from '../engine';
 import type { InteractionChannel } from '../interaction/channel';
 import { Hud } from '../ui/hud/Hud';
@@ -88,6 +88,14 @@ function RoomView({
   const [pose, setPose] = useState<CameraPoseReport>(SPAWN_REPORT);
   const onPose = useCallback((next: CameraPoseReport) => setPose(next), []);
   useRoomKeys(store, channel);
+  // The entry flag (R6.5, R8.7) starts as soon as the room is shown, before the
+  // Canvas has created its Lock_Target. PlayerRig clears it after the first frame
+  // at the Spawn_Point, so Click_To_Continue cannot be clicked, and E cannot act,
+  // while the Canvas is still starting (a click then would request a lock on no
+  // element and be lost).
+  useLayoutEffect(() => {
+    channel.transitionPlaying.set(true);
+  }, [channel]);
   return (
     <div className="game" data-testid="game">
       {/* Observation-only: journeys read data-camera and never set it. */}
