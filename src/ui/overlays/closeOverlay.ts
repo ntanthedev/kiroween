@@ -16,7 +16,8 @@ export function closeOverlay(
   kind: OverlayKind,
   { byClick }: { byClick: boolean },
 ): void {
-  // IR-M1 has only the OBJ_01 close-up; later waves add the other kinds' Actions.
+  // Only the OBJ_01 close-up has a close Action; the other Object_Screens and the
+  // Notebook keep no Engine state (the Notebook is channel-local, R13).
   if (kind === 'OBJ_01') store.dispatch(closeObj01Closeup());
   channel.overlay.set(null);
   if (!byClick) return;

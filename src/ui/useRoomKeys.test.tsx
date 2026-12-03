@@ -4,6 +4,8 @@ import {
   createStore,
   getClueCount,
   getPhase,
+  getRestartConfirmation,
+  requestRestart,
   setLanguage,
   type Action,
   type EngineEvent,
@@ -128,6 +130,152 @@ describe('useRoomKeys: with the Overlay open', () => {
   });
 });
 
+/** Sends a keydown and reports whether the router called `preventDefault()` on it. */
+function sendPrevented(code: string, init: KeyboardEventInit = {}): boolean {
+  let notPrevented = true;
+  act(() => {
+    notPrevented = fireEvent.keyDown(window, { code, cancelable: true, ...init });
+  });
+  return !notPrevented;
+}
+describe('useRoomKeys: the E dispatch table for OBJ_02 to OBJ_05', () => {
+  const rows = [
+    { target: 'OBJ_02', overlay: 'WASTEBASKET', action: null },
+    { target: 'OBJ_03', overlay: 'CABINET', action: 'EXAMINE_OBJ03' },
+    { target: 'OBJ_04', overlay: 'LAPTOP', action: null },
+    { target: 'OBJ_05', overlay: 'PHONE', action: 'OPEN_PHONE' },
+  ] as const;
+  test.each(rows)('E on $target dispatches its row once and opens $overlay', ({ target, overlay, action }) => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set(target);
+    press('KeyE');
+    expect(actions.map((a) => a.type)).toEqual(action === null ? [] : [action]);
+    expect(channel.overlay.get()).toBe(overlay);
+    // A held E does not dispatch a second time.
+    act(() => channel.overlay.set(null));
+    press('KeyE', { repeat: true });
+    expect(actions.map((a) => a.type)).toEqual(action === null ? [] : [action]);
+    expect(channel.overlay.get()).toBeNull();
+  });
+  test.each(rows)('Esc closes the $overlay screen by key and asks for no lock', ({ target, overlay }) => {
+    const { store, channel, port } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set(target);
+    press('KeyE');
+    expect(channel.overlay.get()).toBe(overlay);
+    press('Escape');
+    expect(channel.overlay.get()).toBeNull();
+    expect(port.request).not.toHaveBeenCalled();
+  });
+  test('Tab inside the phone screen is not prevented and does not close it', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_05');
+    press('KeyE');
+    actions.length = 0;
+    const before = store.getState();
+    expect(sendPrevented('Tab')).toBe(false);
+    expect(sendPrevented('Tab', { repeat: true })).toBe(false);
+    expect(channel.overlay.get()).toBe('PHONE');
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+  });
+});
+describe('useRoomKeys: Tab and the Notebook', () => {
+  test('Tab in Room_Mode opens the Notebook, is prevented, and dispatches no Action', () => {
+    const { store, channel, actions, port } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    expect(sendPrevented('Tab')).toBe(true);
+    expect(channel.overlay.get()).toBe('NOTEBOOK');
+    expect(actions).toHaveLength(0);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+  test('the auto-repeat events of the opening Tab keep the Notebook open and stay prevented', () => {
+    const { store, channel } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    sendPrevented('Tab');
+    expect(sendPrevented('Tab', { repeat: true })).toBe(true);
+    expect(sendPrevented('Tab', { repeat: true })).toBe(true);
+    expect(channel.overlay.get()).toBe('NOTEBOOK');
+  });
+  test('a second, separate Tab closes the Notebook by key, prevented, with no lock request', () => {
+    const { store, channel, actions, port } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    sendPrevented('Tab');
+    sendPrevented('Tab', { repeat: true });
+    expect(sendPrevented('Tab')).toBe(true);
+    expect(channel.overlay.get()).toBeNull();
+    expect(actions).toHaveLength(0);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+  test('a Tab held after the closing press does not reopen the Notebook', () => {
+    const { store, channel } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    sendPrevented('Tab');
+    sendPrevented('Tab');
+    expect(sendPrevented('Tab', { repeat: true })).toBe(true);
+    expect(channel.overlay.get()).toBeNull();
+  });
+  test('Esc closes the Notebook by key with no lock request', () => {
+    const { store, channel, actions, port } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    sendPrevented('Tab');
+    press('Escape');
+    expect(channel.overlay.get()).toBeNull();
+    expect(actions).toHaveLength(0);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+  test('while the Notebook is open E and the other room keys do nothing', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_05');
+    sendPrevented('Tab');
+    for (const code of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyQ', 'KeyH']) press(code);
+    expect(actions).toHaveLength(0);
+    expect(channel.overlay.get()).toBe('NOTEBOOK');
+  });
+});
+describe('useRoomKeys: silent under the Pause_Menu and the Restart_Confirmation', () => {
+  test('with the Pause_Menu open the router acts on no key and prevents none', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_05');
+    press('KeyE');
+    actions.length = 0;
+    act(() => channel.pause.open());
+    const before = store.getState();
+    expect(sendPrevented('Escape')).toBe(false);
+    expect(sendPrevented('Tab')).toBe(false);
+    press('KeyE');
+    expect(channel.overlay.get()).toBe('PHONE');
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+  });
+  test('with the Pause_Menu open in Room_Mode Tab neither opens the Notebook nor is prevented', () => {
+    const { store, channel } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    act(() => channel.pause.open());
+    expect(sendPrevented('Tab')).toBe(false);
+    expect(channel.overlay.get()).toBeNull();
+  });
+  test('with the Restart_Confirmation shown the router acts on no key', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_03');
+    press('KeyE');
+    act(() => store.dispatch(requestRestart()));
+    expect(getRestartConfirmation(store.getState())).toBe(true);
+    actions.length = 0;
+    const before = store.getState();
+    expect(sendPrevented('Escape')).toBe(false);
+    expect(sendPrevented('Tab')).toBe(false);
+    press('KeyE');
+    expect(channel.overlay.get()).toBe('CABINET');
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+  });
+});
 describe('useRoomKeys: blocked input', () => {
   test('E does nothing while a transition plays or the Pause_Menu is open', () => {
     const { store, channel, actions } = setUp();
