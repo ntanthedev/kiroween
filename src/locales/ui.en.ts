@@ -173,7 +173,7 @@ export const uiEn: Record<string, string> = {
 
   'ui.flashback.beat2.deposit': 'Deposit: 10,000,000 VND',
   'ui.flashback.beat2.withdrawal': 'Withdrawal: 12,500,000 VND',
-  'ui.flashback.beat2.groupTitle': 'VIP Investment Club (48 members)',
+  'ui.flashback.beat2.groupTitle': 'REAL-WORLD INVESTMENT VIP CLUB (48 members)',
   'ui.flashback.beat2.group.1': 'Congrats sister Lan!',
   'ui.flashback.beat2.group.2': 'Get the 300M VIP package before the slots run out!',
   'ui.flashback.beat2.group.3': 'Master Quang is the real deal. Everyone, do not miss the VIP slot!',

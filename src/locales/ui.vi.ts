@@ -170,7 +170,7 @@ export const uiVi: Record<string, string> = {
 
   'ui.flashback.beat2.deposit': 'Nạp: 10.000.000đ',
   'ui.flashback.beat2.withdrawal': 'Rút: 12.500.000đ',
-  'ui.flashback.beat2.groupTitle': 'CLB Đầu tư VIP (48 thành viên)',
+  'ui.flashback.beat2.groupTitle': 'CLB ĐẦU TƯ THỰC CHIẾN VIP (48 thành viên)',
   'ui.flashback.beat2.group.1': 'Chúc mừng chị Lan!',
   'ui.flashback.beat2.group.2': 'Vào gói VIP 300tr đi chị ơi kẻo hết suất!',
   'ui.flashback.beat2.group.3': 'Thầy Quang quá đỉnh. Mọi người đừng bỏ lỡ suất VIP nhé!',
@@ -203,8 +203,8 @@ export const uiVi: Record<string, string> = {
   'ui.debrief.news': 'Đọc thêm vụ việc thực tế',
   'ui.debrief.download': '[Tải Thẻ Quy Tắc Gửi Gia Đình]',
   'ui.debrief.cardError': 'Không tạo được Thẻ Quy Tắc. Vui lòng thử lại.',
-  'ui.debrief.playAgain': 'Chơi lại Vụ án #01',
-  'ui.debrief.backToBoard': 'Quay lại bảng vụ án',
+  'ui.debrief.playAgain': 'Chơi lại Hồ sơ #01',
+  'ui.debrief.backToBoard': 'Về bảng hồ sơ',
   'ui.debrief.language': 'Ngôn ngữ',
   'ui.debrief.unavailable': 'Không có bản tổng kết cho lượt chơi này.',
 };
