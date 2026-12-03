@@ -5,23 +5,26 @@ import { expect, test } from '@playwright/test';
 import {
   cameraPose,
   clueCounter,
-  holdKey,
+  holdKeyObserveCamera,
   holdKeyUntil,
+  holdKeyUntilStill,
   labelTarget,
+  noClueNoticeFor,
   playToRoom,
   pointerLockHeld,
   waitForCameraStill,
 } from './helpers/journey';
 
 test('the first playable path: walk to the notebook, read it, close it by Esc and by X, walk on', async ({ page }) => {
+  // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
+  test.slow();
   await playToRoom(page);
   expect(await pointerLockHeld(page)).toBe(true);
 
-  // R10.6: hold W with no mouse movement until the Desk stops the Player.
+  // R10.6: hold W with no mouse movement until the Desk stops the Player (the camera stops).
   const spawn = await cameraPose(page);
   expect(spawn).toEqual({ x: -1.1, z: 2.5, yawDeg: 180 });
-  await holdKey(page, 'KeyW', 2600);
-  const atDesk = await waitForCameraStill(page);
+  const atDesk = await holdKeyUntilStill(page, 'KeyW');
   expect(atDesk.x).toBeCloseTo(-1.1, 1);
   expect(atDesk.z).toBeCloseTo(-0.25, 1);
   await expect.poll(() => labelTarget(page)).toBe('OBJ_01');
@@ -46,9 +49,7 @@ test('the first playable path: walk to the notebook, read it, close it by Esc an
   expect(await pointerLockHeld(page)).toBe(false);
 
   // R27.3: with no lock, a movement key changes nothing.
-  const before = await cameraPose(page);
-  await holdKey(page, 'KeyS', 600);
-  expect(await cameraPose(page)).toEqual(before);
+  expect(await holdKeyObserveCamera(page, 'KeyS', 600)).toEqual({ moved: false });
 
   // The click on Click_To_Continue restores control: S now moves, until the Label_Bar hides.
   await page.getByTestId('click-to-continue').click();
@@ -67,8 +68,7 @@ test('the first playable path: walk to the notebook, read it, close it by Esc an
   await page.keyboard.press('KeyE');
   await expect(closeup).toBeVisible();
   expect(await clueCounter(page)).toContain('1/7');
-  await page.waitForTimeout(500);
-  await expect(page.getByTestId('clue-notice')).toHaveCount(0);
+  expect(await noClueNoticeFor(page, 500)).toBe(true);
 
   // X closes it (R27.10) and, as a click, returns the lock (R27.4).
   await page.getByRole('button', { name: /^(Close|Đóng)$/ }).click();
