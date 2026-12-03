@@ -715,8 +715,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M8 — Selector Unavailable_Results and Text_Key exposure
 
-- [ ] 18. Close the Selector contract
-  - [ ] 18.1 Complete the Requirement 20 Unavailable_Results in every Selector
+- [x] 18. Close the Selector contract
+  - [x] 18.1 Complete the Requirement 20 Unavailable_Results in every Selector
     - ID: case-engine/18.1
     - Covers: R3.18, R20.1, R20.2, R20.3, R20.4
     - Depends on: 17
@@ -726,7 +726,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/18.1: selector unavailable results`; green. Note: Task case-engine/18.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/selectors.test.ts` after 18.3, Open: none expected.
     - _Requirements: 3.18, 20.1, 20.2, 20.3, 20.4_
 
-  - [ ]* 18.2 Write property test for Unavailable_Results outside their Phases
+  - [x]* 18.2 Write property test for Unavailable_Results outside their Phases
     - ID: case-engine/18.2 · Depends on: 18.1 · Owns: `src/engine/props/p35-unavailable.test.ts`
     - **Property 35: Selectors return Unavailable_Result outside their Phases**
     - **Validates: Requirements 3.18, 20.1, 20.2, 20.4**
@@ -734,21 +734,21 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/18.2: property P35`; `npx vitest --run src/engine/props/p35-unavailable.test.ts` → pass; green. Note: Task case-engine/18.2, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 3.18, 20.1, 20.2, 20.4_
 
-  - [ ]* 18.3 Write one example per Selector for its Unavailable_Result
+  - [x]* 18.3 Write one example per Selector for its Unavailable_Result
     - ID: case-engine/18.3 · Depends on: 18.1 · Owns: `src/engine/selectors.test.ts`
     - Covers: R20.3
     - Checkable behavior: each Selector's fixed out-of-phase form, plus `getCaseStatus('case_99')` returning `'UNAVAILABLE'`.
     - Handoff evidence: commit `case-engine/18.3: selector unavailable examples`; `npx vitest --run src/engine/selectors.test.ts` → pass; green. Note: Task case-engine/18.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 20.3_
 
-  - [ ]* 18.4 Write the Text_Key exposure walk
+  - [x]* 18.4 Write the Text_Key exposure walk
     - ID: case-engine/18.4 · Depends on: 18.1 · Owns: `src/engine/key-exposure.test.ts`
     - Covers: R19.1, R19.8
     - Checkable behavior: a fixed set of reachable states covering every Stage, Hint kind, Beat, outcome, Skill_Result pair and both Languages; the union of keys returned by Selectors equals `requiredTextKeys(case01)`.
     - Handoff evidence: commit `case-engine/18.4: key exposure walk`; `npx vitest --run src/engine/key-exposure.test.ts` → pass; green. Note: Task case-engine/18.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 19.1, 19.8_
 
-- [ ] 19. Checkpoint M8 — Selector contract closed
+- [x] 19. Checkpoint M8 — Selector contract closed
   - ID: case-engine/19 · Depends on: 18.1–18.4 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green.
   - Handoff evidence: commit `case-engine/19: M8 selectors green`; note with Commands → actual results, Try it: `npx vitest --run src/engine`, Open: none expected.
@@ -756,8 +756,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### Remaining checks before closing the spec
 
-- [ ] 20. Prove that nothing is left unchecked
-  - [ ] 20.1 Add the spec coverage test
+- [x] 20. Prove that nothing is left unchecked
+  - [x] 20.1 Add the spec coverage test
     - ID: case-engine/20.1
     - Covers: traceability for P1–P38 and the requirements "Checked by examples or static checks" list
     - Depends on: 19, and every optional test sub-task above (3.3, 3.14, 3.15, 5.4, 5.5, 7.4–7.11, 9.3–9.9, 10.2–10.5, 12.3–12.9, 14.2–14.5, 16.2–16.9, 18.2–18.4)
@@ -767,7 +767,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/20.1: spec coverage test`; `npx vitest --run src/engine/spec-coverage.test.ts` → pass; green. Note: Task case-engine/20.1, Base/Head shas, Files = Owns, Try it: rename one property file locally and rerun (expect a failure naming it, then revert), Open: none expected.
     - _Requirements: all P1–P38 (traceability)_
 
-  - [ ] 20.2 Bring the Commands table and the hook up to date
+  - [x] 20.2 Bring the Commands table and the hook up to date
     - ID: case-engine/20.2
     - Covers: structure.md Commands table; hook from 1.4
     - Depends on: 19
@@ -777,7 +777,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/20.2: commands table current` (or no commit if unchanged); Commands: the recorded commands → exit 0. Note: Task case-engine/20.2, Base/Head shas, Files = Owns or none, Try it: run the table's commands, Open: none expected.
     - _Requirements: none directly (process)_
 
-- [ ] 21. Final checkpoint — full green run before closing the spec
+- [x] 21. Final checkpoint — full green run before closing the spec
   - ID: case-engine/21 · Depends on: 20.1, 20.2 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: `npm ci`, then `npm run typecheck`, `npm run test`, `npm run lint` all exit 0 on a clean checkout, with 20.1 passing.
   - Handoff evidence: commit `case-engine/21: case-engine complete`; note with Commands → actual results and an Open field listing the items that are not code: R18.10 is a consumer obligation that the investigation-room and rewind-and-debrief specs must test; R19.5 and R19.6 need a human copy review of VI and EN text; PDC-4 owner approval status for the Case #02 title.
