@@ -97,12 +97,12 @@ export const en: Record<string, string> = {
   'hint.reconstruct': `All three conclusions are solved. Open the Deduction Board and press Reconstruct the case.`,
 
   // Flashback (script section 9)
-  'beat.1.content': `Ms. Lan sees "Master Quang"'s ad promising "Guaranteed 20% profit per day". The laptop shows a 2 million test deposit order.`,
+  'beat.1.content': `Ms. Lan is tempted by an easy way to make money. She decides to try a small amount first, just to see.`,
   'beat.1.depositResult': `+2,400,000 VND RECEIVED`,
   'beat.1.explanation': `The first win is real money, paid to win her trust before the big deposit.`,
-  'beat.2.content': `She deposits 10 million and withdraws 12.5 million. Group messages keep popping up: "Congrats sister Lan!", "Get the 300M VIP package before the slots run out!".`,
+  'beat.2.content': `Trusting the first result, she puts in more of her own money. The group chat around her is lively and the members cheer each other on.`,
   'beat.2.explanation': `Most of the cheering group are fake accounts. When everyone seems to be winning, doubting feels foolish.`,
-  'beat.3.content': `"Master Quang" says tonight is the last VIP slot and she must not tell Minh. The balance of 300,000,000 VND she just deposited instantly turns bright red: ACCOUNT FROZEN — SYNTAX ERROR. Messages from "Master Quang" disappear (User does not exist).`,
+  'beat.3.content': `Quick cut: the numbers Ms. Lan was proud of turn red in an instant. The room lighting turns cold red, the screen shakes slightly, and the people who guided her vanish.`,
   'beat.3.explanation': `'Last slot' and 'don't tell Minh' rushed her and cut her off from family. Once the 300 million was in, the account froze and the 'expert' was gone.`,
   'beat.4.officerMessage': `Ms. Lan! Your 300 million recovery file has been approved. Just transfer the 20 million verification fee before 00:00 and the money comes back right away. Absolutely DO NOT tell your son or the ward police, or the operation will leak and you'll lose all 300 million!`,
   'beat.4.incomingCall': `Incoming call: Minh (Son)`,
