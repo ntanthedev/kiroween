@@ -13,10 +13,13 @@
 // snapshot (design "React integration").
 import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './catalog';
 import { isReconstructAvailable } from './handlers/deduction';
-import type { ClueId, DedId } from './ids';
+import type { ChoiceId, ClueId, DedId, Outcome } from './ids';
 import type { Phase } from './phase';
 import type { EngineState, Hint, IdSet, Preferences } from './state';
 import {
+  BEAT1_DEPOSIT_RESULT_KEY,
+  BEAT4_INCOMING_CALL_KEY,
+  BEAT4_OFFICER_MESSAGE_KEY,
   CLOCK_KEYS,
   FIND_PASSCODE_KEY,
   HINT_FULL_HIGHLIGHT_KEY,
@@ -28,8 +31,14 @@ import {
   RECONSTRUCT_LEAD_LINE_KEY,
   TRAP_WARNING_KEY,
   WRONG_PASSCODE_KEY,
+  beatContentKey,
+  beatExplanationKey,
+  choiceCaptionKey,
   clueSummaryKey,
   clueTitleKey,
+  consequenceMoneyKey,
+  consequenceTextKey,
+  consequenceTitleKey,
   dedHeadingKey,
   dedTextKey,
   hintAreaKey,
@@ -114,7 +123,27 @@ export type ReconstructView = {
  * Text_Key for its kind (R19.8).
  */
 export type HintView = Hint & { textKey: TextKey };
-/** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
+
+/** What one exposed Beat shows: its content keys and its explanation key, if any (R10.5, R10.10-R10.12). */
+export type BeatContentView = {
+  beat: 1 | 2 | 3 | 4;
+  contentKeys: TextKey[];
+  explanationKey: TextKey | null;
+};
+
+/** The three Phone_Actions of Beat 4, enabled once Beat4_Presented is recorded (R11.6, R11.9). */
+export type PhoneActionsView = {
+  enabled: boolean;
+  actions: { phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER'; choice: ChoiceId; captionKey: TextKey }[];
+};
+
+/** The Consequence of the recorded Final_Choice, and no other outcome (R11.1, R11.10, R11.14). */
+export type ConsequenceView = {
+  outcome: Outcome;
+  titleKey: TextKey;
+  textKey: TextKey;
+  moneyKey: TextKey;
+};/** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
 const COMING_SOON_NOTICE_KEY: TextKey = 'caseSelect.comingSoonNotice';
 
 /** The Unavailable_Result of the list Selectors: one shared, frozen empty list. */
@@ -381,6 +410,91 @@ export function getClockLabel(state: EngineState): TextKey | null {
     case null:
       return run.finalChoice !== null ? CLOCK_KEYS.decision : CLOCK_KEYS.present;
   }
+}
+// ---------------------------------------------------------------------------
+// ACT3: the flashback and the Consequence
+// ---------------------------------------------------------------------------
+
+/** The exposed Beat, `1..4`. Available in ACT3 while a Beat is exposed; `null` otherwise, including during the Consequence. */
+export function getBeat(state: EngineState): 1 | 2 | 3 | 4 | null {
+  return inPhase(state, 'ACT3') ? state.run.beat : null;
+}
+
+/**
+ * The content of the exposed Beat (R10.5, R10.10-R10.12, P38). Beats 1 to 3 show
+ * `beat.<n>.content`; Beat 4 shows the officer's message and Minh's incoming
+ * call. The explanation key is `beat.1.explanation` only after Confirm,
+ * `beat.2.explanation` and `beat.3.explanation` while that Beat is exposed, and
+ * `null` in Beat 4. Available in ACT3 while a Beat is exposed; `null` otherwise.
+ */
+export function getBeatContentKeys(state: EngineState): BeatContentView | null {
+  const { run } = state;
+  if (!inPhase(state, 'ACT3') || run.beat === null) return null;
+  if (run.beat === 4) {
+    return { beat: 4, contentKeys: [BEAT4_OFFICER_MESSAGE_KEY, BEAT4_INCOMING_CALL_KEY], explanationKey: null };
+  }
+  return {
+    beat: run.beat,
+    contentKeys: [beatContentKey(run.beat)],
+    explanationKey: run.beat === 1 && !run.beat1Confirmed ? null : beatExplanationKey(run.beat),
+  };
+}
+
+/**
+ * The `+2,400,000 VND RECEIVED` result (`beat.1.depositResult`) once Confirm is
+ * pressed, while Beat 1 is exposed (R10.2, R10.10). `null` otherwise.
+ */
+export function getTestDepositResult(state: EngineState): TextKey | null {
+  const { run } = state;
+  return inPhase(state, 'ACT3') && run.beat === 1 && run.beat1Confirmed ? BEAT1_DEPOSIT_RESULT_KEY : null;
+}
+
+/** The Phone_Action each Final_Choice stands for, in the order of the Beat 4 screen (R11.6). */
+const PHONE_ACTIONS: readonly { phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER'; choice: ChoiceId }[] = [
+  { phoneAction: 'TRANSFER', choice: 'CHOICE_A' },
+  { phoneAction: 'DECLINE', choice: 'CHOICE_B' },
+  { phoneAction: 'ANSWER', choice: 'CHOICE_C' },
+];
+
+/**
+ * The three Phone_Actions with their caption keys while Beat 4 is exposed;
+ * `enabled` exactly when Beat4_Presented is recorded (R11.9, P24). `null` in
+ * Beats 1 to 3, while the Consequence is exposed and outside ACT3 (R20.4).
+ */
+export function getPhoneActions(state: EngineState): PhoneActionsView | null {
+  const { run } = state;
+  if (!inPhase(state, 'ACT3') || run.beat !== 4) return null;
+  return {
+    enabled: run.beat4Presented,
+    actions: PHONE_ACTIONS.map(({ phoneAction, choice }) => ({
+      phoneAction,
+      choice,
+      captionKey: choiceCaptionKey(choice),
+    })),
+  };
+}
+
+/**
+ * The Consequence of the recorded Final_Choice: its outcome with the title, text
+ * and money keys (R11.1, R11.10, R11.14, P38). Available in ACT3 once a
+ * Final_Choice is recorded; `null` otherwise.
+ */
+export function getConsequence(state: EngineState): ConsequenceView | null {
+  const { run } = state;
+  if (!inPhase(state, 'ACT3') || run.finalChoice === null) return null;
+  const chosen = state.caseData.flashbackChoices.find((choice) => choice.id === run.finalChoice);
+  if (chosen === undefined) return null;
+  return {
+    outcome: chosen.outcome,
+    titleKey: consequenceTitleKey(chosen.outcome),
+    textKey: consequenceTextKey(chosen.outcome),
+    moneyKey: consequenceMoneyKey(chosen.outcome),
+  };
+}
+
+/** The recorded Final_Choice, or `null` while none is. Available in every Phase (R11.1). */
+export function getFinalChoice(state: EngineState): ChoiceId | null {
+  return state.run.finalChoice;
 }
 // ---------------------------------------------------------------------------
 // Hints

@@ -11,11 +11,14 @@ import { locales } from '../../locales';
 import {
   DED_IDS,
   acceptCase,
+  advanceBeat,
   checkDomain,
+  choose,
   closeObj01Closeup,
   closeVerify,
   closeWarning,
   confirmRestart,
+  confirmTestDeposit,
   createEngine,
   dispatch,
   examineObj03,
@@ -28,6 +31,9 @@ import {
   pickUpLoanNote,
   pressReconstruct,
   pressTransfer,
+  proceedFromConsequence,
+  readLeaflet,
+  reportBeat4Presented,
   requestRestart,
   selectCase,
   startGame,
@@ -35,6 +41,7 @@ import {
   submitPin,
   xrayThread1,
   type Action,
+  type ChoiceId,
   type DedId,
   type EngineEvent,
   type EngineState,
@@ -285,6 +292,115 @@ export function reachAct3(from: EngineState = reachAllSolved()): EngineState {
   assertInPhase('reachAct3', state, 'ACT3');
   if (state.run.beat !== 1 || !state.run.rewindHappened || state.run.finalChoice !== null) {
     throw new Error('reachAct3: expected Beat 1 after the Rewind, with no Final_Choice');
+  }
+  return state;
+}
+/**
+ * Confirms the test deposit and advances to Beat 4, then reports the Beat 4
+ * presentation when `presented` is true (R10.2, R10.3, R11.7). `from` is an ACT3
+ * state at Beat 1 with nothing confirmed (default: `reachAct3()`).
+ *
+ * Throws unless the result is in ACT3 at Beat 4 with Beat4_Presented equal to
+ * `presented`, no Final_Choice and no Restart_Confirmation exposed.
+ */
+export function reachBeat4(presented: boolean, from: EngineState = reachAct3()): EngineState {
+  assertInPhase('reachBeat4', from, 'ACT3');
+  const path: Action[] = [confirmTestDeposit(), advanceBeat(), advanceBeat(), advanceBeat()];
+  if (presented) path.push(reportBeat4Presented());
+  const { state } = applyAll(from, path);
+  assertInPhase('reachBeat4', state, 'ACT3');
+  if (state.run.beat !== 4 || state.run.beat4Presented !== presented || state.run.finalChoice !== null) {
+    throw new Error(`reachBeat4: expected Beat 4 with Beat4_Presented ${presented}, no Final_Choice`);
+  }
+  return state;
+}
+
+/** The Phone_Action that records each Final_Choice (R11.6). */
+const PHONE_ACTION_OF: Readonly<Record<ChoiceId, 'TRANSFER' | 'DECLINE' | 'ANSWER'>> = {
+  CHOICE_A: 'TRANSFER',
+  CHOICE_B: 'DECLINE',
+  CHOICE_C: 'ANSWER',
+};
+
+/**
+ * Makes the choice with the Phone_Action of `choice` in Beat 4, which exposes
+ * the Consequence in ACT3 (R11.1). `from` is an ACT3 state at Beat 4 with
+ * Beat4_Presented recorded (default: `reachBeat4(true)`).
+ *
+ * Throws unless the result is in ACT3 with `choice` recorded, no Beat exposed
+ * and no Restart_Confirmation exposed.
+ */
+export function reachConsequence(choice: ChoiceId, from: EngineState = reachBeat4(true)): EngineState {
+  assertInPhase('reachConsequence', from, 'ACT3');
+  const { state } = applyAll(from, [choose(PHONE_ACTION_OF[choice])]);
+  assertInPhase('reachConsequence', state, 'ACT3');
+  if (state.run.finalChoice !== choice || state.run.beat !== null) {
+    throw new Error(`reachConsequence: expected ${choice} recorded with no Beat exposed`);
+  }
+  return state;
+}
+
+/** What `reachAct4` varies; the rest of the Run is the same every time. */
+export type ReachAct4Options = {
+  /** Press the Transfer_Button on the flood before Close_Verify (default false). */
+  mistakenTransfer?: boolean;
+  /** Read the Leaflet before leaving ACT1 (default false). */
+  leafletRead?: boolean;
+  /** How many Officer_Findings to mark, 1 to 3 (default 1). */
+  officerFindings?: 1 | 2 | 3;
+  /** The Final_Choice to make (default CHOICE_C). */
+  choice?: ChoiceId;
+};
+
+const OFFICER_FINDING_ORDER = ['INSIGNIA', 'NAMEPLATE', 'ACCOUNT'] as const;
+
+/**
+ * Plays a whole Run through the normal play path to ACT4: all seven clues (with
+ * the Leaflet, the Mistaken_Transfer and the number of Officer_Findings that
+ * `options` ask for), the three Conclusions, the Rewind, the four Beats, the
+ * choice and the proceed from the Consequence. `from` is an ACT1 state with
+ * nothing collected (default: `reachAct1()`).
+ *
+ * Throws unless the result is in ACT4 with no Restart_Confirmation exposed, the
+ * requested Final_Choice, Mistaken_Transfer and Officer_Findings recorded, and
+ * Case_01_Finished set.
+ */
+export function reachAct4(options: ReachAct4Options = {}, from: EngineState = reachAct1()): EngineState {
+  const { mistakenTransfer = false, leafletRead = false, officerFindings = 1, choice = 'CHOICE_C' } = options;
+  assertInAct1('reachAct4', from);
+  const findings = OFFICER_FINDING_ORDER.slice(0, officerFindings).map((finding) =>
+    markOfficerFinding(finding),
+  );
+  const clues: Action[] = [
+    openObj01Closeup(),
+    closeObj01Closeup(),
+    pickUpLoanNote(),
+    ...(leafletRead ? [readLeaflet()] : []),
+    examineObj03(),
+    checkDomain(),
+    markTab2Anomaly('SIX_FINGER'),
+    markTab2Anomaly('CERT_TEXT'),
+    openPhone(),
+    submitPin(case01.phonePin),
+    xrayThread1(),
+    openThread(2),
+    ...(mistakenTransfer ? [pressTransfer()] : []),
+    closeVerify(),
+    ...findings,
+  ];
+  const investigated = applyAll(from, clues).state;
+  assertInAct1('reachAct4', investigated);
+  const atBeat4 = reachBeat4(true, reachAct3(reachAllSolved(investigated)));
+  const { state } = applyAll(reachConsequence(choice, atBeat4), [proceedFromConsequence()]);
+  assertInPhase('reachAct4', state, 'ACT4');
+  if (
+    state.run.finalChoice !== choice ||
+    state.run.mistakenTransfer !== mistakenTransfer ||
+    state.run.leafletRead !== leafletRead ||
+    state.run.officerFindings.length !== officerFindings ||
+    !state.prefs.case01Finished
+  ) {
+    throw new Error('reachAct4: the Run does not match the requested options');
   }
   return state;
 }

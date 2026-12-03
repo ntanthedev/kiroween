@@ -5,14 +5,14 @@
 // exposes through `getCurrentHint` (R19.8).
 //
 // Every expected key, ID and card is a literal here. States are built through the
-// reducer with the shared reach helpers; the one exception is the ACT4 state, see
-// `act4State`.
+// reducer with the shared reach helpers.
 import { describe, expect, it } from 'vitest';
 import {
   applyAll,
   freshEngineForTest,
   reachAct1,
   reachAct3,
+  reachAct4,
   reachAllClues,
   reachAllSolved,
   reachPhoneUnlocked,
@@ -67,15 +67,8 @@ const withWrongCombinations = (n: number): EngineState => {
 /** The Hint the next H request makes the Current_Hint, as `getCurrentHint` exposes it. */
 const hintAfterRequest = (state: EngineState) => getCurrentHint(dispatch(state, requestHint()).state);
 
-/**
- * An ACT4 state. The Actions that lead to ACT4 (the flashback and the final
- * choice) are written in the M5 tasks, so the state is the ACT3 state of
- * `reachAct3` with the Phase moved to ACT4 and a Final_Choice recorded.
- */
-const act4State = (): EngineState => {
-  const act3 = reachAct3();
-  return { ...act3, run: { ...act3.run, phase: 'ACT4', beat: null, finalChoice: 'CHOICE_C' } };
-};
+/** An ACT4 state reached through the play path: all clues, the Rewind, the choice and the proceed. */
+const act4State = (): EngineState => reachAct4();
 
 describe('H requests are counted in ACT1 and ACT2 (R12.3)', () => {
   it('counts every request in ACT1, including one that leaves the Hint as it was', () => {
