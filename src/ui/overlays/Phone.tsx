@@ -2,7 +2,8 @@
 // lock screen exactly while `isPhoneLocked(state) === true`; `'UNAVAILABLE'` is
 // truthy but is not a locked phone, so it shows Messages. X closes it by click
 // and asks for the Pointer Lock back; Esc closes it through the key router.
-// `pressureWriter` is used from investigation-room/10.2 (the TRAP_01 flood).
+// `pressureWriter` goes down through `Messages` to thread 2, whose flood writes the
+// ACT1 `pressure` (the TRAP_01 red border and heartbeat).
 import { useEffect, useRef } from 'react';
 import { isPhoneLocked, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
@@ -16,6 +17,7 @@ import { Messages } from './phone/Messages';
 export function Phone({
   store,
   channel,
+  pressureWriter,
 }: {
   store: EngineStore;
   channel: InteractionChannel;
@@ -51,7 +53,7 @@ export function Phone({
           X
         </button>
       </header>
-      {locked ? <LockScreen store={store} /> : <Messages store={store} />}
+      {locked ? <LockScreen store={store} /> : <Messages store={store} pressureWriter={pressureWriter} />}
     </section>
   );
 }
