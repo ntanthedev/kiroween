@@ -33,7 +33,8 @@ type Rig = {
   lookX: number;
   lookY: number;
   /**
-   * The entry move: moving advances ntryElapsedMs by frame deltas; rrived`n   * means the Spawn_Point pose has been written and the next frame clears the flag.
+   * The entry move: `moving` advances `entryElapsedMs` by frame deltas; `arrived`
+   * means the Spawn_Point pose has been written and the next frame clears the flag.
    */
   entry: 'moving' | 'arrived' | 'done';
   entryElapsedMs: number;
