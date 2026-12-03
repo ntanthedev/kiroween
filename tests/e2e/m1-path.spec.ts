@@ -1,4 +1,4 @@
-// IR-M1 journey (R27.2, R27.3, R27.4, R27.10, R10.6, R14.2-R14.4): menu -> Case
+// IR-M1 journey (R27.2, R27.3, R27.4, R27.8, R27.10, R10.6, R14.2-R14.4): menu -> Case
 // #01 -> briefing -> Room -> hold W to the Desk -> E on OBJ_01 -> close by Esc
 // and by X -> walk on. Real Chromium, real Pointer Lock, keyboard and mouse only.
 import { expect, test } from '@playwright/test';
@@ -14,10 +14,12 @@ import {
   pointerLockHeld,
   waitForCameraStill,
 } from './helpers/journey';
+import { expectSameOrigin, recordNetwork } from './helpers/network';
 
-test('the first playable path: walk to the notebook, read it, close it by Esc and by X, walk on', async ({ page }) => {
+test('the first playable path: walk to the notebook, read it, close it by Esc and by X, walk on', async ({ page, baseURL }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
   test.slow();
+  const network = recordNetwork(page);
   await playToRoom(page);
   expect(await pointerLockHeld(page)).toBe(true);
 
@@ -89,4 +91,6 @@ test('the first playable path: walk to the notebook, read it, close it by Esc an
   // Walk on: S hides the Label_Bar.
   await holdKeyUntil(page, 'KeyS', { hidden: true });
   expect((await cameraPose(page)).z).toBeGreaterThan(atDesk.z);
+  // R26.2, R27.8: nothing left the Static_Build's origin.
+  expectSameOrigin(network, baseURL);
 });
