@@ -13,11 +13,13 @@
 // snapshot (design "React integration").
 import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './catalog';
 import {
+  OFFICER_FINDINGS,
   PHONE_ACTION_CHOICES,
   type Beat,
   type ChoiceId,
   type ClueId,
   type DedId,
+  type OfficerFinding,
   type Outcome,
   type PhoneAction,
 } from './ids';
@@ -114,6 +116,19 @@ export type Thread2View = {
   messagesReadable: boolean;
   closeVerifyAvailable: boolean;
   officerMarkingEnabled: boolean;
+};
+
+/**
+ * The tab 2 anomalies, Officer_Findings and Leaflet_Read recorded in the
+ * current Run, as the World and UI show them in ACT1 (R21.2). Both lists follow
+ * a fixed order, never the order the player marked them in (R21.3).
+ */
+export type EvidenceMarksView = {
+  /** Fixed order SIX_FINGER, CERT_TEXT. */
+  tab2Anomalies: readonly ('SIX_FINGER' | 'CERT_TEXT')[];
+  /** Fixed order INSIGNIA, NAMEPLATE, ACCOUNT. */
+  officerFindings: readonly OfficerFinding[];
+  leafletRead: boolean;
 };
 
 /** A solved Conclusion with its heading and text Text_Keys (R8.1, R8.12). */
@@ -338,6 +353,26 @@ export function getThread2View(state: EngineState): Thread2View | null {
     messagesReadable: trap === 'CALM' || trap === 'ENDED',
     closeVerifyAvailable: isTrapActive(trap),
     officerMarkingEnabled: trap === 'ENDED',
+  };
+}
+
+/**
+ * The evidence the player has marked so far (R21.1–R21.8). It reads only
+ * 	ab2.sixFinger, 	ab2.certText, officerFindings and leafletRead, so a
+ * close and reopen of a screen gives an equal value and a Restart gives the
+ * Fresh_Run result. 
+ull outside ACT1.
+ */
+export function getEvidenceMarks(state: EngineState): EvidenceMarksView | null {
+  if (!inPhase(state, 'ACT1')) return null;
+  const { tab2, officerFindings, leafletRead } = state.run;
+  const tab2Anomalies: ('SIX_FINGER' | 'CERT_TEXT')[] = [];
+  if (tab2.sixFinger) tab2Anomalies.push('SIX_FINGER');
+  if (tab2.certText) tab2Anomalies.push('CERT_TEXT');
+  return {
+    tab2Anomalies,
+    officerFindings: OFFICER_FINDINGS.filter((finding) => officerFindings.includes(finding)),
+    leafletRead,
   };
 }
 
