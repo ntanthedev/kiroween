@@ -1,19 +1,23 @@
-// The in-room HUD (script section 3, R3.3, R3.6, R12.1, R11.9). IR-M1 shows the
-// top-left case title, location and clue counter, the crosshair, the Label_Bar,
-// the Clue_Notice and Click_To_Continue. The stage, clock, Pause button and
-// bottom bar arrive in IR-M2 (9.7). The top-left band is the area Object_Screens
-// leave uncovered (R11.9).
-import { getHudHeader, type EngineStore } from '../../engine';
+// The in-room HUD (script section 3, R3.3, R3.6, R9.7, R11.9, R12.1 to R12.5).
+// Top left: case title, location, clue counter, then the objective and open
+// question of the Stage. Top right: the clock label and the Pause button.
+// Bottom: the key bar. Also the crosshair, the Label_Bar, the Clue_Notice and
+// Click_To_Continue. The top bands are the area Object_Screens leave uncovered
+// (R11.9); the Pause button asks the Pause_Menu to open and never requests the
+// Pointer Lock (R9.3).
+import { getClockLabel, getHudHeader, getStage, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import { t } from '../../locales/ui';
-import { useChannel, useLanguage, useSelector } from '../hooks';
+import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
+import { UI_KEYS } from '../uiKeys';
 import { ClickToContinue, useInputMode } from './ClickToContinue';
 import { ClueNotice } from './ClueNotice';
 import { LabelBar } from './LabelBar';
-
 export function Hud({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
   const language = useLanguage(store);
   const header = useSelector(store, getHudHeader);
+  const stage = useSelector(store, getStage);
+  const clockKey = useSelector(store, getClockLabel);
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
   if (header === null) return null;
@@ -25,6 +29,43 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
         <div className="hud-counter" data-testid="clue-counter">
           {t(language, header.clueCounterKey, { found: header.cluesFound, total: header.cluesTotal })}
         </div>
+        {stage === null ? null : (
+          <div className="hud-stage" data-testid="hud-stage" data-stage={stage.stage} style={{ maxWidth: '22rem' }}>
+            <div className="hud-objective" data-testid="hud-objective">
+              {t(language, stage.objectiveKey)}
+            </div>
+            <div className="hud-question" data-testid="hud-question">
+              {t(language, stage.questionKey)}
+            </div>
+          </div>
+        )}
+      </div>
+      <div
+        className="hud-top-right"
+        data-testid="hud-top-right"
+        style={{ position: 'absolute', top: '1rem', right: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}
+      >
+        {clockKey === null ? null : (
+          <div className="hud-clock" data-testid="hud-clock">
+            {t(language, clockKey)}
+          </div>
+        )}
+        <button
+          type="button"
+          className="hud-pause"
+          data-testid="hud-pause"
+          aria-label={t(language, UI_KEYS.hudPauseLabel)}
+          {...activateProps(() => channel.pause.open())}
+        >
+          {t(language, UI_KEYS.hudPause)}
+        </button>
+      </div>
+      <div
+        className="hud-bottom-bar"
+        data-testid="hud-bottom-bar"
+        style={{ position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', padding: '0.1rem 0.75rem' }}
+      >
+        {[UI_KEYS.hudBarNotebook, UI_KEYS.hudBarBoard, UI_KEYS.hudBarHints].map((key) => t(language, key)).join(' | ')}
       </div>
       {mode === 'room' && lock === 'locked' ? <div className="crosshair" data-testid="crosshair" aria-hidden="true" /> : null}
       <LabelBar store={store} channel={channel} />
