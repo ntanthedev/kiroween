@@ -297,7 +297,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
 
 - [ ] 9. Build the IR-M2 scene, effects, settings and first evidence screens
   - Parallel: 9.1–9.16 own disjoint files and all run in wave 7 once 8.1 is merged; 9.10 also needs case-engine/23. Within the wave no task imports a file another wave-7 task creates.
-  - [ ] 9.1 Complete the Present state and place OBJ_02–OBJ_06
+  - [x] 9.1 Complete the Present state and place OBJ_02–OBJ_06
     - ID: investigation-room/9.1
     - Covers: R7.2, R7.3 (laptop and phone in the spawn view), R7.4, R7.5, R10.4 (OBJ_02–OBJ_05 targetable), R23.6, R23.13; design "Scope note on R7.3", OQ-4
     - Depends on: 6
@@ -307,7 +307,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.1: full present state and object placement`. Note fields: Task investigation-room/9.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm run dev`, enter the Room and look at the Desk, laptop and phone from the spawn, Open: the R7.3 phone decision.
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 10.4, 23.6, 23.13_
 
-  - [ ] 9.2 Build the 3D Scare_Effects with once-per-event playback
+  - [x] 9.2 Build the 3D Scare_Effects with once-per-event playback
     - ID: investigation-room/9.2
     - Covers: R1.4 (no SCARE_05), R3.6, R3.7, R3.9, R3.10, R23.1, R23.2, R23.4 (room darkening and knocks), R23.5, R23.6, R23.7; design "Light scares and Pressure_State", DD-7, D-6
     - Depends on: 6, 8.1
@@ -317,7 +317,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.2: 3D scare effects`. Note fields: Task investigation-room/9.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/world/scares`, Open: none expected.
     - _Requirements: 1.4, 3.6, 3.7, 3.9, 3.10, 23.1, 23.2, 23.4, 23.5, 23.6, 23.7_
 
-  - [ ] 9.3 Play the §4 entry transition through `transitionPlaying`
+  - [x] 9.3 Play the §4 entry transition through `transitionPlaying`
     - ID: investigation-room/9.3
     - Covers: R6.4, R6.5, R8.7, R9.12 (no grant during a transition); design "Scripted_Camera_Move"
     - Depends on: 6, 8.1
@@ -327,7 +327,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.3: section 4 entry transition`. Note fields: Task investigation-room/9.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: the transition length chosen.
     - _Requirements: 6.4, 6.5, 8.7, 9.12_
 
-  - [ ] 9.4 Build the Effect_Layer, the red border, the heartbeat player and the glitch
+  - [x] 9.4 Build the Effect_Layer, the red border, the heartbeat player and the glitch
     - ID: investigation-room/9.4
     - Covers: R3.10, R23.3 (glitch component), R23.4 (red border pulse), R23.5, R23.6, R23.10, R23.11, R23.12 (steady border), R24.2, R24.3, R29.2 (pressure readers); design "Light scares and Pressure_State", DD-14, DD-20
     - Depends on: 6, 8.1
@@ -337,7 +337,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.4: effect layer, red border, heartbeat and glitch`. Note fields: Task investigation-room/9.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/effects`, Open: none expected.
     - _Requirements: 3.10, 23.3, 23.4, 23.5, 23.6, 23.10, 23.11, 23.12, 24.2, 24.3, 29.2_
 
-  - [ ] 9.5 Build the Image_Magnifier
+  - [x] 9.5 Build the Image_Magnifier
     - ID: investigation-room/9.5
     - Covers: R17.5, R17.7, R28.1–R28.8; design "Magnifier", D-12
     - Depends on: 8.1
@@ -347,7 +347,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.5: image magnifier`. Note fields: Task investigation-room/9.5, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/magnifier`, Open: none expected.
     - _Requirements: 17.5, 17.7, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7, 28.8_
 
-  - [ ] 9.6 Build the Shared_Pause_Component, the settings controls and the Top_Layer
+  - [x] 9.6 Build the Shared_Pause_Component, the settings controls and the Top_Layer
     - ID: investigation-room/9.6
     - Covers: R1.8 (component), R4.2, R4.3 (shared controls), R9.3, R9.5, R9.10, R11.4, R11.6, R11.8, R11.10, R22.1–R22.7, R23.10, R25.2, R29.3; DD-15
     - Depends on: 8.1
@@ -357,7 +357,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.6: pause menu, restart confirmation and top layer`. Note fields: Task investigation-room/9.6, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/pause`, Open: none expected.
     - _Requirements: 1.8, 4.2, 4.3, 9.3, 9.5, 9.10, 11.4, 11.6, 11.8, 11.10, 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 23.10, 25.2, 29.3_
 
-  - [ ] 9.7 Complete the HUD: Stage, clock, Pause button, bottom bar and Label_Bar rows
+  - [x] 9.7 Complete the HUD: Stage, clock, Pause button, bottom bar and Label_Bar rows
     - ID: investigation-room/9.7
     - Covers: R9.7 (Pause button), R10.2 (OBJ_02–OBJ_05 rows), R11.9 (Pause button uncovered), R12.2, R12.3, R12.4, R25.2
     - Depends on: 8.1
@@ -367,7 +367,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/9.7: full HUD`. Note fields: Task investigation-room/9.7, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/hud`, Open: none expected.
     - _Requirements: 9.7, 10.2, 11.9, 12.2, 12.3, 12.4, 25.2_
 
-  - [ ] 9.8 Complete CaseSelect (Coming_Soon_Notice) and CaseBriefing (call sound)
+  - [x] 9.8 Complete CaseSelect (Coming_Soon_Notice) and CaseBriefing (call sound)
     - ID: investigation-room/9.8
     - Covers: R5.4, R5.5, R6.1, R6.2; D-3
     - Depends on: 8.1

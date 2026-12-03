@@ -3,15 +3,19 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   createStore,
   getPhase,
+  openDeductionBoard,
   openObj01Closeup,
+  openPhone,
   setLanguage,
   type EngineEvent,
   type EngineStore,
 } from '../../engine';
-import { ACT1_PREFIX, freshEngineForTest } from '../../engine/__fixtures__/reach';
+import { ACT1_PREFIX, freshEngineForTest, reachAct3, reachAllClues } from '../../engine/__fixtures__/reach';
 import { createInteractionChannel, type PointerLockPort } from '../../interaction/channel';
 import { en } from '../../locales/en';
 import { uiEn } from '../../locales/ui.en';
+import { uiVi } from '../../locales/ui.vi';
+import { vi as viText } from '../../locales/vi';
 import { UI_KEYS } from '../uiKeys';
 import { CLUE_NOTICE_MS } from './ClueNotice';
 import { Hud } from './Hud';
@@ -177,5 +181,132 @@ describe('Label_Bar', () => {
     );
     act(() => channel.target.set(null));
     expect(screen.queryByTestId('label-bar')).toBeNull();
+  });
+});
+
+describe('Label_Bar rows of OBJ_02 to OBJ_05', () => {
+  const rows = [
+    ['OBJ_02', UI_KEYS.labelObj02Name, UI_KEYS.labelObj02Action],
+    ['OBJ_03', UI_KEYS.labelObj03Name, UI_KEYS.labelObj03Action],
+    ['OBJ_04', UI_KEYS.labelObj04Name, UI_KEYS.labelObj04Action],
+    ['OBJ_05', UI_KEYS.labelObj05Name, UI_KEYS.labelObj05Action],
+  ] as const;
+  test.each(rows)('%s shows its name and E action in English and in Vietnamese', (point, name, action) => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    act(() => channel.target.set(point));
+    expect(screen.getByTestId('label-bar').textContent).toBe(`[${uiEn[name]} • E: ${uiEn[action]}]`);
+    expect(screen.getByTestId('label-bar').getAttribute('data-target')).toBe(point);
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('label-bar').textContent).toBe(`[${uiVi[name]} • E: ${uiVi[action]}]`);
+  });
+  test('OBJ_06 has no row', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    act(() => channel.target.set('OBJ_06'));
+    expect(screen.queryByTestId('label-bar')).toBeNull();
+  });
+});
+describe('Stage and clock', () => {
+  test('ACT1 starts at the arrival Stage with the 23:40 clock', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.getByTestId('hud-stage').getAttribute('data-stage')).toBe('arrival');
+    expect(screen.getByTestId('hud-objective').textContent).toBe(en['hud.stage.arrival.objective']);
+    expect(screen.getByTestId('hud-question').textContent).toBe(en['hud.stage.arrival.question']);
+    expect(screen.getByTestId('hud-top-left').contains(screen.getByTestId('hud-stage'))).toBe(true);
+    expect(screen.getByTestId('hud-clock').textContent).toBe(en['clock.present']);
+    expect(screen.getByTestId('hud-top-right').contains(screen.getByTestId('hud-clock'))).toBe(true);
+  });
+  test('follows getStage when the run moves on and re-renders in the other Language', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    act(() => store.dispatch(openPhone()));
+    expect(screen.getByTestId('hud-stage').getAttribute('data-stage')).toBe('phoneLocked');
+    expect(screen.getByTestId('hud-objective').textContent).toBe(en['hud.stage.phoneLocked.objective']);
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('hud-objective').textContent).toBe(viText['hud.stage.phoneLocked.objective']);
+    expect(screen.getByTestId('hud-question').textContent).toBe(viText['hud.stage.phoneLocked.question']);
+    expect(screen.getByTestId('hud-clock').textContent).toBe(viText['clock.present']);
+  });
+  test('shows the allClues Stage, the clock and the Pause button in ACT2', () => {
+    const store = createStore(reachAllClues());
+    const { channel } = createInteractionChannel(store);
+    store.dispatch(openDeductionBoard());
+    store.dispatch(setLanguage('EN'));
+    expect(getPhase(store.getState())).toBe('ACT2');
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.getByTestId('hud-stage').getAttribute('data-stage')).toBe('allClues');
+    expect(screen.getByTestId('hud-objective').textContent).toBe(en['hud.stage.allClues.objective']);
+    expect(screen.getByTestId('hud-clock').textContent).toBe(en['clock.present']);
+    expect(screen.getByTestId('hud-pause')).toBeTruthy();
+  });
+  test('the whole HUD is absent in ACT3', () => {
+    const store = createStore(reachAct3());
+    const { channel } = createInteractionChannel(store);
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.queryByTestId('hud')).toBeNull();
+    expect(screen.queryByTestId('hud-clock')).toBeNull();
+    expect(screen.queryByTestId('hud-pause')).toBeNull();
+    expect(screen.queryByTestId('hud-bottom-bar')).toBeNull();
+  });
+});
+describe('Pause button', () => {
+  test('shows II with the Pause label and opens the Pause_Menu without requesting a lock', () => {
+    const { store, channel, port } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    const button = screen.getByTestId('hud-pause');
+    expect(button.textContent).toBe(uiEn[UI_KEYS.hudPause]);
+    expect(button.getAttribute('aria-label')).toBe(uiEn[UI_KEYS.hudPauseLabel]);
+    expect(channel.presentationContract.getPauseOpen()).toBe(false);
+    fireEvent.click(button);
+    expect(channel.presentationContract.getPauseOpen()).toBe(true);
+    expect(port.request).not.toHaveBeenCalled();
+    expect(channel.pointerLock.get()).toBe('unlocked');
+  });
+  test('Enter on the focused button opens it once', () => {
+    const { store, channel, port } = setUp();
+    const onOpen = vi.spyOn(channel.pause, 'open');
+    render(<Hud store={store} channel={channel} />);
+    fireEvent.keyDown(screen.getByTestId('hud-pause'), { key: 'Enter' });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(channel.presentationContract.getPauseOpen()).toBe(true);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+  test('stays in the HUD while an Object_Screen is open, and opens the Pause_Menu above it', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    act(() => channel.overlay.set('OBJ_01'));
+    expect(screen.getByTestId('hud-pause')).toBeTruthy();
+    expect(screen.getByTestId('clue-counter')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('hud-pause'));
+    expect(channel.presentationContract.getPauseOpen()).toBe(true);
+    expect(channel.overlay.get()).toBe('OBJ_01');
+  });
+  test('is also there while the lock is held', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    act(() => lock(channel));
+    expect(screen.getByTestId('hud-pause')).toBeTruthy();
+  });
+});
+describe('Bottom bar', () => {
+  test('shows the three keys in the current Language in ACT1', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.getByTestId('hud-bottom-bar').textContent).toBe('Tab: Notebook | Q: Deduction board | H: Assistant (Hints)');
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('hud-bottom-bar').textContent).toBe(
+      [uiVi[UI_KEYS.hudBarNotebook], uiVi[UI_KEYS.hudBarBoard], uiVi[UI_KEYS.hudBarHints]].join(' | '),
+    );
+  });
+  test('is still shown in ACT2', () => {
+    const store = createStore(reachAllClues());
+    const { channel } = createInteractionChannel(store);
+    store.dispatch(openDeductionBoard());
+    store.dispatch(setLanguage('EN'));
+    expect(getPhase(store.getState())).toBe('ACT2');
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.getByTestId('hud-bottom-bar').textContent).toBe('Tab: Notebook | Q: Deduction board | H: Assistant (Hints)');
   });
 });

@@ -13,6 +13,7 @@ import type { InteractionChannel } from '../interaction/channel';
 import { Hud } from '../ui/hud/Hud';
 import { useSelector } from '../ui/hooks';
 import { OverlayLayer } from '../ui/overlays/OverlayLayer';
+import { TopLayer } from '../ui/pause/TopLayer';
 import { CaseBriefing } from '../ui/screens/CaseBriefing';
 import { CaseSelect } from '../ui/screens/CaseSelect';
 import { StartMenu } from '../ui/screens/StartMenu';
@@ -123,7 +124,9 @@ function RoomView({
       <div className="layer layer-overlay" data-testid="layer-overlay">
         <OverlayLayer store={store} channel={channel} />
       </div>
-      <div className="layer layer-top" data-testid="layer-top" />
+      <div className="layer layer-top" data-testid="layer-top">
+        <TopLayer store={store} channel={channel} />
+      </div>
       <DomPorts channel={channel} port={port} />
     </div>
   );

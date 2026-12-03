@@ -1,6 +1,8 @@
 // The first-person controller (design "Movement", "Spawn and pose-keep", R8.*).
 // It writes the Camera only while `cameraOwner(phase) === 'player'` and moves or
 // looks only while the Pointer Lock is 'locked' and the input gate is 'room'.
+// On entry it plays the section 4 Scripted_Camera_Move, from just inside the door
+// to the Spawn_Point, with channel.transitionPlaying true for its whole length.
 // It stays mounted across ACT1 <-> ACT2, so the pose is kept (R7.6); from ACT3
 // on it reads no key or mouse input and writes no Camera.
 import { useFrame, useThree } from '@react-three/fiber';
@@ -11,10 +13,13 @@ import { resolveMove } from './collision';
 import { readInputMode, useWorld } from './hooks';
 import { applyLook, walkDisplacement } from './movement';
 import { COLLISION_SET, EYE_HEIGHT, SPAWN_POINT } from './room/layout';
+import { ENTRY_MOVE_MS, ENTRY_START, scriptedMove } from './scriptedMove';
 
 /** Degrees of turn per pixel of mouse movement. */
 export const LOOK_SENSITIVITY = 0.12;
 const MAX_FRAME_SEC = 0.1;
+/** The entry move advances by the real frame delta, capped so one long stall cannot skip it. */
+const MAX_MOVE_FRAME_SEC = 0.25;
 const POSE_REPORT_SEC = 0.1;
 const WALK_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const DEG = Math.PI / 180;
@@ -27,8 +32,12 @@ type Rig = {
   held: Set<string>;
   lookX: number;
   lookY: number;
-  /** Frames drawn at the spawn pose since the last placement; the entry flag clears after the first. */
-  framesSincePlacement: number;
+  /**
+   * The entry move: `moving` advances `entryElapsedMs` by frame deltas; `arrived`
+   * means the Spawn_Point pose has been written and the next frame clears the flag.
+   */
+  entry: 'moving' | 'arrived' | 'done';
+  entryElapsedMs: number;
   lastReportAt: number;
   lastReported: string;
 };
@@ -45,25 +54,27 @@ export function PlayerRig() {
     held: new Set(),
     lookX: 0,
     lookY: 0,
-    framesSincePlacement: 0,
+    entry: 'done',
+    entryElapsedMs: 0,
     lastReportAt: -Infinity,
     lastReported: '',
   });
 
-  // Place at SPAWN_POINT on mount and on every Run change. Input stays off
-  // (transitionPlaying) until the first frame at that pose has rendered; 9.3
-  // replaces this entry with the section 4 transition.
+  // Start the entry move on mount and on every Run change. Input stays off
+  // (transitionPlaying) until the move has ended and the first frame at the
+  // Spawn_Point has rendered.
   useEffect(() => {
     const place = () => {
       const r = rig.current;
-      r.x = SPAWN_POINT.x;
-      r.z = SPAWN_POINT.z;
-      r.yawDeg = SPAWN_POINT.yawDeg;
-      r.pitchDeg = SPAWN_POINT.pitchDeg;
+      r.x = ENTRY_START.x;
+      r.z = ENTRY_START.z;
+      r.yawDeg = ENTRY_START.yawDeg;
+      r.pitchDeg = ENTRY_START.pitchDeg;
       r.held.clear();
       r.lookX = 0;
       r.lookY = 0;
-      r.framesSincePlacement = 0;
+      r.entry = 'moving';
+      r.entryElapsedMs = 0;
       r.lastReported = '';
       channel.transitionPlaying.set(true);
     };
@@ -119,7 +130,21 @@ export function PlayerRig() {
     if (cameraOwner(getPhase(store.getState())) !== 'player') return;
     const r = rig.current;
 
-    const live = channel.pointerLock.get() === 'locked' && readInputMode(world) === 'room';
+    if (r.entry === 'moving') {
+      r.entryElapsedMs += Math.min(deltaSec, MAX_MOVE_FRAME_SEC) * 1000;
+      const pose = scriptedMove(ENTRY_START, SPAWN_POINT, ENTRY_MOVE_MS, r.entryElapsedMs);
+      r.x = pose.x;
+      r.z = pose.z;
+      r.yawDeg = pose.yawDeg;
+      r.pitchDeg = pose.pitchDeg;
+      if (r.entryElapsedMs >= ENTRY_MOVE_MS) r.entry = 'arrived';
+    } else if (r.entry === 'arrived') {
+      // The Spawn_Point pose was drawn by the previous frame: the move is over.
+      r.entry = 'done';
+      channel.transitionPlaying.set(false);
+    }
+    const live =
+      r.entry === 'done' && channel.pointerLock.get() === 'locked' && readInputMode(world) === 'room';
     if (live) {
       const look = applyLook(r.yawDeg, r.pitchDeg, r.lookX, r.lookY, LOOK_SENSITIVITY);
       r.yawDeg = look.yawDeg;
@@ -136,9 +161,6 @@ export function PlayerRig() {
     camera.position.set(r.x, EYE_HEIGHT, r.z);
     camera.rotation.set(r.pitchDeg * DEG, (r.yawDeg - 180) * DEG, 0);
 
-    // The entry flag clears after the first frame drawn at the spawn pose.
-    r.framesSincePlacement += 1;
-    if (r.framesSincePlacement === 2) channel.transitionPlaying.set(false);
 
     if (onPose !== undefined) {
       const now = frame.clock.elapsedTime;

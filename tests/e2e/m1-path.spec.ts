@@ -32,10 +32,18 @@ test('the first playable path: walk to the notebook, read it, close it by Esc an
   // E opens the close-up: the PIN note, counter 1/7, one Clue_Notice.
   await page.keyboard.press('KeyE');
   const closeup = page.getByTestId('obj01-closeup');
+  // The Clue_Notice lasts 3 s and CI round trips take about 0.9 s each, so the close-up and the one notice
+  // are observed together in a single in-page wait before the other checks.
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="obj01-closeup"]') !== null &&
+      document.querySelectorAll('[data-testid="clue-notice"]').length === 1,
+    undefined,
+    { polling: 'raf' },
+  );
   await expect(closeup).toBeVisible();
   await expect(closeup.locator('[data-evidence="sticky-pin"]')).toContainText('2009');
   expect(await clueCounter(page)).toContain('1/7');
-  await expect(page.getByTestId('clue-notice')).toHaveCount(1);
   expect(await pointerLockHeld(page)).toBe(false);
 
   // R27.4: a click on the close-up's content does not take the lock.
