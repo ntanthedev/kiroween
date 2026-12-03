@@ -94,21 +94,24 @@ export async function cameraPose(page: Page): Promise<CameraPose> {
 }
 
 /**
- * Wait until the Camera marker has not changed for 300 ms. The comparison runs inside
+ * Wait until the Camera marker has not changed for 300 ms and for at least 3 animation frames.
+ * The frame count keeps one slow frame (software WebGL on CI runs at about 3 frames a second)
+ * from passing for a stop while the Player is still walking. The comparison runs inside
  * the page on animation frames, so it costs one Playwright call instead of one per poll.
  */
 export async function waitForCameraStill(page: Page): Promise<CameraPose> {
   await page.waitForFunction(
     () => {
-      const w = window as unknown as { __camStill?: { value: string | null; since: number } };
+      const w = window as unknown as { __camStill?: { value: string | null; since: number; frames: number } };
       const value = document.querySelector('[data-testid="layer-canvas"]')?.getAttribute('data-camera') ?? null;
       const now = performance.now();
       if (value === null) return false;
       if (w.__camStill === undefined || w.__camStill.value !== value) {
-        w.__camStill = { value, since: now };
+        w.__camStill = { value, since: now, frames: 0 };
         return false;
       }
-      if (now - w.__camStill.since < 300) return false;
+      w.__camStill.frames += 1;
+      if (now - w.__camStill.since < 300 || w.__camStill.frames < 3) return false;
       delete w.__camStill;
       return true;
     },
