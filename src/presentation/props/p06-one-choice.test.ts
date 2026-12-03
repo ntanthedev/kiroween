@@ -196,7 +196,7 @@ const startArb: fc.Arbitrary<StartName> = fc.constantFrom<StartName>(
   'adoptedBehindConfirmation',
 );
 const resetListenerArb = fc.constantFrom<'before' | 'after'>('before', 'after');
-const opsArb = fc.array(opArb, { minLength: 1, maxLength: 40 });
+const opsArb = fc.array(opArb, { minLength: 1, maxLength: 40, size: 'max' });
 
 // ---------------------------------------------------------------------------
 // The scenario runner and its oracle
@@ -211,7 +211,7 @@ type Stats = {
   restarts: number;
   /** Runs, counted by Run identity, in which a choice was recorded. */
   runsWithChoice: number;
-  /** Attempts made at a moment the buttons were enabled and a choice already stood. */
+  /** Attempts made after a choice that no key repeat or multi-click already refuses, so only the lock or the Engine's own state can refuse them. */
   chosenRunsWithLaterAttempt: number;
   remounts: number;
   languageChanges: number;
@@ -293,7 +293,7 @@ function runScenario(start: StartName, resetListener: 'before' | 'after', ops: r
             listed;
 
           stats.attempts += 1;
-          if (locked) stats.chosenRunsWithLaterAttempt += 1;
+          if (locked && !repeat && !multiClick) stats.chosenRunsWithLaterAttempt += 1;
           const result = h.controller.choiceGate.activate(op.phoneAction as Listed, op.input);
 
           if (expectAccept) {
