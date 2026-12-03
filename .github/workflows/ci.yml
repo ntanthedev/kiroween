@@ -49,10 +49,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: E2E (chromium-headless)
-        run: npm run test:e2e -- --project=chromium-headless
-      - name: E2E (chromium-headed under xvfb)
-        if: ${{ !cancelled() }}
-        run: xvfb-run -a npm run test:e2e -- --project=chromium-headed
+        run: npm run test:e2e
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4

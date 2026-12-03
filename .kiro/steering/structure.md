@@ -60,3 +60,4 @@ The scripts were added to `package.json` by `case-engine/1.1`. Only list command
 | `npm run test` | Vitest single run (`vitest --run`) |
 | `npm run lint` | ESLint over the repo (`eslint .`), including the import boundaries of `src/engine`, `src/world`, `src/ui`, `src/interaction` and `src/presentation` |
 | `npm run build` | Type check, then the Vite production build to `dist/` (`tsc --noEmit && vite build`) |
+| `npm run test:e2e` | Playwright journeys in Chromium (headless) against `npm run preview` on port 4173; run `npm run build` first |
