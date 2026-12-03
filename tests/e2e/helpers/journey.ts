@@ -156,3 +156,231 @@ export async function pointerLockHeld(page: Page): Promise<boolean> {
 export async function clueCounter(page: Page): Promise<string> {
   return (await page.getByTestId('clue-counter').textContent()) ?? '';
 }
+
+// ---------------------------------------------------------------------------
+// Navigation (investigation-room/12.1, R10.4, R27.1): reach an Interaction_Point
+// from the Spawn_Point, or from the pose of an earlier point, with keys and mouse moves
+// only, until the Label_Bar names it. The route to each point is its row of the design's
+// pose table (the layout test, `src/world/room/layout.test.ts`, proves the row through the
+// real collision code). The last step aims at the point from wherever the walk ended, the
+// way a Player does, so a stop a few decimeters off the listed pose still hits.
+// ---------------------------------------------------------------------------
+/** The Interaction_Points that open an Object_Screen with E (OBJ_06 opens the Deduction_Board and is not reached here). */
+export type ObjId = 'OBJ_01' | 'OBJ_02' | 'OBJ_03' | 'OBJ_04' | 'OBJ_05';
+/** The `data-testid` of the Object_Screen that E opens on each point. */
+export const OBJECT_SCREEN_TESTID: Readonly<Record<ObjId, string>> = {
+  OBJ_01: 'obj01-closeup',
+  OBJ_02: 'wastebasket',
+  OBJ_03: 'cabinet',
+  OBJ_04: 'laptop',
+  OBJ_05: 'phone',
+};
+/**
+ * Degrees of turn per pixel of mouse movement: `LOOK_SENSITIVITY` in `src/world/PlayerRig.tsx`.
+ * An e2e file does not import the app, so the helper assumes it. A wrong value makes the aim miss, and
+ * `walkTo` then fails with the pose and the Label_Bar it saw.
+ */
+const LOOK_DEG_PER_PX = 0.12;
+/** Where the walk ends (camera x, z) per point: the "Reachable pose" column of the design's pose table. */
+const REACH: Readonly<Record<ObjId, { x: number; z: number }>> = {
+  // The R10.6 stop: hold W from the Spawn_Point until the Desk stops the Player.
+  OBJ_01: { x: -1.1, z: -0.25 },
+  // 2.2 m along the Desk line; the ray passes under the top slab between the legs.
+  OBJ_02: { x: -1.1, z: 0.3 },
+  // +X 2.1 m, then -Z 4.8 m, to the cabinet.
+  OBJ_03: { x: 1.0, z: -2.3 },
+  // +X 0.45 m, then -Z 2.5 m, to the laptop zone.
+  OBJ_04: { x: -0.65, z: 0.0 },
+  // The phone lies on the side shelf at the Desk's +X end (task 9.1): +X 1.6 m, then -Z 2.8 m.
+  OBJ_05: { x: 0.5, z: -0.3 },
+};
+/** Where each point sits (`OBJ_ANCHORS` in `src/world/room/layout.ts`), which the final aim turns toward. */
+const ANCHOR: Readonly<Record<ObjId, { x: number; y: number; z: number }>> = {
+  OBJ_01: { x: -1.1, y: 0.82, z: -1.15 },
+  OBJ_02: { x: -1.1, y: 0.12, z: -0.95 },
+  OBJ_03: { x: 1.9, y: 1.0, z: -2.26 },
+  OBJ_04: { x: -0.65, y: 0.8, z: -0.95 },
+  OBJ_05: { x: -0.2, y: 0.84, z: -0.95 },
+};
+const EYE_HEIGHT = 1.6;
+/**
+ * A sideways leg is clear of the Desk from this z on (its near face is at z = -0.55 and the body is 0.3 m wide);
+ * a Player nearer the Desk first walks back to CORRIDOR_Z.
+ */
+const SAFE_Z = -0.15;
+const CORRIDOR_Z = 0.4;
+/**
+ * How far from its coordinate a leg may end, in meters. The Player coasts a few decimeters after a key is released
+ * (more when frames are slow), and the final aim hits from anywhere within about 0.45 m of the listed pose, so the first
+ * pass accepts that much and only a missed aim asks for a tight stop.
+ */
+const LOOSE_TOL = 0.4;
+const TIGHT_TOL = 0.1;
+const FIRST_LEAD = 0.15;
+const MAX_LEAD = 1.5;
+type Cursor = { x: number; y: number };
+/** The last mouse position a helper sent to each page. */
+const cursors = new WeakMap<Page, Cursor>();
+/** How far the Player coasts after a key is released, per page: learned from each walk. */
+const leads = new WeakMap<Page, number>();
+const wrapDeg = (deg: number): number => ((((deg + 180) % 360) + 360) % 360) - 180;
+/**
+ * Move the mouse by (dx, dy) pixels. Pointer Lock reports the difference between two
+ * positions as movementX/Y, so the helper keeps its own copy of the last position.
+ */
+async function lookBy(page: Page, dxPx: number, dyPx: number): Promise<void> {
+  const cursor = cursors.get(page) ?? { x: 640, y: 360 };
+  cursor.x += Math.round(dxPx);
+  cursor.y += Math.round(dyPx);
+  cursors.set(page, cursor);
+  await page.mouse.move(cursor.x, cursor.y);
+}
+/**
+ * Put the mouse at a known position. A click elsewhere (Click_To_Continue, the X button) moves the real
+ * mouse, so every walk starts from a fresh position. The jump turns the view by a few degrees,
+ * and the walk reads the pose after it settles.
+ */
+async function syncCursor(page: Page): Promise<void> {
+  cursors.set(page, { x: 640, y: 360 });
+  await page.mouse.move(640, 360);
+}
+/** Turn to `toYawDeg` from `fromYawDeg` (the settled Camera marker). Moving the mouse right turns right: the yaw falls. */
+async function turnTo(page: Page, fromYawDeg: number, toYawDeg: number): Promise<void> {
+  const delta = wrapDeg(toYawDeg - fromYawDeg);
+  if (Math.abs(delta) < 0.3) return;
+  await lookBy(page, -delta / LOOK_DEG_PER_PX, 0);
+}
+/** Resolve after `count` animation frames, so the game has applied the mouse movement sent before. */
+async function framesPass(page: Page, count: number): Promise<void> {
+  await page.evaluate(
+    (frames) =>
+      new Promise<void>((resolve) => {
+        let left = frames;
+        const tick = () => {
+          left -= 1;
+          if (left <= 0) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    count,
+  );
+}
+/**
+ * Set the pitch. A mouse move far up saturates the pitch at its limit (85 degrees) in the game; the
+ * move down from there is then exact, whatever the pitch was. The two moves need a frame between them,
+ * or the game adds them up into one.
+ */
+async function pitchTo(page: Page, pitchDeg: number): Promise<void> {
+  await lookBy(page, 0, -1400);
+  await framesPass(page, 3);
+  await lookBy(page, 0, (85 - pitchDeg) / LOOK_DEG_PER_PX);
+}
+type WalkStop = { axis: 'x' | 'z'; value: number; sign: 1 | -1; lead: number };
+/**
+ * Hold `code` until the Camera marker has come within `lead` meters of `value` (moving in `sign` along `axis`),
+ * then release. The wait runs in the page on animation frames. The Player keeps moving until the release reaches
+ * the browser, which is what `lead` allows for.
+ */
+async function holdWalk(page: Page, code: string, stop: WalkStop): Promise<void> {
+  await page.keyboard.down(code);
+  try {
+    await page.waitForFunction(
+      (s) => {
+        const raw = document.querySelector('[data-testid="layer-canvas"]')?.getAttribute('data-camera');
+        if (raw === null || raw === undefined) return false;
+        const pose = JSON.parse(raw) as { x: number; z: number };
+        return s.sign * (pose[s.axis] - s.value) >= -s.lead - 0.005;
+      },
+      stop,
+      { timeout: 20_000, polling: 'raf' },
+    );
+  } finally {
+    await page.keyboard.up(code);
+  }
+}
+/**
+ * Walk along one axis to within `tol` of `value`, turning to face the leg first unless the Player already faces
+ * along it (then W or S does it without a turn). Returns the settled pose. With `desk`, nothing is allowed to
+ * coast, because the Desk stops the Player.
+ */
+async function goAxis(
+  page: Page,
+  axis: 'x' | 'z',
+  value: number,
+  from: CameraPose,
+  tol: number,
+  desk = false,
+): Promise<CameraPose> {
+  let pose = from;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const error = value - pose[axis];
+    if (Math.abs(error) <= tol) return pose;
+    const sign = error > 0 ? 1 : -1;
+    const heading = axis === 'z' ? (sign > 0 ? 0 : 180) : sign > 0 ? 90 : 270;
+    let key = 'KeyW';
+    if (Math.abs(wrapDeg(pose.yawDeg - heading)) <= 2) key = 'KeyW';
+    else if (Math.abs(wrapDeg(pose.yawDeg - heading - 180)) <= 2) key = 'KeyS';
+    else await turnTo(page, pose.yawDeg, heading);
+    // A key held for less than one frame moves nothing, so a short correction cannot use a long lead.
+    const lead = desk ? 0 : Math.min(leads.get(page) ?? FIRST_LEAD, Math.abs(error) / 2);
+    await holdWalk(page, key, { axis, value, sign, lead });
+    pose = await waitForCameraStill(page);
+    if (!desk) {
+      // The Player coasted `lead + overshoot` meters between the trigger and the stop: use that next time.
+      const coast = lead + sign * (pose[axis] - value);
+      const previous = leads.get(page) ?? FIRST_LEAD;
+      leads.set(page, Math.min(MAX_LEAD, Math.max(0, (previous + coast) / 2)));
+    }
+  }
+  return pose;
+}
+/** Turn the view onto the point's anchor from `pose`: the yaw is the heading (sin, cos) toward it, the pitch is above the horizon. */
+async function aimAt(page: Page, objId: ObjId, pose: CameraPose): Promise<void> {
+  const anchor = ANCHOR[objId];
+  const dx = anchor.x - pose.x;
+  const dz = anchor.z - pose.z;
+  const yawDeg = (Math.atan2(dx, dz) * 180) / Math.PI;
+  const pitchDeg = (Math.atan2(anchor.y - EYE_HEIGHT, Math.hypot(dx, dz)) * 180) / Math.PI;
+  await pitchTo(page, pitchDeg);
+  await turnTo(page, pose.yawDeg, yawDeg);
+}
+/**
+ * From wherever the Player stands (the Spawn_Point on a fresh Run), turn and walk to the reachable pose of
+ * `objId` and aim at it, with keys and mouse moves, until the Label_Bar names it. Needs the Pointer Lock.
+ * The route is the design's legs from the Spawn_Point (along the door side, then along the Desk side); a Player
+ * standing in front of the Desk first goes back to the door side of it.
+ */
+export async function walkTo(page: Page, objId: ObjId): Promise<void> {
+  const reach = REACH[objId];
+  expect(await pointerLockHeld(page), 'walkTo needs the Pointer Lock: click Click_To_Continue first').toBe(true);
+  await syncCursor(page);
+  let pose = await waitForCameraStill(page);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const tol = attempt === 0 ? LOOSE_TOL : TIGHT_TOL;
+    if (Math.abs(pose.x - reach.x) > tol) {
+      if (pose.z < SAFE_Z) pose = await goAxis(page, 'z', CORRIDOR_Z, pose, tol);
+      pose = await goAxis(page, 'x', reach.x, pose, tol);
+    }
+    pose = await goAxis(page, 'z', reach.z, pose, tol, objId === 'OBJ_01');
+    await aimAt(page, objId, pose);
+    try {
+      await page.waitForFunction(
+        (id) => document.querySelector('[data-testid="label-bar"]')?.getAttribute('data-target') === id,
+        objId,
+        { timeout: 3000, polling: 'raf' },
+      );
+      return;
+    } catch {
+      pose = await waitForCameraStill(page);
+    }
+  }
+  throw new Error(
+    `walkTo(${objId}): the Label_Bar never named it; pose ${JSON.stringify(pose)}, label ${await labelTarget(page)}`,
+  );
+}
+/** `walkTo`, then E: the point's Object_Screen opens (no wait for it: the caller asserts what it expects). */
+export async function openObject(page: Page, objId: ObjId): Promise<void> {
+  await walkTo(page, objId);
+  await page.keyboard.press('KeyE');
+}
