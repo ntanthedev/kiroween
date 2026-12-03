@@ -582,8 +582,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M6 — Scoring and debrief
 
-- [ ] 14. Implement Skill_Results and the debrief
-  - [ ] 14.1 Implement scoring.ts, getSkillResults and getDebrief
+- [x] 14. Implement Skill_Results and the debrief
+  - [x] 14.1 Implement scoring.ts, getSkillResults and getDebrief
     - ID: case-engine/14.1
     - Covers: R14.1–R14.6, R14.8–R14.13, R17.1–R17.8, R19.3, R19.8
     - Depends on: 13
@@ -593,7 +593,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/14.1: skill results and debrief`; green. Note: Task case-engine/14.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/scoring.test.ts` after 14.5, Open: none expected.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.8, 14.9, 14.10, 14.11, 14.12, 14.13, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 19.3, 19.8_
 
-  - [ ]* 14.2 Write property test for Skill_Results from Scored_Facts only
+  - [x]* 14.2 Write property test for Skill_Results from Scored_Facts only
     - ID: case-engine/14.2 · Depends on: 14.1 · Owns: `src/engine/props/p12-scored-facts.test.ts`
     - **Property 12: Skill_Results depend only on Scored_Facts**
     - **Validates: Requirements 12.9, 14.2, 14.3, 14.4, 14.5, 14.6, 14.8, 14.10**
@@ -601,7 +601,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/14.2: property P12`; `npx vitest --run src/engine/props/p12-scored-facts.test.ts` → pass; green. Note: Task case-engine/14.2, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 12.9, 14.2, 14.3, 14.4, 14.5, 14.6, 14.8, 14.10_
 
-  - [ ]* 14.3 Write property test for a stable ACT4
+  - [x]* 14.3 Write property test for a stable ACT4
     - ID: case-engine/14.3 · Depends on: 14.1 · Owns: `src/engine/props/p23-act4-stable.test.ts`
     - **Property 23: ACT4 is stable and shows the two non-chosen outcomes**
     - **Validates: Requirements 17.1, 17.2**
@@ -609,7 +609,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/14.3: property P23`; `npx vitest --run src/engine/props/p23-act4-stable.test.ts` → pass; green. Note: Task case-engine/14.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 17.1, 17.2_
 
-  - [ ]* 14.4 Write property test for reachable skill levels at ACT4
+  - [x]* 14.4 Write property test for reachable skill levels at ACT4
     - ID: case-engine/14.4 · Depends on: 14.1 · Owns: `src/engine/props/p27-act4-levels.test.ts`
     - **Property 27: Find-the-source and Analyze are Pass or Good at ACT4**
     - **Validates: Requirements 14.2, 14.3**
@@ -617,14 +617,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/14.4: property P27`; `npx vitest --run src/engine/props/p27-act4-levels.test.ts` → pass; green. Note: Task case-engine/14.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 14.2, 14.3_
 
-  - [ ]* 14.5 Write example tests for one debrief per outcome
+  - [x]* 14.5 Write example tests for one debrief per outcome
     - ID: case-engine/14.5 · Depends on: 14.1 · Owns: `src/engine/scoring.test.ts`
     - Covers: R14.1, R14.9, R14.11, R14.12, R14.13, R17.3–R17.8
     - Checkable behavior: one ACT4 run per outcome, with and without a Mistaken_Transfer, covering all 11 "what you did" line keys across the reachable pairs, the four timeline keys, the two links with EN language notes and none in VI, and the three Rule Card rules.
     - Handoff evidence: commit `case-engine/14.5: debrief examples`; `npx vitest --run src/engine/scoring.test.ts` → pass; green. Note: Task case-engine/14.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 14.1, 14.9, 14.11, 14.12, 14.13, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8_
 
-- [ ] 15. Checkpoint M6 — debrief
+- [x] 15. Checkpoint M6 — debrief
   - ID: case-engine/15 · Depends on: 14.1–14.5 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; ACT4 exposes five Skill_Results and the full debrief for each outcome.
   - Handoff evidence: commit `case-engine/15: M6 debrief green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/scoring.test.ts`, Open: none expected.
