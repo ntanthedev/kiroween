@@ -624,7 +624,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/14.5: debrief examples`; `npx vitest --run src/engine/scoring.test.ts` → pass; green. Note: Task case-engine/14.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 14.1, 14.9, 14.11, 14.12, 14.13, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8_
 
-- [ ] 15. Checkpoint M6 — debrief
+- [x] 15. Checkpoint M6 — debrief
   - ID: case-engine/15 · Depends on: 14.1–14.5 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; ACT4 exposes five Skill_Results and the full debrief for each outcome.
   - Handoff evidence: commit `case-engine/15: M6 debrief green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/scoring.test.ts`, Open: none expected.
