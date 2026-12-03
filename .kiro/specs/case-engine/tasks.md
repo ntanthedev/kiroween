@@ -707,7 +707,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/16.9: property P13`; `npx vitest --run src/engine/props/p13-invalid-noop.test.ts` → pass; green. Note: Task case-engine/16.9, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 2.6, 3.5, 3.16, 5.4, 6.6, 6.11, 7.11, 7.12, 7.13, 7.14, 8.11, 10.4, 10.9, 11.3, 11.8, 11.11, 11.13, 12.14, 13.6, 15.9, 15.11_
 
-- [ ] 17. Checkpoint M7 — Restart and cross-cutting properties
+- [x] 17. Checkpoint M7 — Restart and cross-cutting properties
   - ID: case-engine/17 · Depends on: 16.1–16.9 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: green; every Phase and every Restart_Target is reachable through Actions.
   - Handoff evidence: commit `case-engine/17: M7 restart green`; note with Commands → actual results, Try it: `npx vitest --run src/engine/props`, Open: none expected.
