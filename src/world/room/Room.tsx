@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { getPreferences, type EngineState } from '../../engine';
 import { useEngineSelector, useWorld } from '../hooks';
+import { combinedTubeLevel, tubeScareSignal } from '../scares/tubeScare';
 import { OBJ_ANCHORS, ROOM_BOUNDS, WINDOW } from './layout';
 import type { Block } from './roomBlocks';
 import {
@@ -109,7 +110,10 @@ const rainDummy = new Object3D();
  *
  * Ambient lightning and the tube flicker follow `ambientLevels` (a fixed cycle,
  * at most three flashes a second); with Reduce effects on they become one
- * gradual change of at least 0.5 s at the same moments (R23.6, R23.13).
+ * gradual change of at least 0.5 s at the same moments (R23.6, R23.13). This
+ * is the Room's one ceiling tube: once SCARE_01 publishes a level through
+ * `tubeScareSignal` the tube shows that level, so the ambient flicker no longer
+ * restores it (R23.1).
  * `lighting: 'dark'` turns every light and glow off in that frame, or fades
  * them over 600 ms while Reduce effects is on, advancing only while the
  * Pause_Menu is closed.
@@ -140,7 +144,9 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
     if (!paused) state.elapsedS += deltaS;
     state.level = lightLevelStep(state.level, lit, deltaS, reduceEffects, paused);
     const level = state.level;
-    const { lightning, tube: tubeLevel } = ambientLevels(state.elapsedS, reduceEffects);
+    tubeScareSignal.ambientS = state.elapsedS;
+    const { lightning, tube: ambientTube } = ambientLevels(state.elapsedS, reduceEffects);
+    const tubeLevel = combinedTubeLevel(ambientTube, tubeScareSignal.level);
 
     if (ambient.current) ambient.current.intensity = (AMBIENT_BASE + AMBIENT_LIGHTNING * lightning) * level;
     if (tube.current) tube.current.intensity = TUBE_BASE * tubeLevel * level;

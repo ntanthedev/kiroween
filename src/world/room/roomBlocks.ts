@@ -10,6 +10,7 @@ import {
   ROOM_BOUNDS,
   ROOM_HEIGHT,
   SHELF_PARTS,
+  TUBE_LIGHT,
   WINDOW,
   type Box3,
   type Point3,
@@ -327,7 +328,7 @@ const phone: Block[] = [
 ];
 
 // The ceiling tube light that flickers (ambientLevels).
-export const TUBE_LIGHT_AT: Vec3Tuple = [-0.7, ROOM_HEIGHT - 0.06, -0.4];
+export const TUBE_LIGHT_AT: Vec3Tuple = [TUBE_LIGHT.x, TUBE_LIGHT.y, TUBE_LIGHT.z];
 const tube: Block = {
   id: 'ceiling-tube',
   position: TUBE_LIGHT_AT,

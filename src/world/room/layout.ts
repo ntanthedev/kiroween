@@ -41,7 +41,10 @@ export const CABINET = { x: 1.9, z: -2.3 };
 /** The side shelf at the desk's +X end (script section 6, "Side shelf / desk end"): the phone lies on it, inside the spawn view (R7.3). */
 export const SHELF = { x: -0.25, z: -0.95 };
 /** The wall window on the north wall, behind the Desk; rain falls outside it. */
-export const WINDOW = { x: 0.2, y: 1.5, width: 1.2, height: 1.0, z: ROOM_BOUNDS.minZ };export const WALL_PHOTO: Point3 = { x: -2.5, y: 1.5, z: -1.0 }; // OBJ_06, on the -X wall
+export const WINDOW = { x: 0.2, y: 1.5, width: 1.2, height: 1.0, z: ROOM_BOUNDS.minZ };
+/** The one ceiling tube light: the Present dressing draws it and SCARE_01 dims it (R23.1). */
+export const TUBE_LIGHT: Point3 = { x: -0.7, y: ROOM_HEIGHT - 0.06, z: -0.4 };
+export const WALL_PHOTO: Point3 = { x: -2.5, y: 1.5, z: -1.0 }; // OBJ_06, on the -X wall
 
 /** Just inside the door, aligned in X with OBJ_01 so a straight -Z walk aims at it (R10.6). */
 export const SPAWN_POINT: CameraPose = { x: -1.1, y: EYE_HEIGHT, z: 2.5, yawDeg: 180, pitchDeg: -38 };
