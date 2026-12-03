@@ -13,12 +13,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getFindPasscodeMessage,
+  getPhase,
   getPreferences,
+  getRestartConfirmation,
   getWrongPasscodeMessage,
   isPhoneLocked,
   submitPin,
   type EngineStore,
 } from '../../../engine';
+import type { InteractionChannel } from '../../../interaction/channel';
+import { inputGate } from '../../../interaction/inputGate';
 import { t } from '../../../locales/ui';
 import { activateProps, useLanguage, useSelector } from '../../hooks';
 import { UI_KEYS } from '../../uiKeys';
@@ -35,7 +39,7 @@ const PAD_ROWS: ReadonlyArray<readonly string[]> = [
   ['4', '5', '6'],
   ['7', '8', '9'],
 ];
-export function LockScreen({ store }: { store: EngineStore }) {
+export function LockScreen({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
   const language = useLanguage(store);
   const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
   const findKey = useSelector(store, getFindPasscodeMessage);
@@ -66,6 +70,17 @@ export function LockScreen({ store }: { store: EngineStore }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      // The Pause_Menu and the Restart_Confirmation turn every input off, this
+      // Overlay's own keys included (the same gate the key router reads).
+      const state = store.getState();
+      const mode = inputGate(
+        getPhase(state),
+        channel.overlay.get(),
+        channel.presentationContract.getPauseOpen(),
+        getRestartConfirmation(state),
+        channel.transitionPlaying.get(),
+      );
+      if (mode !== 'overlay') return;
       if (event.code === 'Backspace') {
         erase();
         return;
@@ -75,7 +90,7 @@ export function LockScreen({ store }: { store: EngineStore }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pressDigit, erase]);
+  }, [store, channel, pressDigit, erase]);
   const effect = wrongCount === 0 ? 'none' : reduceEffects ? (digits === '' ? 'highlight' : 'none') : 'shake';
   const shakeName = SHAKE_ANIMATIONS[wrongCount % 2];
   const digitButton = (digit: string) => (

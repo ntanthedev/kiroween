@@ -1,28 +1,37 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   createStore,
   isPhoneLocked,
   openObj01Closeup,
   openPhone,
+  requestRestart,
   setReduceEffects,
   setLanguage,
   type EngineStore,
 } from '../../../engine';
 import { ACT1_PREFIX, freshEngineForTest } from '../../../engine/__fixtures__/reach';
+import { createInteractionChannel, type PointerLockPort } from '../../../interaction/channel';
 import { uiEn } from '../../../locales/ui.en';
 import { uiVi } from '../../../locales/ui.vi';
 import { en } from '../../../locales/en';
 import { UI_KEYS } from '../../uiKeys';
 import { LockScreen } from './LockScreen';
 const PIN = /\d{4}/.exec(uiEn[UI_KEYS.obj01StickyPin])?.[0] ?? '';
+function makeChannel(store: EngineStore) {
+  const port = { request: vi.fn<() => void>(), exit: vi.fn<() => void>() } satisfies PointerLockPort;
+  const { channel } = createInteractionChannel(store, port);
+  act(() => channel.overlay.set('PHONE'));
+  return channel;
+}
 function setUp(language: 'VI' | 'EN' = 'EN') {
   const store = createStore(freshEngineForTest());
   for (const action of ACT1_PREFIX) store.dispatch(action);
   store.dispatch(setLanguage(language));
   store.dispatch(openPhone());
-  render(<LockScreen store={store} />);
-  return store;
+  const channel = makeChannel(store);
+  render(<LockScreen store={store} channel={channel} />);
+  return Object.assign(store, { channel });
 }
 function press(code: string) {
   fireEvent.keyDown(window, { code });
@@ -140,9 +149,33 @@ describe('LockScreen', () => {
   test('removes its key listener on unmount', () => {
     const store = createStore(freshEngineForTest());
     for (const action of ACT1_PREFIX) store.dispatch(action);
-    const view = render(<LockScreen store={store} />);
+    const view = render(<LockScreen store={store} channel={makeChannel(store)} />);
     view.unmount();
     typeDigits(PIN);
+    expect(locked(store)).toBe(true);
+  });
+  test('with the Pause_Menu open no key reaches the PIN and the phone stays locked; it unlocks after the pause closes', () => {
+    const store = setUp();
+    act(() => store.channel.pause.open());
+    typeDigits(PIN);
+    press('Backspace');
+    expect(filled()).toBe('0');
+    expect(locked(store)).toBe(true);
+    expect(screen.queryByTestId('phone-wrong-passcode')).toBeNull();
+    typeDigits('0000');
+    expect(screen.queryByTestId('phone-wrong-passcode')).toBeNull();
+    expect(lock().getAttribute('data-wrong-count')).toBe('0');
+    act(() => store.channel.pause.close());
+    typeDigits(PIN);
+    expect(locked(store)).toBe(false);
+  });
+  test('with the Restart_Confirmation shown no key reaches the PIN', () => {
+    const store = setUp();
+    act(() => {
+      store.dispatch(requestRestart());
+    });
+    typeDigits(PIN);
+    expect(filled()).toBe('0');
     expect(locked(store)).toBe(true);
   });
 });

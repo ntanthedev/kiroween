@@ -53,7 +53,7 @@ export function Phone({
           X
         </button>
       </header>
-      {locked ? <LockScreen store={store} /> : <Messages store={store} pressureWriter={pressureWriter} />}
+      {locked ? <LockScreen store={store} channel={channel} /> : <Messages store={store} pressureWriter={pressureWriter} />}
     </section>
   );
 }
