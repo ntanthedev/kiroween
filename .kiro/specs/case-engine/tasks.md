@@ -787,8 +787,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 Requirement 21 adds the read-only Selector `getEvidenceMarks`, which closes investigation-room dependency CE-M8 (design decision 26). It adds no Action, Run_State field, Engine_Event, Text_Key or property number. Tasks 22.2 and 22.3 own different files and can run in parallel after 22.1.
 
-- [ ] 22. Add the Evidence_Marks_Selector
-  - [ ] 22.1 Implement getEvidenceMarks and EvidenceMarksView
+- [x] 22. Add the Evidence_Marks_Selector
+  - [x] 22.1 Implement getEvidenceMarks and EvidenceMarksView
     - ID: case-engine/22.1
     - Covers: R21.1–R21.3, R21.6–R21.8; design "Selectors" (the `getEvidenceMarks` row and the paragraph below the table)
     - Depends on: 21
@@ -798,7 +798,7 @@ Requirement 21 adds the read-only Selector `getEvidenceMarks`, which closes inve
     - Handoff evidence: commit `case-engine/22.1: evidence marks selector`. Commands: green. Note fields: Task case-engine/22.1, Base/Head shas, Files = Owns (say whether `index.ts` changed), Try it: `npx tsc --noEmit`, Open: none expected.
     - _Requirements: 21.1, 21.2, 21.3, 21.6, 21.7, 21.8_
 
-  - [ ] 22.2 Extend property test P35 to getEvidenceMarks
+  - [x] 22.2 Extend property test P35 to getEvidenceMarks
     - ID: case-engine/22.2
     - Covers: R21.6 (P35 includes the Evidence_Marks_Selector)
     - Depends on: 22.1
@@ -810,7 +810,7 @@ Requirement 21 adds the read-only Selector `getEvidenceMarks`, which closes inve
     - Handoff evidence: commit `case-engine/22.2: P35 covers getEvidenceMarks`; `npx vitest --run src/engine/props/p35-unavailable.test.ts` → pass; green. Note fields: Task case-engine/22.2, Base/Head shas, Files = Owns, Try it: make `getEvidenceMarks` return the view in every Phase locally and rerun (expect a failure, then revert), Open: none expected.
     - _Requirements: 3.18, 20.1, 20.2, 20.4, 21.6_
 
-  - [ ] 22.3 Write the evidence-marks examples
+  - [x] 22.3 Write the evidence-marks examples
     - ID: case-engine/22.3
     - Covers: R21.1–R21.5, R21.7, R21.8; design "Example, edge and static tests" → "Evidence marks"
     - Depends on: 22.1
@@ -820,7 +820,7 @@ Requirement 21 adds the read-only Selector `getEvidenceMarks`, which closes inve
     - Handoff evidence: commit `case-engine/22.3: evidence marks examples`; `npx vitest --run src/engine/selectors.test.ts` → pass; green. Note fields: Task case-engine/22.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.7, 21.8_
 
-- [ ] 23. Checkpoint — Evidence_Marks_Selector ready for investigation-room M2
+- [x] 23. Checkpoint — Evidence_Marks_Selector ready for investigation-room M2
   - ID: case-engine/23 · Depends on: 22.1–22.3 · Owns: no files (empty commit carrying the handoff note)
   - Checkable behavior: `npm run typecheck`, `npm run test` and `npm run lint` all exit 0 on the head. `npm run test` includes `src/engine/spec-coverage.test.ts`, which the task runs unchanged and never edits. If that test fails because the enumeration it checks changed, the checkpoint stops, records `Failing:` and `Next:` in the handoff note and reports to the case-engine owner instead of editing the file. The design expects no change, because Requirement 21 adds no property number and no example file.
   - Handoff evidence: commit `case-engine/23: evidence marks selector ready` (`git commit --allow-empty`); the note says this head unblocks the investigation-room M2 tasks that read `getEvidenceMarks` and that investigation-room M1 never depended on it, with Commands → actual results, Try it: `npx vitest --run src/engine/selectors.test.ts src/engine/props/p35-unavailable.test.ts`, Open: none expected.

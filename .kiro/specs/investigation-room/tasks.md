@@ -279,9 +279,9 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/7.1: apply OQ-9, C-8 and C-9 wording`. Note fields: Task investigation-room/7.1, Base/Head shas, Files = Owns, Commands → actual results including the empty grep, Try it: read §4, §5 and §7 of both scripts, Open: the `rewind-and-debrief` C-7 trims of `beat.<n>.content` edit the same locale files and must start after this task is merged.
     - _Requirements: 25.4, 25.8_
 
-- [ ] 8. Land the IR-M2 foundation
+- [x] 8. Land the IR-M2 foundation
   - Parallel: 8.1 runs alone in wave 6.
-  - [ ] 8.1 Author the IR-M2 UI text, the sound port types, the no-remote lint rule and the base text styles (Integration, foundation)
+  - [x] 8.1 Author the IR-M2 UI text, the sound port types, the no-remote lint rule and the base text styles (Integration, foundation)
     - ID: investigation-room/8.1
     - Covers: R24.5 (base size), R25.3, R25.4, R25.6, R25.7, R25.8 (UI keys), R26.4; design "Locale and the `t()` helper", DD-16
     - Depends on: 6, 7.1
