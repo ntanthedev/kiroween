@@ -226,6 +226,36 @@ const presentationBoundary = {
 // production source there uses none of the browser's network entry points.
 const remoteGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
 const globalObjects = ['window', 'globalThis', 'self'];
+// Selector fragments for forms that no-restricted-properties cannot see: a TS wrapper
+// around a global object, or a global object reached through another global object.
+const remoteNames = `/^(${remoteGlobals.join('|')})$/`;
+const globalNames = `/^(${globalObjects.join('|')})$/`;
+const tsWrapper = '/^TS(AsExpression|NonNullExpression|SatisfiesExpression|TypeAssertion)$/';
+const remoteMember = [
+  `[property.name=${remoteNames}]`,
+  `[property.value=${remoteNames}]`,
+  `[property.quasis.0.value.cooked=${remoteNames}]`,
+];
+const globalHolder = [
+  `[object.type=${tsWrapper}][object.expression.name=${globalNames}]`,
+  `[object.type=${tsWrapper}][object.expression.type=${tsWrapper}][object.expression.expression.name=${globalNames}]`,
+  `[object.type='MemberExpression'][object.property.name=${globalNames}]`,
+  `[object.type='MemberExpression'][object.property.value=${globalNames}]`,
+];
+const wrappedOrChainedRemote = remoteMember
+  .flatMap((member) => globalHolder.map((holder) => `MemberExpression${member}${holder}`))
+  .join(', ');
+const initHolder = [
+  `[init.type=${tsWrapper}][init.expression.name=${globalNames}]`,
+  `[init.type='MemberExpression'][init.property.name=${globalNames}]`,
+];
+const wrappedOrChainedRemoteDestructure = initHolder
+  .flatMap((holder) =>
+    ['name', 'value'].map(
+      (key) => `VariableDeclarator${holder} > ObjectPattern > Property[key.${key}=${remoteNames}]`,
+    ),
+  )
+  .join(', ');
 const noRemoteBoundary = {
   files: [`src/world/**/*.${SOURCE_EXT}`, `src/ui/**/*.${SOURCE_EXT}`],
   ignores: [...exemptFiles('src/world'), ...exemptFiles('src/ui')],
@@ -249,8 +279,26 @@ const noRemoteBoundary = {
     'no-restricted-syntax': [
       'error',
       {
-        // navigator.sendBeacon, window.navigator.sendBeacon, navigator['sendBeacon'].
-        selector: "MemberExpression[property.name='sendBeacon'], MemberExpression[property.value='sendBeacon']",
+        // navigator.sendBeacon, window.navigator.sendBeacon, navigator['sendBeacon'],
+        // navigator[`sendBeacon`], const { sendBeacon } = navigator.
+        selector: [
+          "MemberExpression[property.name='sendBeacon']",
+          "MemberExpression[property.value='sendBeacon']",
+          "MemberExpression[property.quasis.0.value.cooked='sendBeacon']",
+          "ObjectPattern > Property[key.name='sendBeacon']",
+          "ObjectPattern > Property[key.value='sendBeacon']",
+        ].join(', '),
+        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
+      },
+      {
+        // (window as Window).fetch, window!.fetch, globalThis.window.fetch, window.window.fetch,
+        // in dot, string and template-literal member forms.
+        selector: wrappedOrChainedRemote,
+        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
+      },
+      {
+        // const { fetch } = window as Window, const { fetch } = globalThis.window.
+        selector: wrappedOrChainedRemoteDestructure,
         message: 'src/world and src/ui make no network request or remote API call (R26.4).',
       },
     ],
