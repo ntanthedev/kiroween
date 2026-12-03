@@ -12,11 +12,8 @@ import type { PresentationClock } from '../../presentation/controller';
 import { adoptedStepFor, readStep } from '../../presentation/router';
 import { useChannelValue, useEngineSelector, useWorld } from '../hooks';
 import { PresentProps } from '../room/Room';
-// cameraRig.ts and CameraRig.tsx differ only in case, so './CameraRig' resolves to the .ts file on a
-// case-insensitive file system. The explicit extension names the component on every platform.
-// @ts-expect-error TS5097: the project does not enable allowImportingTsExtensions.
-import { CameraRig } from './CameraRig.tsx';
-import { reachedSteps } from './cameraRig';
+import { CameraRig } from './CameraRig';
+import { reachedSteps } from './cameraRigMath';
 import { FlashbackLights } from './FlashbackLights';
 import { FlashbackProps } from './FlashbackProps';
 import { roomLookFor, scenePlanFor } from './roomLook';

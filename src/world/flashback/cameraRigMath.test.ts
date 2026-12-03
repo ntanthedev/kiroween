@@ -17,7 +17,7 @@ import {
   threeAngles,
   type ClockReading,
   type RigEase,
-} from './cameraRig';
+} from './cameraRigMath';
 import { roomLookFor, type RoomLook } from './roomLook';
 
 const PRESENT_LOOK: RoomLook = {
