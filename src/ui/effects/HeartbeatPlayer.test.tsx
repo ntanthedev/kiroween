@@ -116,15 +116,15 @@ describe('EffectLayer: red border and heartbeat together', () => {
     expect(screen.queryByTestId('red-border')).toBeNull();
 
     setPressure(600);
-    expect(screen.getByTestId('red-border').style.animationPlayState).toBe('running');
+    expect(screen.getByTestId('red-border-pulse').style.animationPlayState).toBe('running');
     expect(calls).toEqual(['start:600']);
 
     act(() => channel.pause.open());
-    expect(screen.getByTestId('red-border').style.animationPlayState).toBe('paused');
+    expect(screen.getByTestId('red-border-pulse').style.animationPlayState).toBe('paused');
     expect(calls).toEqual(['start:600', 'pause']);
 
     act(() => channel.pause.close());
-    expect(screen.getByTestId('red-border').style.animationPlayState).toBe('running');
+    expect(screen.getByTestId('red-border-pulse').style.animationPlayState).toBe('running');
     expect(calls).toEqual(['start:600', 'pause', 'resume']);
 
     setPressure(null);

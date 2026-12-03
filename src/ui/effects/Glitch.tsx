@@ -5,6 +5,13 @@
 // with Reduce effects on. The sound is the same either way. The variant is read
 // on every render, so a preference change applies on the next render (R23.10).
 // When the effect ends nothing is rendered, so the covered text is at full contrast.
+//
+// Stacking rule for the Laptop screen (investigation-room/10.1, R24.2): mount this
+// in the same stacking context as the Evidence_Text, with the text in a positioned
+// element at z-index GLITCH_TEXT_Z_INDEX (1) and no opaque background above the
+// tint. The face (at most 0.3 s) is drawn above the text at GLITCH_FACE_Z_INDEX (2).
+// The Reduce effects tint (0.5 s or more) is drawn below it at GLITCH_TINT_Z_INDEX (0),
+// so it never lowers the contrast of the text.
 import { useEffect, useState } from 'react';
 import { getPreferences, getRunIdentity, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
@@ -13,6 +20,10 @@ import type { UiSound } from '../sound';
 
 export const GLITCH_MS = 300;
 export const GLITCH_REDUCED_MS = 500;
+/** Stacking order inside the Laptop screen: tint below the text, face above it. */
+export const GLITCH_TINT_Z_INDEX = 0;
+export const GLITCH_TEXT_Z_INDEX = 1;
+export const GLITCH_FACE_Z_INDEX = 2;
 const TINT_ANIMATION = 'ir-glitch-tint';
 
 const KEYFRAMES = `@keyframes ${TINT_ANIMATION} { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }`;
@@ -75,6 +86,7 @@ export function Glitch({
         aria-hidden="true"
         style={{
           ...base,
+          zIndex: GLITCH_TINT_Z_INDEX,
           background: 'rgba(150, 10, 16, 0.22)',
           animationName: TINT_ANIMATION,
           animationDuration: `${GLITCH_REDUCED_MS}ms`,
@@ -95,6 +107,7 @@ export function Glitch({
       aria-hidden="true"
       style={{
         ...base,
+        zIndex: GLITCH_FACE_Z_INDEX,
         background:
           'repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0 3px, rgba(120, 0, 8, 0.85) 3px 5px)',
       }}

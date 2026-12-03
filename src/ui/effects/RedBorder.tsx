@@ -3,6 +3,9 @@
 // the Reduce effects preference. While the pause is open the pulse animation is
 // paused, so the border keeps its phase and continues on the same beat as the
 // heartbeat. With Reduce effects on the border is steady while pressure is on.
+// The pulsing layer stays mounted with the same animation while pressure is on;
+// Reduce effects only hides it (visibility) and shows a separate steady layer,
+// so toggling the preference never restarts the pulse out of step with the heartbeat.
 import { useSyncExternalStore } from 'react';
 import { getPreferences, getRunIdentity, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
@@ -24,6 +27,8 @@ export function RedBorder({ store, channel }: { store: EngineStore; channel: Int
   const playback = pressurePlayback(pressure, snapshot.pauseOpen);
   if (!pressure.on) return null;
   const periodMs = Math.max(pressure.periodMs, MIN_PULSE_PERIOD_MS);
+  const shadow = 'inset 0 0 90px 28px rgba(190, 18, 24, 0.85)';
+  const layer = { position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: shadow } as const;
   return (
     <div
       // A new rhythm restarts the pulse (a period changes only across an off in play).
@@ -33,19 +38,24 @@ export function RedBorder({ store, channel }: { store: EngineStore; channel: Int
       data-playback={playback}
       data-steady={reduceEffects ? 'true' : 'false'}
       aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        pointerEvents: 'none',
-        boxShadow: 'inset 0 0 90px 28px rgba(190, 18, 24, 0.85)',
-        opacity: reduceEffects ? 0.7 : undefined,
-        animationName: reduceEffects ? 'none' : RED_BORDER_PULSE_ANIMATION,
-        animationDuration: `${periodMs}ms`,
-        animationTimingFunction: 'ease-in-out',
-        animationIterationCount: 'infinite',
-        animationPlayState: playback === 'held' ? 'paused' : 'running',
-      }}
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
+      <div
+        className="red-border-pulse"
+        data-testid="red-border-pulse"
+        style={{
+          ...layer,
+          visibility: reduceEffects ? 'hidden' : 'visible',
+          animationName: RED_BORDER_PULSE_ANIMATION,
+          animationDuration: `${periodMs}ms`,
+          animationTimingFunction: 'ease-in-out',
+          animationIterationCount: 'infinite',
+          animationPlayState: playback === 'held' ? 'paused' : 'running',
+        }}
+      />
+      {reduceEffects ? (
+        <div className="red-border-steady" data-testid="red-border-steady" style={{ ...layer, opacity: 0.7 }} />
+      ) : null}
       <style>{KEYFRAMES}</style>
     </div>
   );

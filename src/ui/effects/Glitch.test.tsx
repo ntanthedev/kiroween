@@ -13,7 +13,14 @@ import {
 import { ACT1_PREFIX, freshEngineForTest } from '../../engine/__fixtures__/reach';
 import { createInteractionChannel } from '../../interaction/channel';
 import type { UiSound } from '../sound';
-import { GLITCH_MS, GLITCH_REDUCED_MS, Glitch } from './Glitch';
+import {
+  GLITCH_FACE_Z_INDEX,
+  GLITCH_MS,
+  GLITCH_REDUCED_MS,
+  GLITCH_TEXT_Z_INDEX,
+  GLITCH_TINT_Z_INDEX,
+  Glitch,
+} from './Glitch';
 
 /** A real store in ACT1, a real channel, and a hand to feed Engine events. */
 function setUp() {
@@ -61,6 +68,7 @@ describe('Glitch', () => {
     scare('SCARE_03', 1);
     expect(glitch()?.dataset.variant).toBe('glitch');
     expect(glitch()?.style.pointerEvents).toBe('none');
+    expect(glitch()?.style.zIndex).toBe(String(GLITCH_FACE_Z_INDEX));
     expect(sound.play).toHaveBeenCalledTimes(1);
     expect(sound.play).toHaveBeenCalledWith('staticBurst');
     advance(GLITCH_MS - 1);
@@ -129,6 +137,7 @@ describe('Glitch', () => {
     render(<Glitch store={store} channel={channel} sound={sound} />);
     scare('SCARE_03', 1);
     expect(glitch()?.dataset.variant).toBe('tint');
+    expect(glitch()?.style.zIndex).toBe(String(GLITCH_TINT_Z_INDEX));
     expect(glitch()?.style.animationDuration).toBe(`${GLITCH_REDUCED_MS}ms`);
     expect(GLITCH_REDUCED_MS).toBeGreaterThanOrEqual(500);
     expect(sound.play).toHaveBeenCalledWith('staticBurst');
@@ -151,5 +160,20 @@ describe('Glitch', () => {
     expect(glitch()).not.toBeNull();
     advance(1);
     expect(glitch()).toBeNull();
+  });
+  test('the tint sits below the text and the face above it', () => {
+    expect(GLITCH_TINT_Z_INDEX).toBeLessThan(GLITCH_TEXT_Z_INDEX);
+    expect(GLITCH_FACE_Z_INDEX).toBeGreaterThan(GLITCH_TEXT_Z_INDEX);
+    const { store, channel, sound, scare } = setUp();
+    render(<Glitch store={store} channel={channel} sound={sound} />);
+    scare('SCARE_03', 1);
+    expect(Number(glitch()?.style.zIndex)).toBeGreaterThan(GLITCH_TEXT_Z_INDEX);
+    advance(GLITCH_MS);
+    act(() => {
+      store.dispatch(setReduceEffects(true));
+    });
+    scare('SCARE_03', 2);
+    expect(glitch()?.dataset.variant).toBe('tint');
+    expect(Number(glitch()?.style.zIndex)).toBeLessThan(GLITCH_TEXT_Z_INDEX);
   });
 });

@@ -30,6 +30,8 @@ function setUp() {
 }
 
 const border = () => screen.queryByTestId('red-border');
+const pulse = () => screen.queryByTestId('red-border-pulse');
+const steady = () => screen.queryByTestId('red-border-steady');
 
 describe('RedBorder', () => {
   test('is absent while pressure is off and appears and goes with pressure', () => {
@@ -38,26 +40,27 @@ describe('RedBorder', () => {
     expect(border()).toBeNull();
     setPressure(600);
     expect(border()).not.toBeNull();
-    expect(border()?.style.animationDuration).toBe('600ms');
-    expect(border()?.style.animationPlayState).toBe('running');
+    expect(pulse()?.style.animationDuration).toBe('600ms');
+    expect(pulse()?.style.animationPlayState).toBe('running');
     expect(border()?.style.pointerEvents).toBe('none');
+    expect(pulse()?.style.pointerEvents).toBe('none');
     setPressure(null);
     expect(border()).toBeNull();
   });
 
-  test('pulses at the written rhythm in ACT3 too, and restarts at a new rhythm', () => {
+  test('pulses at the written rhythm, and restarts at a new rhythm', () => {
     const { store, channel, setPressure } = setUp();
     render(<RedBorder store={store} channel={channel} />);
     setPressure(600);
     setPressure(450);
-    expect(border()?.style.animationDuration).toBe('450ms');
+    expect(pulse()?.style.animationDuration).toBe('450ms');
   });
 
   test('never pulses faster than three times a second', () => {
     const { store, channel, setPressure } = setUp();
     render(<RedBorder store={store} channel={channel} />);
     setPressure(100);
-    expect(border()?.style.animationDuration).toBe(`${MIN_PULSE_PERIOD_MS}ms`);
+    expect(pulse()?.style.animationDuration).toBe(`${MIN_PULSE_PERIOD_MS}ms`);
     expect(1000 / MIN_PULSE_PERIOD_MS).toBeLessThanOrEqual(3);
   });
 
@@ -65,14 +68,14 @@ describe('RedBorder', () => {
     const { store, channel, setPressure } = setUp();
     render(<RedBorder store={store} channel={channel} />);
     setPressure(600);
-    const element = border();
+    const element = pulse();
     act(() => channel.pause.open());
-    expect(border()).toBe(element);
-    expect(border()?.style.animationPlayState).toBe('paused');
+    expect(pulse()).toBe(element);
+    expect(pulse()?.style.animationPlayState).toBe('paused');
     expect(border()?.dataset.playback).toBe('held');
     act(() => channel.pause.close());
-    expect(border()).toBe(element);
-    expect(border()?.style.animationPlayState).toBe('running');
+    expect(pulse()).toBe(element);
+    expect(pulse()?.style.animationPlayState).toBe('running');
   });
 
   test('a Restart confirmed while paused removes the border', () => {
@@ -80,7 +83,7 @@ describe('RedBorder', () => {
     render(<RedBorder store={store} channel={channel} />);
     setPressure(600);
     act(() => channel.pause.open());
-    expect(border()?.style.animationPlayState).toBe('paused');
+    expect(pulse()?.style.animationPlayState).toBe('paused');
     act(() => {
       store.dispatch(requestRestart());
       store.dispatch(confirmRestart());
@@ -105,18 +108,45 @@ describe('RedBorder', () => {
     render(<RedBorder store={store} channel={channel} />);
     setPressure(600);
     expect(border()?.dataset.steady).toBe('false');
-    expect(border()?.style.animationName).not.toBe('none');
+    expect(steady()).toBeNull();
     act(() => {
       store.dispatch(setReduceEffects(true));
     });
     expect(border()?.dataset.steady).toBe('true');
-    expect(border()?.style.animationName).toBe('none');
+    expect(steady()).not.toBeNull();
+    expect(steady()?.style.animationName).toBe('');
+    expect(pulse()?.style.visibility).toBe('hidden');
     act(() => channel.pause.open());
-    expect(border()?.style.animationName).toBe('none');
+    expect(steady()).not.toBeNull();
+    expect(pulse()?.style.visibility).toBe('hidden');
     act(() => {
       store.dispatch(setReduceEffects(false));
     });
-    expect(border()?.style.animationName).not.toBe('none');
-    expect(border()?.style.animationPlayState).toBe('paused');
+    expect(steady()).toBeNull();
+    expect(pulse()?.style.visibility).toBe('visible');
+    expect(pulse()?.style.animationPlayState).toBe('paused');
+  });
+  test('toggling Reduce effects keeps the same pulsing element and animation, so it stays on the heartbeat beat', () => {
+    const { store, channel, setPressure } = setUp();
+    render(<RedBorder store={store} channel={channel} />);
+    setPressure(600);
+    const element = pulse();
+    const animationName = element?.style.animationName;
+    expect(animationName).not.toBe('none');
+    expect(animationName).not.toBe('');
+    act(() => channel.pause.open());
+    act(() => {
+      store.dispatch(setReduceEffects(true));
+    });
+    expect(pulse()).toBe(element);
+    expect(pulse()?.style.animationName).toBe(animationName);
+    expect(pulse()?.style.animationPlayState).toBe('paused');
+    act(() => {
+      store.dispatch(setReduceEffects(false));
+    });
+    act(() => channel.pause.close());
+    expect(pulse()).toBe(element);
+    expect(pulse()?.style.animationName).toBe(animationName);
+    expect(pulse()?.style.animationPlayState).toBe('running');
   });
 });
