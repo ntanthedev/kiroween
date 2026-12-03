@@ -60,7 +60,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/1.1: 3D and test toolchain, boundaries and IR-M1 UI text`. Note fields: Task investigation-room/1.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm ci && npm run build && npm run preview`, open http://localhost:4173 and see the placeholder screen, Open: any version that differed from the design table and the Vitest environment mechanism chosen.
     - _Requirements: 2.3, 2.4, 25.1, 25.3, 25.4, 25.7, 26.1_
 
-- [ ] 2. Build the pure cores, the Pointer Lock spike and the Phase_Screens
+- [x] 2. Build the pure cores, the Pointer Lock spike and the Phase_Screens
   - Parallel: 2.1, 2.3, 2.6 and 2.7 own disjoint files and need only 1.1 (wave 1). 2.2 needs 2.1; 2.4 and 2.5 need 2.3; those three run in wave 2 next to task 3.
   - [x] 2.1 Implement the Interaction_Channel, the Presentation_Contract, the input gate and the pointer-lock reducer
     - ID: investigation-room/2.1
@@ -76,7 +76,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.1: interaction channel, contract, gate and lock reducer`. Note fields: Task investigation-room/2.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/interaction`, Open: none expected (state that `createInteractionChannel` gained the optional `port` argument).
     - _Requirements: 1.2, 2.2, 3.4, 3.5, 6.5, 8.7, 9.2, 9.4, 9.6, 9.7, 9.11, 9.12, 11.5, 20.8, 29.1, 29.2, 29.3, 29.4, 29.6, 29.7, 29.8_
 
-  - [ ] 2.2 Write property test for the pointer-lock reducer and the late-grant examples
+  - [x] 2.2 Write property test for the pointer-lock reducer and the late-grant examples
     - ID: investigation-room/2.2
     - **Property 3: The pure pointer-lock reducer only reaches reachable states, and an unacceptable grant never locks**
     - **Validates: Requirements 9.2, 9.4, 9.6, 9.7, 9.11, 9.12, 1.2**
@@ -105,7 +105,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.3: room layout, target geometry and the spawn walk`. Note fields: Task investigation-room/2.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: change `SPAWN_POINT.pitchDeg` to −20 locally and rerun `spawnWalk.test.ts` (expect failure, then revert), Open: none expected.
     - _Requirements: 7.1, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 10.1, 10.6_
 
-  - [ ] 2.4 Write property test for movement bounds and walking speed
+  - [x] 2.4 Write property test for movement bounds and walking speed
     - ID: investigation-room/2.4
     - **Property 1: Movement never leaves the Room or enters the Desk**
     - **Validates: Requirements 8.1, 8.2, 8.4, 8.5**
@@ -116,7 +116,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.4: property P1`. Note fields: Task investigation-room/2.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: drop the Desk box from `COLLISION_SET` locally and rerun (expect failure, then revert), Open: the shrunk counterexample if it ever fails.
     - _Requirements: 8.1, 8.2, 8.4, 8.5_
 
-  - [ ] 2.5 Write property test for diagonal speed
+  - [x] 2.5 Write property test for diagonal speed
     - ID: investigation-room/2.5
     - **Property 2: Diagonal movement is not faster than straight movement**
     - **Validates: Requirements 8.2**
