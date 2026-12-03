@@ -155,4 +155,59 @@ export const uiEn: Record<string, string> = {
   'ui.phone.flood.msg2': 'Transfer now or you lose all 300 million!',
   'ui.phone.transfer.button': '[TRANSFER 20,000,000 VND NOW]',
   'ui.phone.closeVerify.button': '[Close / Verify]',
+
+  // rewind-and-debrief: ACT3 flashback and ACT4 debrief (script sections 9 and 10).
+  // Script wording where it gives one; the rest is the author's own wording.
+  'ui.flashback.pause': 'II',
+  'ui.flashback.pause.label': 'Pause',
+  'ui.flashback.continue': 'Continue',
+
+  'ui.flashback.region.laptop': 'Laptop screen',
+  'ui.flashback.region.phone': 'Phone',
+  'ui.flashback.region.thread': 'Message thread',
+  'ui.flashback.region.phoneActions': 'Phone actions',
+
+  'ui.flashback.beat1.confirm': '[Confirm]',
+  'ui.flashback.beat1.ad': 'Master Quang: "Guaranteed 20% profit per day"',
+  'ui.flashback.beat1.order': 'Test deposit order: 2,000,000 VND',
+
+  'ui.flashback.beat2.deposit': 'Deposit: 10,000,000 VND',
+  'ui.flashback.beat2.withdrawal': 'Withdrawal: 12,500,000 VND',
+  'ui.flashback.beat2.groupTitle': 'VIP Investment Club (48 members)',
+  'ui.flashback.beat2.group.1': 'Congrats sister Lan!',
+  'ui.flashback.beat2.group.2': 'Get the 300M VIP package before the slots run out!',
+  'ui.flashback.beat2.group.3': 'Master Quang is the real deal. Everyone, do not miss the VIP slot!',
+  'ui.flashback.beat2.group.4': 'Another 50M in profit today. Thank you, Master!',
+
+  'ui.flashback.beat3.lastSlot': 'Master Quang: Tonight is the last VIP slot. Do not tell Minh.',
+  'ui.flashback.beat3.balance': 'Balance: 300,000,000 VND',
+  'ui.flashback.beat3.frozen': 'ACCOUNT FROZEN — SYNTAX ERROR',
+  'ui.flashback.beat3.gone': 'User does not exist',
+
+  'ui.flashback.beat4.followup.1': 'Ms. Lan, the system is about to close your file!',
+  'ui.flashback.beat4.followup.2': 'Transfer now or you lose all 300 million!',
+  'ui.flashback.beat4.thread': 'Lt. Col. Hung - Capital Recovery',
+  'ui.flashback.phone.transfer': 'Transfer 20,000,000 VND',
+  'ui.flashback.phone.decline': 'Decline',
+  'ui.flashback.phone.answer': 'Answer',
+
+  'ui.flashback.scene.bad':
+    'The 20,000,000 VND is deducted at once, then the "Lt. Col. Hung" account blocks Ms. Lan.',
+  'ui.flashback.scene.neutral':
+    "Minh's call is declined and the phone turns off. Ms. Lan is left alone in the room.",
+  'ui.flashback.scene.best':
+    'Ms. Lan tells Minh the truth, saves screenshots of the domain, the account number and the chat, and goes to the ward police with him.',
+
+  'ui.debrief.stamp': 'DECODED',
+  'ui.debrief.heading': 'Case #01 debrief',
+  'ui.debrief.timeline': 'Case timeline',
+  'ui.debrief.skills': 'Media literacy skills',
+  'ui.debrief.alternatives': 'If Ms. Lan had chosen differently',
+  'ui.debrief.news': 'Read about real cases',
+  'ui.debrief.download': '[Download Family Rule Card]',
+  'ui.debrief.cardError': 'The Rule Card could not be created. Please try again.',
+  'ui.debrief.playAgain': 'Play Case #01 again',
+  'ui.debrief.backToBoard': 'Back to the case board',
+  'ui.debrief.language': 'Language',
+  'ui.debrief.unavailable': 'The debrief is not available for this run.',
 };

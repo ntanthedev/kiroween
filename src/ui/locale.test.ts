@@ -3,6 +3,7 @@ import { locales } from '../locales';
 import { placeholdersOf, t } from '../locales/ui';
 import { uiEn } from '../locales/ui.en';
 import { uiVi } from '../locales/ui.vi';
+import { FLASHBACK_UI_KEYS } from './flashback/uiKeys';
 import { UI_KEYS } from './uiKeys';
 
 // The `vars` the one call site of each key passes. A key that is not listed
@@ -11,7 +12,7 @@ const VARS: Record<string, string[]> = {
   [UI_KEYS.clueNotice]: ['title'],
 };
 
-const idsInUiKeys = Object.values(UI_KEYS).sort();
+const idsInUiKeys: string[] = [...Object.values(UI_KEYS), ...Object.values(FLASHBACK_UI_KEYS)].sort();
 const sorted = (keys: string[]) => [...keys].sort();
 
 describe('UI_Text_Keys (DD-16)', () => {
@@ -92,6 +93,100 @@ describe('IR-M2 UI text (R25.4 script wording, R25.8 zone terms)', () => {
     expect(uiEn[UI_KEYS.magnifierKey]).toBe('M');
     expect(uiVi[UI_KEYS.magnifierKey]).toBe('M');
     expect(uiEn[UI_KEYS.magnifierButton]).toBe('[Image Magnifier]');
+  });
+});
+
+describe('rewind-and-debrief UI text (R9.8, R10.8, R20.1, R20.4)', () => {
+  const flashbackIds = Object.values(FLASHBACK_UI_KEYS);
+
+  test('flashback/uiKeys.ts key ids are unique and do not repeat an id of uiKeys.ts', () => {
+    expect(new Set(flashbackIds).size).toBe(flashbackIds.length);
+    const shared = flashbackIds.filter((id) => (Object.values(UI_KEYS) as string[]).includes(id));
+    expect(shared).toEqual([]);
+  });
+
+  test('every key of the design list exists', () => {
+    const wanted = [
+      'ui.flashback.pause',
+      'ui.flashback.continue',
+      'ui.flashback.beat1.confirm',
+      'ui.flashback.beat1.ad',
+      'ui.flashback.beat1.order',
+      'ui.flashback.beat2.group.1',
+      'ui.flashback.beat2.group.2',
+      'ui.flashback.beat2.group.3',
+      'ui.flashback.beat2.group.4',
+      'ui.flashback.beat3.lastSlot',
+      'ui.flashback.beat3.frozen',
+      'ui.flashback.beat3.gone',
+      'ui.flashback.beat4.followup.1',
+      'ui.flashback.beat4.followup.2',
+      'ui.flashback.beat4.thread',
+      'ui.flashback.phone.transfer',
+      'ui.flashback.phone.decline',
+      'ui.flashback.phone.answer',
+      'ui.debrief.stamp',
+      'ui.debrief.heading',
+      'ui.debrief.alternatives',
+      'ui.debrief.download',
+      'ui.debrief.cardError',
+      'ui.debrief.playAgain',
+      'ui.debrief.backToBoard',
+      'ui.debrief.language',
+      'ui.debrief.unavailable',
+    ];
+    for (const id of wanted) expect(flashbackIds, id).toContain(id);
+  });
+
+  test.each([
+    [FLASHBACK_UI_KEYS.phoneTransfer, 'Transfer 20,000,000 VND', 'Chuyển 20.000.000đ'],
+    [FLASHBACK_UI_KEYS.phoneDecline, 'Decline', 'Từ chối'],
+    [FLASHBACK_UI_KEYS.phoneAnswer, 'Answer', 'Nghe'],
+    [FLASHBACK_UI_KEYS.debriefStamp, 'DECODED', 'ĐÃ GIẢI MÃ'],
+    [FLASHBACK_UI_KEYS.debriefDownload, '[Download Family Rule Card]', '[Tải Thẻ Quy Tắc Gửi Gia Đình]'],
+  ])('%s carries the fixed string of R20.4', (key, en, vi) => {
+    expect(uiEn[key]).toBe(en);
+    expect(uiVi[key]).toBe(vi);
+  });
+
+  test.each([FLASHBACK_UI_KEYS.phoneTransfer, FLASHBACK_UI_KEYS.phoneDecline, FLASHBACK_UI_KEYS.phoneAnswer])(
+    '%s is at most 24 characters in VI and in EN (R10.8)',
+    (key) => {
+      expect(uiVi[key]?.length ?? 0).toBeLessThanOrEqual(24);
+      expect(uiEn[key]?.length ?? 0).toBeLessThanOrEqual(24);
+    },
+  );
+
+  test.each([
+    [FLASHBACK_UI_KEYS.beat2Group1, 'Congrats sister Lan!', 'Chúc mừng chị Lan!'],
+    [FLASHBACK_UI_KEYS.beat2Group2, 'Get the 300M VIP package before the slots run out!', 'Vào gói VIP 300tr đi chị ơi kẻo hết suất!'],
+    [FLASHBACK_UI_KEYS.beat3Frozen, 'ACCOUNT FROZEN — SYNTAX ERROR', 'TÀI KHOẢN ĐÓNG BĂNG — LỖI CÚ PHÁP'],
+    [FLASHBACK_UI_KEYS.beat3Gone, 'User does not exist', 'Người dùng không tồn tại'],
+    [FLASHBACK_UI_KEYS.beat4Thread, 'Lt. Col. Hung - Capital Recovery', 'Trung tá Hùng - Thu hồi vốn'],
+    [FLASHBACK_UI_KEYS.debriefAlternatives, 'If Ms. Lan had chosen differently', 'Nếu cô Lan chọn khác'],
+  ])('%s carries the script wording', (key, en, vi) => {
+    expect(uiEn[key]).toBe(en);
+    expect(uiVi[key]).toBe(vi);
+  });
+
+  test('the follow-up officer messages repeat no sentence of the officer message (R9.8)', () => {
+    for (const [language, dictionary, officer] of [
+      ['EN', uiEn, locales.en['beat.4.officerMessage']],
+      ['VI', uiVi, locales.vi['beat.4.officerMessage']],
+    ] as const) {
+      for (const key of [FLASHBACK_UI_KEYS.beat4Followup1, FLASHBACK_UI_KEYS.beat4Followup2]) {
+        expect(officer, `${language} ${key}`).not.toContain(dictionary[key] ?? '');
+      }
+    }
+  });
+
+  test('the three Consequence_Scene captions name the scene of their outcome (R11.2 to R11.4)', () => {
+    expect(uiEn[FLASHBACK_UI_KEYS.sceneBad]).toContain('20,000,000 VND is deducted');
+    expect(uiEn[FLASHBACK_UI_KEYS.sceneNeutral]).toContain('phone turns off');
+    expect(uiEn[FLASHBACK_UI_KEYS.sceneBest]).toContain('ward police');
+    expect(uiVi[FLASHBACK_UI_KEYS.sceneBad]).toContain('20.000.000đ');
+    expect(uiVi[FLASHBACK_UI_KEYS.sceneNeutral]).toContain('điện thoại tắt');
+    expect(uiVi[FLASHBACK_UI_KEYS.sceneBest]).toContain('Công an phường');
   });
 });
 
