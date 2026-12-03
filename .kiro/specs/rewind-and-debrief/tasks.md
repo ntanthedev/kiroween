@@ -125,7 +125,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.7: presentation controller and harness`. Note fields: Task rewind-and-debrief/1.7, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: how the harness exposes a remount.
     - _Requirements: 1.2, 1.5, 2.5, 2.6, 3.3, 3.6, 5.3, 9.5, 9.6, 9.10, 9.11, 9.14, 9.15, 12.3, 17.1, 17.2, 17.3, 17.4, 22.12_
 
-  - [ ] 1.8 Write the presentation boundary test
+  - [x] 1.8 Write the presentation boundary test
     - ID: rewind-and-debrief/1.8
     - Covers: R2.1; design "Layers and imports", "Testing Strategy" (boundary test), DD-12
     - Depends on: 1.7
@@ -135,7 +135,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.8: presentation boundary test`. Note fields: Task rewind-and-debrief/1.8, Base/Head shas, Files = Owns, Commands → actual results, Try it: add a forbidden import locally and rerun (expect failure, then revert), Open: none expected.
     - _Requirements: 2.1_
 
-  - [ ] 1.9 Write Property 1: a sequence never replays a step
+  - [x] 1.9 Write Property 1: a sequence never replays a step
     - ID: rewind-and-debrief/1.9
     - Covers: R3.6, R9.11, R9.14; design "Property 1"
     - Depends on: 1.7
@@ -145,7 +145,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.9: property 1 no replay`. Note fields: Task rewind-and-debrief/1.9, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 3.6, 9.11, 9.14_
 
-  - [ ] 1.10 Write Property 2: pause does not change what is reached
+  - [x] 1.10 Write Property 2: pause does not change what is reached
     - ID: rewind-and-debrief/1.10
     - Covers: R5.3, R9.11; design "Property 2"
     - Depends on: 1.2
@@ -155,7 +155,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.10: property 2 pause equivalence`. Note fields: Task rewind-and-debrief/1.10, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 5.3, 9.11_
 
-  - [ ] 1.11 Write Property 3: nothing from a previous run fires
+  - [x] 1.11 Write Property 3: nothing from a previous run fires
     - ID: rewind-and-debrief/1.11
     - Covers: R9.15, R17.1, R17.2, R17.3, R17.4; design "Property 3"
     - Depends on: 1.7
@@ -165,7 +165,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.11: property 3 no stale run`. Note fields: Task rewind-and-debrief/1.11, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 9.15, 17.1, 17.2, 17.3, 17.4_
 
-  - [ ] 1.12 Write Property 5: Beat 4 is reported only at the right moments
+  - [x] 1.12 Write Property 5: Beat 4 is reported only at the right moments
     - ID: rewind-and-debrief/1.12
     - Covers: R9.5, R9.6, R9.14, R17.3; design "Property 5"
     - Depends on: 1.7
@@ -175,7 +175,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.12: property 5 beat 4 report`. Note fields: Task rewind-and-debrief/1.12, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: the timeout chosen.
     - _Requirements: 9.5, 9.6, 9.14, 17.3_
 
-  - [ ] 1.13 Write Property 6: at most one choice per run
+  - [x] 1.13 Write Property 6: at most one choice per run
     - ID: rewind-and-debrief/1.13
     - Covers: R10.2, R10.3, R10.4, R10.7, R10.11, R12.2; design "Property 6"
     - Depends on: 1.7
@@ -185,7 +185,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.13: property 6 one choice`. Note fields: Task rewind-and-debrief/1.13, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 10.2, 10.3, 10.4, 10.7, 10.11, 12.2_
 
-  - [ ] 1.14 Write Property 7: screens depend on state and progress, not on history
+  - [x] 1.14 Write Property 7: screens depend on state and progress, not on history
     - ID: rewind-and-debrief/1.14
     - Covers: R1.1, R1.5, R9.10; design "Property 7"
     - Depends on: 1.7
@@ -195,7 +195,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.14: property 7 screen from state`. Note fields: Task rewind-and-debrief/1.14, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 1.1, 1.5, 9.10_
 
-  - [ ] 1.15 Write Property 12: stale contract values read as new-Run values (RD-M1 clauses)
+  - [x] 1.15 Write Property 12: stale contract values read as new-Run values (RD-M1 clauses)
     - ID: rewind-and-debrief/1.15
     - Covers: R2.5, R17.1; design "Property 12"
     - Depends on: 1.7
@@ -227,7 +227,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
 
 - [ ] 2. Build the Flashback_State in `src/world/flashback`
   - Parallel: 2.1 runs first (after 1.3). 2.2 and 2.4 own disjoint files and both need only 2.1, so they run in parallel. 2.3 needs 2.1, 2.2 and 1.7. Task 2 owns no file that task 1 or tasks 3–5 own.
-  - [ ] 2.1 Build the pure Room look and the Seat_View framings
+  - [x] 2.1 Build the pure Room look and the Seat_View framings
     - ID: rewind-and-debrief/2.1
     - Covers: R1.5, R2.3, R3.2, R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R4.8, R17.5; design "`src/world/flashback`" (`roomLook.ts`, `seatFraming.ts`), "Present props and the switch", DD-17
     - Depends on: 1.3, investigation-room/2.3
@@ -239,7 +239,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/2.1: room look and seat framings`. Note fields: Task rewind-and-debrief/2.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: the framing offsets chosen.
     - _Requirements: 1.5, 2.3, 3.2, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.8, 17.5_
 
-  - [ ] 2.2 Build the Flashback_State props and the step-based lights
+  - [x] 2.2 Build the Flashback_State props and the step-based lights
     - ID: rewind-and-debrief/2.2
     - Covers: R2.3, R4.2, R4.3, R4.4, R4.5, R4.8, R4.9, R8.2; design "`src/world/flashback`" (`FlashbackProps.tsx`, `FlashbackLights.tsx`), DD-17
     - Depends on: 2.1, investigation-room/2.3
@@ -251,7 +251,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/2.2: flashback props and lights`. Note fields: Task rewind-and-debrief/2.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 2.3, 4.2, 4.3, 4.4, 4.5, 4.8, 4.9, 8.2_
 
-  - [ ] 2.3 Build the camera rig and the Flashback director
+  - [x] 2.3 Build the camera rig and the Flashback director
     - ID: rewind-and-debrief/2.3
     - Covers: R1.5, R3.2, R4.1, R4.6, R4.7, R5.3, R17.5, R19.3; design "One camera writer per frame", "Present props and the switch", `CameraRig.tsx`, `FlashbackDirector.tsx`, DD-17
     - Depends on: 2.1, 2.2, 1.7, investigation-room/3.1, investigation-room/3.2
