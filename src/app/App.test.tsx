@@ -60,7 +60,8 @@ describe('App', () => {
     expect(screen.getByTestId('layer-hud').contains(screen.getByTestId('hud'))).toBe(true);
     expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('overlay-layer'))).toBe(true);
     expect(screen.getByTestId('layer-effects').children).toHaveLength(0);
-    expect(screen.getByTestId('layer-top').children).toHaveLength(0);
+    expect([...screen.getByTestId('layer-top').children]).toEqual([screen.getByTestId('top-layer')]);
+    expect(screen.getByTestId('top-layer').children).toHaveLength(0);
     // The observation marker starts at the Spawn_Point.
     expect(JSON.parse(screen.getByTestId('layer-canvas').getAttribute('data-camera') ?? '{}')).toEqual({
       x: -1.1,
