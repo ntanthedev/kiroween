@@ -5,7 +5,7 @@
 // content for a Beat that is not exposed; the Beat 1 explanation and test deposit result
 // before Confirm; the Phone_Actions outside Beat 4; the Consequence before the Final_Choice).
 //
-// **Validates: Requirements 3.18, 20.1, 20.2, 20.4**
+// **Validates: Requirements 3.18, 20.1, 20.2, 20.4, 21.6**
 //
 // How the test works: start states are built through the real reducer (a fresh Run, and
 // one state in each of ACT1, ACT2, ACT3 Beat 1, Beat 4, the Consequence and ACT4), then a
@@ -39,6 +39,7 @@ import {
   getConsequence,
   getCurrentHint,
   getDebrief,
+  getEvidenceMarks,
   getFindPasscodeMessage,
   getHudHeader,
   getPhoneActions,
@@ -140,6 +141,7 @@ function checkSelectors(state: EngineState, tally: Tally): void {
   expectAvailability('isPhoneLocked', is('ACT1'), isPhoneLocked(state), 'UNAVAILABLE', tally);
   expectAvailability('getThread1View', is('ACT1'), getThread1View(state), null, tally);
   expectAvailability('getThread2View', is('ACT1'), getThread2View(state), null, tally);
+  expectAvailability('getEvidenceMarks', is('ACT1'), getEvidenceMarks(state), null, tally);
   expectAvailability(
     'getFindPasscodeMessage',
     is('ACT1') && !run.phoneUnlocked && !run.pinKnown,

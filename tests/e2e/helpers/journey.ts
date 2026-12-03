@@ -17,11 +17,30 @@ export async function playToRoom(page: Page): Promise<void> {
   await expect(page.getByTestId('crosshair')).toBeVisible();
 }
 
-/** Hold `code` for `ms` milliseconds. */
-export async function holdKey(page: Page, code: string, ms: number): Promise<void> {
+/**
+ * Hold `code` for `ms` milliseconds and report whether the Camera marker changed
+ * meanwhile. The wait and the comparison run inside the page in one call, so a slow
+ * CI round trip (software WebGL makes each Playwright call 500-800 ms) cannot stretch it.
+ */
+export async function holdKeyObserveCamera(page: Page, code: string, ms: number): Promise<{ moved: boolean }> {
   await page.keyboard.down(code);
   try {
-    await page.waitForTimeout(ms);
+    return await page.evaluate(
+      (duration) =>
+        new Promise<{ moved: boolean }>((resolve) => {
+          const read = () => document.querySelector('[data-testid="layer-canvas"]')?.getAttribute('data-camera') ?? null;
+          const start = read();
+          const t0 = performance.now();
+          let moved = false;
+          const tick = () => {
+            if (read() !== start) moved = true;
+            if (performance.now() - t0 >= duration) resolve({ moved });
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+      ms,
+    );
   } finally {
     await page.keyboard.up(code);
   }
@@ -55,6 +74,7 @@ export async function holdKeyUntil(
     await page.keyboard.up(code);
   }
 }
+
 /** The Label_Bar's text, or null while it is hidden. */
 export async function labelBar(page: Page): Promise<string | null> {
   const bar = page.getByTestId('label-bar');
@@ -63,8 +83,7 @@ export async function labelBar(page: Page): Promise<string | null> {
 
 /** The Interaction_Point the Label_Bar names (`data-target`), or null. */
 export async function labelTarget(page: Page): Promise<string | null> {
-  const bar = page.getByTestId('label-bar');
-  return (await bar.count()) === 0 ? null : await bar.getAttribute('data-target');
+  return page.evaluate(() => document.querySelector('[data-testid="label-bar"]')?.getAttribute('data-target') ?? null);
 }
 
 /** The observation-only Camera marker on the canvas layer. */
@@ -74,22 +93,55 @@ export async function cameraPose(page: Page): Promise<CameraPose> {
   return JSON.parse(raw) as CameraPose;
 }
 
-/** Wait until the Camera marker stops changing (two reads 300 ms apart agree). */
+/**
+ * Wait until the Camera marker has not changed for 300 ms. The comparison runs inside
+ * the page on animation frames, so it costs one Playwright call instead of one per poll.
+ */
 export async function waitForCameraStill(page: Page): Promise<CameraPose> {
-  let previous = JSON.stringify(await cameraPose(page));
-  await expect
-    .poll(
-      async () => {
-        await page.waitForTimeout(300);
-        const current = JSON.stringify(await cameraPose(page));
-        const still = current === previous;
-        previous = current;
-        return still;
-      },
-      { timeout: 8000 },
-    )
-    .toBe(true);
+  await page.waitForFunction(
+    () => {
+      const w = window as unknown as { __camStill?: { value: string | null; since: number } };
+      const value = document.querySelector('[data-testid="layer-canvas"]')?.getAttribute('data-camera') ?? null;
+      const now = performance.now();
+      if (value === null) return false;
+      if (w.__camStill === undefined || w.__camStill.value !== value) {
+        w.__camStill = { value, since: now };
+        return false;
+      }
+      if (now - w.__camStill.since < 300) return false;
+      delete w.__camStill;
+      return true;
+    },
+    undefined,
+    { timeout: 8000, polling: 'raf' },
+  );
   return cameraPose(page);
+}
+/** Resolves true when no Clue_Notice appears during `ms` milliseconds; the watch runs inside the page. */
+export async function noClueNoticeFor(page: Page, ms: number): Promise<boolean> {
+  return page.evaluate(
+    (duration) =>
+      new Promise<boolean>((resolve) => {
+        const t0 = performance.now();
+        const tick = () => {
+          if (document.querySelector('[data-testid="clue-notice"]') !== null) resolve(false);
+          else if (performance.now() - t0 >= duration) resolve(true);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    ms,
+  );
+}
+
+/** Hold `code` until the Camera marker stops changing (the Player is stopped by the Desk), then release it. */
+export async function holdKeyUntilStill(page: Page, code: string): Promise<CameraPose> {
+  await page.keyboard.down(code);
+  try {
+    return await waitForCameraStill(page);
+  } finally {
+    await page.keyboard.up(code);
+  }
 }
 
 /** True while the document holds a Pointer Lock. */

@@ -222,13 +222,38 @@ const presentationBoundary = {
   },
 };
 
-export default defineConfig(
+// R26.4: src/world and src/ui call no online AI service and no remote API, so
+// production source there uses none of the browser's network entry points.
+// Bare identifiers (fetch, WebSocket, ...) are caught by no-restricted-globals, which
+// is scope-aware. Every property access, call target or destructured key with one of
+// these names is caught by name, whatever object it is read from (window, top!, a cast,
+// a comma expression, an alias). A method of another object with such a name is banned
+// too, because these two areas make no remote call at all.
+const remoteGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
+const remoteNames = `/^(${[...remoteGlobals, 'sendBeacon'].join('|')})$/`;
+const noRemoteMessage = 'src/world and src/ui make no network request or remote API call (R26.4).';
+const remoteMemberSelector = [
+  `MemberExpression[computed=false][property.name=${remoteNames}]`,
+  `MemberExpression[property.value=${remoteNames}]`,
+  `MemberExpression[property.quasis.0.value.cooked=${remoteNames}]`,
+  `ObjectPattern > Property[key.name=${remoteNames}]`,
+  `ObjectPattern > Property[key.value=${remoteNames}]`,
+].join(', ');
+const noRemoteBoundary = {
+  files: [`src/world/**/*.${SOURCE_EXT}`, `src/ui/**/*.${SOURCE_EXT}`],
+  ignores: [...exemptFiles('src/world'), ...exemptFiles('src/ui')],
+  rules: {
+    'no-restricted-globals': ['error', ...remoteGlobals.map(restrictedGlobal(noRemoteMessage))],
+    'no-restricted-syntax': ['error', { selector: remoteMemberSelector, message: noRemoteMessage }],
+  },
+};export default defineConfig(
   { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   engineBoundary,
   worldBoundary,
   uiBoundary,
+  noRemoteBoundary,
   interactionBoundary,
   presentationBoundary,
 );

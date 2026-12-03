@@ -24,6 +24,54 @@ type Case = [label: string, code: string];
 
 const imp = (specifier: string): Case => [specifier, `import '${specifier}';`];
 
+// R26.4: src/world and src/ui production source reaches no network entry point.
+const remoteCases: Case[] = [
+  ['fetch', "export const r = fetch('/x');"],
+  ['window.fetch', "export const r = window.fetch('/x');"],
+  ['globalThis.fetch', "export const r = globalThis.fetch('/x');"],
+  ['XMLHttpRequest', 'export const x = new XMLHttpRequest();'],
+  ['WebSocket', "export const s = new WebSocket('ws://x');"],
+  ['EventSource', "export const e = new EventSource('/x');"],
+  ['navigator.sendBeacon', "navigator.sendBeacon('/x');"],
+  ['window.navigator.sendBeacon', "window.navigator.sendBeacon('/x');"],
+  ["navigator['sendBeacon']", "navigator['sendBeacon']('/x');"],
+  ['navigator[template sendBeacon]', "navigator[`sendBeacon`]('/x');"],
+  ['destructured sendBeacon', 'export const { sendBeacon } = navigator;'],
+  ['destructured string-key sendBeacon', "export const { 'sendBeacon': b } = navigator;"],
+  ['(window as Window).fetch', "export const r = (window as Window).fetch('/x');"],
+  ['(globalThis as typeof globalThis).fetch', "export const r = (globalThis as typeof globalThis).fetch('/x');"],
+  ['window!.fetch', "export const r = window!.fetch('/x');"],
+  ['<Window>window.fetch', "export const r = (<Window>window).fetch('/x');"],
+  ['(window satisfies Window).fetch', "export const r = (window satisfies Window).fetch('/x');"],
+  ['((window as unknown) as Window).fetch', "export const r = ((window as unknown) as Window).fetch('/x');"],
+  ['globalThis.window.fetch', "export const r = globalThis.window.fetch('/x');"],
+  ['window.window.fetch', "export const r = window.window.fetch('/x');"],
+  ["window['window'].fetch", "export const r = window['window'].fetch('/x');"],
+  ["(window as Window)['fetch']", "export const r = (window as Window)['fetch']('/x');"],
+  ['(window as Window)[template fetch]', "export const r = (window as Window)[`fetch`]('/x');"],
+  ['(self as Window).WebSocket', "export const s = new (self as Window & typeof globalThis).WebSocket('ws://x');"],
+  ['globalThis.window.XMLHttpRequest', 'export const x = new globalThis.window.XMLHttpRequest();'],
+  ['(window as Window).navigator.sendBeacon', "(window as Window).navigator.sendBeacon('/x');"],
+  ['destructured fetch from a cast window', 'export const { fetch: f } = window as Window;'],
+  ['destructured fetch from globalThis.window', 'export const { fetch: f } = globalThis.window;'],
+  ['parent.fetch', "export const r = parent.fetch('/x');"],
+  ['top.fetch', "export const r = top.fetch('/x');"],
+  ['top!.fetch', "export const r = top!.fetch('/x');"],
+  ['frames.WebSocket', "export const s = new frames.WebSocket('ws://x');"],
+  ['window.parent.fetch', "export const r = window.parent.fetch('/x');"],
+  ['window.top!.fetch', "export const r = window.top!.fetch('/x');"],
+  ['window.parent!.fetch', "export const r = window.parent!.fetch('/x');"],
+  ['globalThis.top!.fetch', "export const r = globalThis.top!.fetch('/x');"],
+  ['(window.top as Window).fetch', "export const r = (window.top as Window).fetch('/x');"],
+  ["window.top!['fetch']", "export const r = window.top!['fetch']('/x');"],
+  ['window.top![bare fetch]', "export const r = window.top![fetch]('/x');"],
+  ['new (window.top!).WebSocket', "export const s = new (window.top!).WebSocket('ws://x');"],
+  ['destructured fetch from window.top!', 'export const { fetch: f } = window.top!;'],
+  ['(0, window).fetch', "export const r = (0, window).fetch('/x');"],
+  ['a method named fetch on any object', "export const r = store.fetch('/x');"],
+  ['destructured fetch in a parameter', 'export const f = ({ fetch: g }: { fetch: () => void }) => g();'],
+];
+
 const forbiddenByArea: Record<string, Case[]> = {
   'src/world': [
     imp('../ui/hud/Hud'),
@@ -35,6 +83,7 @@ const forbiddenByArea: Record<string, Case[]> = {
     imp('../locales/ui'),
     ['type-only import of ../ui', "import type { X } from '../ui/hud/Hud';"],
     ['export-from ../app', "export * from '../app/compose';"],
+    ...remoteCases,
   ],
   'src/ui': [
     imp('../world/Scene'),
@@ -42,6 +91,7 @@ const forbiddenByArea: Record<string, Case[]> = {
     imp('./../world/Scene'),
     imp('../app/compose'),
     ['type-only import of ../world', "import type { X } from '../world/Scene';"],
+    ...remoteCases,
   ],
   'src/interaction': [
     imp('react'),
@@ -84,6 +134,15 @@ const forbiddenByArea: Record<string, Case[]> = {
   ],
 };
 
+// Look like the network entry points but are not them.
+const notRemoteCases: Case[] = [
+  ['a local variable named fetchCount', 'export const n = (fetchCount: number) => fetchCount + 1;'],
+  ['a method named refetchLabels', 'export const r = store.refetchLabels();'],
+  ['a property named sendBeaconCount', 'export const n = stats.sendBeaconCount;'],
+  ['a local named fetch', 'export const f = (fetch: () => void) => fetch();'],
+  ['navigator.language', 'export const l = navigator.language;'],
+];
+
 const allowedByArea: Record<string, Case[]> = {
   'src/world': [
     imp('../engine'),
@@ -94,6 +153,7 @@ const allowedByArea: Record<string, Case[]> = {
     imp('three'),
     imp('@react-three/fiber'),
     ['a folder named like a forbidden one', "import '../worldly/ui-ish';"],
+    ...notRemoteCases,
   ],
   'src/ui': [
     imp('../engine'),
@@ -104,6 +164,7 @@ const allowedByArea: Record<string, Case[]> = {
     imp('./hooks'),
     imp('react'),
     ['a folder named like a forbidden one', "import '../hello/world-ish';"],
+    ...notRemoteCases,
   ],
   'src/interaction': [
     imp('../engine'),
@@ -157,6 +218,10 @@ describe('source-area import boundaries (DD-18, R2.3, R2.4)', () => {
       });
     });
   }
+
+  test('src/app is not covered by the no-remote rule', async () => {
+    expect(await boundaryIds("export const r = fetch('/x');", 'src/app/x.ts')).toEqual([]);
+  });
 
   test('src/app is the composition root and may import every area', async () => {
     for (const specifier of ['../world/Scene', '../ui/hud/Hud', '../interaction/channel', '../presentation/controller']) {

@@ -8,8 +8,21 @@ body,
   height: 100%;
   background: #05070b;
   color: #eceff4;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-text);
   font-size: 16px;
+}
+
+/* R25.6: fonts that come from the operating system and cover Vietnamese
+   diacritics (stacked letters such as ế, ộ, ữ). Nothing is downloaded (R26.3). */
+:root {
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'DejaVu Sans', 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+/* R24.5: Evidence_Text is at least 16 CSS px by default at 1280x720 and larger. */
+[data-evidence],
+.object-screen {
+  font-size: max(1rem, 16px);
 }
 
 button {

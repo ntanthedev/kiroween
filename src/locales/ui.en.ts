@@ -1,5 +1,5 @@
 // UI_Text_Keys, EN. Wording from the EN script (docs/story/case-01-dem-xe-so.md)
-// where it gives one (section 4 briefing with the C-8 change, section 6 OBJ_01);
+// where it gives one (section 3 HUD, section 4 briefing with the C-8 change, section 6 OBJ_01 to OBJ_05);
 // the rest is the author's own wording (R25.7). Key ids are mirrored in
 // src/ui/uiKeys.ts; src/ui/locale.test.ts keeps the three in step.
 // USD amounts use the rate recorded in `enMeta` (src/locales/index.ts).
@@ -41,4 +41,118 @@ export const uiEn: Record<string, string> = {
     'Master says tonight is the last VIP slot, I need the full 300 million to keep my rank. Must not tell Minh or the internal slot will leak.',
   'ui.obj01.sticky.pin': 'Phone PIN: 2009',
   'ui.obj01.sticky.note': "20/09, Minh's birthday",
+
+  'ui.settings.language': 'Language',
+  'ui.settings.language.VI': 'Tiếng Việt',
+  'ui.settings.language.EN': 'English',
+  'ui.settings.reduceEffects': 'Reduce effects',
+
+  'ui.comingSoon.close': 'Close',
+
+  'ui.briefing.callerLabel': 'Caller',
+  'ui.briefing.waveform': 'Call audio waveform',
+
+  'ui.hud.bar.notebook': 'Tab: Notebook',
+  'ui.hud.bar.board': 'Q: Deduction board',
+  'ui.hud.bar.hints': 'H: Assistant (Hints)',
+  'ui.hud.pause': 'II',
+  'ui.hud.pause.label': 'Pause',
+
+  'ui.pause.title': 'Paused',
+  'ui.pause.restart': 'Play this case again',
+  'ui.pause.resume': 'Resume',
+  'ui.restart.text': 'Play this case again? This erases the progress of this run.',
+  'ui.restart.confirm': 'Confirm',
+  'ui.restart.cancel': 'Cancel',
+
+  'ui.notebook.title': 'Notebook',
+  'ui.notebook.empty': 'No clue cards yet. Search the room to collect some.',
+
+  'ui.label.OBJ_02.name': 'Wastebasket',
+  'ui.label.OBJ_02.action': 'Search',
+  'ui.label.OBJ_03.name': 'Wooden cabinet',
+  'ui.label.OBJ_03.action': 'Examine',
+  'ui.label.OBJ_04.name': 'Work desk',
+  'ui.label.OBJ_04.action': 'Use the laptop',
+  'ui.label.OBJ_05.name': 'Phone',
+  'ui.label.OBJ_05.action': 'Pick up',
+
+  'ui.wastebasket.heading': 'Wastebasket',
+  'ui.wastebasket.leaflet.title': 'Ward police leaflet: warning about online investment scams',
+  'ui.wastebasket.leaflet.crumpled': 'A crumpled leaflet. Optional: unfold it to read it.',
+  'ui.wastebasket.leaflet.unfold': 'Unfold the leaflet',
+  'ui.wastebasket.leaflet.text':
+    'Beware of online investment scams. A promise of very high, guaranteed returns is a warning sign. Check that a platform is licensed before you deposit money. No government agency charges a fee to recover lost money. If you are unsure, talk to your family and ask the ward police.',
+  'ui.wastebasket.loanNote.title': 'Handwritten loan note',
+  'ui.wastebasket.loanNote.pickUp': 'Pick up the note',
+  'ui.wastebasket.loanNote.text':
+    'Need to raise 20,000,000 VND urgently before 00:00 tonight to pay the disbursement fee for the 300M recovery file',
+
+  'ui.cabinet.heading': 'Wooden cabinet',
+  'ui.cabinet.photo': 'Photo of Ms. Lan with her son Minh',
+  'ui.cabinet.roofNotice': 'Roof repair notice',
+  'ui.cabinet.bills': 'Household bills',
+  'ui.cabinet.note.label': 'Note copied from the "expert"',
+  'ui.cabinet.note.text': 'Keep this absolutely confidential from your family',
+
+  'ui.laptop.heading': 'Work desk',
+  'ui.laptop.tab1': 'VN-ProTrade',
+  'ui.laptop.tab2': 'Financial expert Tran Quang',
+  'ui.laptop.chart': 'Candlestick chart (simulated)',
+  'ui.laptop.systemError':
+    'SYSTEM ERROR: You entered an incorrect withdrawal syntax. Please deposit an additional 50,000,000 VND to verify your account',
+  'ui.laptop.address': 'https://vn-protrade-vip99.example/withdraw',
+  'ui.laptop.checkDomain': '[Check Domain]',
+  'ui.laptop.domainResult':
+    'The domain was registered 11 days ago. The server is anonymous and foreign. It is NOT on the list of licensed financial services. These are warning signs to verify, not proof on their own. Together with the blocked withdrawal and the demand for more money, they point to a fake exchange.',
+  'ui.laptop.expert.name': 'Master Quang',
+  'ui.laptop.expert.photo': 'Photo of "Master Quang" in a suit, holding an international finance certificate',
+  'ui.laptop.expert.ad': 'Ad video: "Guaranteed 20% profit per day"',
+  'ui.laptop.anomaly.sixFinger': 'The hand holding the certificate has 6 fingers with fused joints',
+  'ui.laptop.anomaly.certText': 'The text on the certificate is distorted gibberish',
+
+  'ui.magnifier.button': '[Image Magnifier]',
+  'ui.magnifier.key': 'M',
+  'ui.magnifier.lens': 'Magnifier lens',
+  'ui.magnifier.clickPrompt': 'Click a suspicious spot',
+  'ui.magnifier.turnOn': 'Turn on the Image Magnifier (button or M) to inspect the photo',
+
+  'ui.phone.heading': 'Phone',
+  'ui.phone.lock.missedCalls': '12 missed calls from Minh (Son)',
+  'ui.phone.pin.label': 'Passcode',
+  'ui.phone.pin.erase': 'Erase',
+  'ui.phone.messages.heading': 'Messages',
+  'ui.phone.back': 'Back to messages',
+  'ui.phone.thread1.name': 'REAL-WORLD INVESTMENT VIP CLUB (48 members)',
+  'ui.phone.thread2.name': 'Lt. Col. Hung — Department for Recovery of Frozen Capital',
+
+  'ui.phone.thread1.member1': 'Thanh Mai',
+  'ui.phone.thread1.msg1': 'Just withdrew 50M in profit! Transfer screenshot below. Thank you, Master Quang!',
+  'ui.phone.thread1.member2': 'Đức Hiếu',
+  'ui.phone.thread1.msg2': '100M profit this week. Master Quang is never wrong!',
+  'ui.phone.thread1.member3': 'Bích Ngọc',
+  'ui.phone.thread1.msg3': 'Master Quang is the real deal. Everyone, do not miss the VIP slot!',
+  'ui.phone.thread1.member4': 'Quốc Tuấn',
+  'ui.phone.thread1.msg4': 'Another 50M in profit today. Thank you, Master!',
+  'ui.phone.thread1.screenshot': 'Screenshot of a profit transfer',
+  'ui.phone.xray.button': '[Account Check / X-Ray]',
+  'ui.phone.xray.result':
+    '46 of 48 accounts were created within the last week. Their avatars share AI traits. Their messages are sent exactly 3 seconds apart, like bots or scripted shills.',
+
+  'ui.phone.thread2.msg1':
+    'Ms. Lan, I am Lt. Col. Hung of the Department for Recovery of Frozen Capital. This is my official ID card.',
+  'ui.phone.thread2.idPhoto': 'Photo of a man in military uniform holding an official ID card',
+  'ui.phone.thread2.msg2':
+    'Your file has been approved. We commit to recovering the full 300 million within 24 hours.',
+  'ui.phone.thread2.msg3':
+    'First, transfer 20,000,000 VND as the "payment gateway unlock fee" to the account below before 00:00 tonight.',
+  'ui.phone.thread2.account': 'Receiving account: NGUYEN VAN D***',
+  'ui.phone.finding.insignia': 'The rank insignia is misplaced or not to regulation',
+  'ui.phone.finding.namePlate': 'The text on the name plate is distorted (AI image)',
+  'ui.phone.finding.account': 'The receiving account holder is an individual, not a government agency',
+
+  'ui.phone.flood.msg1': 'You have 15 minutes before the system closes your file!',
+  'ui.phone.flood.msg2': 'Transfer now or you lose all 300 million!',
+  'ui.phone.transfer.button': '[TRANSFER 20,000,000 VND NOW]',
+  'ui.phone.closeVerify.button': '[Close / Verify]',
 };
