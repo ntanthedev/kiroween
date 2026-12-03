@@ -32,8 +32,9 @@ export function allConclusionsSolved(run: RunState, caseData: CaseData): boolean
  * Whether every clue of the Case_Data is collected (R12.1: "at least seven
  * distinct clues").
  *
- * `>=` and `===` agree for every state a Session can reach: `createEngine`
- * accepts only Case_Data whose clue list holds each `ClueId` exactly once, and
+ * `>=` and `===` agree for every state a Session can reach: `validateCaseData`
+ * (src/cases) accepts only Case_Data whose clue list holds each `ClueId` exactly
+ * once, `createEngine` takes only an accepted result, and
  * `collectedClues` only holds `ClueId`s, each at most once, so its length never
  * exceeds the clue count. They could differ only for Case_Data that skipped
  * validation (`freshEngine`, which the public API does not expose).
