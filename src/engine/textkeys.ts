@@ -8,14 +8,14 @@
 // public API through the `export * from './textkeys'` in `src/engine/index.ts`.
 import type { CaseId } from './catalog';
 import { CASE_CATALOG } from './catalog';
-import type { ChoiceId, ClueId, DedId, ObjId, Outcome, SkillId, SkillLevel } from './ids';
-import { OBJ_IDS, OUTCOMES, SKILL_IDS } from './ids';
+import type { ChoiceId, ClueId, DedId, Language, ObjId, Outcome, SkillId, SkillLevel } from './ids';
+import { LANGUAGES, OBJ_IDS, OUTCOMES, SKILL_IDS, SKILL_LEVELS } from './ids';
 import type { CaseData } from './state';
 
 export type TextKey = string;
 
 /** The two Languages a Text_Key can be required in (R19.7). */
-export type TextKeyLanguage = 'VI' | 'EN';
+export type TextKeyLanguage = Language;
 
 /** One Required_Key_Set entry and the Languages whose dictionary must hold it. */
 export type RequiredTextKey = {
@@ -128,7 +128,8 @@ export const consequenceMoneyKey = (outcome: Outcome): TextKey => `consequence.$
 // --- Debrief ----------------------------------------------------------------
 
 /** The four Debrief_Timeline steps (R14.13). */
-export type TimelineStep = 1 | 2 | 3 | 4;
+export const TIMELINE_STEPS = [1, 2, 3, 4] as const;
+export type TimelineStep = (typeof TIMELINE_STEPS)[number];
 /** `debrief.timeline.<n>` */
 export const debriefTimelineKey = (step: TimelineStep): TextKey => `debrief.timeline.${step}`;
 
@@ -166,12 +167,14 @@ export const DEBRIEF_SCAMMED_LINE_KEY: TextKey = 'debrief.scammedLine';
 export const DEBRIEF_FICTION_NOTE_KEY: TextKey = 'debrief.fictionNote';
 
 /** The three Rule Card rules. */
-export type RuleNumber = 1 | 2 | 3;
+export const RULE_NUMBERS = [1, 2, 3] as const;
+export type RuleNumber = (typeof RULE_NUMBERS)[number];
 /** `debrief.rule.<n>` */
 export const debriefRuleKey = (rule: RuleNumber): TextKey => `debrief.rule.${rule}`;
 
 /** The two shared news links (R1.9). */
-export type NewsNumber = 1 | 2;
+export const NEWS_NUMBERS = [1, 2] as const;
+export type NewsNumber = (typeof NEWS_NUMBERS)[number];
 /** `debrief.news.<n>.title` */
 export const newsTitleKey = (news: NewsNumber): TextKey => `debrief.news.${news}.title`;
 /** `debrief.news.<n>.description` */
@@ -181,7 +184,7 @@ export const newsLanguageNoteKey = (news: NewsNumber): TextKey => `debrief.news.
 
 // --- The Required_Key_Set ---------------------------------------------------
 
-const BOTH: readonly TextKeyLanguage[] = ['VI', 'EN'];
+const BOTH: readonly TextKeyLanguage[] = LANGUAGES;
 const EN_ONLY: readonly TextKeyLanguage[] = ['EN'];
 
 /**
@@ -259,16 +262,16 @@ export function requiredTextKeys(
   }
 
   // Debrief.
-  for (const step of [1, 2, 3, 4] as const) add(debriefTimelineKey(step));
+  for (const step of TIMELINE_STEPS) add(debriefTimelineKey(step));
   for (const skill of SKILL_IDS) add(skillNameKey(skill));
-  for (const level of ['good', 'pass', 'needsAttention'] as const) add(skillLevelKey(level));
+  for (const level of SKILL_LEVELS) add(skillLevelKey(level));
   for (const [skill, level] of DEBRIEF_LINE_PAIRS) add(debriefLineKey(skill, level));
   add(DEBRIEF_MISTAKEN_TRANSFER_KEY);
   add(DEBRIEF_SHARE_INVITE_KEY);
   add(DEBRIEF_SCAMMED_LINE_KEY);
   add(DEBRIEF_FICTION_NOTE_KEY);
-  for (const rule of [1, 2, 3] as const) add(debriefRuleKey(rule));
-  for (const news of [1, 2] as const) {
+  for (const rule of RULE_NUMBERS) add(debriefRuleKey(rule));
+  for (const news of NEWS_NUMBERS) {
     add(newsTitleKey(news));
     add(newsDescriptionKey(news));
     add(newsLanguageNoteKey(news), EN_ONLY);

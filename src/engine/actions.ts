@@ -3,6 +3,8 @@
 // the reducer's no-op default (R2.6, P13), so the types here are as wide as the
 // design says, not narrower.
 
+import type { Language, OfficerFinding, PhoneAction } from './ids';
+
 export type Action =
   // flow
   | { type: 'START_GAME' } // R3.2
@@ -27,7 +29,7 @@ export type Action =
   | { type: 'PRESS_TRANSFER' } // R7.3 / R7.8 / R7.14
   | { type: 'CLOSE_WARNING' } // R7.5 / R7.13
   | { type: 'CLOSE_VERIFY' } // R7.6 / R7.12
-  | { type: 'MARK_OFFICER_FINDING'; finding: 'INSIGNIA' | 'NAMEPLATE' | 'ACCOUNT' } // R7.7 / R7.11
+  | { type: 'MARK_OFFICER_FINDING'; finding: OfficerFinding } // R7.7 / R7.11
   // ACT2 board
   | { type: 'SUBMIT_COMBINATION'; clues: string[] } // R8.1-8.5, 8.10, 8.11 (every entry checked before dedup)
   | { type: 'PRESS_RECONSTRUCT' } // R9.4 (only when available)
@@ -35,7 +37,7 @@ export type Action =
   | { type: 'CONFIRM_TEST_DEPOSIT' } // Beat 1 (R10.2, R10.9)
   | { type: 'ADVANCE_BEAT' } // R10.3 / R10.4 / R10.8
   | { type: 'REPORT_BEAT4_PRESENTED' } // UI reports presentation done (R11.7, R11.11)
-  | { type: 'CHOOSE'; phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER' } // -> CHOICE_A/B/C (R11.6)
+  | { type: 'CHOOSE'; phoneAction: PhoneAction } // -> CHOICE_A/B/C (R11.6)
   | { type: 'PROCEED_FROM_CONSEQUENCE' } // R11.5 / R11.13 -> ACT4
   // hints
   | { type: 'REQUEST_HINT' } // press H (R12)
@@ -46,7 +48,7 @@ export type Action =
   | { type: 'CONFIRM_RESTART' } // R15.6 -> CASE_BRIEFING
   | { type: 'CANCEL_RESTART' } // R15.8
   // preferences (valid in any phase; never touch Run_State)
-  | { type: 'SET_LANGUAGE'; language: 'VI' | 'EN' } // R16.2
+  | { type: 'SET_LANGUAGE'; language: Language } // R16.2
   | { type: 'SET_REDUCE_EFFECTS'; on: boolean }; // R16.2
 
 /** The member of `Action` whose `type` is `T`. */

@@ -5,22 +5,13 @@
 // exposed, which is exactly `finalChoice !== null` in ACT3. The Engine never
 // moves a Beat or ends Beat 4 on its own: every step is an Action (R10.6, R10.8),
 // and none of the Beat 1-3 Actions touches a Scored_Fact (R10.7).
-import type { ChoiceId } from '../ids';
+import { PHONE_ACTION_CHOICES, type ChoiceId } from '../ids';
 import type { PhaseHandler } from '../reducer';
 import type { CaseData, RunState } from '../state';
 
 /** The Final_Choice a Phone_Action maps to (R11.6); `undefined` for any other value. */
 function choiceOfPhoneAction(phoneAction: unknown): ChoiceId | undefined {
-  switch (phoneAction) {
-    case 'TRANSFER':
-      return 'CHOICE_A';
-    case 'DECLINE':
-      return 'CHOICE_B';
-    case 'ANSWER':
-      return 'CHOICE_C';
-    default:
-      return undefined;
-  }
+  return PHONE_ACTION_CHOICES.find((entry) => entry.phoneAction === phoneAction)?.choice;
 }
 
 /**

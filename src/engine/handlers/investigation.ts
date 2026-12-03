@@ -9,8 +9,9 @@
 // reducer numbers them in that order, so the store delivers them in it (R18.5).
 import type { Action } from '../actions';
 import { requestHint } from '../hints';
-import type { ClueId, ScareId } from '../ids';
+import { OFFICER_FINDINGS, type ClueId, type ScareId } from '../ids';
 import type { Emit, PhaseHandler } from '../reducer';
+import { isTrapActive } from '../rules';
 import { addToIdSet, type RunState } from '../state';
 
 /**
@@ -95,9 +96,6 @@ const PHONE_GATED: ReadonlySet<Action['type']> = new Set<Action['type']>([
   'MARK_OFFICER_FINDING',
 ]);
 
-/** The three evidence marks of the officer's messages (R7.7). */
-const OFFICER_FINDINGS: readonly string[] = ['INSIGNIA', 'NAMEPLATE', 'ACCOUNT'];
-
 /**
  * Opening OBJ_05 stops exposing the Wrong_Passcode_Message until the next wrong
  * PIN (R6.8) and, while the phone is still locked, records the opening for the
@@ -161,7 +159,7 @@ function closeWarning(run: RunState): RunState {
  * It changes nothing when TRAP_01 is not active (R7.12).
  */
 function closeVerify(run: RunState): RunState {
-  if (run.trap !== 'FLOODING' && run.trap !== 'WARNING' && run.trap !== 'CALM') return run;
+  if (!isTrapActive(run.trap)) return run;
   return { ...run, trap: 'ENDED' };
 }
 
@@ -172,9 +170,9 @@ function closeVerify(run: RunState): RunState {
  * Mistaken_Transfer happened before (R7.7, P7); later marks only record.
  */
 function markOfficerFinding(run: RunState, finding: unknown, emit: Emit): RunState {
-  if (run.trap !== 'ENDED' || typeof finding !== 'string' || !OFFICER_FINDINGS.includes(finding)) return run;
-  const known = finding as 'INSIGNIA' | 'NAMEPLATE' | 'ACCOUNT';
-  if (run.officerFindings.includes(known)) return run;
+  if (run.trap !== 'ENDED') return run;
+  const known = OFFICER_FINDINGS.find((candidate) => candidate === finding);
+  if (known === undefined || run.officerFindings.includes(known)) return run;
   return collectClue({ ...run, officerFindings: addToIdSet(run.officerFindings, known) }, 'CLUE_07', emit);
 }
 

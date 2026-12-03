@@ -28,6 +28,7 @@ import { describe, expect, it } from 'vitest';
 import { actionArb } from '../__fixtures__/arbitraries';
 import {
   applyAll,
+  cachedStarts,
   freshEngineForTest,
   reachAct1,
   reachAct3,
@@ -138,16 +139,11 @@ const startBuilders: Record<string, () => EngineState> = {
   'ACT3 Restart_Confirmation': () => dispatch(reachConsequence('CHOICE_A'), requestRestart()).state,
 };
 
-const startCache = new Map<string, EngineState>();
-function startState(name: string): EngineState {
-  const cached = startCache.get(name);
-  if (cached !== undefined) return cached;
+const startState = cachedStarts((name: string): EngineState => {
   const build = startBuilders[name];
   if (build === undefined) throw new Error(`unknown start state ${name}`);
-  const built = build();
-  startCache.set(name, built);
-  return built;
-}
+  return build();
+});
 
 const startNameArb = fc.constantFrom(...Object.keys(startBuilders));
 

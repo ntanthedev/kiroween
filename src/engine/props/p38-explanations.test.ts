@@ -31,7 +31,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { actionArb, sequenceArb } from '../__fixtures__/arbitraries';
-import { reachAct3, reachBeat4, reachConsequence } from '../__fixtures__/reach';
+import { cachedStarts, reachAct3, reachBeat4, reachConsequence } from '../__fixtures__/reach';
 import {
   advanceBeat,
   cancelRestart,
@@ -58,31 +58,23 @@ type StartName =
   | 'CONSEQUENCE_B'
   | 'CONSEQUENCE_C';
 
-const startCache = new Map<StartName, EngineState>();
-
 /** The start state a name stands for, built once through the reach helpers. */
-function startState(name: StartName): EngineState {
-  const cached = startCache.get(name);
-  if (cached !== undefined) return cached;
-  const built = ((): EngineState => {
-    switch (name) {
-      case 'BEAT_1':
-        return reachAct3();
-      case 'BEAT_4_NOT_PRESENTED':
-        return reachBeat4(false);
-      case 'BEAT_4_PRESENTED':
-        return reachBeat4(true);
-      case 'CONSEQUENCE_A':
-        return reachConsequence('CHOICE_A');
-      case 'CONSEQUENCE_B':
-        return reachConsequence('CHOICE_B');
-      case 'CONSEQUENCE_C':
-        return reachConsequence('CHOICE_C');
-    }
-  })();
-  startCache.set(name, built);
-  return built;
-}
+const startState = cachedStarts((name: StartName): EngineState => {
+  switch (name) {
+    case 'BEAT_1':
+      return reachAct3();
+    case 'BEAT_4_NOT_PRESENTED':
+      return reachBeat4(false);
+    case 'BEAT_4_PRESENTED':
+      return reachBeat4(true);
+    case 'CONSEQUENCE_A':
+      return reachConsequence('CHOICE_A');
+    case 'CONSEQUENCE_B':
+      return reachConsequence('CHOICE_B');
+    case 'CONSEQUENCE_C':
+      return reachConsequence('CHOICE_C');
+  }
+});
 
 const startNameArb: fc.Arbitrary<StartName> = fc.oneof(
   { weight: 4, arbitrary: fc.constant<StartName>('BEAT_1') },

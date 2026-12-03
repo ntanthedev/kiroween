@@ -3,7 +3,18 @@
 //
 // The Engine holds no Locale_Text (R2.8): every player-facing string is reached
 // through a Text_Key, and `src/cases` / `src/locales` own the wording.
-import type { ChoiceId, ClueId, DedId, ObjId, Outcome, ScareId, SkillTag } from './ids';
+import type {
+  Beat,
+  ChoiceId,
+  ClueId,
+  DedId,
+  Language,
+  ObjId,
+  OfficerFinding,
+  Outcome,
+  ScareId,
+  SkillTag,
+} from './ids';
 import type { Phase } from './phase';
 
 // ---------------------------------------------------------------------------
@@ -51,7 +62,7 @@ export type ValidationResult =
 
 /** Session-scoped, held outside Run_State so a Restart keeps them (R16.1, R16.3). */
 export type Preferences = {
-  language: 'VI' | 'EN';
+  language: Language;
   reduceEffects: boolean;
   case01Finished: boolean;
 };
@@ -89,7 +100,7 @@ export type RunState = {
   tab2: { sixFinger: boolean; certText: boolean };
   trap: 'UNOPENED' | 'FLOODING' | 'WARNING' | 'CALM' | 'ENDED';
   mistakenTransfer: boolean;
-  officerFindings: IdSet<'INSIGNIA' | 'NAMEPLATE' | 'ACCOUNT'>;
+  officerFindings: IdSet<OfficerFinding>;
 
   // deduction
   solvedConclusions: IdSet<DedId>;
@@ -101,7 +112,7 @@ export type RunState = {
   currentHint: Hint | null;
 
   // flashback
-  beat: 1 | 2 | 3 | 4 | null;
+  beat: Beat | null;
   beat1Confirmed: boolean;
   beat4Presented: boolean;
   finalChoice: ChoiceId | null;

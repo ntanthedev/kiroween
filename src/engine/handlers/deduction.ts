@@ -5,21 +5,9 @@
 import { requestHint } from '../hints';
 import type { ClueId } from '../ids';
 import type { Emit, PhaseHandler } from '../reducer';
+import { isReconstructAvailable } from '../rules';
 import { addToIdSet, type CaseData, type RunState } from '../state';
 import { emitScareOnce } from './investigation';
-
-/**
- * Whether the Reconstruct_Action is available: the board is open, every
- * Conclusion of the Case_Data is solved and the Rewind has not happened yet
- * (R9.1, R9.2, R9.9). Selectors and the handler both ask this one question.
- */
-export function isReconstructAvailable(run: RunState, caseData: CaseData): boolean {
-  return (
-    run.phase === 'ACT2' &&
-    !run.rewindHappened &&
-    run.solvedConclusions.length === caseData.deductions.length
-  );
-}
 
 /** Whether `clues` and `required` hold the same clue IDs, whatever the order. */
 const sameClueSet = (clues: ReadonlySet<string>, required: readonly ClueId[]): boolean =>
