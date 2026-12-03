@@ -38,9 +38,9 @@ This plan builds `src/interaction`, `src/world`, `src/ui`, their wiring in `src/
 
 Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike and the Phase_Screens; then the Room, controls and HUD; then wiring; then the journey. The pure spawn-walk geometry test (2.3) is green before any task that renders the Room or plays it in a browser (3.1, 3.2, 4.1, 5.1). The spike 2.6 tests only the browser's Pointer Lock grant on a fixture page, so it runs next to 2.3.
 
-- [ ] 1. Land the IR-M1 toolchain foundation
+- [x] 1. Land the IR-M1 toolchain foundation
   - Parallel: 1.1 runs alone in wave 0 among IR-M1 tasks; 7.1 (IR-M2 content) can run beside it because their Owns are disjoint.
-  - [ ] 1.1 Install the 3D and test toolchain, configs, lint boundaries, CI build step and the IR-M1 UI text (Integration, foundation)
+  - [x] 1.1 Install the 3D and test toolchain, configs, lint boundaries, CI build step and the IR-M1 UI text (Integration, foundation)
     - ID: investigation-room/1.1
     - Covers: R2.3, R2.4, R25.1, R25.3 (IR-M1 keys), R26.1; design "Library versions", "Root/config changes", "Locale and the `t()` helper", DD-16, DD-18
     - Depends on: none (a base with the docs PR)
