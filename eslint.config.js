@@ -224,88 +224,29 @@ const presentationBoundary = {
 
 // R26.4: src/world and src/ui call no online AI service and no remote API, so
 // production source there uses none of the browser's network entry points.
+// Bare identifiers (fetch, WebSocket, ...) are caught by no-restricted-globals, which
+// is scope-aware. Every property access, call target or destructured key with one of
+// these names is caught by name, whatever object it is read from (window, top!, a cast,
+// a comma expression, an alias). A method of another object with such a name is banned
+// too, because these two areas make no remote call at all.
 const remoteGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
-const globalObjects = ['window', 'globalThis', 'self', 'top', 'parent', 'frames'];
-// Selector fragments for forms that no-restricted-properties cannot see: a TS wrapper
-// around a global object, or a global object reached through another global object.
-const remoteNames = `/^(${remoteGlobals.join('|')})$/`;
-const globalNames = `/^(${globalObjects.join('|')})$/`;
-const tsWrapper = '/^TS(AsExpression|NonNullExpression|SatisfiesExpression|TypeAssertion)$/';
-const remoteMember = [
-  `[property.name=${remoteNames}]`,
-  `[property.value=${remoteNames}]`,
-  `[property.quasis.0.value.cooked=${remoteNames}]`,
-];
-const globalHolder = [
-  `[object.type=${tsWrapper}][object.expression.name=${globalNames}]`,
-  `[object.type=${tsWrapper}][object.expression.type=${tsWrapper}][object.expression.expression.name=${globalNames}]`,
-  `[object.type='MemberExpression'][object.property.name=${globalNames}]`,
-  `[object.type='MemberExpression'][object.property.value=${globalNames}]`,
-];
-const wrappedOrChainedRemote = remoteMember
-  .flatMap((member) => globalHolder.map((holder) => `MemberExpression${member}${holder}`))
-  .join(', ');
-const initHolder = [
-  `[init.type=${tsWrapper}][init.expression.name=${globalNames}]`,
-  `[init.type='MemberExpression'][init.property.name=${globalNames}]`,
-];
-const wrappedOrChainedRemoteDestructure = initHolder
-  .flatMap((holder) =>
-    ['name', 'value'].map(
-      (key) => `VariableDeclarator${holder} > ObjectPattern > Property[key.${key}=${remoteNames}]`,
-    ),
-  )
-  .join(', ');
+const remoteNames = `/^(${[...remoteGlobals, 'sendBeacon'].join('|')})$/`;
+const noRemoteMessage = 'src/world and src/ui make no network request or remote API call (R26.4).';
+const remoteMemberSelector = [
+  `MemberExpression[computed=false][property.name=${remoteNames}]`,
+  `MemberExpression[property.value=${remoteNames}]`,
+  `MemberExpression[property.quasis.0.value.cooked=${remoteNames}]`,
+  `ObjectPattern > Property[key.name=${remoteNames}]`,
+  `ObjectPattern > Property[key.value=${remoteNames}]`,
+].join(', ');
 const noRemoteBoundary = {
   files: [`src/world/**/*.${SOURCE_EXT}`, `src/ui/**/*.${SOURCE_EXT}`],
   ignores: [...exemptFiles('src/world'), ...exemptFiles('src/ui')],
   rules: {
-    'no-restricted-globals': [
-      'error',
-      ...remoteGlobals.map(
-        restrictedGlobal('src/world and src/ui make no network request or remote API call (R26.4).'),
-      ),
-    ],
-    'no-restricted-properties': [
-      'error',
-      ...globalObjects.flatMap((object) =>
-        remoteGlobals.map((property) => ({
-          object,
-          property,
-          message: 'src/world and src/ui make no network request or remote API call (R26.4).',
-        })),
-      ),
-    ],
-    'no-restricted-syntax': [
-      'error',
-      {
-        // navigator.sendBeacon, window.navigator.sendBeacon, navigator['sendBeacon'],
-        // navigator[`sendBeacon`], const { sendBeacon } = navigator.
-        selector: [
-          "MemberExpression[property.name='sendBeacon']",
-          "MemberExpression[property.value='sendBeacon']",
-          "MemberExpression[property.quasis.0.value.cooked='sendBeacon']",
-          "ObjectPattern > Property[key.name='sendBeacon']",
-          "ObjectPattern > Property[key.value='sendBeacon']",
-        ].join(', '),
-        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
-      },
-      {
-        // (window as Window).fetch, window!.fetch, globalThis.window.fetch, window.window.fetch,
-        // in dot, string and template-literal member forms.
-        selector: wrappedOrChainedRemote,
-        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
-      },
-      {
-        // const { fetch } = window as Window, const { fetch } = globalThis.window.
-        selector: wrappedOrChainedRemoteDestructure,
-        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
-      },
-    ],
+    'no-restricted-globals': ['error', ...remoteGlobals.map(restrictedGlobal(noRemoteMessage))],
+    'no-restricted-syntax': ['error', { selector: remoteMemberSelector, message: noRemoteMessage }],
   },
-};
-
-export default defineConfig(
+};export default defineConfig(
   { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,

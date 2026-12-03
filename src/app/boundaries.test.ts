@@ -59,6 +59,17 @@ const remoteCases: Case[] = [
   ['top!.fetch', "export const r = top!.fetch('/x');"],
   ['frames.WebSocket', "export const s = new frames.WebSocket('ws://x');"],
   ['window.parent.fetch', "export const r = window.parent.fetch('/x');"],
+  ['window.top!.fetch', "export const r = window.top!.fetch('/x');"],
+  ['window.parent!.fetch', "export const r = window.parent!.fetch('/x');"],
+  ['globalThis.top!.fetch', "export const r = globalThis.top!.fetch('/x');"],
+  ['(window.top as Window).fetch', "export const r = (window.top as Window).fetch('/x');"],
+  ["window.top!['fetch']", "export const r = window.top!['fetch']('/x');"],
+  ['window.top![bare fetch]', "export const r = window.top![fetch]('/x');"],
+  ['new (window.top!).WebSocket', "export const s = new (window.top!).WebSocket('ws://x');"],
+  ['destructured fetch from window.top!', 'export const { fetch: f } = window.top!;'],
+  ['(0, window).fetch', "export const r = (0, window).fetch('/x');"],
+  ['a method named fetch on any object', "export const r = store.fetch('/x');"],
+  ['destructured fetch in a parameter', 'export const f = ({ fetch: g }: { fetch: () => void }) => g();'],
 ];
 
 const forbiddenByArea: Record<string, Case[]> = {
@@ -125,7 +136,9 @@ const forbiddenByArea: Record<string, Case[]> = {
 
 // Look like the network entry points but are not them.
 const notRemoteCases: Case[] = [
-  ['a method named fetch', "export const r = store.fetch('/x');"],
+  ['a local variable named fetchCount', 'export const n = (fetchCount: number) => fetchCount + 1;'],
+  ['a method named refetchLabels', 'export const r = store.refetchLabels();'],
+  ['a property named sendBeaconCount', 'export const n = stats.sendBeaconCount;'],
   ['a local named fetch', 'export const f = (fetch: () => void) => fetch();'],
   ['navigator.language', 'export const l = navigator.language;'],
 ];
