@@ -15,12 +15,17 @@ import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './cata
 import { isReconstructAvailable } from './handlers/deduction';
 import type { ChoiceId, ClueId, DedId, Outcome } from './ids';
 import type { Phase } from './phase';
-import type { EngineState, Hint, IdSet, Preferences } from './state';
+import { skillResultsOf, type SkillResultView } from './scoring';
+import type { CaseData, EngineState, Hint, IdSet, Preferences } from './state';
 import {
   BEAT1_DEPOSIT_RESULT_KEY,
   BEAT4_INCOMING_CALL_KEY,
   BEAT4_OFFICER_MESSAGE_KEY,
   CLOCK_KEYS,
+  DEBRIEF_FICTION_NOTE_KEY,
+  DEBRIEF_MISTAKEN_TRANSFER_KEY,
+  DEBRIEF_SCAMMED_LINE_KEY,
+  DEBRIEF_SHARE_INVITE_KEY,
   FIND_PASSCODE_KEY,
   HINT_FULL_HIGHLIGHT_KEY,
   HINT_PAIR_HIGHLIGHT_KEY,
@@ -39,12 +44,18 @@ import {
   consequenceMoneyKey,
   consequenceTextKey,
   consequenceTitleKey,
+  debriefRuleKey,
+  debriefTimelineKey,
   dedHeadingKey,
   dedTextKey,
   hintAreaKey,
   hintQuestionKey,
+  newsDescriptionKey,
+  newsLanguageNoteKey,
+  newsTitleKey,
   stageObjectiveKey,
   stageQuestionKey,
+  type NewsNumber,
   type StageId,
   type TextKey,
 } from './textkeys';
@@ -143,7 +154,40 @@ export type ConsequenceView = {
   titleKey: TextKey;
   textKey: TextKey;
   moneyKey: TextKey;
-};/** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
+};
+
+/** One shared news link with its title and description keys; the language note is EN only (R17.5, R17.7, R17.8). */
+export type NewsLinkView = {
+  url: string;
+  titleKey: TextKey;
+  descriptionKey: TextKey;
+  /** `debrief.news.<n>.languageNote` in EN (the article is in Vietnamese), `null` in VI. */
+  languageNoteKey: TextKey | null;
+};
+
+/** Everything the debrief shows in ACT4 (R14.1, R14.9-R14.13, R17.1-R17.8). */
+export type DebriefView = {
+  finalChoice: ChoiceId;
+  outcome: Outcome;
+  skillResults: readonly SkillResultView[];
+  /** The Consequences of the two choices not made, right after the Skill_Results (R17.1). */
+  alternativeConsequences: readonly ConsequenceView[];
+  /** The four timeline steps, each one key naming the event and its tactic (R14.13). */
+  timelineKeys: readonly TextKey[];
+  newsLinks: readonly NewsLinkView[];
+  /** The three Rule Card rules (R17.6). */
+  ruleCardKeys: readonly TextKey[];
+  scammedLineKey: TextKey;
+  fictionNoteKey: TextKey;
+  /** The non-blaming line, only after a Mistaken_Transfer (R14.11). */
+  mistakenTransferLineKey: TextKey | null;
+  /** The invitation to send the Rule Card to family, only when "Share responsibly" is Needs_Attention (R14.12). */
+  shareInviteKey: TextKey | null;
+};
+/** The Skill_Result view type lives with the scoring rules; Selectors return it. */
+export type { SkillResultView };
+
+/** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
 const COMING_SOON_NOTICE_KEY: TextKey = 'caseSelect.comingSoonNotice';
 
 /** The Unavailable_Result of the list Selectors: one shared, frozen empty list. */
@@ -474,6 +518,17 @@ export function getPhoneActions(state: EngineState): PhoneActionsView | null {
   };
 }
 
+/** The Consequence view of one Final_Choice; `null` for a choice the Case_Data does not hold. */
+function consequenceOf(caseData: CaseData, choiceId: ChoiceId): ConsequenceView | null {
+  const choice = caseData.flashbackChoices.find((entry) => entry.id === choiceId);
+  if (choice === undefined) return null;
+  return {
+    outcome: choice.outcome,
+    titleKey: consequenceTitleKey(choice.outcome),
+    textKey: consequenceTextKey(choice.outcome),
+    moneyKey: consequenceMoneyKey(choice.outcome),
+  };
+}
 /**
  * The Consequence of the recorded Final_Choice: its outcome with the title, text
  * and money keys (R11.1, R11.10, R11.14, P38). Available in ACT3 once a
@@ -482,14 +537,7 @@ export function getPhoneActions(state: EngineState): PhoneActionsView | null {
 export function getConsequence(state: EngineState): ConsequenceView | null {
   const { run } = state;
   if (!inPhase(state, 'ACT3') || run.finalChoice === null) return null;
-  const chosen = state.caseData.flashbackChoices.find((choice) => choice.id === run.finalChoice);
-  if (chosen === undefined) return null;
-  return {
-    outcome: chosen.outcome,
-    titleKey: consequenceTitleKey(chosen.outcome),
-    textKey: consequenceTextKey(chosen.outcome),
-    moneyKey: consequenceMoneyKey(chosen.outcome),
-  };
+  return consequenceOf(state.caseData, run.finalChoice);
 }
 
 /** The recorded Final_Choice, or `null` while none is. Available in every Phase (R11.1). */
@@ -531,6 +579,62 @@ export function getCurrentHint(state: EngineState): HintView | null {
 /** The H requests made in ACT1 and ACT2 of the Run (R12.3). Available in every Phase. */
 export function getHintRequestCount(state: EngineState): number {
   return state.run.hintRequestCount;
+}
+// ---------------------------------------------------------------------------
+// ACT4: the debrief
+// ---------------------------------------------------------------------------
+
+/**
+ * The five Skill_Results, each with its name, level and "what you did" keys
+ * (R14.2-R14.6, R14.9, R19.8). Computed from the Scored_Facts alone (P12).
+ * Available in ACT4; `[]` in every other Phase.
+ */
+export function getSkillResults(state: EngineState): readonly SkillResultView[] {
+  if (!inPhase(state, 'ACT4')) return NONE;
+  return skillResultsOf(state.run, state.caseData);
+}
+
+/**
+ * The debrief: the Final_Choice outcome, the Skill_Results, the Consequences of
+ * the other two choices, the timeline, the two news links, the Rule Card and the
+ * extra lines (R14.1, R14.11-R14.13, R17.*). It reads the Run and the Language
+ * Preference only, so it does not change while the player stays in ACT4 (R17.2,
+ * P23). Available in ACT4; `null` in every other Phase.
+ */
+export function getDebrief(state: EngineState): DebriefView | null {
+  const { run, caseData, prefs } = state;
+  if (!inPhase(state, 'ACT4') || run.finalChoice === null) return null;
+  const chosen = consequenceOf(caseData, run.finalChoice);
+  if (chosen === null) return null;
+
+  const skillResults = skillResultsOf(run, caseData);
+  const shareLevel = skillResults.find((result) => result.skill === 'shareResponsibly')?.level;
+  const alternativeConsequences = caseData.flashbackChoices
+    .filter((choice) => choice.id !== run.finalChoice)
+    .map((choice) => consequenceOf(caseData, choice.id))
+    .filter((view): view is ConsequenceView => view !== null);
+
+  return {
+    finalChoice: run.finalChoice,
+    outcome: chosen.outcome,
+    skillResults,
+    alternativeConsequences,
+    timelineKeys: ([1, 2, 3, 4] as const).map(debriefTimelineKey),
+    newsLinks: caseData.newsLinks.slice(0, 2).map((url, index) => {
+      const news: NewsNumber = index === 0 ? 1 : 2;
+      return {
+        url,
+        titleKey: newsTitleKey(news),
+        descriptionKey: newsDescriptionKey(news),
+        languageNoteKey: prefs.language === 'EN' ? newsLanguageNoteKey(news) : null,
+      };
+    }),
+    ruleCardKeys: ([1, 2, 3] as const).map(debriefRuleKey),
+    scammedLineKey: DEBRIEF_SCAMMED_LINE_KEY,
+    fictionNoteKey: DEBRIEF_FICTION_NOTE_KEY,
+    mistakenTransferLineKey: run.mistakenTransfer ? DEBRIEF_MISTAKEN_TRANSFER_KEY : null,
+    shareInviteKey: shareLevel === 'needsAttention' ? DEBRIEF_SHARE_INVITE_KEY : null,
+  };
 }
 // ---------------------------------------------------------------------------
 // Run facts exposed in every Phase
