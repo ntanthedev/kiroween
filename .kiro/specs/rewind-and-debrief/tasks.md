@@ -43,7 +43,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
 
 - [ ] 1. Build the presentation core in `src/presentation`
   - Parallel: 1.1 runs first. After it, 1.2, 1.3, 1.4, 1.5 and 1.6 own disjoint files and run in parallel (wave 1). 1.7 needs 1.2, 1.3, 1.5 and 1.6. After 1.7, the boundary test 1.8 and the property tests 1.9–1.15 each own one file and run in parallel; 1.10 only needs 1.2 and runs earlier; 1.17 only needs 1.4.
-  - [ ] 1.1 Define the ports, the sequence table and the test fakes
+  - [x] 1.1 Define the ports, the sequence table and the test fakes
     - ID: rewind-and-debrief/1.1
     - Covers: R3.3, R9.2, R12.3; design "Ports (`ports.ts`)", "Sequence data (`sequences.ts`)", "Fakes", DD-1, DD-7, DD-9
     - Depends on: investigation-room/1.1, investigation-room/2.1
@@ -56,7 +56,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.1: ports, sequence table and test fakes`. Note fields: Task rewind-and-debrief/1.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: the cue-to-step assignment chosen where the design table is silent.
     - _Requirements: 3.3, 9.2, 12.3_
 
-  - [ ] 1.2 Build the sequencer
+  - [x] 1.2 Build the sequencer
     - ID: rewind-and-debrief/1.2
     - Covers: R5.3, R9.11, R9.14, R17.2, R22.12; design "Sequencer (`sequencer.ts`)", "Time model", "Error Handling" (audio failure, late and early timers), DD-1
     - Depends on: 1.1
@@ -68,7 +68,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.2: sequencer`. Note fields: Task rewind-and-debrief/1.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: the name of the loop-handle accessor.
     - _Requirements: 5.3, 9.11, 9.14, 17.2, 22.12_
 
-  - [ ] 1.3 Build the progress helper and the screen router
+  - [x] 1.3 Build the progress helper and the screen router
     - ID: rewind-and-debrief/1.3
     - Covers: R1.5, R2.2, R3.4, R3.5, R9.10; design "Pure helpers" (`progress.ts`), "Router", "Screens gated by progress", DD-2, DD-13
     - Depends on: 1.1
@@ -80,7 +80,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.3: progress helper and screen router`. Note fields: Task rewind-and-debrief/1.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 1.5, 2.2, 3.4, 3.5, 9.10_
 
-  - [ ] 1.4 Build the spin-clock helper and the effect catalogue
+  - [x] 1.4 Build the spin-clock helper and the effect catalogue
     - ID: rewind-and-debrief/1.4
     - Covers: R18.1, R18.5, R18.7; design "Pure helpers" (`rewindClock.ts`, `effects.ts`), "Fixed data" (effect catalogue), DD-9, DD-10
     - Depends on: 1.1
@@ -92,7 +92,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.4: spin-clock helper and effect catalogue`. Note fields: Task rewind-and-debrief/1.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 18.1, 18.5, 18.7_
 
-  - [ ] 1.5 Build the Beat 4 reporter and the Beat 4 state
+  - [x] 1.5 Build the Beat 4 reporter and the Beat 4 state
     - ID: rewind-and-debrief/1.5
     - Covers: R9.5, R9.6, R9.14, R17.3; design "Beat 4 reporter (`beat4Reporter.ts`)", "Beat 4 states (`beat4State.ts`)", DD-4, DD-14
     - Depends on: 1.1
@@ -102,7 +102,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.5: beat 4 reporter and state`. Note fields: Task rewind-and-debrief/1.5, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 9.5, 9.6, 9.14, 17.3_
 
-  - [ ] 1.6 Build the choice gate
+  - [x] 1.6 Build the choice gate
     - ID: rewind-and-debrief/1.6
     - Covers: R2.4, R10.2, R10.3, R10.4, R10.7, R10.11, R12.2; design "Choice gate (`choiceGate.ts`)", "Error Handling" (not-recorded choose), DD-5, DD-15
     - Depends on: 1.1
@@ -112,7 +112,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/1.6: choice gate`. Note fields: Task rewind-and-debrief/1.6, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 2.4, 10.2, 10.3, 10.4, 10.7, 10.11, 12.2_
 
-  - [ ] 1.7 Build the presentation controller and the test harness (RD-M1 behavior)
+  - [x] 1.7 Build the presentation controller and the test harness (RD-M1 behavior)
     - ID: rewind-and-debrief/1.7
     - Covers: R1.2, R1.5, R2.5, R2.6, R3.3, R3.6, R5.3, R9.5, R9.6, R9.10, R9.11, R9.14, R9.15, R12.3, R17.1, R17.2, R17.3, R17.4, R22.12; design "Controller (`controller.ts`)" items 1–5 and 7–9, "Presentation_Contract (imported, not defined here)", "Time model", "Fakes" (harness), DD-2, DD-3, DD-12, DD-13
     - Depends on: 1.2, 1.3, 1.5, 1.6
