@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { composeApp } from '../../app/compose';
 import { getPhase, selectCase, setLanguage, startGame, type Action, type EngineStore } from '../../engine';
 import { uiEn } from '../../locales/ui.en';
 import { uiVi } from '../../locales/ui.vi';
 import { UI_KEYS } from '../uiKeys';
+import type { UiSound } from '../sound';
 import { CaseBriefing } from './CaseBriefing';
 
 function briefingStore(language: 'VI' | 'EN'): { store: EngineStore; actions: Action[] } {
@@ -63,5 +64,37 @@ describe('CaseBriefing', () => {
     fireEvent.keyDown(accept, { key: 'Enter' });
     fireEvent.keyDown(accept, { key: 'Enter', repeat: true });
     expect(accepts(actions)).toHaveLength(1);
+  });
+});
+
+describe('CaseBriefing call sound', () => {
+  const fakeSound = () => ({ play: vi.fn<UiSound['play']>(), stopAll: vi.fn<UiSound['stopAll']>() }) satisfies UiSound;
+  test('plays the call ring with rain once while shown, and nothing else', () => {
+    const { store } = briefingStore('EN');
+    const sound = fakeSound();
+    render(<CaseBriefing store={store} sound={sound} />);
+    expect(sound.play.mock.calls).toEqual([['callRingWithRain']]);
+    expect(sound.stopAll).not.toHaveBeenCalled();
+  });
+  test('stops every sound when the screen unmounts', () => {
+    const { store } = briefingStore('EN');
+    const sound = fakeSound();
+    const { unmount } = render(<CaseBriefing store={store} sound={sound} />);
+    unmount();
+    expect(sound.stopAll).toHaveBeenCalledTimes(1);
+    expect(sound.play).toHaveBeenCalledTimes(1);
+  });
+  test('accepting the case keeps the sound running until the screen unmounts', () => {
+    const { store } = briefingStore('EN');
+    const sound = fakeSound();
+    render(<CaseBriefing store={store} sound={sound} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(sound.stopAll).not.toHaveBeenCalled();
+  });
+  test('shows the same screen without a sound port', () => {
+    const { store } = briefingStore('EN');
+    render(<CaseBriefing store={store} />);
+    expect(screen.getByTestId('case-briefing')).toBeTruthy();
   });
 });
