@@ -358,10 +358,9 @@ export function getThread2View(state: EngineState): Thread2View | null {
 
 /**
  * The evidence the player has marked so far (R21.1–R21.8). It reads only
- * 	ab2.sixFinger, 	ab2.certText, officerFindings and leafletRead, so a
+ * tab2.sixFinger, tab2.certText, officerFindings and leafletRead, so a
  * close and reopen of a screen gives an equal value and a Restart gives the
- * Fresh_Run result. 
-ull outside ACT1.
+ * Fresh_Run result. null outside ACT1.
  */
 export function getEvidenceMarks(state: EngineState): EvidenceMarksView | null {
   if (!inPhase(state, 'ACT1')) return null;
