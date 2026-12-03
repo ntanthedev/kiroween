@@ -5,6 +5,7 @@
 // whose target stopped being valid. Nothing here sets a Hint except
 // `requestHint`, so a cleared Hint stays cleared until the next H request (R12.13).
 import { DED_IDS, OBJ_IDS, type ClueId, type DedId } from './ids';
+import { allCluesCollected, hasUncollectedClue } from './rules';
 import type { CaseData, Hint, RunState } from './state';
 
 /**
@@ -26,10 +27,6 @@ function firstUnsolved(
   }
   return null;
 }
-
-/** Whether every clue of the Case_Data is collected (R12.1: "at least seven distinct clues"). */
-const allCluesCollected = (run: RunState, caseData: CaseData): boolean =>
-  run.collectedClues.length >= caseData.clues.length;
 
 /**
  * The tier of the Conclusion hint the run facts call for: 0 below two
@@ -62,9 +59,7 @@ export function computeHint(run: RunState, caseData: CaseData): Hint | null {
   if (!run.phoneUnlocked && !run.pinKnown) return { tier: 'PASSCODE', object: 'OBJ_01' };
 
   if (!allCluesCollected(run, caseData)) {
-    const object = OBJ_IDS.find((obj) =>
-      caseData.clues.some((clue) => clue.sourceObject === obj && !run.collectedClues.includes(clue.id)),
-    );
+    const object = OBJ_IDS.find((obj) => hasUncollectedClue(run, caseData, obj));
     if (object !== undefined) return { tier: 'AREA', object };
   }
 
@@ -103,9 +98,7 @@ function isStale(hint: Hint, run: RunState, caseData: CaseData): boolean {
   switch (hint.tier) {
     case 'AREA':
       // The object holds no uncollected clue any more (R12.10).
-      return !caseData.clues.some(
-        (clue) => clue.sourceObject === hint.object && !run.collectedClues.includes(clue.id),
-      );
+      return !hasUncollectedClue(run, caseData, hint.object);
     case 'PASSCODE':
       // CLUE_01 is collected: no replacement Hint (R12.15).
       return run.collectedClues.includes('CLUE_01');

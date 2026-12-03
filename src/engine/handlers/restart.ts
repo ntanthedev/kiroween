@@ -3,11 +3,8 @@
 // (R15.12).
 import type { Action } from '../actions';
 import type { Phase } from '../phase';
+import { PAUSE_PHASES } from '../rules';
 import { freshRun, type EngineState } from '../state';
-
-/** The Phases in which the Pause_Menu offers "Play this case again" (R15.7). */
-const PAUSE_PHASES: readonly Phase[] = ['ACT1', 'ACT2', 'ACT3'];
-
 /**
  * Replaces the Run with a Fresh_Run at `target` and gives it the next
  * Run_Identity (R15.1). Preferences and the rest of the state are kept (R15.3,

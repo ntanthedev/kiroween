@@ -12,9 +12,23 @@
 // A caller that needs a stable value across renders memoizes on the state
 // snapshot (design "React integration").
 import { CASE_CATALOG, caseStatusOf, type CaseId, type CaseStatus } from './catalog';
-import { isReconstructAvailable } from './handlers/deduction';
-import type { ChoiceId, ClueId, DedId, Outcome } from './ids';
+import {
+  PHONE_ACTION_CHOICES,
+  type Beat,
+  type ChoiceId,
+  type ClueId,
+  type DedId,
+  type Outcome,
+  type PhoneAction,
+} from './ids';
 import type { Phase } from './phase';
+import {
+  PAUSE_PHASES,
+  allCluesCollected,
+  allConclusionsSolved,
+  isReconstructAvailable,
+  isTrapActive,
+} from './rules';
 import { skillResultsOf, type SkillResultView } from './scoring';
 import type { CaseData, EngineState, Hint, IdSet, Preferences } from './state';
 import {
@@ -22,6 +36,7 @@ import {
   BEAT4_INCOMING_CALL_KEY,
   BEAT4_OFFICER_MESSAGE_KEY,
   CLOCK_KEYS,
+  COMING_SOON_NOTICE_KEY,
   DEBRIEF_FICTION_NOTE_KEY,
   DEBRIEF_MISTAKEN_TRANSFER_KEY,
   DEBRIEF_SCAMMED_LINE_KEY,
@@ -34,6 +49,8 @@ import {
   HUD_CLUE_COUNTER_KEY,
   HUD_LOCATION_KEY,
   RECONSTRUCT_LEAD_LINE_KEY,
+  RULE_NUMBERS,
+  TIMELINE_STEPS,
   TRAP_WARNING_KEY,
   WRONG_PASSCODE_KEY,
   beatContentKey,
@@ -137,7 +154,7 @@ export type HintView = Hint & { textKey: TextKey };
 
 /** What one exposed Beat shows: its content keys and its explanation key, if any (R10.5, R10.10-R10.12). */
 export type BeatContentView = {
-  beat: 1 | 2 | 3 | 4;
+  beat: Beat;
   contentKeys: TextKey[];
   explanationKey: TextKey | null;
 };
@@ -145,7 +162,7 @@ export type BeatContentView = {
 /** The three Phone_Actions of Beat 4, enabled once Beat4_Presented is recorded (R11.6, R11.9). */
 export type PhoneActionsView = {
   enabled: boolean;
-  actions: { phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER'; choice: ChoiceId; captionKey: TextKey }[];
+  actions: { phoneAction: PhoneAction; choice: ChoiceId; captionKey: TextKey }[];
 };
 
 /** The Consequence of the recorded Final_Choice, and no other outcome (R11.1, R11.10, R11.14). */
@@ -186,9 +203,6 @@ export type DebriefView = {
 };
 /** The Skill_Result view type lives with the scoring rules; Selectors return it. */
 export type { SkillResultView };
-
-/** The Text_Key of the Coming_Soon_Notice while it is exposed (R3.12). */
-const COMING_SOON_NOTICE_KEY: TextKey = 'caseSelect.comingSoonNotice';
 
 /** The Unavailable_Result of the list Selectors: one shared, frozen empty list. */
 const NONE: readonly never[] = Object.freeze([]);
@@ -246,7 +260,7 @@ export function getComingSoonNotice(state: EngineState): TextKey | null {
  * `false` in every other Phase (R15.7).
  */
 export function getRestartConfirmation(state: EngineState): boolean {
-  return inPhase(state, 'ACT1', 'ACT2', 'ACT3') && state.run.restartConfirmationVisible;
+  return inPhase(state, ...PAUSE_PHASES) && state.run.restartConfirmationVisible;
 }
 
 // ---------------------------------------------------------------------------
@@ -322,7 +336,7 @@ export function getThread2View(state: EngineState): Thread2View | null {
     warningVisible,
     warningKey: warningVisible ? TRAP_WARNING_KEY : null,
     messagesReadable: trap === 'CALM' || trap === 'ENDED',
-    closeVerifyAvailable: trap === 'FLOODING' || trap === 'WARNING' || trap === 'CALM',
+    closeVerifyAvailable: isTrapActive(trap),
     officerMarkingEnabled: trap === 'ENDED',
   };
 }
@@ -366,7 +380,7 @@ export function getSolvedConclusionCards(state: EngineState): readonly SolvedCon
  */
 export function getConclusionChain(state: EngineState): readonly SolvedConclusionCard[] | null {
   if (!inPhase(state, 'ACT2')) return null;
-  if (state.run.solvedConclusions.length !== state.caseData.deductions.length) return null;
+  if (!allConclusionsSolved(state.run, state.caseData)) return null;
   return state.run.solvedConclusions.map(solvedCard);
 }
 
@@ -417,8 +431,8 @@ function currentStage(state: EngineState): StageId | null {
   }
   if (run.phase !== 'ACT1' && run.phase !== 'ACT2') return null;
   const has = (clue: ClueId): boolean => run.collectedClues.includes(clue);
-  if (run.solvedConclusions.length === caseData.deductions.length && !run.rewindHappened) return 'reconstruct';
-  if (run.collectedClues.length === caseData.clues.length) return 'allClues';
+  if (allConclusionsSolved(run, caseData) && !run.rewindHappened) return 'reconstruct';
+  if (allCluesCollected(run, caseData)) return 'allClues';
   if (has('CLUE_02') && has('CLUE_07')) return 'connect';
   if (has('CLUE_02')) return 'loanNote';
   if (run.obj05OpenedWhileLocked && !run.phoneUnlocked) return 'phoneLocked';
@@ -460,7 +474,7 @@ export function getClockLabel(state: EngineState): TextKey | null {
 // ---------------------------------------------------------------------------
 
 /** The exposed Beat, `1..4`. Available in ACT3 while a Beat is exposed; `null` otherwise, including during the Consequence. */
-export function getBeat(state: EngineState): 1 | 2 | 3 | 4 | null {
+export function getBeat(state: EngineState): Beat | null {
   return inPhase(state, 'ACT3') ? state.run.beat : null;
 }
 
@@ -493,13 +507,6 @@ export function getTestDepositResult(state: EngineState): TextKey | null {
   return inPhase(state, 'ACT3') && run.beat === 1 && run.beat1Confirmed ? BEAT1_DEPOSIT_RESULT_KEY : null;
 }
 
-/** The Phone_Action each Final_Choice stands for, in the order of the Beat 4 screen (R11.6). */
-const PHONE_ACTIONS: readonly { phoneAction: 'TRANSFER' | 'DECLINE' | 'ANSWER'; choice: ChoiceId }[] = [
-  { phoneAction: 'TRANSFER', choice: 'CHOICE_A' },
-  { phoneAction: 'DECLINE', choice: 'CHOICE_B' },
-  { phoneAction: 'ANSWER', choice: 'CHOICE_C' },
-];
-
 /**
  * The three Phone_Actions with their caption keys while Beat 4 is exposed;
  * `enabled` exactly when Beat4_Presented is recorded (R11.9, P24). `null` in
@@ -510,7 +517,7 @@ export function getPhoneActions(state: EngineState): PhoneActionsView | null {
   if (!inPhase(state, 'ACT3') || run.beat !== 4) return null;
   return {
     enabled: run.beat4Presented,
-    actions: PHONE_ACTIONS.map(({ phoneAction, choice }) => ({
+    actions: PHONE_ACTION_CHOICES.map(({ phoneAction, choice }) => ({
       phoneAction,
       choice,
       captionKey: choiceCaptionKey(choice),
@@ -619,7 +626,7 @@ export function getDebrief(state: EngineState): DebriefView | null {
     outcome: chosen.outcome,
     skillResults,
     alternativeConsequences,
-    timelineKeys: ([1, 2, 3, 4] as const).map(debriefTimelineKey),
+    timelineKeys: TIMELINE_STEPS.map(debriefTimelineKey),
     newsLinks: caseData.newsLinks.slice(0, 2).map((url, index) => {
       const news: NewsNumber = index === 0 ? 1 : 2;
       return {
@@ -629,7 +636,7 @@ export function getDebrief(state: EngineState): DebriefView | null {
         languageNoteKey: prefs.language === 'EN' ? newsLanguageNoteKey(news) : null,
       };
     }),
-    ruleCardKeys: ([1, 2, 3] as const).map(debriefRuleKey),
+    ruleCardKeys: RULE_NUMBERS.map(debriefRuleKey),
     scammedLineKey: DEBRIEF_SCAMMED_LINE_KEY,
     fictionNoteKey: DEBRIEF_FICTION_NOTE_KEY,
     mistakenTransferLineKey: run.mistakenTransfer ? DEBRIEF_MISTAKEN_TRANSFER_KEY : null,

@@ -65,3 +65,25 @@ export type SkillId = (typeof SKILL_IDS)[number];
  */
 export const SKILL_LEVELS = ['good', 'pass', 'needsAttention'] as const;
 export type SkillLevel = (typeof SKILL_LEVELS)[number];
+
+/** The two Languages of the game (R16.2). */
+export const LANGUAGES = ['VI', 'EN'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** The three evidence marks of the officer's messages (R7.7). */
+export const OFFICER_FINDINGS = ['INSIGNIA', 'NAMEPLATE', 'ACCOUNT'] as const;
+export type OfficerFinding = (typeof OFFICER_FINDINGS)[number];
+
+/** The four Beats of the flashback (R10.*). */
+export type Beat = 1 | 2 | 3 | 4;
+
+/**
+ * The three Phone_Actions of Beat 4, each with the Final_Choice it records
+ * (R11.6). The order is the order of the buttons on the Beat 4 screen.
+ */
+export const PHONE_ACTION_CHOICES = [
+  { phoneAction: 'TRANSFER', choice: 'CHOICE_A' },
+  { phoneAction: 'DECLINE', choice: 'CHOICE_B' },
+  { phoneAction: 'ANSWER', choice: 'CHOICE_C' },
+] as const satisfies readonly { readonly phoneAction: string; readonly choice: ChoiceId }[];
+export type PhoneAction = (typeof PHONE_ACTION_CHOICES)[number]['phoneAction'];

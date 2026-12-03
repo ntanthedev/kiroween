@@ -1,5 +1,6 @@
 // Preference actions (design "Reducer routing" step 1, R16.2, P25).
 import type { Action } from '../actions';
+import { LANGUAGES } from '../ids';
 import type { EngineState } from '../state';
 
 /**
@@ -14,7 +15,7 @@ import type { EngineState } from '../state';
 export function routePreferences(state: EngineState, action: Action): EngineState | null {
   switch (action.type) {
     case 'SET_LANGUAGE': {
-      if (action.language !== 'VI' && action.language !== 'EN') return state;
+      if (!LANGUAGES.includes(action.language)) return state;
       if (action.language === state.prefs.language) return state;
       return { ...state, prefs: { ...state.prefs, language: action.language } };
     }
