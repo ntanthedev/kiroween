@@ -35,6 +35,8 @@ import {
   readLeaflet,
   reportBeat4Presented,
   requestRestart,
+  restartPlayAgain,
+  restartToBoard,
   selectCase,
   startGame,
   submitCombination,
@@ -408,25 +410,35 @@ export function reachAct4(options: ReachAct4Options = {}, from: EngineState = re
 const PAUSE_PHASES: readonly Phase[] = ['ACT1', 'ACT2', 'ACT3'];
 
 /**
- * Restarts through the normal play path by applying `RESTART_PREFIX`
- * (REQUEST_RESTART, CONFIRM_RESTART) to `state`.
+ * Restarts through the normal play path and returns the Fresh_Run at `target`:
  *
- * Precondition: `state` is in ACT1, ACT2 or ACT3; any other Phase throws. A
- * Restart_Confirmation that is already visible is fine: REQUEST_RESTART is then
- * a no-op and CONFIRM_RESTART still restarts.
+ * - From ACT1, ACT2 or ACT3: the Pause_Menu request and its confirmation
+ *   (`RESTART_PREFIX`), whose only Restart_Target is `'CASE_BRIEFING'` (R15.6).
+ * - From ACT4: "Play Case #01 again" for `'CASE_BRIEFING'` (R15.4) and "Back to
+ *   the case board" for `'CASE_SELECT'` (R15.5).
  *
- * Postcondition (throws otherwise): the state is in CASE_BRIEFING with no
+ * Throws for a Phase outside ACT1 to ACT4, and for `'CASE_SELECT'` from ACT1 to
+ * ACT3. A Restart_Confirmation that is already visible is fine: REQUEST_RESTART
+ * is then a no-op and CONFIRM_RESTART still restarts.
+ *
+ * Postcondition (throws otherwise): the state is in `target` with no
  * Restart_Confirmation and a `run.runId` greater than before.
- *
- * Only the `'CASE_BRIEFING'` target exists for now. The debrief Restarts from
- * ACT4 (RESTART_PLAY_AGAIN, RESTART_TO_BOARD) join this helper in task 16.1.
  */
-export function restartTo(state: EngineState, target: 'CASE_BRIEFING'): EngineState {
-  if (!PAUSE_PHASES.includes(state.run.phase)) {
-    throw new Error(`restartTo: expected phase ACT1, ACT2 or ACT3, got ${state.run.phase}`);
+export function restartTo(state: EngineState, target: 'CASE_BRIEFING' | 'CASE_SELECT'): EngineState {
+  const { phase } = state.run;
+  let path: readonly Action[];
+  if (phase === 'ACT4') {
+    path = [target === 'CASE_BRIEFING' ? restartPlayAgain() : restartToBoard()];
+  } else if (PAUSE_PHASES.includes(phase)) {
+    if (target !== 'CASE_BRIEFING') {
+      throw new Error(`restartTo: ${target} is only a Restart_Target from ACT4, not from ${phase}`);
+    }
+    path = RESTART_PREFIX;
+  } else {
+    throw new Error(`restartTo: expected phase ACT1, ACT2, ACT3 or ACT4, got ${phase}`);
   }
   const before = state.run.runId;
-  const { state: next } = applyAll(state, RESTART_PREFIX);
+  const { state: next } = applyAll(state, path);
   if (next.run.phase !== target) {
     throw new Error(`restartTo: expected phase ${target}, got ${next.run.phase}`);
   }
