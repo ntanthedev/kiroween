@@ -2,6 +2,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import './app/app.css';
 import { composeApp } from './app/compose';
 
 // Module top level, never inside a component: StrictMode renders components
