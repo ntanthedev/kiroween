@@ -54,6 +54,11 @@ const remoteCases: Case[] = [
   ['(window as Window).navigator.sendBeacon', "(window as Window).navigator.sendBeacon('/x');"],
   ['destructured fetch from a cast window', 'export const { fetch: f } = window as Window;'],
   ['destructured fetch from globalThis.window', 'export const { fetch: f } = globalThis.window;'],
+  ['parent.fetch', "export const r = parent.fetch('/x');"],
+  ['top.fetch', "export const r = top.fetch('/x');"],
+  ['top!.fetch', "export const r = top!.fetch('/x');"],
+  ['frames.WebSocket', "export const s = new frames.WebSocket('ws://x');"],
+  ['window.parent.fetch', "export const r = window.parent.fetch('/x');"],
 ];
 
 const forbiddenByArea: Record<string, Case[]> = {
