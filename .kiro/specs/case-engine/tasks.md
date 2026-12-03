@@ -783,6 +783,49 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
   - Handoff evidence: commit `case-engine/21: case-engine complete`; note with Commands → actual results and an Open field listing the items that are not code: R18.10 is a consumer obligation that the investigation-room and rewind-and-debrief specs must test; R19.5 and R19.6 need a human copy review of VI and EN text; PDC-4 owner approval status for the Case #02 title.
   - Ensure all tests pass, ask the user if questions arise.
 
+### Appendix — Evidence_Marks_Selector (CE-M8 consumer contract)
+
+Requirement 21 adds the read-only Selector `getEvidenceMarks`, which closes investigation-room dependency CE-M8 (design decision 26). It adds no Action, Run_State field, Engine_Event, Text_Key or property number. Tasks 22.2 and 22.3 own different files and can run in parallel after 22.1.
+
+- [ ] 22. Add the Evidence_Marks_Selector
+  - [ ] 22.1 Implement getEvidenceMarks and EvidenceMarksView
+    - ID: case-engine/22.1
+    - Covers: R21.1–R21.3, R21.6–R21.8; design "Selectors" (the `getEvidenceMarks` row and the paragraph below the table)
+    - Depends on: 21
+    - Owns: `src/engine/selectors.ts` (and `src/engine/index.ts` only if the export is not already covered by `export * from './selectors'`)
+    - Work: declare and export `EvidenceMarksView` (`{ tab2Anomalies, officerFindings, leafletRead }`) next to `getEvidenceMarks(state)` in `selectors.ts`, as `Thread2View` is. While the Phase is ACT1, build `tab2Anomalies` by filtering the fixed order list `['SIX_FINGER', 'CERT_TEXT']` against `run.tab2.sixFinger` and `run.tab2.certText`, build `officerFindings` by filtering `OFFICER_FINDINGS` (INSIGNIA, NAMEPLATE, ACCOUNT, `ids.ts`) against `run.officerFindings`, and set `leafletRead` from `run.leafletRead`; never follow insertion or marking order. Outside ACT1 return `null`. Read no other Run_State field, Preference or Case_Data; dispatch nothing and emit nothing. Each call returns a new object with new arrays, per the allocation contract in the `selectors.ts` header. `index.ts` already has `export * from './selectors'`, so no edit there is expected.
+    - Checkable behavior: `getEvidenceMarks` and the type `EvidenceMarksView` import from `src/engine/index.ts` and typecheck passes; values are checked by 22.2 and 22.3.
+    - Handoff evidence: commit `case-engine/22.1: evidence marks selector`. Commands: green. Note fields: Task case-engine/22.1, Base/Head shas, Files = Owns (say whether `index.ts` changed), Try it: `npx tsc --noEmit`, Open: none expected.
+    - _Requirements: 21.1, 21.2, 21.3, 21.6, 21.7, 21.8_
+
+  - [ ] 22.2 Extend property test P35 to getEvidenceMarks
+    - ID: case-engine/22.2
+    - Covers: R21.6 (P35 includes the Evidence_Marks_Selector)
+    - Depends on: 22.1
+    - Owns: `src/engine/props/p35-unavailable.test.ts`
+    - **Property 35: Selectors return Unavailable_Result outside their Phases**
+    - **Validates: Requirements 3.18, 20.1, 20.2, 20.4, 21.6**
+    - Work: add `getEvidenceMarks` to the Selectors that P35 checks: in every generated state whose Phase is other than ACT1 it returns the literal `null`. Keep `numRuns` ≥ 100. Keep the existing tag line `// Feature: case-engine, Property 35: Selectors return Unavailable_Result outside their Phases` exactly once in the file; `spec-coverage.test.ts` counts it. Required (no `*`): checkpoint 23 depends on it.
+    - Checkable behavior: the extended P35 passes with `numRuns` ≥ 100, and the tag line appears exactly once.
+    - Handoff evidence: commit `case-engine/22.2: P35 covers getEvidenceMarks`; `npx vitest --run src/engine/props/p35-unavailable.test.ts` → pass; green. Note fields: Task case-engine/22.2, Base/Head shas, Files = Owns, Try it: make `getEvidenceMarks` return the view in every Phase locally and rerun (expect a failure, then revert), Open: none expected.
+    - _Requirements: 3.18, 20.1, 20.2, 20.4, 21.6_
+
+  - [ ] 22.3 Write the evidence-marks examples
+    - ID: case-engine/22.3
+    - Covers: R21.1–R21.5, R21.7, R21.8; design "Example, edge and static tests" → "Evidence marks"
+    - Depends on: 22.1
+    - Owns: `src/engine/selectors.test.ts`
+    - Work: add examples that import `getEvidenceMarks` from `src/engine/index.ts`, with expected values written as literals and states reached through Actions: in ACT1, marking CERT_TEXT then SIX_FINGER, and ACCOUNT, NAMEPLATE, INSIGNIA, returns `tab2Anomalies` `['SIX_FINGER', 'CERT_TEXT']` and `officerFindings` `['INSIGNIA', 'NAMEPLATE', 'ACCOUNT']`; closing and reopening the laptop, phone and wastebasket screens (the Actions those screens send, such as `OPEN_PHONE` and `OPEN_THREAD`, plus repeated marks and Leaflet reads) leaves the result equal by value; after marks, a Restart and the way back to ACT1, the result is `{ tab2Anomalies: [], officerFindings: [], leafletRead: false }`; one example per Phase other than ACT1 returns the same `null`; the call leaves the state equal to a copy taken before it, and an Event_Listener on an Engine_Store receives nothing. Keep the existing 18.3 examples unchanged. Required (no `*`): checkpoint 23 depends on it.
+    - Checkable behavior: `selectors.test.ts` passes, including the existing 18.3 examples.
+    - Handoff evidence: commit `case-engine/22.3: evidence marks examples`; `npx vitest --run src/engine/selectors.test.ts` → pass; green. Note fields: Task case-engine/22.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.7, 21.8_
+
+- [ ] 23. Checkpoint — Evidence_Marks_Selector ready for investigation-room M2
+  - ID: case-engine/23 · Depends on: 22.1–22.3 · Owns: no files (empty commit carrying the handoff note)
+  - Checkable behavior: `npm run typecheck`, `npm run test` and `npm run lint` all exit 0 on the head. `npm run test` includes `src/engine/spec-coverage.test.ts`, which the task runs unchanged and never edits. If that test fails because the enumeration it checks changed, the checkpoint stops, records `Failing:` and `Next:` in the handoff note and reports to the case-engine owner instead of editing the file. The design expects no change, because Requirement 21 adds no property number and no example file.
+  - Handoff evidence: commit `case-engine/23: evidence marks selector ready` (`git commit --allow-empty`); the note says this head unblocks the investigation-room M2 tasks that read `getEvidenceMarks` and that investigation-room M1 never depended on it, with Commands → actual results, Try it: `npx vitest --run src/engine/selectors.test.ts src/engine/props/p35-unavailable.test.ts`, Open: none expected.
+  - Ensure all tests pass, ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional for reaching milestones M2–M8, but task 20.1 requires them before the spec closes. M1 has no optional task: checkpoint 4 depends on 3.1–3.15.
@@ -791,6 +834,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 - `src/engine/selectors.ts`, `src/engine/reducer.ts`, `src/engine/handlers/investigation.ts` and `src/engine/__fixtures__/reach.ts` are edited by several tasks; the dependency graph keeps those tasks in different waves.
 - Items that are not code and stay outside this plan: R18.10 (World/UI consumer obligation), R19.5 and R19.6 (human copy review), PDC-4 approval. Task 21 lists them in its handoff note.
 - R6.3, R14.7 and the Composure_Penalty and Score glossary entries are withdrawn in requirements.md and have no task.
+- case-engine/22–23 is an appendix approved 2026-12-03. It blocks only investigation-room M2 and can run in parallel with investigation-room M1 work, because it owns only `src/engine` files.
 
 ## Task Dependency Graph
 
@@ -838,7 +882,10 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     { "id": 38, "tasks": ["18.2", "18.3", "18.4"] },
     { "id": 39, "tasks": ["19"] },
     { "id": 40, "tasks": ["20.1", "20.2"] },
-    { "id": 41, "tasks": ["21"] }
+    { "id": 41, "tasks": ["21"] },
+    { "id": 42, "tasks": ["22.1"] },
+    { "id": 43, "tasks": ["22.2", "22.3"] },
+    { "id": 44, "tasks": ["23"] }
   ]
 }
 ```

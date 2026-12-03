@@ -22,7 +22,11 @@ src/world ──► src/engine ◄── src/cases ──► src/locales
                   ▲                             ▲
                   └─────────── src/ui ──────────┘
 
-src/app ──► engine, cases, locales, world, ui   (composition root; nothing imports src/app)
+src/interaction  ──► engine                (display-only channel, Presentation_Contract)
+src/presentation ──► engine, interaction   (ACT3 timing; owned by rewind-and-debrief)
+src/world, src/ui ──► interaction, presentation
+
+src/app ──► engine, cases, locales, interaction, presentation, world, ui   (composition root; nothing imports src/app)
 
 A ──► B means A imports B.
 ```
@@ -30,11 +34,12 @@ A ──► B means A imports B.
 - `src/engine` is plain TypeScript: no React, Three or DOM imports, and it imports neither `src/cases` nor `src/locales`. It is the single source of run state: phase, collected clues, conclusions, hints, score, final choice. It also defines the shared types and the `Engine_Store`.
 - `src/cases` imports `src/engine` types and `src/locales` (to check text-key coverage); the validated case data reaches the engine as a plain value through `createEngine`.
 - `src/world` and `src/ui` dispatch actions and read engine selectors through one shared `Engine_Store` created by the composition root (`src/app`). They do not copy game rules and do not import each other directly.
+- `src/interaction` is plain TypeScript that imports only `src/engine`. It holds the one Interaction_Channel the composition root creates: target, open Overlay, Pointer Lock state, transition flag, and the one Presentation_Contract (`pauseOpen`, `pressure`, `presentationStep`). `src/presentation` (`rewind-and-debrief`) is plain TypeScript that imports only `src/engine` and `src/interaction`; it holds the ACT3 sequencer and controller and keeps elapsed presentation time to itself. Neither holds gameplay state.
 - Display-only state (hover, animation, camera position) stays in `world`/`ui`.
 - `world` owns which object the player is looking at. `engine` owns which clues have been collected.
 - If a rule ever depends on elapsed time, the engine receives time through actions and never reads the system clock, so tests stay deterministic.
-- Player-facing text lives in `src/locales` (VI, EN), plain data imported by `src/cases`, `src/ui` and `src/app` but never by the engine. How case data references text keys is decided in the `case-engine` design.
-- Player-facing Pointer Lock behavior when 2D screens open and close is in script section 3; the `investigation-room` design details it. Drei's `PointerLockControls` (from three-stdlib) binds click-to-lock to the whole document by default, so scope it with `selector`.
+- Player-facing text lives in `src/locales` (VI, EN), plain data imported by `src/cases`, `src/ui` and `src/app` but never by the engine. How case data references text keys is decided in the `case-engine` design. Engine text keys live in `vi.ts`/`en.ts`, whose key sets are locked by a test; UI text keys live in `ui.vi.ts`/`ui.en.ts` and are read through one `t()` helper.
+- Player-facing Pointer Lock behavior when 2D screens open and close is in script section 3; the `investigation-room` design details it. The design uses a hand-written pure reducer in `src/interaction` and one native listener pair in `src/app` instead of Drei's `PointerLockControls`, which binds click-to-lock to the whole document by default.
 
 ## Assets
 
