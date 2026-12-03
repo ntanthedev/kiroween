@@ -523,9 +523,9 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/11.1: wire IR-M2 effects, sounds, pause and overlays`. Note fields: Task investigation-room/11.1, Base/Head shas, Files = Owns actually changed, Commands → actual results, Try it: `npm run dev`, play to the phone, unlock it with the PIN, open thread 2, open the Pause_Menu over the flood and close it, Open: any key added for a component task.
     - _Requirements: 2.6, 3.5, 3.10, 4.6, 6.2, 11.10, 23.1, 23.2, 23.3, 23.4, 25.5, 26.3, 26.4, 27.7, 29.1, 29.3_
 
-- [ ] 12. Prove IR-M2 in the browser
+- [x] 12. Prove IR-M2 in the browser
   - Parallel: 12.1 and 12.8 run in wave 10. 12.2–12.7 each own one spec file and run together in wave 11 after 12.1.
-  - [ ] 12.1 Add the navigation helper and the object-reach journey
+  - [x] 12.1 Add the navigation helper and the object-reach journey
     - ID: investigation-room/12.1
     - Covers: R7.4, R10.4 (OBJ_02–OBJ_05), R27.1, R27.10 (each M2 Object_Screen)
     - Depends on: 11.1
@@ -535,7 +535,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.1: navigation helper and object-reach journey`. Note fields: Task investigation-room/12.1, Base/Head shas, Files = Owns, Commands → actual results with the CI run URL, Try it: `npm run test:e2e -- tests/e2e/navigation.spec.ts --headed`, Open: the mouse-move-to-degrees factor the helper assumes.
     - _Requirements: 7.4, 10.4, 27.1, 27.10_
 
-  - [ ] 12.2 Write the VI and EN journey
+  - [x] 12.2 Write the VI and EN journey
     - ID: investigation-room/12.2
     - Covers: R25.2, R25.5, R27.6
     - Depends on: 12.1
@@ -545,7 +545,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.2: VI and EN journey`. Note fields: Task investigation-room/12.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 25.2, 25.5, 27.6_
 
-  - [ ] 12.3 Write the Reduce effects journey
+  - [x] 12.3 Write the Reduce effects journey
     - ID: investigation-room/12.3
     - Covers: R23.5, R27.7
     - Depends on: 12.1
@@ -555,7 +555,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.3: reduce effects journey`. Note fields: Task investigation-room/12.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 23.5, 27.7_
 
-  - [ ] 12.4 Write the TRAP_01 focus-safety journey
+  - [x] 12.4 Write the TRAP_01 focus-safety journey
     - ID: investigation-room/12.4
     - Covers: R19.10, R19.13, R27.9
     - Depends on: 12.1
@@ -565,7 +565,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.4: TRAP_01 focus-safety journey`. Note fields: Task investigation-room/12.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 19.10, 19.13, 27.9_
 
-  - [ ] 12.5 Write the Overlay and Pointer Lock matrix journey
+  - [x] 12.5 Write the Overlay and Pointer Lock matrix journey
     - ID: investigation-room/12.5
     - Covers: R9.3, R9.5, R9.10, R11.4, R13.4, R22.6, R27.4, R27.10 (IR-M2 Overlays and the Pause_Menu)
     - Depends on: 12.1
@@ -575,7 +575,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.5: overlay and pointer lock matrix`. Note fields: Task investigation-room/12.5, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 9.3, 9.5, 9.10, 11.4, 13.4, 22.6, 27.4, 27.10_
 
-  - [ ] 12.6 Write the TRAP_01 one-click journey
+  - [x] 12.6 Write the TRAP_01 one-click journey
     - ID: investigation-room/12.6
     - Covers: R19.5, R19.6, R19.7, R19.9, R27.11
     - Depends on: 12.1
@@ -585,7 +585,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.6: TRAP_01 one-click journey`. Note fields: Task investigation-room/12.6, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 19.5, 19.6, 19.7, 19.9, 27.11_
 
-  - [ ] 12.7 Write the readable-evidence journey
+  - [x] 12.7 Write the readable-evidence journey
     - ID: investigation-room/12.7
     - Covers: R24.1, R24.2, R24.3, R24.5, R24.6
     - Depends on: 12.1
@@ -605,7 +605,7 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
     - Handoff evidence: commit `investigation-room/12.8: selectors-only static check`. Note fields: Task investigation-room/12.8, Base/Head shas, Files = Owns, Commands → actual results, Try it: add `store.getState().run.leafletRead` to a UI file locally and rerun (expect failure, then revert), Open: none expected.
     - _Requirements: 3.1, 3.11_
 
-- [ ] 13. Checkpoint IR-M2 — full scene, evidence and settings
+- [x] 13. Checkpoint IR-M2 — full scene, evidence and settings
   - ID: investigation-room/13 · Depends on: 7.1, 8.1, 9.1–9.13, 10.1–10.3, 11.1, 12.1–12.7, case-engine/23 · Owns: no files (empty commit carrying the handoff note)
   - Exit check: on the merged head, `npm ci` → exit 0; `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build` → exit 0; `npm run test:e2e` → pass locally and in the CI `e2e` job (run URL in the note).
   - Handoff evidence: commit `investigation-room/13: IR-M2 full scene, evidence and settings` (`git commit --allow-empty`). The note gives Commands → actual results, the optional tasks skipped (9.14–9.16, 10.4, 12.8), the R7.3 phone decision from 9.1, the UI keys written without script wording (from 8.1), Try it: `npm run build && npm run preview`, open http://localhost:4173 and play all five Object_Screens, the PIN, TRAP_01 and the Pause_Menu in VI and EN, Open: one remaining risk.
