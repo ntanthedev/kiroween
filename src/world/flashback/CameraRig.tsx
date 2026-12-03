@@ -3,7 +3,7 @@
 // frame of the ACT2 -> ACT3 edge it and PlayerRig see the same Phase and exactly
 // one of them writes. It writes the Three camera only when `cameraRigFrame`
 // returns a pose and touches no DOM style. Not rendered in jsdom (no WebGL);
-// the rules are in cameraRig.ts and its test, and the journey in 7.1 renders it.
+// the rules are in cameraRigMath.ts and its test, and the journey in 7.1 renders it.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { getPhase } from '../../engine';
@@ -19,7 +19,7 @@ import {
   threeAngles,
   type ClockReading,
   type RigEase,
-} from './cameraRig';
+} from './cameraRigMath';
 import type { RoomLook } from './roomLook';
 
 export type CameraRigProps = {
