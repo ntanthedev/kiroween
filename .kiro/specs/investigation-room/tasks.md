@@ -62,7 +62,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
 
 - [ ] 2. Build the pure cores, the Pointer Lock spike and the Phase_Screens
   - Parallel: 2.1, 2.3, 2.6 and 2.7 own disjoint files and need only 1.1 (wave 1). 2.2 needs 2.1; 2.4 and 2.5 need 2.3; those three run in wave 2 next to task 3.
-  - [ ] 2.1 Implement the Interaction_Channel, the Presentation_Contract, the input gate and the pointer-lock reducer
+  - [x] 2.1 Implement the Interaction_Channel, the Presentation_Contract, the input gate and the pointer-lock reducer
     - ID: investigation-room/2.1
     - Covers: R2.2, R3.4, R3.5, R1.2 (release on leaving ACT1), R6.5, R8.7, R9.2, R9.4, R9.6, R9.7, R9.11, R9.12, R11.5, R20.8, R29.1–R29.4, R29.6–R29.8 (built here, accepted at IR-M2); design "Pointer Lock state machine", "HUD, targeting and the Interaction_Channel shape", "`src/interaction`", DD-10, DD-11, DD-12
     - Depends on: 1.1
@@ -88,7 +88,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.2: property P3 and late-grant examples`. Note fields: Task investigation-room/2.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: make `LOCK_CHANGE{ acceptable: false }` return `'locked'` locally and rerun (expect failure, then revert), Open: the shrunk counterexample if it ever fails.
     - _Requirements: 1.2, 9.2, 9.4, 9.6, 9.7, 9.11, 9.12_
 
-  - [ ] 2.3 Implement the Room layout, target geometry, collision and movement with the spawn-walk and layout tests
+  - [x] 2.3 Implement the Room layout, target geometry, collision and movement with the spawn-walk and layout tests
     - ID: investigation-room/2.3
     - Covers: R7.1 (layout data), R7.3 (Desk and OBJ_01 in the spawn view), R7.4 (anchors), R8.1, R8.2, R8.3, R8.4, R8.5, R10.1 (pick rule), R10.6; design "Room blockout", "Movement", DD-5, DD-15
     - Depends on: 1.1
@@ -127,7 +127,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.5: property P2`. Note fields: Task investigation-room/2.5, Base/Head shas, Files = Owns, Commands → actual results, Try it: remove the normalization in `walkDisplacement` locally and rerun (expect failure, then revert), Open: none expected.
     - _Requirements: 8.2_
 
-  - [ ] 2.6 Spike real Pointer Lock in Chromium, locally and on the CI runner, and pin the e2e mode (Integration for `playwright.config.ts`, the CI e2e job and the Commands table in wave 1)
+  - [x] 2.6 Spike real Pointer Lock in Chromium, locally and on the CI runner, and pin the e2e mode (Integration for `playwright.config.ts`, the CI e2e job and the Commands table in wave 1)
     - ID: investigation-room/2.6
     - Covers: R27.1; design "Playwright strategy", DD-8, DD-18, "Open items" 1
     - Depends on: 1.1
@@ -144,7 +144,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/2.6: spike Pointer Lock in Chromium and pin the e2e mode`. Note fields: Task investigation-room/2.6, Base/Head shas, Files = Owns, Commands → actual results for both modes locally and on CI, with the CI run URL and the chosen project, Try it: `npm run build && npm run test:e2e -- tests/e2e/spike/pointer-lock.spec.ts`, Open: whether the chosen mode also grants Pointer Lock on the developers' Windows and macOS machines.
     - _Requirements: 27.1_
 
-  - [ ] 2.7 Build the minimal Phase_Screens: StartMenu, CaseSelect and CaseBriefing
+  - [x] 2.7 Build the minimal Phase_Screens: StartMenu, CaseSelect and CaseBriefing
     - ID: investigation-room/2.7
     - Covers: R3.1, R3.8, R4.4, R5.1, R5.2, R5.3, R6.1, R6.3, R24.1, R25.1; design "`src/ui`", DD-2, DD-17
     - Depends on: 1.1
@@ -262,9 +262,9 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
 
 IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code dependency and runs in wave 0. The screens that read `getEvidenceMarks` (9.10 wastebasket Leaflet_Read on reopen, 10.1 laptop tab 2 marks on reopen, 10.2 phone thread 2 Officer_Findings on reopen) depend on case-engine/23.
 
-- [ ] 7. Apply the approved script and engine-locale wording
+- [x] 7. Apply the approved script and engine-locale wording
   - Parallel: 7.1 depends on nothing and owns files no other task of this spec writes; the graph places it in wave 0 beside 1.1. It must be merged before 8.1.
-  - [ ] 7.1 Script and engine-locale wording: OQ-9, C-8, C-9
+  - [x] 7.1 Script and engine-locale wording: OQ-9, C-8, C-9
     - ID: investigation-room/7.1
     - Covers: R25.4, R25.8; requirements OQ-9 and D-17; `rewind-and-debrief` requirements C-8 and C-9
     - Depends on: none (a base with the docs PR)
