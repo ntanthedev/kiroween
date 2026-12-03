@@ -30,10 +30,13 @@
 // - The examples below restart from ACT3 while the Beat 4 sequence runs, or is
 //   held, with its report still pending, and replay the new Run back into ACT3
 //   through the Actions a player sends before an old SCARE_05 is delivered.
-// - Non-vacuity: the property test counts what the generated scripts reached at
-//   the restart (a running sequence, a held sequence, a Beat 4 sequence whose
-//   report is pending) and checks the counts after its last run.
-import fc from 'fast-check';
+// - The `redeliver` Operation stays outside ACT3 after the restart, so the
+//   phase check refuses it. The Run guard on a SCARE_05 that arrives in the new
+//   Run's ACT3 is covered by the last example.
+// - Non-vacuity: a separate test plays scripts from a fixed seed and counts
+//   what they reached at the restart (a running sequence, a held sequence, a
+//   Beat 4 sequence whose report is pending), so the counts do not vary.
+import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { case01 } from '../../cases';
 import {
@@ -44,6 +47,7 @@ import {
   checkDomain,
   closeObj01Closeup,
   closeVerify,
+  confirmRestart,
   confirmTestDeposit,
   examineObj03,
   getBeat,
@@ -192,6 +196,8 @@ const newSeen = (): Seen => ({
   pending: 0,
 });
 
+const plays = (h: Harness): number => h.audio.calls.filter((call) => call.op === 'play').length;
+
 function playScript(script: Script, seen: Seen): void {
   const h = createHarness({ start: script.start, resetListener: script.order });
   try {
@@ -201,7 +207,15 @@ function playScript(script: Script, seen: Seen): void {
     if (script.mode === 'held') h.openPause();
     else h.closePause();
     const oldRun = h.runId();
+    // The Run_Identity changes inside the restart dispatch, and the controller
+    // reacts to that dispatch (a held sequence is released when the Pause_Menu
+    // closes with it). Every output is therefore counted before the dispatch.
     const stepsBefore = h.stepWrites.length;
+    const pressureBefore = h.pressureWrites.length;
+    const callsBefore = h.audio.calls.length;
+    const playsBefore = plays(h);
+    const dispatchedBefore = h.dispatched.length;
+    const reportsBefore = h.reports();
     const stepStatus = h.step()?.status;
     const awaitingReport =
       getBeat(h.state()) === 4 &&
@@ -227,10 +241,19 @@ function playScript(script: Script, seen: Seen): void {
     expect(h.bundle.contract.getStep(h.runId())).toBeNull();
     expect(h.bundle.contract.getStep(oldRun)).toBeNull();
 
-    // The restart dispatch itself already wrote nothing for the old Run.
+    // The restart dispatch itself already fired nothing for the old Run: no
+    // write, no report, no `play` and no `resume`. Only `stop` calls (and the
+    // restart Actions themselves) are allowed in that window.
     const stepWritesAtRestart = h.stepWrites.length;
     expect(stepWritesAtRestart).toBe(stepsBefore);
     const pressureAtRestart = h.pressureWrites.length;
+    expect(pressureAtRestart).toBe(pressureBefore);
+    expect(plays(h)).toBe(playsBefore);
+    expect(h.audio.calls.slice(callsBefore).filter((call) => call.op !== 'stop')).toEqual([]);
+    expect(h.reports()).toBe(reportsBefore);
+    expect(
+      h.dispatched.slice(dispatchedBefore).filter((action) => action.type === 'REPORT_BEAT4_PRESENTED'),
+    ).toEqual([]);
     const callsAtRestart = h.audio.calls.length;
     const dispatchedAtRestart = h.dispatched.length;
     const reportsAtRestart = h.reports();
@@ -295,20 +318,19 @@ function playToBeat4(h: Harness): void {
   h.store.dispatch(advanceBeat());
 }
 
-const plays = (h: Harness): number => h.audio.calls.filter((call) => call.op === 'play').length;
-
 describe('Property 3: nothing from a previous run fires', () => {
-  it('no step, report, contract write or sound of the old Run after a restart', () => {
-    const seen = newSeen();
-    fc.assert(
-      fc.property(scriptArb, (script) => {
-        playScript(script, seen);
-      }),
-      { numRuns: 300 },
-    );
+  test.prop([scriptArb], { numRuns: 300 })(
+    'no step, report, contract write or sound of the old Run after a restart',
+    (script) => {
+      playScript(script, newSeen());
+    },
+    120_000,
+  );
 
-    // Non-vacuity: the generated scripts restarted in the situations the
-    // property is about, not only with nothing running.
+  it('the generated scripts restart in the situations the property is about', () => {
+    // Non-vacuity on a fixed seed, so the counts do not depend on the run.
+    const seen = newSeen();
+    for (const script of fc.sample(scriptArb, { numRuns: 300, seed: 3 })) playScript(script, seen);
     expect(seen.running).toBeGreaterThan(20);
     expect(seen.held).toBeGreaterThan(20);
     expect(seen.pending).toBeGreaterThan(20);
@@ -318,6 +340,38 @@ describe('Property 3: nothing from a previous run fires', () => {
     expect(seen.awaitingReport).toBeGreaterThan(5);
     expect(seen.awaitingReportHeld).toBeGreaterThan(1);
   }, 120_000);
+
+  it('a held restart with the Beat 4 report refused and the Restart_Confirmation visible fires nothing', () => {
+    // `settled` is reached while the Pause_Menu is open, so the report is
+    // refused; the restart is then confirmed from the held state.
+    const h = createHarness({ start: 'ACT3' });
+    playToBeat4(h);
+    h.advance(3000);
+    h.openPause();
+    h.advance(600_000);
+    expect(h.reports()).toBe(0);
+    expect(h.step()?.status).toBe('held');
+    h.store.dispatch(requestRestart());
+    const pressure = h.pressureWrites.length;
+    const writes = h.stepWrites.length;
+    const callsBefore = h.audio.calls.length;
+    const oldRun = h.runId();
+
+    h.store.dispatch(confirmRestart());
+    expect(h.runId()).not.toBe(oldRun);
+    expect(h.reports()).toBe(0);
+    expect(h.pressureWrites).toHaveLength(pressure);
+    expect(h.stepWrites).toHaveLength(writes);
+    expect(h.audio.calls.slice(callsBefore).filter((call) => call.op !== 'stop')).toEqual([]);
+    h.closePause();
+    h.advance(600_000);
+    expect(h.reports()).toBe(0);
+    expect(h.pressureWrites).toHaveLength(pressure);
+    expect(h.stepWrites).toHaveLength(writes);
+    expect(h.audio.calls.slice(callsBefore).filter((call) => call.op !== 'stop')).toEqual([]);
+    expect(h.clock.pendingCount).toBe(0);
+    h.dispose();
+  });
 
   it('a running rewind of the old Run fires nothing after a restart', () => {
     const h = createHarness({ start: 'ACT2' });
