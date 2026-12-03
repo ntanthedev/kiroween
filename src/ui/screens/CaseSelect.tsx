@@ -1,10 +1,13 @@
 // CASE_SELECT (script section 2, R5.*). The list is `getCaseCatalog`, in its
 // order, each entry with its title Text_Key and a marker for its CaseStatus.
-// The Coming_Soon_Notice arrives in task 9.8.
+// While getComingSoonNotice returns a Text_Key the Coming_Soon_Notice shows with
+// a close button; the button or Esc dispatches dismissComingSoonNotice() (R5.4, R5.5).
 import { useEffect, useRef } from 'react';
 import {
+  dismissComingSoonNotice,
   getCaseCatalog,
   getCaseStatus,
+  getComingSoonNotice,
   selectCase,
   type CaseStatus,
   type EngineStore,
@@ -22,10 +25,30 @@ const STATUS_KEY: Record<CaseStatus, UiKey> = {
 export function CaseSelect({ store }: { store: EngineStore }) {
   const language = useLanguage(store);
   const catalog = useSelector(store, getCaseCatalog);
+  const notice = useSelector(store, getComingSoonNotice);
   const first = useRef<HTMLButtonElement>(null);
+  const closeNotice = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     first.current?.focus();
   }, []);
+  // While the notice shows, focus its close button, let Esc dismiss it, and give
+  // focus back to the entry that was pressed once it is gone.
+  const noticeShown = notice !== null;
+  useEffect(() => {
+    if (!noticeShown) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeNotice.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      event.preventDefault();
+      store.dispatch(dismissComingSoonNotice());
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [noticeShown, store]);
 
   // Branches over every status, so a new CaseStatus is a compile error here.
   // The Engine decides what LOCKED and COMING_SOON do; an entry it does not
@@ -66,6 +89,14 @@ export function CaseSelect({ store }: { store: EngineStore }) {
           </li>
         ))}
       </ul>
+      {notice === null ? null : (
+        <div className="coming-soon-notice" data-testid="coming-soon-notice" role="dialog" aria-labelledby="coming-soon-text">
+          <p id="coming-soon-text">{t(language, notice)}</p>
+          <button ref={closeNotice} type="button" {...activateProps(() => store.dispatch(dismissComingSoonNotice()))}>
+            {t(language, UI_KEYS.comingSoonClose)}
+          </button>
+        </div>
+      )}
     </main>
   );
 }
