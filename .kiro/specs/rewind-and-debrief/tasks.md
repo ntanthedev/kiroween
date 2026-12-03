@@ -276,7 +276,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
 
 - [ ] 3. Add the text of this spec
   - Parallel: 3.1 and 3.2 own disjoint files and have no dependency on this spec's other tasks, so they run in wave 0 as soon as their investigation-room conditions hold (Notes). 3.3 needs both.
-  - [ ] 3.1 Add this spec's UI_Text_Keys, VI and EN (Integration, foundation)
+  - [x] 3.1 Add this spec's UI_Text_Keys, VI and EN (Integration, foundation)
     - ID: rewind-and-debrief/3.1
     - Covers: R9.8, R10.8, R20.1, R20.4; design "UI_Text_Keys", "Dependencies and handoffs" (UI locale values), DD-18, requirements C-6
     - Depends on: investigation-room/11.1 (window: start right after investigation-room/11.1 has merged, while investigation-room runs 12.1–12.8 and checkpoint 13, and merge before investigation-room/14.1 starts; investigation-room/14.1 depends on this task)
