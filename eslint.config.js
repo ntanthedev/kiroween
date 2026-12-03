@@ -222,6 +222,41 @@ const presentationBoundary = {
   },
 };
 
+// R26.4: src/world and src/ui call no online AI service and no remote API, so
+// production source there uses none of the browser's network entry points.
+const remoteGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
+const globalObjects = ['window', 'globalThis', 'self'];
+const noRemoteBoundary = {
+  files: [`src/world/**/*.${SOURCE_EXT}`, `src/ui/**/*.${SOURCE_EXT}`],
+  ignores: [...exemptFiles('src/world'), ...exemptFiles('src/ui')],
+  rules: {
+    'no-restricted-globals': [
+      'error',
+      ...remoteGlobals.map(
+        restrictedGlobal('src/world and src/ui make no network request or remote API call (R26.4).'),
+      ),
+    ],
+    'no-restricted-properties': [
+      'error',
+      ...globalObjects.flatMap((object) =>
+        remoteGlobals.map((property) => ({
+          object,
+          property,
+          message: 'src/world and src/ui make no network request or remote API call (R26.4).',
+        })),
+      ),
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        // navigator.sendBeacon, window.navigator.sendBeacon, navigator['sendBeacon'].
+        selector: "MemberExpression[property.name='sendBeacon'], MemberExpression[property.value='sendBeacon']",
+        message: 'src/world and src/ui make no network request or remote API call (R26.4).',
+      },
+    ],
+  },
+};
+
 export default defineConfig(
   { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
@@ -229,6 +264,7 @@ export default defineConfig(
   engineBoundary,
   worldBoundary,
   uiBoundary,
+  noRemoteBoundary,
   interactionBoundary,
   presentationBoundary,
 );

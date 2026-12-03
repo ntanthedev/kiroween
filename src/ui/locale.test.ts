@@ -64,6 +64,37 @@ describe('UI_Text_Keys (DD-16)', () => {
   });
 });
 
+describe('IR-M2 UI text (R25.4 script wording, R25.8 zone terms)', () => {
+  test('the HUD bottom bar reads as R12.4 gives it', () => {
+    const bar = (language: 'EN' | 'VI') =>
+      [UI_KEYS.hudBarNotebook, UI_KEYS.hudBarBoard, UI_KEYS.hudBarHints].map((key) => t(language, key)).join(' | ');
+    expect(bar('EN')).toBe('Tab: Notebook | Q: Deduction board | H: Assistant (Hints)');
+    expect(bar('VI')).toBe('Tab: Sổ tay | Q: Bảng suy luận | H: Trợ lý (Gợi ý)');
+    expect(t('EN', UI_KEYS.hudPause)).toBe('II');
+  });
+
+  test.each([
+    [UI_KEYS.loanNoteText, 'Need to raise 20,000,000 VND urgently before 00:00 tonight', 'Cần xoay gấp 20.000.000đ trước 00h00 đêm nay'],
+    [UI_KEYS.floodMsg1, 'You have 15 minutes before the system closes your file!', 'Chị còn 15 phút nữa là hệ thống đóng hồ sơ!'],
+    [UI_KEYS.floodMsg2, 'Transfer now or you lose all 300 million!', 'Không chuyển ngay là mất trắng 300 triệu đấy!'],
+    [UI_KEYS.transferButton, '[TRANSFER 20,000,000 VND NOW]', '[CHUYỂN NGAY 20.000.000Đ]'],
+    [UI_KEYS.closeVerifyButton, '[Close / Verify]', '[Đóng / Kiểm chứng]'],
+    [UI_KEYS.phoneMissedCalls, '12 missed calls from Minh (Son)', '12 cuộc gọi nhỡ từ Minh (Con trai)'],
+    [UI_KEYS.cabinetNoteText, 'Keep this absolutely confidential from your family', 'Tuyệt đối bảo mật thông tin với người nhà'],
+    [UI_KEYS.laptopAddress, 'https://vn-protrade-vip99.example/withdraw', 'https://vn-protrade-vip99.example/withdraw'],
+    [UI_KEYS.phoneThread2Name, 'Lt. Col. Hung — Department for Recovery of Frozen Capital', 'Trung tá Hùng — Cục Hỗ trợ Thu hồi Vốn Treo'],
+  ])('%s carries the script wording', (key, en, vi) => {
+    expect(uiEn[key]).toContain(en);
+    expect(uiVi[key]).toContain(vi);
+  });
+
+  test('the magnifier button is labeled with its key M', () => {
+    expect(uiEn[UI_KEYS.magnifierKey]).toBe('M');
+    expect(uiVi[UI_KEYS.magnifierKey]).toBe('M');
+    expect(uiEn[UI_KEYS.magnifierButton]).toBe('[Image Magnifier]');
+  });
+});
+
 describe('t()', () => {
   test('reads a UI key in each Language', () => {
     expect(t('EN', UI_KEYS.startButton)).toBe(uiEn[UI_KEYS.startButton]);

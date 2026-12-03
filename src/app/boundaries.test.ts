@@ -24,6 +24,19 @@ type Case = [label: string, code: string];
 
 const imp = (specifier: string): Case => [specifier, `import '${specifier}';`];
 
+// R26.4: src/world and src/ui production source reaches no network entry point.
+const remoteCases: Case[] = [
+  ['fetch', "export const r = fetch('/x');"],
+  ['window.fetch', "export const r = window.fetch('/x');"],
+  ['globalThis.fetch', "export const r = globalThis.fetch('/x');"],
+  ['XMLHttpRequest', 'export const x = new XMLHttpRequest();'],
+  ['WebSocket', "export const s = new WebSocket('ws://x');"],
+  ['EventSource', "export const e = new EventSource('/x');"],
+  ['navigator.sendBeacon', "navigator.sendBeacon('/x');"],
+  ['window.navigator.sendBeacon', "window.navigator.sendBeacon('/x');"],
+  ["navigator['sendBeacon']", "navigator['sendBeacon']('/x');"],
+];
+
 const forbiddenByArea: Record<string, Case[]> = {
   'src/world': [
     imp('../ui/hud/Hud'),
@@ -35,6 +48,7 @@ const forbiddenByArea: Record<string, Case[]> = {
     imp('../locales/ui'),
     ['type-only import of ../ui', "import type { X } from '../ui/hud/Hud';"],
     ['export-from ../app', "export * from '../app/compose';"],
+    ...remoteCases,
   ],
   'src/ui': [
     imp('../world/Scene'),
@@ -42,6 +56,7 @@ const forbiddenByArea: Record<string, Case[]> = {
     imp('./../world/Scene'),
     imp('../app/compose'),
     ['type-only import of ../world', "import type { X } from '../world/Scene';"],
+    ...remoteCases,
   ],
   'src/interaction': [
     imp('react'),
@@ -84,6 +99,13 @@ const forbiddenByArea: Record<string, Case[]> = {
   ],
 };
 
+// Look like the network entry points but are not them.
+const notRemoteCases: Case[] = [
+  ['a method named fetch', "export const r = store.fetch('/x');"],
+  ['a local named fetch', 'export const f = (fetch: () => void) => fetch();'],
+  ['navigator.language', 'export const l = navigator.language;'],
+];
+
 const allowedByArea: Record<string, Case[]> = {
   'src/world': [
     imp('../engine'),
@@ -94,6 +116,7 @@ const allowedByArea: Record<string, Case[]> = {
     imp('three'),
     imp('@react-three/fiber'),
     ['a folder named like a forbidden one', "import '../worldly/ui-ish';"],
+    ...notRemoteCases,
   ],
   'src/ui': [
     imp('../engine'),
@@ -104,6 +127,7 @@ const allowedByArea: Record<string, Case[]> = {
     imp('./hooks'),
     imp('react'),
     ['a folder named like a forbidden one', "import '../hello/world-ish';"],
+    ...notRemoteCases,
   ],
   'src/interaction': [
     imp('../engine'),
@@ -157,6 +181,10 @@ describe('source-area import boundaries (DD-18, R2.3, R2.4)', () => {
       });
     });
   }
+
+  test('src/app is not covered by the no-remote rule', async () => {
+    expect(await boundaryIds("export const r = fetch('/x');", 'src/app/x.ts')).toEqual([]);
+  });
 
   test('src/app is the composition root and may import every area', async () => {
     for (const specifier of ['../world/Scene', '../ui/hud/Hud', '../interaction/channel', '../presentation/controller']) {

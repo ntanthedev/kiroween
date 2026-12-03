@@ -1,5 +1,5 @@
 // UI_Text_Keys, VI. Lời lấy từ kịch bản VI (docs/story/case-01-dem-xe-so.vi.md)
-// ở những chỗ kịch bản có viết (mục 4 nhận vụ với thay đổi C-8, mục 6 OBJ_01);
+// ở những chỗ kịch bản có viết (mục 3 HUD, mục 4 nhận vụ với thay đổi C-8, mục 6 OBJ_01 đến OBJ_05);
 // phần còn lại do tác giả viết (R25.7). Id của key nằm ở src/ui/uiKeys.ts;
 // src/ui/locale.test.ts giữ ba nơi này khớp nhau.
 export const uiVi: Record<string, string> = {
@@ -38,4 +38,118 @@ export const uiVi: Record<string, string> = {
     'Thầy bảo tối nay mở suất VIP cuối cùng, cần đủ 300 triệu mới giữ được hạng. Không được kể cho thằng Minh biết kẻo lộ suất nội bộ.',
   'ui.obj01.sticky.pin': 'MK điện thoại: 2009',
   'ui.obj01.sticky.note': '20/09, sinh nhật Minh',
+
+  'ui.settings.language': 'Ngôn ngữ',
+  'ui.settings.language.VI': 'Tiếng Việt',
+  'ui.settings.language.EN': 'English',
+  'ui.settings.reduceEffects': 'Giảm hiệu ứng',
+
+  'ui.comingSoon.close': 'Đóng',
+
+  'ui.briefing.callerLabel': 'Người gọi',
+  'ui.briefing.waveform': 'Sóng âm cuộc gọi',
+
+  'ui.hud.bar.notebook': 'Tab: Sổ tay',
+  'ui.hud.bar.board': 'Q: Bảng suy luận',
+  'ui.hud.bar.hints': 'H: Trợ lý (Gợi ý)',
+  'ui.hud.pause': 'II',
+  'ui.hud.pause.label': 'Tạm dừng',
+
+  'ui.pause.title': 'Tạm dừng',
+  'ui.pause.restart': 'Chơi lại vụ này',
+  'ui.pause.resume': 'Tiếp tục',
+  'ui.restart.text': 'Chơi lại vụ này? Tiến độ của lượt này sẽ bị xóa.',
+  'ui.restart.confirm': 'Xác nhận',
+  'ui.restart.cancel': 'Hủy',
+
+  'ui.notebook.title': 'Sổ tay',
+  'ui.notebook.empty': 'Chưa có thẻ manh mối nào. Hãy lục soát căn phòng để nhặt thẻ.',
+
+  'ui.label.OBJ_02.name': 'Sọt rác',
+  'ui.label.OBJ_02.action': 'Lục soát',
+  'ui.label.OBJ_03.name': 'Kệ tủ gỗ',
+  'ui.label.OBJ_03.action': 'Quan sát',
+  'ui.label.OBJ_04.name': 'Bàn làm việc',
+  'ui.label.OBJ_04.action': 'Dùng laptop',
+  'ui.label.OBJ_05.name': 'Điện thoại',
+  'ui.label.OBJ_05.action': 'Cầm lên',
+
+  'ui.wastebasket.heading': 'Sọt rác',
+  'ui.wastebasket.leaflet.title': 'Tờ rơi cảnh báo lừa đảo đầu tư trực tuyến của Công an phường',
+  'ui.wastebasket.leaflet.crumpled': 'Một tờ rơi bị vo tròn. Không bắt buộc: mở ra đọc.',
+  'ui.wastebasket.leaflet.unfold': 'Mở tờ rơi ra',
+  'ui.wastebasket.leaflet.text':
+    'Cảnh giác lừa đảo đầu tư trực tuyến. Lời hứa lợi nhuận rất cao, cam kết chắc chắn là dấu hiệu cảnh báo. Hãy kiểm tra nền tảng có được cấp phép hay không trước khi nạp tiền. Không cơ quan nhà nước nào thu phí để thu hồi tiền đã mất. Nếu chưa chắc, hãy hỏi người nhà và hỏi Công an phường.',
+  'ui.wastebasket.loanNote.title': 'Giấy vay nóng viết tay',
+  'ui.wastebasket.loanNote.pickUp': 'Nhặt tờ giấy lên',
+  'ui.wastebasket.loanNote.text':
+    'Cần xoay gấp 20.000.000đ trước 00h00 đêm nay để đóng phí giải ngân hồ sơ thu hồi 300tr',
+
+  'ui.cabinet.heading': 'Kệ tủ gỗ',
+  'ui.cabinet.photo': 'Ảnh cô Lan chụp cùng con trai Minh',
+  'ui.cabinet.roofNotice': 'Thông báo tiền sửa mái nhà',
+  'ui.cabinet.bills': 'Hóa đơn chi phí gia đình',
+  'ui.cabinet.note.label': 'Mảnh giấy nhắc cô chép lại từ "chuyên gia"',
+  'ui.cabinet.note.text': 'Tuyệt đối bảo mật thông tin với người nhà',
+
+  'ui.laptop.heading': 'Bàn làm việc',
+  'ui.laptop.tab1': 'VN-ProTrade',
+  'ui.laptop.tab2': 'Chuyên gia tài chính Trần Quang',
+  'ui.laptop.chart': 'Đồ thị nến (mô phỏng)',
+  'ui.laptop.systemError':
+    'LỖI HỆ THỐNG: Quý khách nhập sai cú pháp rút tiền. Vui lòng nạp thêm 50.000.000đ để xác minh tài khoản',
+  'ui.laptop.address': 'https://vn-protrade-vip99.example/withdraw',
+  'ui.laptop.checkDomain': '[Soi Tên Miền]',
+  'ui.laptop.domainResult':
+    'Tên miền mới đăng ký 11 ngày trước. Máy chủ ẩn danh, đặt ở nước ngoài. KHÔNG có trong danh sách dịch vụ tài chính được cấp phép. Đây là các dấu hiệu cần kiểm chứng, tự chúng chưa phải bằng chứng. Cộng với việc chặn rút tiền và đòi nạp thêm, chúng cho thấy đây là sàn ảo.',
+  'ui.laptop.expert.name': 'Thầy Quang',
+  'ui.laptop.expert.photo': 'Ảnh "Thầy Quang" mặc vest, cầm bằng chứng nhận tài chính quốc tế',
+  'ui.laptop.expert.ad': 'Video quảng cáo: "Cam kết lợi nhuận 20%/ngày"',
+  'ui.laptop.anomaly.sixFinger': 'Bàn tay cầm chứng chỉ có 6 ngón bị dính khớp',
+  'ui.laptop.anomaly.certText': 'Chữ trên bằng chứng nhận bị biến dạng vô nghĩa',
+
+  'ui.magnifier.button': '[Kính Lúp Soi Ảnh]',
+  'ui.magnifier.key': 'M',
+  'ui.magnifier.lens': 'Thấu kính kính lúp',
+  'ui.magnifier.clickPrompt': 'Bấm vào chỗ đáng ngờ',
+  'ui.magnifier.turnOn': 'Bật Kính Lúp Soi Ảnh (nút hoặc phím M) để soi ảnh',
+
+  'ui.phone.heading': 'Điện thoại',
+  'ui.phone.lock.missedCalls': '12 cuộc gọi nhỡ từ Minh (Con trai)',
+  'ui.phone.pin.label': 'Mật khẩu',
+  'ui.phone.pin.erase': 'Xóa',
+  'ui.phone.messages.heading': 'Tin nhắn',
+  'ui.phone.back': 'Quay lại tin nhắn',
+  'ui.phone.thread1.name': 'CLB ĐẦU TƯ THỰC CHIẾN VIP (48 thành viên)',
+  'ui.phone.thread2.name': 'Trung tá Hùng — Cục Hỗ trợ Thu hồi Vốn Treo',
+
+  'ui.phone.thread1.member1': 'Thanh Mai',
+  'ui.phone.thread1.msg1': 'Vừa rút 50tr tiền lãi nè! Em gửi ảnh chuyển khoản bên dưới. Cảm ơn thầy Quang!',
+  'ui.phone.thread1.member2': 'Đức Hiếu',
+  'ui.phone.thread1.msg2': 'Tuần này lãi 100tr rồi. Thầy Quang nói đâu trúng đó!',
+  'ui.phone.thread1.member3': 'Bích Ngọc',
+  'ui.phone.thread1.msg3': 'Thầy Quang quá đỉnh. Mọi người đừng bỏ lỡ suất VIP nhé!',
+  'ui.phone.thread1.member4': 'Quốc Tuấn',
+  'ui.phone.thread1.msg4': 'Hôm nay lại thêm 50tr tiền lãi. Cảm ơn thầy!',
+  'ui.phone.thread1.screenshot': 'Ảnh chụp chuyển khoản tiền lãi',
+  'ui.phone.xray.button': '[Soi Tài Khoản / X-Ray]',
+  'ui.phone.xray.result':
+    '46/48 tài khoản cùng mới tạo trong 1 tuần, ảnh đại diện trùng đặc trưng AI, thời gian gửi tin nhắn cách nhau chính xác từng 3 giây (bot/kịch bản chim mồi).',
+
+  'ui.phone.thread2.msg1':
+    'Chào chị Lan, tôi là Trung tá Hùng, Cục Hỗ trợ Thu hồi Vốn Treo. Đây là thẻ ngành của tôi.',
+  'ui.phone.thread2.idPhoto': 'Ảnh người mặc quân phục cầm thẻ ngành',
+  'ui.phone.thread2.msg2':
+    'Hồ sơ của chị đã được duyệt. Chúng tôi cam kết thu hồi đủ 300 triệu trong 24 giờ.',
+  'ui.phone.thread2.msg3':
+    'Trước tiên, chị chuyển 20.000.000đ tiền "phí mở khóa cổng thanh toán" vào tài khoản bên dưới trước 00:00 đêm nay.',
+  'ui.phone.thread2.account': 'Tài khoản nhận: NGUYEN VAN D***',
+  'ui.phone.finding.insignia': 'Quân hàm bị lệch hoặc sai quy cách',
+  'ui.phone.finding.namePlate': 'Dòng chữ trên bảng tên méo mó (ảnh AI)',
+  'ui.phone.finding.account': 'Tên chủ tài khoản nhận tiền là cá nhân, không phải cơ quan nhà nước',
+
+  'ui.phone.flood.msg1': 'Chị còn 15 phút nữa là hệ thống đóng hồ sơ!',
+  'ui.phone.flood.msg2': 'Không chuyển ngay là mất trắng 300 triệu đấy!',
+  'ui.phone.transfer.button': '[CHUYỂN NGAY 20.000.000Đ]',
+  'ui.phone.closeVerify.button': '[Đóng / Kiểm chứng]',
 };
