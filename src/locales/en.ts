@@ -88,7 +88,7 @@ export const en: Record<string, string> = {
   'hint.area.OBJ_03': `Have you looked at the wooden cabinet? Check behind the family photo.`,
   'hint.area.OBJ_04': `The laptop on the work desk is still on. Look at what is open on it.`,
   'hint.area.OBJ_05': `Have you picked up the phone on the shelf?`,
-  'hint.passcode': `The phone is locked. Try looking for a passcode note around the desk.`,
+  'hint.passcode': `The phone is locked. Try looking for a passcode note around the main desk.`,
   'hint.question.DED_01': `Why did Ms. Lan trust the expert and the whole group?`,
   'hint.question.DED_02': `Why couldn't she withdraw the 300 million, and why was she alone?`,
   'hint.question.DED_03': `Who was the 20 million loan meant for?`,

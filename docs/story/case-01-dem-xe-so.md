@@ -48,7 +48,7 @@ In every case, the player first investigates the aftermath, then plays the insid
 - **Intake scene (dark 2D overlay, pulsing call waveform):**
   - **Caller:** Minh (22, Ms. Lan's son — urgent voice, rain in the background).
   - **Dialogue:**
-    > *"Please, you have to help my mom! Half an hour ago I video-called home and saw her panicking, crying while she tore up her 300-million savings passbook, then she ran out of the house into the rain. I can't reach her anymore. Her laptop and phone are still lying in the living room, the screen keeps flashing some bright red investment board. I'm rushing back from work but the traffic is terrible. I've sent you the door code. Please go in and find out what pushed my mom to do that!"*
+    > *"Please, you have to help my mom! About twenty minutes ago I video-called home and saw her panicking, crying while she tore up her 300-million savings passbook, then she ran out of the house into the rain. I can't reach her anymore. Her laptop and phone are still lying in the living room, the screen keeps flashing some bright red investment board. I'm rushing back from work but the traffic is terrible. I've sent you the door code. Please go in and find out what pushed my mom to do that!"*
 - **Transition:** The screen fades to black -> a door lock clicks open -> rain outside the window -> the camera opens inside the 3D room.
 - **EN amounts:** the EN text shows an approximate USD amount next to VND in the briefing and the debrief (for example next to 300 million and 20 million). The exchange rate used and its date are recorded with the EN text.
 
@@ -66,7 +66,7 @@ Build only **one room** (compact, about 5 m x 6 m, a Vietnamese family living ro
 | **PC desk chair** | Pushed over to one side in a mess (sign of a hurried escape) | Neatly in front of the desk (player sits in place or stands close to the desk) |
 | **Savings passbook** | Torn in half and scattered on the desk | Intact, next to the keyboard |
 | **Laptop screen** | Bright red text `"ACCOUNT FROZEN - SYNTAX ERROR"` | Starts with a smooth green profit interface -> gradually turns into red error messages |
-| **Phone** | Face down on the shelf, screen lit showing `12 missed calls from Son` | Right next to her hand, vibrating nonstop when the "Officer" calls |
+| **Phone** | Face down on the shelf, screen lit showing `12 missed calls from Son` | Right next to her hand, vibrating nonstop as the "Officer" messages arrive, then ringing when Minh calls |
 | **Window** | Rain falling, light thunder and lightning outside the glass | Heavier rain, the curtain sways slightly |
 
 ---
@@ -155,7 +155,7 @@ The player must correctly combine **3 deduction clusters** on the Deduction Boar
 | `DED_03` | `CLUE_02` (20M loan note) + `CLUE_07` (AI recovery officer) | **The "Double Trap" finisher:** When Ms. Lan desperately asked for help online, the scammers immediately impersonated authorities with an AI photo to take the last 20 million she borrowed before midnight. |
 
 **Assistant system (`H`):**
-- If fewer than 7 clues are found: the Assistant only hints at an area that still holds a clue (e.g. *"Have you checked under the desk carefully?"* or *"The phone is locked. Try looking for a passcode note around the desk."*). While the phone is locked and the notebook has not been read, it points to the notebook first.
+- If fewer than 7 clues are found: the Assistant only hints at an area that still holds a clue (e.g. *"Have you checked under the desk carefully?"* or *"The phone is locked. Try looking for a passcode note around the main desk."*). While the phone is locked and the notebook has not been read, it points to the notebook first.
 - If all clues are found and fewer than 2 wrong combinations were made: the Assistant asks the question behind one unsolved conclusion (e.g. *"Who was the 20 million loan meant for?"*).
 - After 2 wrong combinations: the Assistant lightly highlights in yellow one pair of related cards.
 - After 4 wrong combinations: the Assistant highlights all the cards of one unsolved conclusion.

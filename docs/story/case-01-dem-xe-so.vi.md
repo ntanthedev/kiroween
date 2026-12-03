@@ -48,7 +48,7 @@ Trong mỗi vụ, người chơi điều tra hậu quả trước, rồi mới n
 - **Cảnh nhận vụ (2D Overlay tối, sóng âm cuộc gọi nhấp nháy):**
   - **Người gọi:** Minh (22 tuổi, con trai cô Lan — giọng gấp gáp, tiếng mưa nền).
   - **Lời thoại:**
-    > *"Anh ơi, anh làm ơn giúp mẹ em với! Nửa tiếng trước em gọi video về thì thấy mẹ hoảng loạn, vừa khóc vừa xé cuốn sổ tiết kiệm 300 triệu rồi lao ra khỏi nhà giữa trời mưa. Em gọi lại không được nữa. Máy tính với điện thoại mẹ vẫn vứt ở phòng khách, màn hình cứ nhấp nháy bảng đầu tư gì đỏ lòm. Em đang chạy từ công ty về nhưng tắc đường quá, em gửi mã cửa rồi, anh ghé vào xem chuyện gì đã đẩy mẹ em đến bước đó với!"*
+    > *"Anh ơi, anh làm ơn giúp mẹ em với! Khoảng hai mươi phút trước em gọi video về thì thấy mẹ hoảng loạn, vừa khóc vừa xé cuốn sổ tiết kiệm 300 triệu rồi lao ra khỏi nhà giữa trời mưa. Em gọi lại không được nữa. Máy tính với điện thoại mẹ vẫn vứt ở phòng khách, màn hình cứ nhấp nháy bảng đầu tư gì đỏ lòm. Em đang chạy từ công ty về nhưng tắc đường quá, em gửi mã cửa rồi, anh ghé vào xem chuyện gì đã đẩy mẹ em đến bước đó với!"*
 - **Chuyển cảnh:** Màn hình tối dần -> âm thanh mở khóa cửa cạch một tiếng -> tiếng mưa rơi ngoài cửa sổ -> Camera mở ra bên trong căn phòng 3D.
 - **Số tiền ở bản EN:** bản EN ghi thêm số tiền quy ra USD gần đúng cạnh VND ở màn nhận vụ và debrief (ví dụ cạnh 300 triệu và 20 triệu). Tỷ giá dùng và ngày lấy tỷ giá được ghi kèm văn bản EN.
 
@@ -66,7 +66,7 @@ Chỉ cần xây dựng **1 căn phòng duy nhất** (diện tích gọn, khoả
 | **Ghế ngồi bàn PC** | Bị đẩy ngả lộn xộn sang một bên (dấu hiệu bỏ chạy gấp) | Đặt ngay ngắn trước bàn (người chơi ngồi cố định hoặc đứng sát bàn) |
 | **Sổ tiết kiệm** | Bị xé làm đôi nằm vương vãi trên mặt bàn | Còn nguyên vẹn đặt cạnh bàn phím |
 | **Màn hình Laptop** | Đỏ rực dòng chữ `"TÀI KHOẢN BỊ ĐÓNG BĂNG - SAI CÚ PHÁP"` | Bắt đầu bằng giao diện xanh mượt báo lãi -> chuyển dần sang đỏ báo lỗi |
-| **Điện thoại** | Nằm úp trên kệ, màn hình sáng hiện `12 cuộc gọi nhỡ từ Con trai` | Nằm ngay cạnh tay, rung bần bật liên tục khi "Cán bộ" gọi tới |
+| **Điện thoại** | Nằm úp trên kệ, màn hình sáng hiện `12 cuộc gọi nhỡ từ Con trai` | Nằm ngay cạnh tay, rung bần bật liên tục mỗi khi "Cán bộ" nhắn tin tới, rồi đổ chuông khi Minh gọi |
 | **Cửa sổ** | Mưa rơi, sấm chớp nhẹ ngoài kính | Mưa nặng hạt hơn, rèm khẽ lay động |
 
 ---
@@ -155,7 +155,7 @@ Người chơi cần ghép đúng **3 cụm suy luận** trên Bảng Suy Luận
 | `DED_03` | `CLUE_02` (Giấy vay nóng 20tr) + `CLUE_07` (Cán bộ thu hồi vốn AI) | **Cú chốt "Bẫy kép":** Khi cô Lan tuyệt vọng cầu cứu trên mạng, kẻ gian lập tức giả danh cơ quan chức năng bằng ảnh AI để lừa nốt 20 triệu vay nóng trước nửa đêm. |
 
 **Hệ thống Trợ lý (`H`):**
-- Nếu chưa tìm đủ 7 manh mối: Trợ lý chỉ gợi ý khu vực còn manh mối (ví dụ: *"Cậu đã kiểm tra kỹ dưới gầm bàn chưa?"* hoặc *"Điện thoại bị khóa, thử tìm ghi chú mật khẩu quanh bàn làm việc xem"*). Khi điện thoại còn khóa và chưa đọc sổ, ưu tiên chỉ tới cuốn sổ.
+- Nếu chưa tìm đủ 7 manh mối: Trợ lý chỉ gợi ý khu vực còn manh mối (ví dụ: *"Cậu đã kiểm tra kỹ dưới gầm bàn chưa?"* hoặc *"Điện thoại bị khóa, thử tìm ghi chú mật khẩu quanh mặt bàn chính xem"*). Khi điện thoại còn khóa và chưa đọc sổ, ưu tiên chỉ tới cuốn sổ.
 - Nếu đã đủ manh mối và ghép sai dưới 2 lần: Trợ lý hỏi câu hỏi đằng sau một kết luận chưa giải (ví dụ: *"Khoản vay 20 triệu để trả cho ai?"*).
 - Sau 2 lần ghép sai: Trợ lý highlight nhẹ màu vàng ở 1 cặp thẻ có liên quan với nhau.
 - Sau 4 lần ghép sai: Trợ lý highlight đủ bộ thẻ của một kết luận chưa giải.
