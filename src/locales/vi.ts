@@ -85,7 +85,7 @@ export const vi: Record<string, string> = {
   'hint.area.OBJ_03': `Cậu đã xem kệ tủ gỗ chưa? Thử nhìn phía sau khung ảnh gia đình.`,
   'hint.area.OBJ_04': `Laptop trên bàn làm việc vẫn đang bật. Xem thử trên đó đang mở gì.`,
   'hint.area.OBJ_05': `Cậu đã cầm điện thoại trên kệ lên chưa?`,
-  'hint.passcode': `Điện thoại bị khóa, thử tìm ghi chú mật khẩu quanh bàn làm việc xem`,
+  'hint.passcode': `Điện thoại bị khóa, thử tìm ghi chú mật khẩu quanh mặt bàn chính xem`,
   'hint.question.DED_01': `Vì sao cô Lan lại tin chuyên gia và cả nhóm đến thế?`,
   'hint.question.DED_02': `Vì sao cô không rút được 300 triệu, và vì sao cô chỉ có một mình?`,
   'hint.question.DED_03': `Khoản vay 20 triệu để trả cho ai?`,
