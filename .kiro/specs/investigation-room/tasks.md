@@ -211,9 +211,9 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/3.4: key router and OBJ_01 close-up`. Note fields: Task investigation-room/3.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/overlays`, Open: none expected.
     - _Requirements: 9.3, 9.4, 9.5, 9.10, 10.4, 10.5, 11.1, 11.2, 11.5, 11.9, 14.1, 14.2, 14.3, 14.4, 24.1, 25.1_
 
-- [ ] 4. Wire IR-M1 in the Composition_Root
+- [x] 4. Wire IR-M1 in the Composition_Root
   - Parallel: 4.1 runs alone in wave 3; it is the only writer of `src/app` and `src/main.tsx` in that wave.
-  - [ ] 4.1 Wire the channel, the five layers, the one Canvas and the native Pointer Lock port (Integration, wiring)
+  - [x] 4.1 Wire the channel, the five layers, the one Canvas and the native Pointer Lock port (Integration, wiring)
     - ID: investigation-room/4.1
     - Covers: R2.1, R2.2, R2.5, R2.6, R2.7, R3.1, R9.2, R9.3, R9.11, R11.9 (layer order), R26.1; design "`src/app`", "DOM layers and React mount points", "Native port", DD-12, DD-13
     - Depends on: 2.1, 2.3, 2.7, 3.1, 3.2, 3.3, 3.4
@@ -229,9 +229,9 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/4.1: wire channel, layers, canvas and pointer lock port`. Note fields: Task investigation-room/4.1, Base/Head shas, Files = Owns actually changed, Commands → actual results, Try it: `npm run dev`, open the printed URL, Start → Case #01 → Accept → click to continue → hold W, Open: any UI_Text_Key added for a wave-2 task.
     - _Requirements: 2.1, 2.2, 2.5, 2.6, 2.7, 3.1, 9.2, 9.3, 9.11, 11.9, 26.1_
 
-- [ ] 5. Prove the IR-M1 path in the browser
+- [x] 5. Prove the IR-M1 path in the browser
   - Parallel: 5.1 and 5.2 own disjoint files and both need only 4.1 (and 2.6 for 5.1); wave 4.
-  - [ ] 5.1 Write the IR-M1 journey and the shared journey helper
+  - [x] 5.1 Write the IR-M1 journey and the shared journey helper
     - ID: investigation-room/5.1
     - Covers: R10.6, R14.2, R14.3, R14.4, R26.1, R27.1, R27.2, R27.3, R27.4 (OBJ_01 close-up), R27.10 (OBJ_01 close-up); design "Playwright", DD-18
     - Depends on: 2.6, 4.1
@@ -241,7 +241,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/5.1: IR-M1 journey and shared helper`. Note fields: Task investigation-room/5.1, Base/Head shas, Files = Owns, Commands → actual results with the CI run URL, Try it: `npm run build && npm run test:e2e -- tests/e2e/m1-path.spec.ts --headed`, Open: the hold durations chosen and their margin over the 1.375 s walk.
     - _Requirements: 10.6, 14.2, 14.3, 14.4, 26.1, 27.1, 27.2, 27.3, 27.4, 27.10_
 
-  - [ ] 5.2 Write the Pointer Lock call-site boundary test
+  - [x] 5.2 Write the Pointer Lock call-site boundary test
     - ID: investigation-room/5.2
     - Covers: R9.3; design "Exact click-to-request mapping", DD-12
     - Depends on: 4.1
