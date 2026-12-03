@@ -225,7 +225,7 @@ const presentationBoundary = {
 // R26.4: src/world and src/ui call no online AI service and no remote API, so
 // production source there uses none of the browser's network entry points.
 const remoteGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
-const globalObjects = ['window', 'globalThis', 'self'];
+const globalObjects = ['window', 'globalThis', 'self', 'top', 'parent', 'frames'];
 // Selector fragments for forms that no-restricted-properties cannot see: a TS wrapper
 // around a global object, or a global object reached through another global object.
 const remoteNames = `/^(${remoteGlobals.join('|')})$/`;
