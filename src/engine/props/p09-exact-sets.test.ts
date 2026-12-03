@@ -44,6 +44,7 @@ import {
   checkDomain,
   closeDeductionBoard,
   closeVerify,
+  createStore,
   dispatch,
   examineObj03,
   markOfficerFinding,
@@ -375,10 +376,23 @@ describe('Property 9: only exact requiredClues sets solve conclusions', () => {
       expect(state.run.wrongCombinations).toBe(0);
     });
 
-    it('the exact set of a solved Conclusion changes nothing (R8.4)', () => {
+    it('the exact set of a solved Conclusion changes nothing, by reference, so the store notifies nobody (R8.4, R18.4)', () => {
       const solved = applyAll(boardWith(CLUES), [submitCombination(['CLUE_03', 'CLUE_04'])]).state;
       expect(solved.run.solvedConclusions).toEqual(['DED_02']);
-      expect(dispatch(solved, submitCombination(['CLUE_04', 'CLUE_03']))).toEqual({ state: solved, events: [] });
+      const again = dispatch(solved, submitCombination(['CLUE_04', 'CLUE_03']));
+      // The same state object, not an equal copy: the store tells a no-op by reference.
+      expect(again.state).toBe(solved);
+      expect(again.events).toEqual([]);
+
+      const store = createStore(solved);
+      let stateCalls = 0;
+      let eventCalls = 0;
+      store.subscribe(() => (stateCalls += 1));
+      store.subscribeEvents(() => (eventCalls += 1));
+      store.dispatch(submitCombination(['CLUE_03', 'CLUE_04', 'CLUE_04']));
+      expect(store.getState()).toBe(solved);
+      expect(stateCalls).toBe(0);
+      expect(eventCalls).toBe(0);
     });
 
     it('an uncollected card or fewer than two cards changes nothing (R8.5)', () => {
