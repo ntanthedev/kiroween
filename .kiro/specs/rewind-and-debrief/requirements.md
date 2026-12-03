@@ -1,0 +1,370 @@
+# Requirements Document
+
+## Introduction
+
+`rewind-and-debrief` covers the part of "Case #01: The Torn Passbook" that follows the Reconstruct press: the SCARE_05 rewind, the same Room in its Flashback state (23:15), the four Beats played as Ms. Lan, the Final_Choice on her phone, the Consequence, the ACT4 debrief with the PNG Rule Card and the news links, and the replay paths out of ACT4. It covers code in `src/world` and `src/ui`, their wiring in `src/app`, and the Playwright journeys in `tests/e2e`. It starts at the `PRESS_RECONSTRUCT` handoff from `investigation-room` (ACT2 → ACT3, SCARE_05 emitted, Beat 1 exposed, CE-R9.4) and ends when a Restart_Action starts a new Run.
+
+Sources: the steering files, `AGENTS.md`, the script [`docs/story/case-01-dem-xe-so.md`](../../../docs/story/case-01-dem-xe-so.md) sections 2, 3, 5, 8, 9 and 10 (VI text from [`case-01-dem-xe-so.vi.md`](../../../docs/story/case-01-dem-xe-so.vi.md)), the `case-engine` requirements and design, the `investigation-room` requirements, and the current public API of `src/engine/index.ts`. "§9" means script section 9. "CE-R11.2" means R11.2 of `.kiro/specs/case-engine/requirements.md`; "IR-R1.2" means R1.2 of `.kiro/specs/investigation-room/requirements.md`. This spec does not restate engine rules. World and UI turn player input into the Actions named here and render what the named Selectors return.
+
+**IDs.** A criterion's ID is `R<requirement>.<item>`. IDs are stable: new criteria are appended; a removed criterion is marked "withdrawn". Decisions are `D-<n>`, open conflicts `C-<n>`.
+
+**Transition owner.** This spec is the single owner of the 23:40 → 23:15 rewind transition: the SCARE_05 Rewind_Effect and the switch of the same Room from the Present state to the Flashback_State. `investigation-room` stops at dispatching `pressReconstruct()`. The split is:
+
+| Step | Owner |
+|---|---|
+| Showing the Reconstruct_Action and dispatching `pressReconstruct()` once per press | `investigation-room` (IR-R1.1, IR-R20.7) |
+| Hiding the Deduction_Board when `getPhase` leaves ACT2 | `investigation-room` (IR-R11.3) |
+| Ignoring movement, mouse look and E, and releasing Pointer_Lock, while `getPhase` returns ACT3 or ACT4 | `investigation-room` (IR-R1.2), relied on by R1.3 |
+| Everything shown or played from the first render in which `getPhase` returns ACT3: the Rewind_Effect, the Flashback_State, the Camera at the Seat_View, the ACT3 HUD, every ACT3 and ACT4 screen, their sounds and effects, and their reset on a new Run | this spec |
+| The Pause_Menu and Restart_Confirmation components | `investigation-room` (IR-R22); this spec requires them in ACT3 (R5) |
+| Resetting the Present-state Room and Camera when `getRunIdentity` changes | `investigation-room` (IR-R3.5); this spec resets ACT3 and ACT4 display state (R17) |
+
+Where an `investigation-room` line needs new wording for this split, the line and the proposed wording are in "Open conflicts" (C-1 to C-3). That file is not edited here.
+
+**Delivery intent.** The tasks phase first makes one full path playable from START_MENU to the debrief and back to CASE_BRIEFING (milestone M1), then verifies all three endings and the cross-cutting acceptance journeys (milestone M2). The milestone table at the end lists the requirements per milestone.
+
+**Out of scope.** Engine rules and Selectors (owned by `case-engine`); everything before the Reconstruct press (owned by `investigation-room`); recorded voice acting; touch controls; accounts, backend, online AI; deployment (CD); a playable Case #02.
+
+## Glossary
+
+- **Engine**, **Engine_Store**, **Composition_Root**, **Action**, **Selector**, **Engine_Event**, **Run**, **Run_Identity**, **Phase**, **Preferences**, **Language**, **Reduce_Effects**, **Case_01_Finished**, **Text_Key**, **Locale_Text**, **Presentation_Effect**, **Rewind**, **Beat**, **Beat4_Presented**, **Phone_Action**, **Final_Choice**, **Consequence**, **Alternative_Consequences**, **Debrief_Timeline**, **Skill_Level**, **Skill_Result**, **Restart**, **Restart_Action**, **Restart_Confirmation**, **Pause_Menu**, **Coming_Soon_Notice**, **Reconstruct_Action**, **Deduction_Board**, **Transfer_Button**, **TRAP_01**: As defined in the `case-engine` requirements glossary.
+- **Game**, **World**, **UI**, **Player**, **Room**, **Desk**, **Camera**, **Pointer_Lock**, **Overlay**, **Phase_Screen**, **HUD**, **Evidence_Text**, **UI_Text_Key**, **Interaction_Channel**, **Static_Build**, **E2E_Suite**: As defined in the `investigation-room` requirements glossary. "Present state" means the Room as IR-R7.2 describes it (23:40).
+- **Flashback_State**: The same Room with the 23:15 column of the §5 table applied: lighting, chair, passbook, laptop screen, phone and window changed; geometry and furniture positions kept.
+- **Rewind_Effect**: The visual and audio Presentation_Effect of SCARE_05 (§8): lights out, VHS noise, the HUD clock spinning back from `23:40`, a cassette rewind sound and heavy breathing.
+- **Seat_View**: The Camera position and direction in ACT3: at seated eye height in front of the Desk, facing the laptop, with the phone in view next to Ms. Lan's hand (§5).
+- **Beat_Panel**: The 2D panel in the Overlay layer that shows the exposed Beat: its narration text, the laptop or phone screen the Beat uses, and its controls.
+- **Beat_Reveal**: The fixed, ordered sequence of display steps in which a Beat_Panel shows its items (§9: "each beat plays its short effect, then waits").
+- **Continue_Control**: The button on a Beat_Panel that dispatches `advanceBeat()`, and the button on the Consequence_Screen that dispatches `proceedFromConsequence()`.
+- **Beat4_Message_Sequence**: The finite, fixed-order list of items Beat 4 shows before the Phone_Actions accept clicks: the "Lt. Col. Hung - Capital Recovery" message window, the follow-up officer messages and Minh's incoming call.
+- **Phone_Action_Button**: The on-screen button of one Phone_Action: `Transfer 20,000,000 VND` in the "Lt. Col. Hung" chat, `Decline` or `Answer` on Minh's incoming call (§9), shown with its caption.
+- **Consequence_Screen**: The ACT3 screen that replaces Beat 4 once a Final_Choice is recorded and shows the Consequence and its scene.
+- **Consequence_Scene**: The short presentation on the Consequence_Screen that shows what happens for the recorded outcome (§9).
+- **Debrief_Screen**: The ACT4 Phase_Screen: the case file stamped `DECODED` with the content of §10.
+- **Rule_Card_PNG**: The portrait PNG image with the three Rule Card rules of §10.4 that the Debrief_Screen generates in the browser and downloads.
+- **News_Link**: One of the two debrief links to verified official articles (§10.3), as returned by `getDebrief`.
+- **Pressure_Effect**: A Presentation_Effect that raises tension in ACT3: lighting shifts, the red screen border, the heartbeat, phone vibration, message arrivals, the Beat 1 green flash and fireworks, and the Beat 3 screen shake.
+- **ACT3_Presentation**: Every timed display step started in ACT3: the Rewind_Effect, each Beat_Reveal, the Beat4_Message_Sequence and the Consequence_Scene.
+
+## Requirements
+
+### Requirement 1: Handoff at Reconstruct and the single transition owner
+
+**User Story:** As the owner of both room-related specs, I want exactly one spec to own the rewind transition, so that no two layers fight over the screen, the Pointer_Lock or the Room at the Reconstruct press.
+
+#### Acceptance Criteria
+
+1. WHEN `getPhase` changes from ACT2 to ACT3, THE UI SHALL render the screens of this spec in place of the IR-R1.3 placeholder for ACT3 and ACT4, in the same render in which the Deduction_Board is hidden under IR-R11.3.
+2. THE World and THE UI SHALL start the Rewind_Effect only on delivery of the SCARE_05 Engine_Event, and THE UI code of this spec SHALL dispatch no `pressReconstruct()`.
+3. WHILE `getPhase` returns ACT3 or ACT4, THE Game SHALL request no Pointer_Lock and SHALL show the mouse cursor, with movement, mouse look and E ignored under IR-R1.2.
+4. WHILE `getPhase` returns ACT3 or ACT4, THE UI SHALL hide the HUD header of IR-R12.1, the bottom bar of IR-R12.4, the crosshair, the Label_Bar, the Clue_Notice, the hint panel and Click_To_Continue, and SHALL treat Tab, Q, H and E as no room control.
+5. IF `getPhase` returns ACT3 while no Rewind_Effect of the current Run is playing or has played in the Session (for example after the UI remounts), THEN THE World SHALL show the Flashback_State at the Seat_View and THE UI SHALL show the screen for the exposed Beat or Consequence, with no Rewind_Effect.
+
+### Requirement 2: Composition and the Engine as the single source of run state
+
+**User Story:** As a developer, I want the flashback and the debrief to read the Engine and hold only display state, so that the beat order, the choice and the scores have one owner.
+
+#### Acceptance Criteria
+
+1. THE World and THE UI code of this spec SHALL keep the import boundaries of IR-R2.3 to IR-R2.5 and the state rules of IR-R3.1, IR-R3.4, IR-R3.6 and IR-R3.8.
+2. THE UI SHALL show Beat content, the test deposit result, Beat explanations, the Phone_Actions, the Consequence and the debrief only from `getBeat`, `getBeatContentKeys`, `getTestDepositResult`, `getPhoneActions`, `getConsequence`, `getFinalChoice`, `getDebrief` and `getSkillResults`, and the ACT3 HUD only from `getStage` and `getClockLabel`.
+3. THE World SHALL choose the Room state, the Beat lighting and the Consequence props only from `getPhase`, `getBeat`, `getConsequence` and its own display-only ACT3_Presentation progress.
+4. THE World and THE UI SHALL hold no copy of the Beat order, the Phone_Action to Final_Choice mapping, the Consequence of a choice, the money results or the Skill_Levels; THE UI SHALL dispatch `choose` with the `phoneAction` value that `getPhoneActions` lists for the activated Phone_Action_Button.
+5. THE World and THE UI SHALL share ACT3_Presentation progress and the hold of R5.3 only through the Interaction_Channel created by the Composition_Root (see C-3).
+
+### Requirement 3: The Rewind_Effect (SCARE_05)
+
+**User Story:** As a Player who just reconstructed the case, I want time to visibly rewind in the same room, so that I understand I am now going back to see what Ms. Lan saw.
+
+#### Acceptance Criteria
+
+1. WHEN the Engine_Store delivers SCARE_05, THE World SHALL cut all Room lights, THE UI SHALL show VHS noise over the canvas and the HUD clock spinning backwards from `23:40`, and THE Game SHALL play a cassette rewind sound followed by heavy breathing (§8).
+2. WHILE the Room is dark during the Rewind_Effect, THE World SHALL switch the Room from the Present state to the Flashback_State and place the Camera at the Seat_View.
+3. THE Rewind_Effect SHALL last a fixed duration between 2 s and 6 s set in the design, and SHALL end with the Room lit in the Beat 1 lighting and the HUD clock showing the label of `getClockLabel`.
+4. WHILE the Rewind_Effect plays, THE UI SHALL show no Beat_Panel and no control that dispatches an ACT3 Action, and SHALL show the Pause button.
+5. WHEN the Rewind_Effect ends, THE UI SHALL show the Beat_Panel of Beat 1.
+6. THE World and THE UI SHALL play the Rewind_Effect once per delivered SCARE_05 Engine_Event, identified by its `id` (IR-R3.6).
+7. WHILE the HUD clock spins during the Rewind_Effect, THE UI SHALL show decreasing `HH:MM` times starting at `23:40` and SHALL then show the Beat 1 date label of `getClockLabel`.
+
+### Requirement 4: The same Room at 23:15 (Flashback_State)
+
+**User Story:** As a Player in Ms. Lan's place, I want to recognise the room I just searched, now as it was before the aftermath, so that I connect what I found with what she lived through.
+
+#### Acceptance Criteria
+
+1. WHILE `getPhase` returns ACT3, THE World SHALL show the Room with the same walls, door, window, Desk, cabinet, side shelf and wall board at the same positions as in the Present state.
+2. WHILE `getPhase` returns ACT3, THE World SHALL show the 23:15 column of §5: the desk chair neatly in front of the Desk, the savings passbook intact next to the keyboard, the phone on the Desk next to Ms. Lan's hand, heavier rain outside the window and the curtain swaying slightly.
+3. WHILE `getPhase` returns ACT3, THE World SHALL show none of the Present-state aftermath props: no pushed-over chair, no torn passbook pieces and no phone face down on the side shelf.
+4. WHILE `getBeat` returns 1 or 2, THE World SHALL light the Room dim warm yellow and show the laptop with a smooth green profit interface (§5).
+5. WHEN the Beat 3 Beat_Reveal reaches the frozen balance (R8.2), THE World SHALL shift the Room lighting to cold red and show the laptop with red error text, and SHALL keep the cold red lighting and the red laptop screen through Beat 4 and the Consequence_Screen.
+6. WHILE `getPhase` returns ACT3, THE World SHALL keep the Camera at the Seat_View, moving the Camera only between fixed framings the design sets per Beat, with no Player control of the Camera (D-1).
+7. WHILE `getPhase` returns ACT4, THE UI SHALL show the Debrief_Screen above the canvas layer, and THE World SHALL show no interactive Room content.
+
+### Requirement 5: ACT3 HUD, Pause_Menu and ways out
+
+**User Story:** As a Player in the flashback, I want the HUD to tell me who I am and when it is, and a pause menu I can always reach, so that I keep my bearings and my settings.
+
+#### Acceptance Criteria
+
+1. WHILE `getPhase` returns ACT3, THE UI SHALL show at top left the objective and open question of `getStage`, and at top right the label of `getClockLabel` and the Pause button (`II`).
+2. WHEN the Player presses the Pause button, or presses Esc while no Pause_Menu is open, in ACT3, THE UI SHALL open the Pause_Menu of IR-R22 with Language, Reduce effects, Play this case again and Resume.
+3. WHILE the Pause_Menu is open in ACT3, THE World and THE UI SHALL hold every ACT3_Presentation at its current step and SHALL resume it from that step when the Pause_Menu closes (D-4).
+4. WHEN the Pause_Menu closes in ACT3, THE UI SHALL show the same Beat_Panel or Consequence_Screen as before it opened and return keyboard focus to the control that held focus before.
+5. THE UI SHALL give the Beat_Panels and the Consequence_Screen no back, close or skip control, so that the Pause_Menu is the only way out of ACT3 before ACT4 (D-5).
+6. WHILE `getRestartConfirmation` returns true in ACT3, THE UI SHALL show the Restart_Confirmation dialog under IR-R22.4, IR-R22.5 and IR-R11.8.
+
+### Requirement 6: Beat 1 — Oct 10, the bait
+
+**User Story:** As a Player in Ms. Lan's place, I want to make the first small test deposit myself, so that I feel why a real first win lowers her guard.
+
+#### Acceptance Criteria
+
+1. WHILE `getBeat` returns 1, THE UI SHALL show the Beat_Panel with the Beat 1 content of `getBeatContentKeys` and a laptop screen showing the "Master Quang" ad promising "Guaranteed 20% profit per day" and a 2,000,000 VND test deposit order with a `[Confirm]` button (§9).
+2. WHEN the Player activates `[Confirm]` by click, or by Enter or Space while it holds focus, THE UI SHALL dispatch `confirmTestDeposit()`.
+3. WHEN `getTestDepositResult` returns a Text_Key, THE UI SHALL flash the laptop screen bright green once, show small fireworks, show the result `+2,400,000 VND RECEIVED`, and THE Game SHALL play a cheerful "Ting!" sound (§9).
+4. WHEN the deposit result is shown, THE UI SHALL show the Beat 1 explanation of `getBeatContentKeys` under the result, so that the Player learns that the first win was real money paid to win her trust before the big deposit.
+5. WHILE `getBeat` returns 1 and `getTestDepositResult` returns null, THE UI SHALL show no explanation and no Continue_Control.
+6. WHEN the Beat 1 explanation is shown, THE UI SHALL show the Continue_Control, which dispatches `advanceBeat()` when activated.
+
+### Requirement 7: Beat 2 — Oct 12, trusting the group
+
+**User Story:** As a Player in Ms. Lan's place, I want to see her win again while a crowd cheers, so that I feel how a group of fake winners makes doubt look foolish.
+
+#### Acceptance Criteria
+
+1. WHILE `getBeat` returns 2, THE UI SHALL show the Beat_Panel with the Beat 2 content of `getBeatContentKeys` and a laptop screen showing a 10,000,000 VND deposit followed by a 12,500,000 VND withdrawal (§9).
+2. WHILE `getBeat` returns 2, THE UI SHALL show group messages appearing one after another on the phone, including "Congrats sister Lan!" and "Get the 300M VIP package before the slots run out!" (§9), and THE World SHALL vibrate the phone prop on each arrival.
+3. WHEN the last Beat 2 group message is shown, THE UI SHALL show the Beat 2 explanation, so that the Player learns that most of the cheering group are fake accounts.
+4. WHEN the Beat 2 explanation is shown, THE UI SHALL show the Continue_Control, which dispatches `advanceBeat()` when activated.
+
+### Requirement 8: Beat 3 — Oct 15, the sudden crash
+
+**User Story:** As a Player in Ms. Lan's place, I want to watch the 300 million disappear, so that I know it was lost before tonight and why she was alone when it happened.
+
+#### Acceptance Criteria
+
+1. WHILE `getBeat` returns 3, THE UI SHALL first show the Beat 3 content of `getBeatContentKeys` with a "Master Quang" message saying tonight is the last VIP slot and she must not tell Minh (§9).
+2. WHEN the Beat 3 Beat_Reveal reaches its second step, THE UI SHALL show a quick cut to the laptop where the just-deposited balance of `300,000,000 VND` turns bright red with `ACCOUNT FROZEN — SYNTAX ERROR`, and THE World SHALL shake the canvas slightly and shift the lighting under R4.5.
+3. WHEN the Beat 3 Beat_Reveal reaches its third step, THE UI SHALL replace the "Master Quang" messages with `User does not exist`.
+4. WHEN the `User does not exist` line is shown, THE UI SHALL show the Beat 3 explanation, so that the Player learns that "last slot" and "don't tell Minh" rushed and isolated her, and that the 300,000,000 VND was lost on Oct 15, before 23:15.
+5. WHEN the Beat 3 explanation is shown, THE UI SHALL show the Continue_Control, which dispatches `advanceBeat()` when activated.
+
+### Requirement 9: Beat 4 — Tonight, 23:15, the double trap
+
+**User Story:** As a Player at 23:15, I want the fake officer's demand and my son's call to arrive in front of me with real pressure, so that I face the decision Ms. Lan faced.
+
+#### Acceptance Criteria
+
+1. WHEN `getBeat` becomes 4, THE UI SHALL show the HUD clock label of `getClockLabel` (`23:15`) and the Decision Stage of `getStage`.
+2. WHILE `getBeat` returns 4, THE UI SHALL show the Beat4_Message_Sequence in its fixed order: the "Lt. Col. Hung - Capital Recovery" message window with the officer message of `getBeatContentKeys`, then the follow-up officer messages, then Minh's incoming call of `getBeatContentKeys` ringing in a corner of the screen (§9).
+3. WHEN an officer message of the Beat4_Message_Sequence appears, THE World SHALL vibrate the phone prop next to Ms. Lan's hand and THE Game SHALL play a vibration sound; WHEN Minh's incoming call appears, THE Game SHALL play a ringtone until a Final_Choice is recorded.
+4. WHILE `getBeat` returns 4, THE UI SHALL show a deep red screen border pulsing with a heartbeat, and THE Game SHALL play a fast heartbeat sound (§9).
+5. WHEN every item of the Beat4_Message_Sequence is fully shown, THE UI SHALL dispatch `reportBeat4Presented()` once for that Beat 4 of that Run.
+6. IF `getPhoneActions` still returns `enabled: false` after the dispatch of R9.5 while `getBeat` returns 4 and `getRestartConfirmation` returns false, THEN THE UI SHALL dispatch `reportBeat4Presented()` again.
+7. WHILE `getBeat` returns 4, THE UI SHALL show no explanation line, so that the Player learns from the Beat4_Message_Sequence alone that the "officer" demands a 20,000,000 VND fee and forbids telling her son or the ward police, and that Minh is calling her at this moment.
+8. THE UI SHALL take the wording of the follow-up officer messages from UI_Text_Keys that add no plot fact absent from §6 and §9.
+
+### Requirement 10: Phone_Actions and a single Final_Choice
+
+**User Story:** As a Player making the 23:15 decision, I want my one action on the phone to count exactly once, so that an accidental double click or a held key cannot change or repeat my ending.
+
+#### Acceptance Criteria
+
+1. WHILE `getPhoneActions` returns a value, THE UI SHALL show the three Phone_Action_Buttons, `Transfer 20,000,000 VND` in the "Lt. Col. Hung" chat and `Decline` and `Answer` on Minh's incoming call, each with the caption of its `captionKey` (§9; see C-6).
+2. WHILE `getPhoneActions` returns `enabled: false`, THE UI SHALL show the Phone_Action_Buttons as disabled and dispatch no Action when one is clicked.
+3. WHEN the Player activates an enabled Phone_Action_Button by click, or by Enter or Space while it holds focus, THE UI SHALL dispatch `choose` with its `phoneAction` and disable all three Phone_Action_Buttons in the same input event.
+4. THE UI SHALL dispatch at most one `choose` Action per Run, ignoring the second click of a double click, key events with `repeat` set, and every activation after the first.
+5. WHEN `getFinalChoice` returns a value, THE UI SHALL remove the Phone_Action_Buttons and show no control that returns to Beat 4 for the rest of the Run, including after the Pause_Menu closes and after a Language change.
+6. WHEN Beat 4 is shown, THE UI SHALL move keyboard focus onto the message thread region, which records no choice, so that no Phone_Action_Button holds default focus and Enter or Space with the default focus dispatches no Action.
+7. THE Game SHALL dispatch `choose` only from a Player activation of a Phone_Action_Button, and on no elapsed time, window blur, focus change or Pause_Menu action.
+
+### Requirement 11: The Consequence of the chosen action
+
+**User Story:** As a Player who just chose, I want to see what my choice led to and why, so that I learn the consequence of that action and only that action.
+
+#### Acceptance Criteria
+
+1. WHEN `getConsequence` returns a value, THE UI SHALL replace Beat 4 with the Consequence_Screen showing the texts of its `titleKey`, `textKey` and `moneyKey`, and the Consequence_Scene for its `outcome`.
+2. WHILE `getConsequence` returns the bad outcome, THE Consequence_Scene SHALL show the 20,000,000 VND deducted at once and the "Lt. Col. Hung" account blocking Ms. Lan (§9, Choice A).
+3. WHILE `getConsequence` returns the neutral outcome, THE Consequence_Scene SHALL show Minh's call declined and the phone turning off, with Ms. Lan left alone in the room (§9, Choice B), and THE World SHALL show the phone prop with its screen off.
+4. WHILE `getConsequence` returns the best outcome, THE Consequence_Scene SHALL show Ms. Lan telling Minh the truth, saving screenshots of the domain, the account number and the chat, and going to the ward police with Minh (§9, Choice C).
+5. WHILE the Consequence_Screen is shown, THE UI SHALL show the text of `moneyKey`, which states for every outcome that the 300,000,000 VND was lost before 23:15, and THE UI SHALL show no element that states or implies a return of the 300,000,000 VND.
+6. WHEN the Consequence_Scene and the three texts are shown, THE UI SHALL show the Continue_Control, which dispatches `proceedFromConsequence()` once per activation.
+7. WHILE the Consequence_Screen is shown, THE UI SHALL show the explanation of the chosen outcome only, as carried by `textKey`, and no text of the two other outcomes.
+
+### Requirement 12: No timer, pressure in rhythm
+
+**User Story:** As a Player under pressure, I want the pressure to follow the messages and my actions and never decide for me, so that the choice stays mine.
+
+#### Acceptance Criteria
+
+1. WHILE `getPhase` returns ACT3 or ACT4, THE UI SHALL show no countdown, timer or time-limit indicator; the `00:00` deadline inside the officer message is message text only.
+2. THE Game SHALL dispatch `confirmTestDeposit`, `advanceBeat`, `choose` and `proceedFromConsequence` only on a Player activation of the matching control.
+3. THE World and THE UI SHALL start each Pressure_Effect only at a Beat_Reveal step, a message arrival or a Player action, in a fixed order, with no random trigger.
+4. WHILE Beat 4 waits for a choice after every item of the Beat4_Message_Sequence is shown, THE World and THE UI SHALL keep the heartbeat, the red border and the ringtone at a fixed rhythm and add no new Pressure_Effect.
+5. WHILE a Beat_Panel waits for the Continue_Control, THE World and THE UI SHALL add no new Pressure_Effect.
+
+### Requirement 13: Debrief (ACT4)
+
+**User Story:** As a Player who finished the case, I want a debrief built from what I did in this run, so that the feedback is about my own choices and gives me something to share.
+
+#### Acceptance Criteria
+
+1. WHILE `getDebrief` returns a value, THE UI SHALL show the Debrief_Screen stamped `DECODED`, with the title of the chosen ending (see C-5) and the four steps of `timelineKeys` in their returned order (§10.1).
+2. WHILE `getDebrief` returns a value, THE UI SHALL show the five Skill_Results of `skillResults` in their returned order, each with its skill name, its Skill_Level label and its "what you did" line, and SHALL show no total score (§10.2).
+3. WHILE `mistakenTransferLineKey` of `getDebrief` is not null, THE UI SHALL show that line next to the "Evaluate" Skill_Result; WHILE `shareInviteKey` is not null, THE UI SHALL show the invitation next to the Download button.
+4. WHILE `getDebrief` returns a value, THE UI SHALL show, right after the Skill_Results and under the heading "If Ms. Lan had chosen differently", the title, text and money result of each of the two `alternativeConsequences`, as read-only content that dispatches no Action.
+5. WHILE `getDebrief` returns a value, THE UI SHALL show the News_Links, the `[Download Family Rule Card]` button, the line of `scammedLineKey`, the fiction note of `fictionNoteKey`, and the buttons "Play Case #01 again" and "Back to the case board".
+6. WHILE `getDebrief` returns a value, THE UI SHALL show a VI / EN Language control that dispatches `setLanguage` (D-6, C-4).
+7. WHEN the Debrief_Screen is shown, THE UI SHALL move keyboard focus onto its heading, so that no Restart_Action button and no download or link control holds default focus.
+
+### Requirement 14: The PNG Rule Card
+
+**User Story:** As a Player, I want to download the three rules as an image I can send to my family by phone, so that the lesson leaves the game.
+
+#### Acceptance Criteria
+
+1. WHEN the Player activates `[Download Family Rule Card]`, THE UI SHALL generate in the browser a Rule_Card_PNG of 1080 × 1920 px containing the card title and the three rules of `ruleCardKeys` in the current Language, and start the download of that file (§10.4).
+2. THE UI SHALL name the downloaded file with the Language code, so that the VI and EN cards have different file names.
+3. THE UI SHALL draw the Rule_Card_PNG only after the font shipped in the Static_Build for Vietnamese diacritics has loaded, so that every diacritic renders.
+4. THE Rule_Card_PNG SHALL draw its rule text at no less than 40 px on the 1080 px width with a contrast ratio of at least 4.5:1 against its background.
+5. WHEN the Rule_Card_PNG is generated, THE Game SHALL send no network request and dispatch no Action.
+6. IF the Rule_Card_PNG cannot be generated, THEN THE UI SHALL show an error message on the Debrief_Screen and keep every other Debrief_Screen control usable.
+
+### Requirement 15: News links
+
+**User Story:** As a Player, I want to read the real cases behind the story, so that I can tell the fiction from verified reports.
+
+#### Acceptance Criteria
+
+1. WHILE `getDebrief` returns a value, THE UI SHALL show each News_Link with its title and description, and with the text of `languageNoteKey` while that key is not null (§10.3).
+2. THE UI SHALL render each News_Link as a link whose target is exactly its `url`, opening in a new tab with `noopener` and `noreferrer`.
+3. THE Game SHALL offer the News_Links as the only controls that lead to an origin other than the origin serving the Static_Build.
+
+### Requirement 16: Replay and Restart_Actions
+
+**User Story:** As a Player at the end of the case, I want to play again or go back to the case board in one press, so that I can try another choice or see what is coming next.
+
+#### Acceptance Criteria
+
+1. WHEN the Player activates "Play Case #01 again" by click, or by Enter or Space while it holds focus, THE UI SHALL dispatch `restartPlayAgain()` once per activation.
+2. WHEN the Player activates "Back to the case board" by click, or by Enter or Space while it holds focus, THE UI SHALL dispatch `restartToBoard()` once per activation.
+3. THE UI SHALL ignore key events with `repeat` set on the Restart_Action buttons and the Continue_Controls.
+4. WHEN the Player presses Play this case again in the Pause_Menu in ACT3, THE UI SHALL dispatch `requestRestart()`, and the Restart_Confirmation SHALL follow IR-R22.4 and IR-R22.5.
+5. WHEN a Restart reaches CASE_BRIEFING or CASE_SELECT, THE UI SHALL show the `investigation-room` Phase_Screen for that Phase with the Preferences unchanged.
+
+### Requirement 17: Effects of a previous Run are discarded
+
+**User Story:** As a Player who restarts mid-flashback or from the debrief, I want nothing from the old run to play in the new one, so that the new run starts clean.
+
+#### Acceptance Criteria
+
+1. WHEN `getRunIdentity` changes, THE World and THE UI SHALL stop every ACT3_Presentation, every ACT3 and ACT4 sound and every pending Rule_Card_PNG download of the previous Run within 100 ms, and reset every ACT3 and ACT4 display-only state to its value for a new Run.
+2. WHEN a delayed step of an ACT3_Presentation becomes due, THE World and THE UI SHALL play the step only if the Run_Identity recorded when the ACT3_Presentation started equals `getRunIdentity` of the current state, and discard the step otherwise (CE-R18.10).
+3. THE UI SHALL dispatch `reportBeat4Presented()` only while the Run_Identity recorded at the start of that Beat4_Message_Sequence equals `getRunIdentity` and `getBeat` returns 4.
+4. WHEN a Restart is confirmed while the Pause_Menu holds an ACT3_Presentation, THE World and THE UI SHALL discard the held ACT3_Presentation instead of resuming it.
+5. WHEN the new Run reaches ACT1, THE World SHALL show the Present state with no Flashback_State prop and no Rewind_Effect, and THE UI SHALL show the `23:40` clock label.
+6. THE automated tests of World and UI SHALL verify R17.1 and R17.2 for sounds with a fake audio output, because the E2E_Suite reads only the DOM and the canvas.
+
+### Requirement 18: Reduce effects
+
+**User Story:** As a Player sensitive to flashing light, I want the rewind and the flashback toned down without changing what happens or when, so that I can play the whole case comfortably.
+
+#### Acceptance Criteria
+
+1. WHERE Reduce_Effects is on, THE World and THE UI SHALL start every Rewind_Effect step and Pressure_Effect at the same moment as with Reduce_Effects off, and SHALL keep the order and the moment of every Beat_Reveal step, every message arrival, every control becoming available and the dispatch of `reportBeat4Presented()`.
+2. WHERE Reduce_Effects is on, THE World SHALL replace the Rewind_Effect light cut with a gradual fade of at least 0.5 s, and THE UI SHALL replace the VHS noise with a still dim overlay and change the spinning clock at most three times per second.
+3. WHERE Reduce_Effects is on, THE UI SHALL replace the Beat 1 green flash with one gradual green tint of at least 0.5 s and the fireworks with a still highlight.
+4. WHERE Reduce_Effects is on, THE World and THE UI SHALL replace the Beat 3 canvas shake and every phone vibration shake with a motionless highlight, and the pulsing red border with a steady red border.
+5. WHERE Reduce_Effects is on, THE Game SHALL play the same sounds as with Reduce_Effects off.
+6. WHEN the Player changes Reduce effects in the Pause_Menu in ACT3, THE World and THE UI SHALL apply the new value to running Pressure_Effects on the next render and to every later effect, with no change to the exposed Beat or the ACT3_Presentation step.
+7. THE World and THE UI SHALL keep every Presentation_Effect of this spec at no more than three flashes in any one-second period (IR-R23.6).
+
+### Requirement 19: Readable evidence
+
+**User Story:** As a Player, I want every line of the flashback and the debrief to stay sharp whatever the effects do, so that I never miss what Ms. Lan saw or what I scored.
+
+#### Acceptance Criteria
+
+1. THE UI SHALL render as Evidence_Text under IR-R24.1 the Beat narration, the laptop and phone texts of each Beat, the deposit result, the Beat explanations, the Beat4_Message_Sequence, the Phone_Action_Button labels and captions, the Consequence texts and every Debrief_Screen text.
+2. THE UI SHALL draw VHS noise, tints, the red border, fireworks and every other effect layer below the Evidence_Text of an open Beat_Panel, Consequence_Screen or Debrief_Screen.
+3. THE World SHALL apply the Beat 3 shake to the canvas layer only, so that DOM Evidence_Text stays still.
+4. WHILE the Beat4_Message_Sequence plays, THE UI SHALL keep the officer message, Minh's incoming call, the Phone_Action_Buttons and their captions uncovered by later messages.
+5. WHEN a Presentation_Effect of this spec ends, THE UI SHALL show the Evidence_Text it covered with its full contrast (IR-R24.3).
+
+### Requirement 20: VI and EN text
+
+**User Story:** As a Player, I want the flashback, the ending, the debrief and the Rule Card in my language, and to switch language at any point without losing my place, so that I can follow every line.
+
+#### Acceptance Criteria
+
+1. THE World and THE UI SHALL take every player-facing string of this spec from Locale_Text through a Text_Key returned by a Selector or a UI_Text_Key, in the Language of `getPreferences`, except the `HH:MM` times of the spinning clock (R3.7).
+2. WHEN the Language Preference changes in ACT3 or ACT4, THE UI and THE World SHALL show all visible text in the new Language on the next render, with no change to the exposed Beat, the ACT3_Presentation step, the enabled state of the Phone_Action_Buttons, the Final_Choice, the open screen or the keyboard focus.
+3. WHEN the Player downloads the Rule_Card_PNG, THE UI SHALL draw the card in the Language of `getPreferences` at the moment of the download.
+4. THE Locale_Text SHALL hold a non-empty VI entry and a non-empty EN entry for every UI_Text_Key of this spec under IR-R25.3, using the script's wording where the script gives it (IR-R25.4): `Transfer 20,000,000 VND` / `Chuyển 20.000.000đ`, `Decline` / `Từ chối`, `Answer` / `Nghe`, `DECODED` / `ĐÃ GIẢI MÃ`, `[Download Family Rule Card]` / `[Tải Thẻ Quy Tắc Gửi Gia Đình]`.
+5. WHEN the Language Preference changes, THE Game SHALL set the `lang` attribute of the HTML document under IR-R25.5.
+
+### Requirement 21: Static build and no network
+
+**User Story:** As a Player, I want the whole case, ending and Rule Card to work offline once loaded, so that it needs no server.
+
+#### Acceptance Criteria
+
+1. WHILE the Game is played from START_MENU through ACT4 and any Restart, THE Game SHALL send no network request to an origin other than the origin serving the Static_Build, except the navigation of a new tab opened by a News_Link.
+2. THE Static_Build SHALL contain every font, sound and texture this spec uses, including the font of the Rule_Card_PNG.
+3. THE World and THE UI SHALL call no online AI service and no remote API.
+
+### Requirement 22: Playwright acceptance journeys
+
+**User Story:** As the integrator, I want browser tests that play the flashback and every ending as a Player, so that each milestone is proven playable from the menu.
+
+#### Acceptance Criteria
+
+1. THE E2E_Suite SHALL drive the Game under IR-R27.1 (Chromium, 1280 × 720, keyboard and mouse only, reading only the DOM, the document title, downloads and canvas screenshots, with no access to the Engine_Store), and SHALL reach the Reconstruct press through the real investigation path of IR-R27.5.
+2. THE E2E_Suite SHALL play one full path: Reconstruct → the Rewind_Effect appears → Beat 1 `[Confirm]` → the deposit result and explanation appear → Continue → Beat 2 → Beat 3 → Beat 4 → wait until the Phone_Action_Buttons are enabled → `Answer` → the best Consequence with the 300,000,000 VND line → Continue → the Debrief_Screen with `DECODED`, five Skill_Results, two Alternative_Consequences and two News_Links → download the Rule_Card_PNG → "Play Case #01 again" → CASE_BRIEFING.
+3. THE E2E_Suite SHALL play one journey per Phone_Action and check: the Consequence title; the 300,000,000 VND lost-before-23:15 line on all three; 20,000,000 VND lost for `Transfer` and kept for `Decline` and `Answer`; "Act correctly" Needs attention, Pass and Good; "Share responsibly" Needs attention, Needs attention and Good, with the share invitation on the first two; the two Alternative_Consequences being the other two outcomes.
+4. THE E2E_Suite SHALL, in the `Transfer` ending journey, press the Transfer_Button once during TRAP_01 and check the "Evaluate" Needs attention level and the mistaken-transfer line, and SHALL, after "Back to the case board", select Case #02 and check the Coming_Soon_Notice.
+5. THE E2E_Suite SHALL play a journey with Reduce effects on from START_MENU and check through the DOM or canvas screenshots that the Rewind_Effect starts at the Reconstruct press, the deposit result appears after `[Confirm]`, the Beat 3 Evidence_Text and canvas do not shake, the red border in Beat 4 is steady, and the Phone_Action_Buttons become enabled.
+6. THE E2E_Suite SHALL play a journey that starts in VI, switches to EN in the Pause_Menu during Beat 2 and checks the Beat 2 text and the `Oct 12` label in EN with Beat 2 still shown, switches Language during Beat 4 after the Phone_Action_Buttons are enabled and checks they stay enabled, switches to VI on the Debrief_Screen and checks the debrief text and `lang="vi"`, and downloads the Rule_Card_PNG once per Language and checks that the two files differ.
+7. THE E2E_Suite SHALL play a journey that clicks `Transfer 20,000,000 VND` while the Phone_Action_Buttons are disabled and checks that no Consequence appears, presses Enter with the default focus after they are enabled and checks that no Consequence appears, double-clicks `Answer` and then clicks `Decline`, and checks the best Consequence, the same Consequence after opening and closing the Pause_Menu, and "Act correctly" Good on the debrief.
+8. THE E2E_Suite SHALL play a journey that opens the Pause_Menu during the Rewind_Effect and confirms Play this case again, waits longer than the Rewind_Effect duration and checks that no Rewind_Effect, Beat_Panel or Flashback_State appears in CASE_BRIEFING or in the new ACT1, where the clock reads `23:40` and the counter `0/7`; and that, in a later Run, restarts during the Beat4_Message_Sequence and checks that no Beat 4 message appears afterwards.
+9. THE E2E_Suite SHALL check that each News_Link has its `url` as target, opens in a new tab with `noopener` and `noreferrer`, and opens a new page at that URL, with requests to other origins blocked by the test.
+10. THE E2E_Suite SHALL check that each downloaded Rule_Card_PNG is a PNG file of 1080 × 1920 px.
+11. THE E2E_Suite SHALL record every network request of each journey and fail if any request from the Game's page goes to an origin other than the Static_Build's origin.
+
+## Delivery milestones
+
+For `tasks.md`. Each milestone ends playable from START_MENU in the Static_Build.
+
+| Milestone | Scope | Requirements |
+|---|---|---|
+| M1 — One full path | Handoff; Rewind_Effect; Flashback_State; ACT3 HUD and Pause_Menu; Beats 1–4; Phone_Action_Buttons and the single Final_Choice; the Consequence_Screen with the best Consequence_Scene (the other outcomes show their Engine texts); debrief, Rule_Card_PNG, News_Links; Restart_Actions; discard on Restart; readable text; VI and EN; no network; E2E R22.1, R22.2, R22.9–R22.11 | R1–R10, R11.1, R11.4–R11.7, R12–R17, R19–R21, R22.1, R22.2, R22.9–R22.11 |
+| M2 — All three endings and acceptance journeys | Consequence_Scenes for the bad and neutral outcomes; Reduce effects across ACT3; the ending, Reduce effects, Language, choice-once and restart-discard journeys | R11.2, R11.3, R18, R22.3–R22.8 |
+
+## Decisions made in this document
+
+The owner can overturn any of these.
+
+- **D-1** ACT3 has no free movement and no mouse look. The Camera stays at the Seat_View with fixed framings per Beat, and every ACT3 interaction is a click or key on a 2D control. This matches IR-R1.2, which keeps room controls off in ACT3, and the §5 note that Ms. Lan sits at the desk.
+- **D-2** The Room state follows `getPhase` and `getBeat`; the Rewind_Effect only hides the switch. A remount in ACT3 therefore shows the right state without replaying SCARE_05 (R1.5).
+- **D-3** The Beat4_Message_Sequence is finite and fixed, so "fully shown" (CE-R11.7) has one meaning: its last item and Minh's call are on screen. Its follow-up messages are authored UI_Text_Keys.
+- **D-4** The Pause_Menu holds every ACT3_Presentation, so `reportBeat4Presented()` is never dispatched while the Restart_Confirmation would make the Engine ignore it (CE-R15.11). R9.6 covers any remaining case.
+- **D-5** Beat_Panels and the Consequence_Screen have no back or close control, because §9 has no way back from the flashback and the Engine has no Action for it. The Pause_Menu, reachable by `II` and by Esc, is the way out on every ACT3 screen. The Debrief_Screen is a Phase_Screen whose ways out are its two Restart_Action buttons, as D-2 of `investigation-room` applies to Phase_Screens.
+- **D-6** The Debrief_Screen has its own Language control, because ACT4 has no Pause_Menu (CE glossary) and the debrief and Rule Card must be switchable. The Engine accepts `setLanguage` in every Phase. See C-4.
+- **D-7** The Rule_Card_PNG is 1080 × 1920 px, drawn in the browser from Locale_Text with the shipped font.
+- **D-8** The M1 path is Choice C. Its Consequence_Scene has the most content (telling Minh, saving evidence, going to the police), and it is the ending the debrief and the second News_Link point to.
+- **D-9** In ACT3 the Notebook, the hints and the Deduction_Board are not offered. The Engine ignores `requestHint` outside ACT1 and ACT2 (CE-R12.14).
+- **D-10** The Beat 3 shake moves only the canvas, never DOM text (R19.3).
+
+## Open conflicts
+
+Each item needs the named owner's decision. Nothing here has been edited in the other specs.
+
+- **C-1 (`investigation-room`, journey end).** IR-R27.5 ends "and the Reconstruct press, ending with the ACT3 placeholder." Once this spec replaces the placeholder (R1.1), that check fails. Proposed wording: "…and the Reconstruct press, ending when the first ACT3 screen of the `rewind-and-debrief` spec (the Rewind_Effect or the Beat 1 Beat_Panel) appears." IR-R1.3 can stay as written, since it already says "until the `rewind-and-debrief` spec replaces the placeholder".
+- **C-2 (`investigation-room`, Pause in ACT3).** IR-R22.1 says "WHEN the Player presses the Pause button in ACT1 or ACT2", and IR-R12.3 shows the clock and the Pause button "in ACT1 or ACT2". The CE glossary and §3 allow the Pause_Menu in ACT3, and this spec shows it there (R5.1, R5.2). Proposed wording for IR-R22.1: "WHEN the Player presses the Pause button in ACT1, ACT2 or ACT3, …"; IR-R12.3 can stay, with R5.1 owning the ACT3 HUD.
+- **C-3 (`investigation-room`, Interaction_Channel contents).** The IR glossary defines the Interaction_Channel as sharing "the Target, which Overlay is open and the Pointer_Lock status". This spec also needs the ACT3_Presentation progress and the Pause_Menu hold shared between World and UI (R2.5). Proposed glossary addition: "…and, in ACT3, the ACT3_Presentation step and whether the Pause_Menu holds it (`rewind-and-debrief` R2.5)."
+- **C-4 (`case-engine` glossary vs D-6).** The CE glossary says Language is "set in START_MENU or in the Pause_Menu", and §2 says the Preferences "can also be changed from the pause menu". This spec adds a Language control on the Debrief_Screen. `setLanguage` already works in every Phase (`src/engine/handlers/preferences.ts`), so no engine code changes. Proposed glossary wording: "set in START_MENU, in the Pause_Menu or on the debrief."
+- **C-5 (`case-engine` API gap, blocks the ending title in R13.1).** `getDebrief` returns the chosen `outcome` but not its `ConsequenceView` or title key. Only the `alternativeConsequences` carry keys. CE-R19.8 forbids World and UI to build a Text_Key, so the Debrief_Screen cannot name the chosen ending without either building `consequence.<outcome>.title` itself or adding a duplicate UI_Text_Key. Proposal: add `chosenConsequence: ConsequenceView` to `DebriefView`.
+- **C-6 (`case-engine` locale vs script, Phone_Action captions).** §9 gives each Phone_Action a button label (`Transfer 20,000,000 VND`, `Decline`, `Answer`) and "a short caption saying what it means". In `src/locales`, `choice.CHOICE_<X>.caption` holds the full Choice A/B/C description (20 to 30 words), and the button labels are in no Text_Key. This spec treats the labels as UI_Text_Keys and shows `captionKey` as the caption (R10.1). The owner should confirm that the full description is the intended caption or provide short captions.
+- **C-7 (`case-engine` beat content vs §9 staging).** `getBeatContentKeys` returns one content key per Beat. For example, `beat.2.content` holds the deposit and withdrawal sentence and both group messages. §9 presents these as separate on-screen items: laptop numbers, messages popping up one by one, a quick cut. This spec shows the content key as the Beat narration and the on-screen items as UI_Text_Keys worded from §9 (R6–R8), which repeats some wording in two keys. Alternative: the Engine exposes one key per on-screen item.
+- **C-8 (script-internal timing, low impact).** In §4, Minh saw Ms. Lan tear the passbook "half an hour ago", which is about 23:10 if he calls at 23:40, while §5 shows the passbook intact at 23:15. This spec follows §5 (R4.2).
+- **C-9 (script-internal, low impact).** §5 says the phone vibrates "when the 'Officer' calls", while §9 Beat 4 has the officer sending messages and Minh calling. This spec vibrates the phone on each officer message and plays a ringtone for Minh's call (R9.3).
