@@ -499,8 +499,8 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
 
 ### M5 — Flashback beats and the final choice
 
-- [ ] 12. Implement the flashback
-  - [ ] 12.1 Implement the flashback handler and the move to ACT4
+- [x] 12. Implement the flashback
+  - [x] 12.1 Implement the flashback handler and the move to ACT4
     - ID: case-engine/12.1
     - Covers: R3.9, R10.1–R10.4, R10.6–R10.9, R11.1–R11.8, R11.11, R11.13, R16.4
     - Depends on: 11
@@ -510,7 +510,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.1: flashback and final choice`; green. Note: Task case-engine/12.1, Base/Head shas, Files = Owns, Try it: `npx vitest --run src/engine/handlers/flashback.test.ts` after 12.8, Open: none expected.
     - _Requirements: 3.9, 10.1, 10.2, 10.3, 10.4, 10.6, 10.7, 10.8, 10.9, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.11, 11.13, 16.4_
 
-  - [ ] 12.2 Implement the flashback Selectors and flashback reach helpers
+  - [x] 12.2 Implement the flashback Selectors and flashback reach helpers
     - ID: case-engine/12.2
     - Covers: R10.5, R10.10, R10.11, R10.12, R11.9, R11.10, R11.12, R11.14, R19.8, R20.4
     - Depends on: 12.1
@@ -520,7 +520,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.2: flashback selectors`; green. Note: Task case-engine/12.2, Base/Head shas, Files = Owns, Try it: `npx tsc --noEmit`, Open: none expected.
     - _Requirements: 10.5, 10.10, 10.11, 10.12, 11.9, 11.10, 11.12, 11.14, 19.8, 20.4_
 
-  - [ ]* 12.3 Write property test for the first valid choice
+  - [x]* 12.3 Write property test for the first valid choice
     - ID: case-engine/12.3 · Depends on: 12.2 · Owns: `src/engine/props/p04-final-choice.test.ts`
     - **Property 4: Final_Choice is the first valid choice and never changes**
     - **Validates: Requirements 11.1, 11.2, 11.3, 11.6, 11.8**
@@ -528,7 +528,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.3: property P4`; `npx vitest --run src/engine/props/p04-final-choice.test.ts` → pass; green. Note: Task case-engine/12.3, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 11.1, 11.2, 11.3, 11.6, 11.8_
 
-  - [ ]* 12.4 Write property test for no choice, no ending
+  - [x]* 12.4 Write property test for no choice, no ending
     - ID: case-engine/12.4 · Depends on: 12.2 · Owns: `src/engine/props/p05-no-choice.test.ts`
     - **Property 5: No choice means no ending**
     - **Validates: Requirements 10.6, 11.4, 11.8, 11.13**
@@ -536,7 +536,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.4: property P5`; `npx vitest --run src/engine/props/p05-no-choice.test.ts` → pass; green. Note: Task case-engine/12.4, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 10.6, 11.4, 11.8, 11.13_
 
-  - [ ]* 12.5 Write property test for the Phone_Actions gate
+  - [x]* 12.5 Write property test for the Phone_Actions gate
     - ID: case-engine/12.5 · Depends on: 12.2 · Owns: `src/engine/props/p24-phone-actions.test.ts`
     - **Property 24: Phone_Actions enable exactly on the Beat 4 gate**
     - **Validates: Requirements 11.3, 11.8, 11.9, 20.4**
@@ -544,7 +544,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.5: property P24`; `npx vitest --run src/engine/props/p24-phone-actions.test.ts` → pass; green. Note: Task case-engine/12.5, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 11.3, 11.8, 11.9, 20.4_
 
-  - [ ]* 12.6 Write property test for Beat 4 and the Consequence never both exposed
+  - [x]* 12.6 Write property test for Beat 4 and the Consequence never both exposed
     - ID: case-engine/12.6 · Depends on: 12.2 · Owns: `src/engine/props/p30-beat4-consequence.test.ts`
     - **Property 30: Beat 4 and Consequence are never both exposed**
     - **Validates: Requirements 10.4, 10.5, 11.1, 11.2, 11.12**
@@ -552,7 +552,7 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.6: property P30`; `npx vitest --run src/engine/props/p30-beat4-consequence.test.ts` → pass; green. Note: Task case-engine/12.6, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 10.4, 10.5, 11.1, 11.2, 11.12_
 
-  - [ ]* 12.7 Write property test for Beat explanations and the chosen Consequence
+  - [x]* 12.7 Write property test for Beat explanations and the chosen Consequence
     - ID: case-engine/12.7 · Depends on: 12.2 · Owns: `src/engine/props/p38-explanations.test.ts`
     - **Property 38: Beat explanations and the chosen Consequence only**
     - **Validates: Requirements 10.10, 10.11, 10.12, 11.12, 11.14**
@@ -560,14 +560,14 @@ The head commit of checkpoint task 4 is the earliest milestone commit. World and
     - Handoff evidence: commit `case-engine/12.7: property P38`; `npx vitest --run src/engine/props/p38-explanations.test.ts` → pass; green. Note: Task case-engine/12.7, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 10.10, 10.11, 10.12, 11.12, 11.14_
 
-  - [ ]* 12.8 Write example tests for the Beats walkthrough and Beat 4 per outcome
+  - [x]* 12.8 Write example tests for the Beats walkthrough and Beat 4 per outcome
     - ID: case-engine/12.8 · Depends on: 12.2 · Owns: `src/engine/handlers/flashback.test.ts`
     - Covers: R10.1–R10.3, R10.5, R10.8, R10.10–R10.12, R11.7, R11.10, R11.14
     - Checkable behavior: one linear run through Beats 1→4 asserting order, `beat.1.depositResult`, no auto-advance and each explanation key; one Beat 4 run per outcome asserting the Consequence title, text and money keys.
     - Handoff evidence: commit `case-engine/12.8: flashback examples`; `npx vitest --run src/engine/handlers/flashback.test.ts` → pass; green. Note: Task case-engine/12.8, Base/Head shas, Files = Owns, Try it: run the file, Open: none expected.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.8, 10.10, 10.11, 10.12, 11.7, 11.10, 11.14_
 
-  - [ ]* 12.9 Write example tests for the HUD per Phase and Stage
+  - [x]* 12.9 Write example tests for the HUD per Phase and Stage
     - ID: case-engine/12.9 · Depends on: 12.2 · Owns: `src/engine/hud.test.ts`
     - Covers: R4.1, R4.3–R4.8
     - Checkable behavior: one assertion per Stage for objective, question and clock keys, including Arrival before the first OBJ_05 opening versus Phone locked after it, and the `clock.present`, Beat date and `clock.decision` labels.
