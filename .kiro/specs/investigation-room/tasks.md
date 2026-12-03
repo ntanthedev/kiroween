@@ -251,7 +251,7 @@ Order inside IR-M1: toolchain first; then the pure cores, the Pointer Lock spike
     - Handoff evidence: commit `investigation-room/5.2: pointer lock call-site boundary test`. Note fields: Task investigation-room/5.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: add `channel.pointerLock.request()` to `Obj01Closeup.tsx` locally and rerun (expect failure, then revert), Open: none expected.
     - _Requirements: 9.3_
 
-- [ ] 6. Checkpoint IR-M1 — first playable path (demo)
+- [x] 6. Checkpoint IR-M1 — first playable path (demo)
   - ID: investigation-room/6 · Depends on: 1.1, 2.1–2.7, 3.1–3.4, 4.1, 5.1, 5.2 · Owns: no files (empty commit carrying the handoff note)
   - Exit check: on the merged head, `npm ci` → exit 0; `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build` → exit 0; `npm run test:e2e` → pass locally and in the CI `e2e` job (run URL in the note).
   - Handoff evidence: commit `investigation-room/6: IR-M1 first playable path` (`git commit --allow-empty`). The note gives the exact commands `npm run dev` (Vite dev server; record the URL it printed and that was opened) and `npm run build && npm run preview` (http://localhost:4173), the URL actually tried, Commands → actual results, Try it: the playtest steps below, Open: one remaining risk, plus the reminder that deployment of `dist/` (CD) is not set up yet.
