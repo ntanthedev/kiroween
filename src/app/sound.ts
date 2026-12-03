@@ -174,7 +174,6 @@ export function addNoise(
 
 type Builder = (ctx: AudioContext, at: number) => Built;
 
-const RING_CYCLES = 10;
 const RING_CYCLE_S = 3;
 
 function rain(ctx: AudioContext, at: number, built: Built = emptyBuilt()): Built {
@@ -183,18 +182,26 @@ function rain(ctx: AudioContext, at: number, built: Built = emptyBuilt()): Built
   return built;
 }
 
+/** A two-ring phone call: 440 Hz and 480 Hz together, two bursts then a pause. */
+function ringCycle(ctx: AudioContext, at: number, built: Built = emptyBuilt()): Built {
+  for (const offset of [0, 0.6]) {
+    addTone(ctx, built, { type: 'sine', hz: 440, at: at + offset, durationS: 0.45, peak: 0.12 });
+    addTone(ctx, built, { type: 'sine', hz: 480, at: at + offset, durationS: 0.45, peak: 0.12 });
+  }
+  return built;
+}
+
+/** Cues that go on until stopAll(): the port builds uild again every veryS seconds. */
+type Repeat = { everyS: number; build: Builder };
+
+const UI_REPEATS: Partial<Record<UiSoundCue, Repeat>> = {
+  callRingWithRain: { everyS: RING_CYCLE_S, build: (ctx, at) => ringCycle(ctx, at) },
+};
+
 const UI_BUILDERS: Record<UiSoundCue, Builder> = {
   callRingWithRain(ctx, at) {
-    const built = rain(ctx, at);
-    // A two-ring phone call, repeated: 440 Hz and 480 Hz together, two bursts then a pause.
-    for (let cycle = 0; cycle < RING_CYCLES; cycle += 1) {
-      for (const offset of [0, 0.6]) {
-        const start = at + cycle * RING_CYCLE_S + offset;
-        addTone(ctx, built, { type: 'sine', hz: 440, at: start, durationS: 0.45, peak: 0.12 });
-        addTone(ctx, built, { type: 'sine', hz: 480, at: start, durationS: 0.45, peak: 0.12 });
-      }
-    }
-    return built;
+    // The rain and the first ring cycle; the port schedules the later cycles (UI_REPEATS).
+    return ringCycle(ctx, at, rain(ctx, at));
   },
   doorLockClick(ctx, at) {
     const built = emptyBuilt();
@@ -252,22 +259,47 @@ const WORLD_BUILDERS: Record<WorldSoundCue, Builder> = {
   },
 };
 
-function createPort<Cue extends string>(gate: AudioGate, builders: Record<Cue, Builder>): { play(cue: Cue): void; stopAll(): void } {
+function createPort<Cue extends string>(
+  gate: AudioGate,
+  builders: Record<Cue, Builder>,
+  repeats: Partial<Record<Cue, Repeat>> = {},
+): { play(cue: Cue): void; stopAll(): void } {
   const voices = createVoiceSet();
+  const timers = new Map<Cue, ReturnType<typeof setInterval>>();
+  const stopTimer = (cue: Cue) => {
+    const timer = timers.get(cue);
+    if (timer === undefined) return;
+    clearInterval(timer);
+    timers.delete(cue);
+  };
   return {
     play(cue) {
       const ctx = gate.context();
       if (ctx === null) return;
       const built = builders[cue](ctx, ctx.currentTime);
       voices.add(built.sources, built.nodes);
+      const repeat = repeats[cue];
+      if (repeat === undefined) return;
+      stopTimer(cue);
+      timers.set(
+        cue,
+        setInterval(() => {
+          const again = gate.context();
+          if (again === null) return;
+          const next = repeat.build(again, again.currentTime);
+          voices.add(next.sources, next.nodes);
+        }, repeat.everyS * 1000),
+      );
     },
-    stopAll: () => voices.stopAll(),
+    stopAll() {
+      for (const cue of [...timers.keys()]) stopTimer(cue);
+      voices.stopAll();
+    },
   };
 }
-
 /** The sounds of src/ui: the briefing call, the entry transition and the laptop glitch. */
 export function createUiSound(gate: AudioGate): UiSound {
-  return createPort(gate, UI_BUILDERS);
+  return createPort(gate, UI_BUILDERS, UI_REPEATS);
 }
 
 /** The sounds of src/world: the light scares. */

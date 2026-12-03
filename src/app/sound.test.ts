@@ -125,6 +125,25 @@ describe('UiSound and WorldSound', () => {
     for (const source of sources) expect(portStops(source)).toBe(1);
   });
 
+  test('the briefing call keeps ringing past 30 s and creates no ring after stopAll (R6.2)', () => {
+    vi.useFakeTimers();
+    const { factory, sources } = fakeAudioContext();
+    const gate = createAudioGate(factory);
+    gate.unlock();
+    const ui = createUiSound(gate);
+    ui.play('callRingWithRain');
+    const afterFirstCycle = sources.length;
+    vi.advanceTimersByTime(30_000);
+    const after30s = sources.length;
+    expect(after30s).toBeGreaterThan(afterFirstCycle);
+    vi.advanceTimersByTime(3_000);
+    expect(sources.length).toBeGreaterThan(after30s);
+    ui.stopAll();
+    const afterStop = sources.length;
+    vi.advanceTimersByTime(60_000);
+    expect(sources).toHaveLength(afterStop);
+  });
+
   test('a port stops only its own sounds', () => {
     const { factory, sources, portStops } = fakeAudioContext();
     const gate = createAudioGate(factory);
