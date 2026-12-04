@@ -2,6 +2,8 @@
 // current Target, hidden when there is none. Object names and E-actions are
 // UI_Text_Keys from a fixed local table, not Engine Selectors: they are never
 // run facts. The table has the rows of OBJ_01 to OBJ_06 (R10.2).
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import type { EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import type { PointId } from '../../interaction/targetGeometry';
@@ -23,7 +25,18 @@ export function LabelBar({ store, channel }: { store: EngineStore; channel: Inte
   if (row === undefined) return null;
   return (
     <div className="label-bar" data-testid="label-bar" data-target={target}>
-      {`[${t(language, row.name)} • E: ${t(language, row.action)}]`}
+      <span className="label-bar-bracket" aria-hidden="true">
+        [
+      </span>
+      <span className="label-bar-name">{t(language, row.name)}</span>
+      <span className="label-bar-sep" aria-hidden="true">
+        {' • '}
+      </span>
+      <span className="label-bar-key">E:</span>
+      <span className="label-bar-action">{` ${t(language, row.action)}`}</span>
+      <span className="label-bar-bracket" aria-hidden="true">
+        ]
+      </span>
     </div>
   );
 }

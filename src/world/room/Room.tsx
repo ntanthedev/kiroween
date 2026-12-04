@@ -10,13 +10,15 @@ import {
   type AmbientLight,
   type InstancedMesh,
   type MeshBasicMaterial,
-  type MeshStandardMaterial,
+  type MeshLambertMaterial,
   type PointLight,
 } from 'three';
 import { getPreferences, type EngineState } from '../../engine';
+import { PresentArtProps } from '../art/PresentArtProps';
+import { RoomArchitectureArt } from '../art/RoomArchitectureArt';
 import { useEngineSelector, useWorld } from '../hooks';
 import { combinedTubeLevel, tubeScareSignal } from '../scares/tubeScare';
-import { OBJ_ANCHORS, ROOM_BOUNDS, WINDOW } from './layout';
+import { DESK, OBJ_ANCHORS, ROOM_BOUNDS, WINDOW } from './layout';
 import type { Block } from './roomBlocks';
 import {
   ambientLevels,
@@ -26,7 +28,7 @@ import {
   TUBE_LIGHT_AT,
 } from './roomBlocks';
 
-type MaterialRef = (id: string, material: MeshStandardMaterial | null) => void;
+type MaterialRef = (id: string, material: MeshLambertMaterial | null) => void;
 
 function Blocks({ blocks, onMaterial }: { blocks: readonly Block[]; onMaterial?: MaterialRef }) {
   return (
@@ -39,10 +41,9 @@ function Blocks({ blocks, onMaterial }: { blocks: readonly Block[]; onMaterial?:
           rotation={block.rotation === undefined ? undefined : [...block.rotation]}
         >
           <boxGeometry args={[...block.size]} />
-          <meshStandardMaterial
+          <meshLambertMaterial
             ref={onMaterial === undefined ? undefined : (material) => onMaterial(block.id, material)}
             color={block.color}
-            roughness={0.9}
             emissive={block.emissive ?? '#000000'}
             emissiveIntensity={block.emissiveIntensity ?? 0}
           />
@@ -52,10 +53,11 @@ function Blocks({ blocks, onMaterial }: { blocks: readonly Block[]; onMaterial?:
   );
 }
 
-/** The shared Room geometry: walls, floor, ceiling, door, Desk, cabinet, side shelf, window and wall photo. */
+/** The shared Room geometry: render RoomArchitectureArt BEFORE ROOM_BLOCKS so Early-Z rejects occluded outer shell pixels in software WebGL (llvmpipe). */
 export function Room() {
   return (
     <group name="room">
+      <RoomArchitectureArt />
       <Blocks blocks={ROOM_BLOCKS} />
     </group>
   );
@@ -68,18 +70,23 @@ export type PresentPropsProps = {
   lighting: 'present' | 'dark';
 };
 
-// Light levels, tuned so the Desk top and the paper on it stay readable and
-// do not burn out to white under the tone mapping, while the corners stay dark.
-const AMBIENT_COLOR = '#8fa6c9';
-const AMBIENT_BASE = 0.7;
+// Light levels, tuned for Lau Chu Hoa horror mood: deep dark corners with a
+// cold blue-grey fluorescent pool grazing the torn white passbook edge on the
+// Desk, and focused crimson laptop spill on one wood corner & keyboard edge.
+// Kept strictly to 4 PointLights here (+1 in SceneScares = 5 total, 0 SpotLights)
+// for fast Frame 1 ANGLE HLSL compilation.
+const AMBIENT_COLOR = '#7f98bd';
+const AMBIENT_BASE = 0.26;
 const AMBIENT_LIGHTNING = 0.45;
-const TUBE_COLOR = '#b6ccff';
-const TUBE_BASE = 16;
+const TUBE_COLOR = '#b8d0ff';
+const TUBE_BASE = 14;
+const PASSBOOK_KEY_COLOR = '#d2e3ff';
+const PASSBOOK_KEY_BASE = 2.6;
 const WINDOW_LIGHT_COLOR = '#cfe0ff';
 const WINDOW_LIGHT_PEAK = 16;
-const WINDOW_GLOW_BASE = 0.1;
+const WINDOW_GLOW_BASE = 0.08;
 const WINDOW_GLOW_LIGHTNING = 0.75;
-const LAPTOP_LIGHT_BASE = 1.1;
+const LAPTOP_LIGHT_BASE = 0.42;
 
 const RAIN_COUNT = 70;
 const RAIN_SPEED = 2.4; // m/s
@@ -101,31 +108,15 @@ const selectReduceEffects = (state: EngineState) => getPreferences(state).reduce
 
 const rainDummy = new Object3D();
 
-/**
- * The Present-state dressing (23:40): cold blue-grey lights with dark corners,
- * the toppled chair, the torn passbook and notebook on the Desk, the laptop
- * glowing red, the phone face down on the side shelf with light around its
- * edges, paper in the wastebasket, and rain with lightning at the window.
- * Reused by rewind-and-debrief (DD-13).
- *
- * Ambient lightning and the tube flicker follow `ambientLevels` (a fixed cycle,
- * at most three flashes a second); with Reduce effects on they become one
- * gradual change of at least 0.5 s at the same moments (R23.6, R23.13). This
- * is the Room's one ceiling tube: once SCARE_01 publishes a level through
- * `tubeScareSignal` the tube shows that level, so the ambient flicker no longer
- * restores it (R23.1).
- * `lighting: 'dark'` turns every light and glow off in that frame, or fades
- * them over 600 ms while Reduce effects is on, advancing only while the
- * Pause_Menu is closed.
- */
 export function PresentProps({ visible, lighting }: PresentPropsProps) {
   const { store, channel } = useWorld();
   const reduceEffects = useEngineSelector(store, selectReduceEffects);
   const lit = lighting === 'present';
   const clock = useRef({ elapsedS: 0, level: lit ? 1 : 0 });
-  const materials = useRef(new Map<string, MeshStandardMaterial>());
+  const materials = useRef(new Map<string, MeshLambertMaterial>());
   const ambient = useRef<AmbientLight>(null);
   const tube = useRef<PointLight>(null);
+  const passbookKey = useRef<PointLight>(null);
   const windowLight = useRef<PointLight>(null);
   const laptopLight = useRef<PointLight>(null);
   const windowGlow = useRef<MeshBasicMaterial>(null);
@@ -150,6 +141,7 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
 
     if (ambient.current) ambient.current.intensity = (AMBIENT_BASE + AMBIENT_LIGHTNING * lightning) * level;
     if (tube.current) tube.current.intensity = TUBE_BASE * tubeLevel * level;
+    if (passbookKey.current) passbookKey.current.intensity = PASSBOOK_KEY_BASE * tubeLevel * level;
     if (windowLight.current) windowLight.current.intensity = WINDOW_LIGHT_PEAK * lightning * level;
     if (laptopLight.current) laptopLight.current.intensity = LAPTOP_LIGHT_BASE * level;
     if (windowGlow.current) windowGlow.current.opacity = (WINDOW_GLOW_BASE + WINDOW_GLOW_LIGHTNING * lightning) * level;
@@ -173,48 +165,62 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
   });
 
   const laptop = OBJ_ANCHORS.OBJ_04;
+  const passbook = OBJ_ANCHORS.OBJ_01;
   return (
-    <group name="present-props" visible={visible}>
-      <ambientLight ref={ambient} color={AMBIENT_COLOR} intensity={lit ? AMBIENT_BASE : 0} />
-      <pointLight
-        ref={tube}
-        position={[TUBE_LIGHT_AT[0], TUBE_LIGHT_AT[1] - 0.1, TUBE_LIGHT_AT[2]]}
-        color={TUBE_COLOR}
-        intensity={lit ? TUBE_BASE : 0}
-        distance={8}
-        decay={2}
-      />
-      <pointLight
-        ref={windowLight}
-        position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.5]}
-        color={WINDOW_LIGHT_COLOR}
-        intensity={0}
-        distance={7}
-        decay={2}
-      />
-      <pointLight
-        ref={laptopLight}
-        position={[laptop.x, 1.0, laptop.z + 0.25]}
-        color="#ff2a3a"
-        intensity={lit ? LAPTOP_LIGHT_BASE : 0}
-        distance={1.6}
-        decay={2}
-      />
-      <Blocks blocks={PRESENT_BLOCKS} onMaterial={onMaterial} />
-      <mesh name="window-glow" position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.025]}>
-        <planeGeometry args={[WINDOW.width, WINDOW.height]} />
-        <meshBasicMaterial
-          ref={windowGlow}
-          color={WINDOW_LIGHT_COLOR}
-          transparent
-          opacity={lit ? WINDOW_GLOW_BASE : 0}
-          depthWrite={false}
+    <>
+      {visible ? <fog attach="fog" args={['#06090e', 2.8, 8.5]} /> : null}
+      <group name="present-props" visible={visible}>
+        <ambientLight ref={ambient} color={AMBIENT_COLOR} intensity={lit ? AMBIENT_BASE : 0} />
+        <pointLight
+          ref={tube}
+          position={[TUBE_LIGHT_AT[0], TUBE_LIGHT_AT[1] - 0.1, TUBE_LIGHT_AT[2]]}
+          color={TUBE_COLOR}
+          intensity={lit ? TUBE_BASE : 0}
+          distance={7.5}
+          decay={2}
         />
-      </mesh>
-      <instancedMesh ref={rain} name="window-rain" args={[undefined, undefined, RAIN_COUNT]} frustumCulled={false}>
-        <boxGeometry args={[...RAIN_STREAK]} />
-        <meshBasicMaterial ref={rainMaterial} color="#9fb6d8" transparent opacity={lit ? 0.5 : 0} depthWrite={false} />
-      </instancedMesh>
-    </group>
+        <pointLight
+          ref={passbookKey}
+          name="present-passbook-key"
+          position={[passbook.x + 0.04, DESK.box.maxY + 0.72, passbook.z + 0.14]}
+          color={PASSBOOK_KEY_COLOR}
+          intensity={lit ? PASSBOOK_KEY_BASE : 0}
+          distance={2.1}
+          decay={2}
+        />
+        <pointLight
+          ref={windowLight}
+          position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.5]}
+          color={WINDOW_LIGHT_COLOR}
+          intensity={0}
+          distance={7}
+          decay={2}
+        />
+        <pointLight
+          ref={laptopLight}
+          position={[laptop.x + 0.09, DESK.box.maxY + 0.14, laptop.z + 0.12]}
+          color="#ff2a3a"
+          intensity={lit ? LAPTOP_LIGHT_BASE : 0}
+          distance={0.9}
+          decay={2}
+        />
+        <Blocks blocks={PRESENT_BLOCKS} onMaterial={onMaterial} />
+        <PresentArtProps />
+        <mesh name="window-glow" position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.025]}>
+          <planeGeometry args={[WINDOW.width, WINDOW.height]} />
+          <meshBasicMaterial
+            ref={windowGlow}
+            color={WINDOW_LIGHT_COLOR}
+            transparent
+            opacity={lit ? WINDOW_GLOW_BASE : 0}
+            depthWrite={false}
+          />
+        </mesh>
+        <instancedMesh ref={rain} name="window-rain" args={[undefined, undefined, RAIN_COUNT]} frustumCulled={false}>
+          <boxGeometry args={[...RAIN_STREAK]} />
+          <meshBasicMaterial ref={rainMaterial} color="#9fb6d8" transparent opacity={lit ? 0.5 : 0} depthWrite={false} />
+        </instancedMesh>
+      </group>
+    </>
   );
 }
