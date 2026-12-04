@@ -6,12 +6,14 @@ import {
   confirmRestart,
   createStore,
   getRunIdentity,
+  pressReconstruct,
   requestRestart,
   selectCase,
   startGame,
   type EngineState,
   type EngineStore,
 } from '../engine';
+import { reachAllSolved } from '../engine/__fixtures__/reach';
 import { composeApp } from './compose';
 import { createPointerLockPort } from './pointerLockPort';
 
@@ -176,5 +178,60 @@ describe('the sound ports (R4.6, R3.10, R26.3)', () => {
     for (const source of sources) expect(portStops(source)).toBe(1);
     vi.advanceTimersByTime(5000);
     expect(sources).toHaveLength(started);
+  });
+});
+
+describe('the presentation controller in the result (rewind-and-debrief/6.1)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('composeApp carries presentation once, keeps writers unexported, and exposes channel.pause unchanged', () => {
+    const result = composeOk();
+    expect(typeof result.presentation.choiceGate.activate).toBe('function');
+    expect(typeof result.presentation.presentationClock.elapsedMs).toBe('function');
+    expect(typeof result.presentation.dispose).toBe('function');
+    expect(result.presentation.pause).toBe(result.channel.pause);
+    expect('writers' in result).toBe(false);
+    expect('step' in result).toBe(false);
+    expect('stepWriter' in result).toBe(false);
+    expect('stepWriter' in result.ui).toBe(false);
+    expect('stepWriter' in result.world).toBe(false);
+    result.presentation.dispose();
+  });
+
+  test('rejected Case_Data creates no presentation controller', () => {
+    const result = composeApp({ caseData: { ...case01, phonePin: '20O9' } });
+    expect(result.ok).toBe(false);
+    expect('presentation' in result).toBe(false);
+  });
+
+  test('presentation drives the rewind step on pressReconstruct and resets cleanly on a Restart', () => {
+    vi.useFakeTimers();
+    const result = composeOk({ createStore: () => createStore(reachAllSolved()) });
+    const { store, channel, presentation } = result;
+    const runId = getRunIdentity(store.getState());
+
+    store.dispatch(pressReconstruct());
+    expect(channel.presentationContract.getStep(runId)).toEqual({
+      kind: 'rewind',
+      index: 0,
+      status: 'running',
+    });
+
+    vi.advanceTimersByTime(4000);
+    expect(channel.presentationContract.getStep(runId)).toEqual({
+      kind: 'rewind',
+      index: 5,
+      status: 'done',
+    });
+
+    store.dispatch(requestRestart());
+    store.dispatch(confirmRestart());
+    const nextRunId = getRunIdentity(store.getState());
+    expect(nextRunId).not.toBe(runId);
+    expect(channel.presentationContract.getStep(nextRunId)).toBeNull();
+    expect(presentation.presentationClock.current()).toBeNull();
+    presentation.dispose();
   });
 });

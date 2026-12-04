@@ -240,12 +240,16 @@ describe('App wiring (investigation-room/11.1)', () => {
     expect(sceneMounts.count).toBe(1);
   });
 
-  test('ACT3 and ACT4 screen slots default to empty and render supplied rewind-and-debrief screens cleanly (R1.4, R1.7)', () => {
+  test('ACT3 and ACT4 screen slots default to Act3Screens/DebriefScreen and accept explicit null or custom slot overrides (R1.4, R1.7)', () => {
     const act3Result = composeApp({ createStore: () => createStore(reachAllSolved()) });
     if (!act3Result.ok) throw new Error('compose failed');
     const { rerender } = render(<App result={act3Result} />);
     act(() => act3Result.store.dispatch(pressReconstruct()));
     expect(getPhase(act3Result.store.getState())).toBe('ACT3');
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('act3-root'))).toBe(true);
+    expect(screen.getByTestId('layer-hud').children).toHaveLength(0);
+
+    rerender(<App result={act3Result} slots={{ act3Screen: null }} />);
     expect(screen.getByTestId('layer-overlay').children).toHaveLength(0);
     expect(screen.getByTestId('layer-hud').children).toHaveLength(0);
 

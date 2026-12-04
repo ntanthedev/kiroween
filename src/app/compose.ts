@@ -16,11 +16,13 @@ import { case01, validateCaseData } from '../cases';
 import { createInteractionChannel, type InteractionChannel } from '../interaction/channel';
 import type { PressureWriter } from '../interaction/presentationContract';
 import { locales as productionLocales, type Locales } from '../locales';
+import type { PresentationController } from '../presentation/controller';
 import type { HeartbeatAudio } from '../ui/effects/HeartbeatPlayer';
 import type { UiSound } from '../ui/sound';
 import type { WorldSound } from '../world/sound';
 import { createHeartbeatAudio } from './heartbeatAudio';
 import { createPointerLockPort, type AppPointerLockPort } from './pointerLockPort';
+import { createPresentation } from './presentation';
 import { createAudioGate, createUiSound, createWorldSound, type AudioContextFactory, type AudioGate } from './sound';
 
 export type ComposeDeps = {
@@ -44,6 +46,8 @@ export type ComposeResult =
       ok: true;
       store: EngineStore;
       channel: InteractionChannel;
+      /** The ACT3 presentation controller (rewind-and-debrief/6.1); created once after the channel. */
+      presentation: PresentationController;
       /** The native Pointer Lock port; App hands the Canvas node to it and DomPorts listens for its events. */
       port: AppPointerLockPort;
       /** The audio gate (opened by `DomPorts` at the first gesture) and the one heartbeat port (R4.6, R23.11). */
@@ -74,6 +78,7 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
   const store = createStore(engine.state);
   const port = deps.port ?? createPointerLockPort();
   const { channel, writers } = createInteractionChannel(store, port);
+  const presentation = createPresentation({ store, channel, writers });
   const gate = createAudioGate(deps.audioContext);
   const uiSound = createUiSound(gate);
   const worldSound = createWorldSound(gate);
@@ -88,6 +93,7 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
     ok: true,
     store,
     channel,
+    presentation,
     port,
     audio: { gate, heartbeat },
     world: { store, channel, sound: worldSound },

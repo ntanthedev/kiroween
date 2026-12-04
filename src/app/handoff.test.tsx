@@ -37,6 +37,7 @@ import { reachAllSolved } from '../engine/__fixtures__/reach';
 import type { PressureState } from '../interaction/presentationContract';
 import { PlayerRig } from '../world/PlayerRig';
 import { Targeting } from '../world/Targeting';
+import { FlashbackDirector } from '../world/flashback/FlashbackDirector';
 import { InteractionMarkers } from '../world/room/InteractionMarkers';
 import { PresentProps } from '../world/room/Room';
 import { SceneScares } from '../world/scares/SceneScares';
@@ -273,9 +274,9 @@ describe('ACT3_Handoff (investigation-room/16.1)', () => {
     expect(screen.getByTestId('effect-layer')).toBe(effectLayer);
     expect(screen.getByTestId('top-layer')).toBe(topLayer);
 
-    // Scene slot no longer contains any IR 3D component (including SceneScares).
+    // Scene slot holds FlashbackDirector and no longer contains any IR 3D component (including SceneScares).
     const lastScene = sceneState.renders[sceneState.renders.length - 1];
-    expect(lastScene.slot).toBeNull();
+    expect(lastScene.slotTypes).toEqual([FlashbackDirector]);
     expect(lastScene.slotTypes).not.toContain(SceneScares);
     expect(lastScene.slotTypes).not.toContain(PresentProps);
     expect(lastScene.slotTypes).not.toContain(PlayerRig);

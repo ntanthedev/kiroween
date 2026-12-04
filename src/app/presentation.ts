@@ -1,0 +1,77 @@
+// The browser presentation ports and controller factory (rewind-and-debrief/6.1;
+// design "`src/app`", "Ports (`ports.ts`)", "Residual risks" — Fake clock in the
+// browser).
+//
+// `createBrowserClock()` reads `performance.now`, `setTimeout` and
+// `clearTimeout` from `globalThis` at call time, never at module import time, so
+// Playwright's `page.clock` and Vitest fake timers intercept every read and
+// timer.
+//
+// `createPresentation()` passes the four Presentation_Contract handles and the
+// RD-M1 silent `AudioPort` to `createPresentationController`. Nothing here holds
+// or calls `ContractReset`, which stays inside `createInteractionChannel`.
+import type { EngineStore } from '../engine';
+import type { ContractWriters, InteractionChannel } from '../interaction/channel';
+import { createPresentationController, type PresentationController } from '../presentation/controller';
+import { createSilentAudioPort, type AudioPort, type Clock, type TimerHandle } from '../presentation/ports';
+
+/**
+ * Browser `Clock` port for `src/presentation`. Resolves `performance.now`,
+ * `setTimeout` and `clearTimeout` on `globalThis` at every call so runtime
+ * clock fakes (Playwright `page.clock`, Vitest fake timers) take effect.
+ */
+export function createBrowserClock(): Clock {
+  return {
+    now(): number {
+      return globalThis.performance.now();
+    },
+    setTimer(delayMs: number, cb: () => void): TimerHandle {
+      let active = true;
+      const id = globalThis.setTimeout(() => {
+        if (!active) return;
+        active = false;
+        cb();
+      }, delayMs);
+      return {
+        cancel(): void {
+          if (!active) return;
+          active = false;
+          globalThis.clearTimeout(id);
+        },
+      };
+    },
+  };
+}
+
+export type CreatePresentationArgs = {
+  readonly store: EngineStore;
+  readonly channel: InteractionChannel;
+  readonly writers: ContractWriters;
+  /** Optional clock override; defaults to `createBrowserClock()`. */
+  readonly clock?: Clock;
+  /** Optional audio override; defaults to `createSilentAudioPort()` in RD-M1. */
+  readonly audio?: AudioPort;
+};
+
+/**
+ * Builds the single `PresentationController` for the Composition_Root.
+ * Receives the channel's read contract, shared `pause` handle, and `writers`
+ * (`pressure`, `step`); never touches `ContractReset`.
+ */
+export function createPresentation({
+  store,
+  channel,
+  writers,
+  clock = createBrowserClock(),
+  audio = createSilentAudioPort(),
+}: CreatePresentationArgs): PresentationController {
+  return createPresentationController({
+    store,
+    contract: channel.presentationContract,
+    pause: channel.pause,
+    pressure: writers.pressure,
+    step: writers.step,
+    clock,
+    audio,
+  });
+}
