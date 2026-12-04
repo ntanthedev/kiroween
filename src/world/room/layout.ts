@@ -118,5 +118,5 @@ export const OCCLUDERS: readonly Box3[] = [
   ...SHELF_PARTS.map((part) => part.box),
 ];
 
-/** The Interaction_Points the Room renders and Targeting considers. OBJ_06 joins in task 15.4. */
-export const PLACED_POINTS: readonly PointId[] = ['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05'];
+/** The Interaction_Points the Room renders and Targeting considers. */
+export const PLACED_POINTS: readonly PointId[] = ['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05', 'OBJ_06'];
