@@ -10,6 +10,7 @@ import '@react-three/fiber';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { InstancedMesh, Object3D, type Group } from 'three';
+import { FlashbackArtProps } from '../art/FlashbackArtProps';
 import {
   curtainAngle,
   flashbackSceneFor,
@@ -31,9 +32,8 @@ function Blocks({ blocks }: { blocks: readonly FlashbackBlock[] }) {
           rotation={block.rotation === undefined ? undefined : [...block.rotation]}
         >
           <boxGeometry args={[...block.size]} />
-          <meshStandardMaterial
+          <meshLambertMaterial
             color={block.color}
-            roughness={0.9}
             emissive={block.emissive ?? '#000000'}
             emissiveIntensity={block.emissiveIntensity ?? 0}
           />
@@ -52,7 +52,7 @@ function Curtain({ curtain }: { curtain: CurtainParams }) {
     <group ref={group} name="fb-curtain" position={[...curtain.anchor]}>
       <mesh position={[0, -curtain.size[1] / 2, 0]}>
         <boxGeometry args={[...curtain.size]} />
-        <meshStandardMaterial color={curtain.color} roughness={1} />
+        <meshLambertMaterial color={curtain.color} />
       </mesh>
     </group>
   );
@@ -96,6 +96,7 @@ export function FlashbackProps({ look }: FlashbackPropsProps) {
   return (
     <group name="flashback-props">
       <Blocks blocks={scene.blocks} />
+      <FlashbackArtProps look={look} />
       <Curtain curtain={scene.curtain} />
       {scene.rain === null ? null : <Rain rain={scene.rain} />}
     </group>
