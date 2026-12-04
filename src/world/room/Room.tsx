@@ -4,7 +4,7 @@
 // layout.ts, and the rendering is proven by the journeys.
 import '@react-three/fiber';
 import { useFrame } from '@react-three/fiber';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   Object3D,
   type AmbientLight,
@@ -16,6 +16,7 @@ import {
 import { getPreferences, type EngineState } from '../../engine';
 import { PresentArtProps } from '../art/PresentArtProps';
 import { RoomArchitectureArt } from '../art/RoomArchitectureArt';
+import { FlashlightRig } from '../FlashlightRig';
 import { useEngineSelector, useWorld } from '../hooks';
 import { combinedTubeLevel, tubeScareSignal } from '../scares/tubeScare';
 import { DESK, OBJ_ANCHORS, ROOM_BOUNDS, WINDOW } from './layout';
@@ -27,6 +28,8 @@ import {
   ROOM_BLOCKS,
   TUBE_LIGHT_AT,
 } from './roomBlocks';
+
+const noRaycast = (): void => undefined;
 
 type MaterialRef = (id: string, material: MeshLambertMaterial | null) => void;
 
@@ -74,35 +77,54 @@ export type PresentPropsProps = {
   lighting: 'present' | 'dark';
 };
 
-// Light levels, tuned for Lau Chu Hoa horror mood: deep dark corners with a
-// cold blue-grey fluorescent pool grazing the torn white passbook edge on the
-// Desk, and focused crimson laptop spill on one wood corner & keyboard edge.
-// Kept strictly to 4 PointLights here (+1 in SceneScares = 5 total, 0 SpotLights)
-// for fast Frame 1 ANGLE HLSL compilation.
+// Light levels, tuned for Lau Chu Hoa flashlight-horror mood: deep dark room
+// pierced by the player's warm handheld beam, a dying ceiling tube flicker,
+// lightning flashes through the stormy window, and focused crimson laptop spill.
+// 4 PointLights here (+1 in SceneScares + 1 SpotLight & 1 bounce PointLight in
+// FlashlightRig = 7 local lights total, castShadow=false) for fast ANGLE compile.
 const AMBIENT_COLOR = '#7f98bd';
-const AMBIENT_BASE = 0.26;
+const AMBIENT_BASE = 0.045;
 const AMBIENT_LIGHTNING = 0.45;
 const TUBE_COLOR = '#b8d0ff';
-const TUBE_BASE = 14;
+const TUBE_BASE = 1.1;
 const PASSBOOK_KEY_COLOR = '#d2e3ff';
-const PASSBOOK_KEY_BASE = 2.6;
+const PASSBOOK_KEY_BASE = 1.8;
 const WINDOW_LIGHT_COLOR = '#cfe0ff';
 const WINDOW_LIGHT_PEAK = 16;
 const WINDOW_GLOW_BASE = 0.08;
 const WINDOW_GLOW_LIGHTNING = 0.75;
 const LAPTOP_LIGHT_BASE = 0.42;
 
-const RAIN_COUNT = 70;
-const RAIN_SPEED = 2.4; // m/s
-const RAIN_STREAK: readonly [number, number, number] = [0.006, 0.16, 0.004];
-const RAIN_MARGIN = 0.1;
-const RAIN_RANGE = WINDOW.height - 2 * RAIN_MARGIN;
-const GOLDEN = 0.6180339887498949;
-const fract = (value: number) => value - Math.floor(value);
-const RAIN_SEEDS = Array.from({ length: RAIN_COUNT }, (_, index) => ({
-  x: WINDOW.x - WINDOW.width / 2 + 0.04 + fract(index * GOLDEN) * (WINDOW.width - 0.08),
-  phase: fract(index * 0.5698402909980532 + 0.31),
-}));
+const RAIN_COUNT = 180;
+const RAIN_SPEED = 5.6; // m/s
+const RAIN_THICKNESS = 0.0022;
+const RAIN_TILT_RAD = 0.14; // ~8 deg storm wind slant
+const RAIN_SIN = Math.sin(RAIN_TILT_RAD);
+const RAIN_EDGE_PAD = 0.02;
+const RAIN_X_PAD = 0.055;
+const RAIN_MIN_Y = WINDOW.y - WINDOW.height / 2 + RAIN_EDGE_PAD;
+const RAIN_MAX_Y = WINDOW.y + WINDOW.height / 2 - RAIN_EDGE_PAD;
+const RAIN_MIN_X = WINDOW.x - WINDOW.width / 2 + RAIN_X_PAD;
+const RAIN_SPAN_X = WINDOW.width - 2 * RAIN_X_PAD;
+
+function hash01(seed: number): number {
+  let x = (seed | 0) ^ 0x9e3779b9;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  x = (x ^ (x >>> 16)) >>> 0;
+  return x / 4294967296;
+}
+
+const RAIN_SEEDS = Array.from({ length: RAIN_COUNT }, (_, index) => {
+  const length = 0.18 + hash01(index * 5 + 11) * 0.26; // 0.18m..0.44m
+  return {
+    x: RAIN_MIN_X + hash01(index * 5 + 3) * RAIN_SPAN_X,
+    z: ROOM_BOUNDS.minZ + (index % 2 === 0 ? 0.026 : 0.03), // two depths in [minZ+0.025..0.031]
+    phase: hash01(index * 5 + 7),
+    length,
+    speed: RAIN_SPEED * (0.9 + 0.2 * hash01(index * 5 + 17)),
+  };
+});
 
 const EMISSIVE_BASE = new Map(
   PRESENT_BLOCKS.flatMap((block) => (block.emissive === undefined ? [] : [[block.id, block.emissiveIntensity ?? 1] as const])),
@@ -111,6 +133,33 @@ const EMISSIVE_BASE = new Map(
 const selectReduceEffects = (state: EngineState) => getPreferences(state).reduceEffects;
 
 const rainDummy = new Object3D();
+
+function updateWindowRain(streaks: InstancedMesh | null, elapsedS: number): void {
+  if (streaks === null) return;
+  const visibleHeight = RAIN_MAX_Y - RAIN_MIN_Y;
+  for (let index = 0; index < RAIN_SEEDS.length; index += 1) {
+    const seed = RAIN_SEEDS[index]!;
+    const travelRange = visibleHeight + seed.length;
+    const raw = (seed.phase * travelRange + elapsedS * seed.speed) % travelRange;
+    const centerY = RAIN_MAX_Y + seed.length / 2 - raw;
+    const clampedTop = Math.min(RAIN_MAX_Y, centerY + seed.length / 2);
+    const clampedBottom = Math.max(RAIN_MIN_Y, centerY - seed.length / 2);
+    const visibleLen = clampedTop - clampedBottom;
+    if (visibleLen <= 0.004) {
+      rainDummy.position.set(seed.x, WINDOW.y, seed.z);
+      rainDummy.rotation.set(0, 0, RAIN_TILT_RAD);
+      rainDummy.scale.set(0, 0, 0);
+    } else {
+      const xOffset = (((seed.x - RAIN_MIN_X - raw * RAIN_SIN) % RAIN_SPAN_X) + RAIN_SPAN_X) % RAIN_SPAN_X;
+      rainDummy.position.set(RAIN_MIN_X + xOffset, (clampedTop + clampedBottom) / 2, seed.z);
+      rainDummy.rotation.set(0, 0, RAIN_TILT_RAD);
+      rainDummy.scale.set(1, visibleLen, 1);
+    }
+    rainDummy.updateMatrix();
+    streaks.setMatrixAt(index, rainDummy.matrix);
+  }
+  streaks.instanceMatrix.needsUpdate = true;
+}
 
 export function PresentProps({ visible, lighting }: PresentPropsProps) {
   const { store, channel } = useWorld();
@@ -130,6 +179,10 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
   const onMaterial = useCallback<MaterialRef>((id, material) => {
     if (material === null) materials.current.delete(id);
     else materials.current.set(id, material);
+  }, []);
+
+  useEffect(() => {
+    updateWindowRain(rain.current, clock.current.elapsedS);
   }, []);
 
   useFrame((_, delta) => {
@@ -154,25 +207,15 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
       if (base !== undefined) material.emissiveIntensity = base * level * (id === 'ceiling-tube' ? tubeLevel : 1);
     }
 
-    const streaks = rain.current;
-    if (streaks) {
-      const top = WINDOW.y + WINDOW.height / 2 - RAIN_MARGIN;
-      RAIN_SEEDS.forEach((seed, index) => {
-        const fall = (seed.phase * RAIN_RANGE + state.elapsedS * RAIN_SPEED) % RAIN_RANGE;
-        rainDummy.position.set(seed.x, top - fall, ROOM_BOUNDS.minZ + 0.03);
-        rainDummy.updateMatrix();
-        streaks.setMatrixAt(index, rainDummy.matrix);
-      });
-      streaks.instanceMatrix.needsUpdate = true;
-    }
-    if (rainMaterial.current) rainMaterial.current.opacity = 0.5 * level;
+    updateWindowRain(rain.current, state.elapsedS);
+    if (rainMaterial.current) rainMaterial.current.opacity = (0.48 + 0.22 * lightning) * level;
   });
 
   const laptop = OBJ_ANCHORS.OBJ_04;
   const passbook = OBJ_ANCHORS.OBJ_01;
   return (
     <>
-      {visible ? <fog attach="fog" args={['#06090e', 2.8, 8.5]} /> : null}
+      {visible ? <fog attach="fog" args={['#040608', 1.8, 7.5]} /> : null}
       <group name="present-props" visible={visible}>
         <ambientLight ref={ambient} color={AMBIENT_COLOR} intensity={lit ? AMBIENT_BASE : 0} />
         <pointLight
@@ -208,9 +251,10 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
           distance={0.9}
           decay={2}
         />
+        <FlashlightRig lit={lit} />
         <Blocks blocks={PRESENT_BLOCKS} onMaterial={onMaterial} />
         <PresentArtProps />
-        <mesh name="window-glow" position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.025]}>
+        <mesh name="window-glow" position={[WINDOW.x, WINDOW.y, ROOM_BOUNDS.minZ + 0.025]} raycast={noRaycast}>
           <planeGeometry args={[WINDOW.width, WINDOW.height]} />
           <meshBasicMaterial
             ref={windowGlow}
@@ -220,9 +264,15 @@ export function PresentProps({ visible, lighting }: PresentPropsProps) {
             depthWrite={false}
           />
         </mesh>
-        <instancedMesh ref={rain} name="window-rain" args={[undefined, undefined, RAIN_COUNT]} frustumCulled={false}>
-          <boxGeometry args={[...RAIN_STREAK]} />
-          <meshBasicMaterial ref={rainMaterial} color="#9fb6d8" transparent opacity={lit ? 0.5 : 0} depthWrite={false} />
+        <instancedMesh
+          ref={rain}
+          name="window-rain"
+          args={[undefined, undefined, RAIN_COUNT]}
+          frustumCulled={false}
+          raycast={noRaycast}
+        >
+          <boxGeometry args={[RAIN_THICKNESS, 1, RAIN_THICKNESS]} />
+          <meshBasicMaterial ref={rainMaterial} color="#a9c0e0" transparent opacity={lit ? 0.48 : 0} depthWrite={false} />
         </instancedMesh>
       </group>
     </>

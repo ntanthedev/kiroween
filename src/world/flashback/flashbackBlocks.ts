@@ -155,27 +155,36 @@ export type RainParams = {
   streaks: number;
   /** Fall speed, meters per second. */
   fallSpeed: number;
-  /** Streak length, meters. */
+  /** Nominal streak length, meters. */
   streakLength: number;
+  /** Minimum randomized streak length, meters. */
+  minLength: number;
+  /** Maximum randomized streak length, meters. */
+  maxLength: number;
   /** Streak thickness, meters. */
   streakWidth: number;
+  /** Wind slant angle around Z, radians. */
+  tiltRad: number;
   color: string;
   opacity: number;
   /** The box the streaks fall through, meters. */
   area: { minX: number; maxX: number; minY: number; maxY: number; z: number };
 };
 
-/** Heavy rain (R4.2, J-5): dense, fast streaks inside the north window rain slot (+0.024..+0.032 from minZ). */
+/** Heavy rain (R4.2, J-5): dense, fast slanted storm streaks inside the north window rain slot (+0.024..+0.032 from minZ). */
 export const HEAVY_RAIN: RainParams = {
   streaks: 240,
   fallSpeed: 9,
   streakLength: 0.18,
-  streakWidth: 0.004,
-  color: '#9fb6d8',
+  minLength: 0.18,
+  maxLength: 0.44,
+  streakWidth: 0.0024,
+  tiltRad: 0.14,
+  color: '#a9c0e0',
   opacity: 0.55,
   area: {
-    minX: FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width / 2 + 0.04,
-    maxX: FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width / 2 - 0.04,
+    minX: FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width / 2 + 0.055,
+    maxX: FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width / 2 - 0.055,
     minY: FLASHBACK_WINDOW.y - FLASHBACK_WINDOW.height / 2 + 0.1,
     maxY: FLASHBACK_WINDOW.y + FLASHBACK_WINDOW.height / 2 - 0.1,
     z: FLASHBACK_WINDOW.rainZ,
@@ -206,17 +215,25 @@ export const CURTAIN: CurtainParams = {
 export const curtainAngle = (elapsedS: number, curtain: CurtainParams = CURTAIN): number =>
   curtain.swayAmplitudeRad * Math.sin((2 * Math.PI * elapsedS) / curtain.swayPeriodS);
 
-/** Rain streak `index` of `count`: a fixed spot in the rain area and a fall offset in [0, 1). Deterministic. */
+function hash01(seed: number): number {
+  let x = (seed | 0) ^ 0x9e3779b9;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  x = (x ^ (x >>> 16)) >>> 0;
+  return x / 4294967296;
+}
+
+/** Rain streak `index` of `count`: uncorrelated deterministic position, depth, length, speed, and fall phase in [0, 1). */
 export function rainStreakSeed(
   index: number,
   area: RainParams['area'] = HEAVY_RAIN.area,
-): { x: number; z: number; phase: number } {
-  const golden = 0.6180339887498949;
-  const fract = (value: number) => value - Math.floor(value);
+): { x: number; z: number; phase: number; length: number; speedScale: number } {
   return {
-    x: area.minX + fract(index * golden) * (area.maxX - area.minX),
-    z: area.z - fract(index * 0.7548776662466927) * 0.004,
-    phase: fract(index * 0.5698402909980532 + 0.31),
+    x: area.minX + hash01(index * 5 + 3) * (area.maxX - area.minX),
+    z: area.z - (index % 2 === 0 ? 0.004 : 0.0005),
+    phase: hash01(index * 5 + 7),
+    length: HEAVY_RAIN.minLength + hash01(index * 5 + 11) * (HEAVY_RAIN.maxLength - HEAVY_RAIN.minLength),
+    speedScale: 0.9 + 0.2 * hash01(index * 5 + 17),
   };
 }
 
