@@ -201,6 +201,14 @@ const COBWEB_SHEETS: readonly DecalPlacement[] = [
     size: [0.52, 0.46],
     opacity: 0.74,
   },
+  // West ceiling frieze cobweb span framing the NW-to-West upper wall
+  {
+    id: 'art-cobweb-west-frieze',
+    pos: [minX + 0.16, ROOM_HEIGHT - 0.18, -1.78],
+    rot: [toRad(-38), toRad(84), toRad(10)],
+    size: [0.48, 0.42],
+    opacity: 0.78,
+  },
   // SE ceiling corner
   {
     id: 'art-cobweb-se-a',
@@ -617,7 +625,7 @@ export function RoomArchitectureArt() {
           <meshLambertMaterial map={doorTex} color="#ffffff" />
         </mesh>
 
-        {/* 4 recessed molded colonial door panel trims */}
+        {/* 4 recessed molded colonial door panel trims (solid celadon + dark bevel outline so only leaf carries doorTex) */}
         {(
           [
             [-0.22, 1.46, 0.32, 0.78],
@@ -626,10 +634,16 @@ export function RoomArchitectureArt() {
             [0.22, 0.52, 0.32, 0.64],
           ] as const
         ).map(([px, py, pw, ph], idx) => (
-          <mesh key={idx} position={[DOOR.x + px, py, maxZ - 0.056]} raycast={noRaycast}>
-            <boxGeometry args={[pw, ph, 0.008]} />
-            <meshLambertMaterial map={doorTex} color="#edf2ef" />
-          </mesh>
+          <group key={idx}>
+            <mesh position={[DOOR.x + px, py, maxZ - 0.0545]} raycast={noRaycast}>
+              <boxGeometry args={[pw + 0.014, ph + 0.014, 0.005]} />
+              <meshLambertMaterial color="#223832" />
+            </mesh>
+            <mesh position={[DOOR.x + px, py, maxZ - 0.056]} raycast={noRaycast}>
+              <boxGeometry args={[pw, ph, 0.008]} />
+              <meshLambertMaterial color="#2d4c45" />
+            </mesh>
+          </group>
         ))}
 
         {/* Brass lock escutcheon plate, lever handle & hinges */}
