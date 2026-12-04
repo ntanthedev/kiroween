@@ -7,10 +7,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   Color,
-  DoubleSide,
   Object3D,
   type Group,
-  type Mesh,
   type MeshBasicMaterial,
   type PointLight,
   type SpotLight,
@@ -44,8 +42,8 @@ const noRaycast = (): void => undefined;
 const selectReduceEffects = (state: EngineState): boolean => getPreferences(state).reduceEffects;
 const WALK_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 
-const LENS_ON_COLOR = new Color('#fff3dc');
-const LENS_OFF_COLOR = new Color('#14181e');
+const LENS_ON_COLOR = new Color('#ffebca');
+const LENS_OFF_COLOR = new Color('#11151b');
 const LENS_WORK_COLOR = new Color();
 
 let activeRunId: number | null = null;
@@ -61,8 +59,6 @@ export function FlashlightRig({ lit }: FlashlightRigProps) {
   const viewmodelRef = useRef<Group>(null);
   const viewmodelTiltRef = useRef<Group>(null);
   const lensMatRef = useRef<MeshBasicMaterial>(null);
-  const beamMeshRef = useRef<Mesh>(null);
-  const beamMatRef = useRef<MeshBasicMaterial>(null);
 
   const motionRef = useRef({
     elapsedS: 0,
@@ -178,11 +174,6 @@ export function FlashlightRig({ lit }: FlashlightRigProps) {
       LENS_WORK_COLOR.copy(LENS_OFF_COLOR).lerp(LENS_ON_COLOR, lensEmissive);
       lensMatRef.current.color.copy(LENS_WORK_COLOR);
     }
-    if (beamMatRef.current !== null && beamMeshRef.current !== null) {
-      const beamOpacity = 0.042 * lensEmissive;
-      beamMatRef.current.opacity = beamOpacity;
-      beamMeshRef.current.visible = beamOpacity > 0.001;
-    }
 
     // Smooth walk-bob & look-lag damping (clamped to ZERO when reduceEffects is true).
     const isLockedRoom =
@@ -254,95 +245,97 @@ export function FlashlightRig({ lit }: FlashlightRigProps) {
           {/* Dark anodized cylindrical flashlight barrel (along local -Z) */}
           <mesh position={[0, 0, -0.005]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
             <cylinderGeometry args={[0.0185, 0.0185, 0.145, 16]} />
-            <meshLambertMaterial color="#1f2329" />
+            <meshLambertMaterial color="#181c21" />
           </mesh>
 
           {/* Ribbed rubber grip rings */}
           {([-0.042, -0.022, -0.002, 0.018] as const).map((rz) => (
             <mesh key={rz} position={[0, 0, rz]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
-              <cylinderGeometry args={[0.0198, 0.0198, 0.008, 16]} />
-              <meshLambertMaterial color="#111418" />
+              <cylinderGeometry args={[0.0196, 0.0196, 0.008, 16]} />
+              <meshLambertMaterial color="#0d1014" />
             </mesh>
           ))}
 
           {/* Tail cap & power switch nub */}
           <mesh position={[0, 0, 0.074]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
-            <cylinderGeometry args={[0.02, 0.0195, 0.02, 16]} />
-            <meshLambertMaterial color="#2c323b" />
+            <cylinderGeometry args={[0.0198, 0.0192, 0.02, 16]} />
+            <meshLambertMaterial color="#20252d" />
           </mesh>
-          <mesh position={[0, 0.021, -0.052]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.006, 0.016]} />
-            <meshLambertMaterial color="#6e2e2a" />
+          <mesh position={[0, 0.02, -0.052]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.0048, 0.0052, 0.006, 10]} />
+            <meshLambertMaterial color="#5c2622" />
           </mesh>
 
-          {/* Flared lamp head */}
+          {/* Flared dark gunmetal lamp head */}
           <mesh position={[0, 0, -0.095]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
             <cylinderGeometry args={[0.0195, 0.0275, 0.042, 18]} />
-            <meshLambertMaterial color="#252a32" />
+            <meshLambertMaterial color="#1e2329" />
           </mesh>
 
-          {/* Metallic brushed head bezel ring */}
+          {/* Dark gunmetal bezel ring */}
           <mesh position={[0, 0, -0.116]} raycast={noRaycast}>
             <torusGeometry args={[0.0268, 0.0028, 8, 20]} />
-            <meshLambertMaterial color="#8c96a1" emissive="#1c2026" emissiveIntensity={0.22} />
+            <meshLambertMaterial color="#4a535e" emissive="#0f1318" emissiveIntensity={0.12} />
           </mesh>
 
           {/* Recessed reflector collar */}
           <mesh position={[0, 0, -0.112]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
             <cylinderGeometry args={[0.021, 0.0255, 0.008, 18]} />
-            <meshLambertMaterial color="#464d56" />
+            <meshLambertMaterial color="#2b3139" />
           </mesh>
 
           {/* Glowing halogen glass lens face (darkens when OFF or SCARE_05) */}
           <mesh position={[0, 0, -0.115]} rotation={[0, Math.PI, 0]} raycast={noRaycast}>
             <circleGeometry args={[0.0245, 18]} />
-            <meshBasicMaterial ref={lensMatRef} color="#fff3dc" toneMapped={false} />
+            <meshBasicMaterial ref={lensMatRef} color="#ffebca" toneMapped={false} />
           </mesh>
 
-          {/* Subtle close-range volumetric beam haze cone */}
-          <mesh
-            ref={beamMeshRef}
-            position={[0, 0, -0.34]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            raycast={noRaycast}
-          >
-            <coneGeometry args={[0.145, 0.44, 18, 1, true]} />
-            <meshBasicMaterial
-              ref={beamMatRef}
-              color="#fff0d4"
-              transparent
-              opacity={0.042 * initialIntensity.lensEmissive}
-              depthWrite={false}
-              side={DoubleSide}
-            />
+          {/* Hand palm, thumb, slender rounded fingers, wrist, shirt cuff & dark detective sleeve */}
+          <mesh position={[0.014, -0.005, 0.022]} scale={[0.85, 0.72, 1.35]} raycast={noRaycast}>
+            <sphereGeometry args={[0.024, 12, 10]} />
+            <meshLambertMaterial color="#7d5d4a" />
           </mesh>
-
-          {/* Hand palm, thumb, curled fingers, shirt cuff & dark detective sleeve */}
-          <mesh position={[0.014, -0.004, 0.012]} rotation={[0.08, 0.12, -0.15]} raycast={noRaycast}>
-            <boxGeometry args={[0.036, 0.044, 0.068]} />
-            <meshLambertMaterial color="#9e7a62" />
+          <mesh position={[0.013, -0.006, 0.016]} rotation={[Math.PI / 2 + 0.08, 0, -0.12]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.0185, 0.0205, 0.066, 12]} />
+            <meshLambertMaterial color="#6c4f3e" />
           </mesh>
-          <mesh position={[-0.012, 0.019, -0.016]} rotation={[-0.22, 0.18, 0.3]} raycast={noRaycast}>
-            <boxGeometry args={[0.017, 0.016, 0.046]} />
-            <meshLambertMaterial color="#a6836a" />
+          {/* Rounded thumb resting smoothly along the upper-left grip */}
+          <mesh position={[-0.009, 0.016, -0.008]} rotation={[Math.PI / 2 - 0.16, 0.24, 0.22]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.0068, 0.0082, 0.03, 10]} />
+            <meshLambertMaterial color="#7d5d4a" />
           </mesh>
-          {([-0.012, 0.006, 0.024] as const).map((fz) => (
-            <mesh key={fz} position={[-0.016, -0.016, fz]} rotation={[0, 0, 0.35]} raycast={noRaycast}>
-              <boxGeometry args={[0.024, 0.015, 0.014]} />
-              <meshLambertMaterial color="#8f6c55" />
-            </mesh>
+          <mesh position={[-0.013, 0.018, -0.022]} raycast={noRaycast}>
+            <sphereGeometry args={[0.0068, 10, 8]} />
+            <meshLambertMaterial color="#7d5d4a" />
+          </mesh>
+          {/* Three slender rounded fingers wrapped cleanly around the barrel */}
+          {([-0.014, 0.004, 0.022] as const).map((fz) => (
+            <group key={fz}>
+              <mesh position={[-0.015, 0.008, fz]} raycast={noRaycast}>
+                <sphereGeometry args={[0.007, 10, 8]} />
+                <meshLambertMaterial color="#7d5d4a" />
+              </mesh>
+              <mesh position={[-0.018, -0.004, fz]} rotation={[0, 0, 0.34]} raycast={noRaycast}>
+                <cylinderGeometry args={[0.0066, 0.007, 0.025, 10]} />
+                <meshLambertMaterial color="#7d5d4a" />
+              </mesh>
+              <mesh position={[-0.009, -0.018, fz]} rotation={[0, 0, 1.24]} raycast={noRaycast}>
+                <cylinderGeometry args={[0.0058, 0.0066, 0.018, 10]} />
+                <meshLambertMaterial color="#6c4f3e" />
+              </mesh>
+            </group>
           ))}
-          <mesh position={[0.022, -0.016, 0.068]} rotation={[Math.PI / 2 + 0.16, 0, -0.14]} raycast={noRaycast}>
-            <cylinderGeometry args={[0.028, 0.032, 0.038, 12]} />
-            <meshLambertMaterial color="#96735c" />
+          <mesh position={[0.02, -0.015, 0.068]} rotation={[Math.PI / 2 + 0.16, 0, -0.14]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.025, 0.029, 0.04, 12]} />
+            <meshLambertMaterial color="#6c4f3e" />
           </mesh>
-          <mesh position={[0.028, -0.025, 0.095]} rotation={[Math.PI / 2 + 0.22, 0, -0.18]} raycast={noRaycast}>
-            <cylinderGeometry args={[0.033, 0.036, 0.022, 12]} />
-            <meshLambertMaterial color="#6e7379" />
+          <mesh position={[0.026, -0.023, 0.095]} rotation={[Math.PI / 2 + 0.22, 0, -0.18]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.03, 0.033, 0.022, 12]} />
+            <meshLambertMaterial color="#4a4f55" />
           </mesh>
-          <mesh position={[0.056, -0.062, 0.185]} rotation={[Math.PI / 2 + 0.28, 0, -0.22]} raycast={noRaycast}>
-            <cylinderGeometry args={[0.037, 0.049, 0.18, 14]} />
-            <meshLambertMaterial color="#23282e" />
+          <mesh position={[0.054, -0.06, 0.185]} rotation={[Math.PI / 2 + 0.28, 0, -0.22]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.035, 0.046, 0.18, 14]} />
+            <meshLambertMaterial color="#1b2026" />
           </mesh>
         </group>
       </group>
