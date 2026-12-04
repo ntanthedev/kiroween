@@ -162,15 +162,15 @@ export function encausticTileTexture(): DataTexture {
           // Grout joint with corner grime spread
           const groutWidth = 0.02 + 0.008 * grime;
           if (edgeDist < groutWidth) {
-            const gShade = 38 + 14 * grime + fine * 0.5;
+            const gShade = 42 + 12 * grime + fine * 0.4;
             writePixel(data, width, x, y, gShade, gShade + 1, gShade - 1, 255);
             continue;
           }
 
-          // Base aged cement cream-grey (#979285)
-          let r = 151 + (grime - 0.5) * 20;
-          let g = 146 + (grime - 0.5) * 19;
-          let b = 133 + (grime - 0.5) * 17;
+          // Base aged cement warm-grey (#807d75) kept quiet so hero props pop
+          let r = 128 + (grime - 0.5) * 14;
+          let g = 125 + (grime - 0.5) * 14;
+          let b = 117 + (grime - 0.5) * 12;
 
           // Symmetry coordinates from tile center [0, 0.5]
           const sx = Math.abs(lx - 0.5);
@@ -179,54 +179,54 @@ export function encausticTileTexture(): DataTexture {
           const diagDist = (sx + sy) * 0.7071;
           const radial = Math.hypot(sx, sy);
 
-          // Outer slate-teal border band (#3c5558)
+          // Worn faded slate-sage border band (low-contrast lived-in pigment)
           if (boxDist > 0.365 && boxDist < 0.415) {
-            r = 62 + (grime - 0.5) * 14;
-            g = 87 + (grime - 0.5) * 14;
-            b = 90 + (grime - 0.5) * 14;
+            r = 95 + (grime - 0.5) * 11;
+            g = 106 + (grime - 0.5) * 11;
+            b = 104 + (grime - 0.5) * 11;
           } else if (boxDist > 0.325 && boxDist < 0.348) {
-            // Inner terracotta hairline border (#844d3e)
-            r = 132 + (grime - 0.5) * 14;
-            g = 77 + (grime - 0.5) * 12;
-            b = 62 + (grime - 0.5) * 10;
+            // Muted aged terracotta hairline border
+            r = 122 + (grime - 0.5) * 10;
+            g = 101 + (grime - 0.5) * 9;
+            b = 93 + (grime - 0.5) * 8;
           } else if (sx > 0.31 && sy > 0.31 && boxDist <= 0.425) {
-            // Classic stepped corner ornament
-            r = 72;
-            g = 94;
-            b = 95;
+            // Subtle stepped corner ornament
+            r = 99;
+            g = 108;
+            b = 105;
           }
 
-          // Central 4-petal lotus / octagram motif
+          // Central 4-petal lotus / octagram motif (gently worn into the cement)
           const petalAngle = Math.atan2(sy, sx);
           const lotusEdge = 0.16 + 0.065 * Math.cos(4 * petalAngle);
           if (radial < lotusEdge && radial > lotusEdge - 0.032) {
-            // Slate-teal outline
-            r = 59 + (grime - 0.5) * 12;
-            g = 83 + (grime - 0.5) * 12;
-            b = 86 + (grime - 0.5) * 12;
+            // Faded slate-sage outline
+            r = 94 + (grime - 0.5) * 10;
+            g = 104 + (grime - 0.5) * 10;
+            b = 103 + (grime - 0.5) * 10;
           } else if (radial <= lotusEdge - 0.032 && radial > 0.065) {
-            // Warm cream-ochre inner petal fill
-            r = 160 + (grime - 0.5) * 14;
-            g = 145 + (grime - 0.5) * 14;
-            b = 122 + (grime - 0.5) * 12;
+            // Soft warm stone inner petal fill
+            r = 132 + (grime - 0.5) * 11;
+            g = 126 + (grime - 0.5) * 11;
+            b = 114 + (grime - 0.5) * 10;
           } else if (diagDist < 0.065) {
-            // Terracotta center diamond
-            r = 126 + (grime - 0.5) * 10;
-            g = 73 + (grime - 0.5) * 10;
-            b = 59 + (grime - 0.5) * 10;
+            // Muted clay center diamond
+            r = 118 + (grime - 0.5) * 8;
+            g = 97 + (grime - 0.5) * 8;
+            b = 90 + (grime - 0.5) * 8;
           }
 
-          // Edge grime darkening near grout & corners
+          // Gentle edge wear near grout & corners without harsh checkerboard pillowing
           const edgeWear = smoothstep(groutWidth, groutWidth + 0.07, edgeDist);
           const cornerWear = smoothstep(0.02, 0.18, cornerDist);
-          const dirtFactor = 0.78 + 0.22 * edgeWear * (0.85 + 0.15 * cornerWear);
+          const dirtFactor = 0.87 + 0.13 * edgeWear * (0.88 + 0.12 * cornerWear);
 
-          // Occasional damp mineral stain on tile 3
+          // Occasional subtle damp mineral stain on tile 3
           let stainMul = 1;
           if (tileIdx === 3) {
             const stainDist = Math.hypot(lx - 0.58, ly - 0.44);
             const stainMask = 1 - smoothstep(0.12, 0.42, stainDist + 0.12 * (grime - 0.5));
-            stainMul = 1 - 0.24 * stainMask;
+            stainMul = 1 - 0.16 * stainMask;
           }
 
           const tint = tileTint[tileIdx];

@@ -8,13 +8,13 @@
 .deduction-board {
   box-sizing: border-box;
   width: min(64rem, calc(100% - 3rem));
-  max-height: calc(100% - 8.5rem);
+  max-height: calc(100% - 13.5rem);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 1.05rem 1.4rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 0.95rem;
   color: var(--text-ivory, #f0e8d7);
   background-color: var(--bg-panel, #17211f);
   background-image: radial-gradient(circle at 20% 18%, #1c2926 0%, #17211f 58%, #0f1716 100%);
@@ -39,6 +39,13 @@
   line-height: 1.5;
   overflow-wrap: break-word;
   pointer-events: auto;
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
+}
+
+.deduction-board [data-evidence] {
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
 }
 
 .deduction-board header {
@@ -162,20 +169,25 @@
   border-color: var(--brass-bright, #d4b47c);
 }
 
-/* Selected clue cards: oxidized-red pin & border accent. */
+/* Selected clue cards: crisp oxidized-red pin spine, brighter parchment (#f5ecda)
+   with dark ink (#1b1f1b, 14.3:1 contrast) and brass outer halo. */
 .deduction-board .clue-card.selected,
 .deduction-board .deduction-card.selected,
 .deduction-board [data-selected='true'],
 .deduction-board [data-clue-id][aria-pressed='true'],
+.deduction-board [data-clue-id][aria-selected='true'],
 .deduction-board .clue-cards button[aria-pressed='true'],
 .deduction-board .deduction-clues button[aria-pressed='true'],
 .deduction-board ul button[aria-pressed='true'] {
-  background: #ece2c9;
+  background: #f5ecda;
   color: #1b1f1b;
-  border: 2px solid var(--red-ox, #934a40);
+  border: 2px solid #c95246;
+  border-top: 3px solid #c95246;
+  border-left: 5px solid #a83c32;
   box-shadow:
-    inset 0 0 0 1px rgba(147, 74, 64, 0.38),
-    0 6px 18px rgba(147, 74, 64, 0.32);
+    inset 0 0 0 1px rgba(168, 60, 50, 0.35),
+    0 0 0 2px rgba(212, 180, 124, 0.45),
+    0 6px 18px rgba(168, 60, 50, 0.38);
 }
 
 /* Hint-highlighted clue cards (R21.3: marked yellow, high-contrast ink). */
@@ -251,8 +263,10 @@
   font-size: 1rem;
 }
 
-/* Solved Conclusions & Brass Conclusion Chain. */
+/* Solved Conclusions & Brass Conclusion Chain (dark dossier plates, #f0e8d7 on
+   #0f1716 = 15.4:1 contrast, clearly separated from aged-cream raw clue cards). */
 .deduction-board .solved-conclusions,
+.deduction-board .conclusions,
 .deduction-board .conclusion-chain,
 .deduction-board ol {
   margin: 0;
@@ -264,7 +278,9 @@
 }
 
 .deduction-board .conclusion-card,
+.deduction-board [data-conclusion-id],
 .deduction-board .solved-conclusions li,
+.deduction-board .conclusions li,
 .deduction-board .conclusion-chain li {
   position: relative;
   padding: 0.85rem 1.05rem;
@@ -273,9 +289,50 @@
   border: 1px solid var(--brass, #a68b60);
   border-left: 4px solid var(--red-ox, #934a40);
   border-radius: 5px;
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+}
+
+.deduction-board .conclusion-card h3,
+.deduction-board .conclusion-card h4,
+.deduction-board .conclusion-card strong,
+.deduction-board [data-conclusion-id] h3,
+.deduction-board [data-conclusion-id] h4,
+.deduction-board [data-conclusion-id] strong,
+.deduction-board .solved-conclusions li strong,
+.deduction-board .conclusion-chain li strong {
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.0625rem;
+  color: var(--brass-bright, #d4b47c);
+}
+
+.deduction-board .conclusion-card p,
+.deduction-board [data-conclusion-id] p,
+.deduction-board .solved-conclusions li p,
+.deduction-board .conclusions li p,
+.deduction-board .conclusion-chain li p {
+  margin: 0;
+  color: var(--text-ivory, #f0e8d7);
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+}
+
+/* Newly combined conclusion accent (#f0e8d7 on #162421 = 13.2:1 contrast). */
+.deduction-board .conclusion-card.is-new,
+.deduction-board .conclusion-card.newly-solved,
+.deduction-board .conclusion-card[data-new='true'],
+.deduction-board [data-conclusion-id][data-new='true'],
+.deduction-board .solved-conclusions li[data-new='true'],
+.deduction-board .conclusion-new {
+  background: #162421;
+  border: 1.5px solid var(--brass-bright, #d4b47c);
+  border-left: 5px solid var(--brass-bright, #d4b47c);
+  box-shadow:
+    0 0 0 1px rgba(212, 180, 124, 0.32),
+    0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .deduction-board .conclusion-chain {
@@ -333,16 +390,19 @@
 .deduction-board [data-testid='reconstruct-button'],
 .deduction-board [data-testid='reconstruct'] {
   min-width: 15rem;
-  padding: 0.75rem 1.65rem;
+  padding: 0.78rem 1.75rem;
   color: #f6eee2;
   background: #4e1f1d;
   border: 1.5px solid var(--brass-bright, #d4b47c);
   border-radius: 5px;
   font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 238, 226, 0.2),
+    0 0 0 1px rgba(166, 139, 96, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.45);
   transition:
     background-color 140ms ease,
     border-color 140ms ease,

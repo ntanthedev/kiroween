@@ -72,7 +72,7 @@
    ============================================================================ */
 .object-screen.laptop {
   width: min(54rem, calc(100% - 3rem));
-  max-height: calc(100% - 8.5rem);
+  max-height: calc(100% - 13.75rem);
   padding: 0;
   color: var(--dev-ivory);
   background: #101618;
@@ -95,7 +95,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.65rem 1rem 0.55rem;
+  padding: 0.5rem 1rem 0.45rem;
   background: linear-gradient(180deg, #1b2427 0%, #131b1d 100%);
   border-bottom: 1px solid #2b383c;
   border-radius: 12px 12px 0 0;
@@ -163,7 +163,7 @@
   align-items: flex-end;
   gap: 0.35rem;
   margin: 0;
-  padding: 0.45rem 0.9rem 0;
+  padding: 0.35rem 0.9rem 0;
   background: #0c1214;
   border-bottom: 1px solid #2b393d;
 }
@@ -214,8 +214,10 @@
 
 /* Browser panel viewport */
 .laptop-tabpanel {
-  padding: 0.9rem 1.15rem 1.15rem;
+  padding: 0.75rem 1.1rem 1rem;
   background: transparent;
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
 }
 
 /* Browser address & investigative toolbar bar */
@@ -576,8 +578,9 @@
    ============================================================================ */
 .object-screen.phone {
   width: min(36.5rem, calc(100% - 3rem));
-  max-height: calc(100% - 8.5rem);
-  padding: 0.6rem 0.9rem 1rem;
+  max-height: calc(100% - 13.75rem);
+  overflow-y: auto;
+  padding: 0.45rem 0.9rem 0.85rem;
   color: var(--dev-ivory);
   background: #101617;
   border: 2px solid #354447;
@@ -587,13 +590,15 @@
     0 0 0 1px rgba(166, 139, 96, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
   font-family: var(--dev-sans);
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
 }
 
 .phone-notch-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.15rem 0.6rem 0.55rem;
+  padding: 0.1rem 0.6rem 0.4rem;
 }
 
 .phone-speaker-notch {
@@ -634,8 +639,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.45rem 0.75rem 0.6rem;
-  margin-bottom: 0.65rem;
+  padding: 0.4rem 0.75rem 0.5rem;
+  margin-bottom: 0.5rem;
   background: #151e20;
   border: 1px solid #293639;
   border-radius: 12px;
@@ -652,7 +657,7 @@
   background: #121a1b;
   border: 1px solid #263437;
   border-radius: 16px;
-  padding: 0.9rem;
+  padding: 0.75rem;
 }
 
 /* ============================================================================
@@ -662,8 +667,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.65rem 0.5rem 0.45rem;
+  gap: 0.55rem;
+  padding: 0.4rem 0.4rem 0.35rem;
   background: #121a1b;
   border-radius: 12px;
 }
@@ -748,20 +753,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.25rem;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
 }
 
 .phone-lock .pin-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .phone-lock .pin-key {
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 3.2rem;
+  height: 3.2rem;
   border-radius: 50%;
   color: var(--dev-ivory);
   background: #1a2527;
@@ -888,23 +893,25 @@
 /* Open thread header */
 .phone-messages > header {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding-bottom: 0.65rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid #2b3b3d;
 }
 
 .phone-messages .back {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.8rem;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.32rem 0.7rem;
   color: var(--dev-ivory);
   background: #192627;
   border: 1px solid var(--dev-brass);
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -916,10 +923,12 @@
 
 .phone-messages > header h3 {
   margin: 0;
+  flex: 1 1 12rem;
+  min-width: 0;
   font-family: var(--dev-serif);
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   color: var(--dev-ivory);
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 /* ============================================================================
@@ -1038,7 +1047,7 @@
 .thread2 {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .thread2 .trap-warning {
@@ -1083,13 +1092,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.72rem 1.15rem;
+  padding: 0.52rem 1rem;
   color: #f0e8d7;
   background: #172e26;
   border: 2px solid #d4b47c;
   border-radius: 9px;
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 1rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   transition: background-color 140ms ease, border-color 140ms ease;
 }

@@ -87,7 +87,7 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_W - 0.004, ROOM_D - 0.004]} />
-        <meshLambertMaterial map={tileColor} color="#d2cfc4" />
+        <meshLambertMaterial map={tileColor} color="#c4c1b8" />
       </mesh>
 
       {/* 2. Aged ivory-grey lime-wash plaster walls + damp ceiling */}
@@ -160,23 +160,24 @@ export function RoomArchitectureArt() {
         <meshBasicMaterial map={dampStain} color="#2a3033" transparent opacity={0.72} depthWrite={false} />
       </mesh>
 
-      {/* Irregular peeling plaster decals exposing Lau Chu Hoa red clay bricks */}
+      {/* Restrained lower-wall peeling plaster decals tucked near skirting (chan tuong)
+          so the eye-level wall behind the desk stays calm and hero props stand out */}
       <mesh
         name="art-exposed-brick-north"
-        position={[-1.96, 1.38, minZ + 0.0035]}
+        position={[-2.14, 0.2, minZ + 0.0055]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[0.74, 0.64]} />
-        <meshBasicMaterial map={brickDecal} color="#58626e" transparent opacity={0.92} depthWrite={false} />
+        <planeGeometry args={[0.28, 0.2]} />
+        <meshBasicMaterial map={brickDecal} color="#454d56" transparent opacity={0.58} depthWrite={false} />
       </mesh>
       <mesh
         name="art-exposed-brick-east"
-        position={[maxX - 0.0035, 1.24, -0.52]}
+        position={[maxX - 0.0055, 0.19, -0.58]}
         rotation={[0, -Math.PI / 2, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[0.58, 0.5]} />
-        <meshBasicMaterial map={brickDecal} color="#4e5864" transparent opacity={0.9} depthWrite={false} />
+        <planeGeometry args={[0.26, 0.18]} />
+        <meshBasicMaterial map={brickDecal} color="#404851" transparent opacity={0.56} depthWrite={false} />
       </mesh>
 
       {/* Subtle damp-corner cobwebs in upper NE & NW ceiling corners */}
