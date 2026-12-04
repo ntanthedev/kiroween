@@ -419,9 +419,9 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/5.3: debrief screen`. Note fields: Task rewind-and-debrief/5.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 2.2, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 15.1, 19.1_
 
-- [ ] 6. Wire RD-M1 in the Composition_Root
+- [x] 6. Wire RD-M1 in the Composition_Root
   - Parallel: 6.1 runs alone among Integration tasks of its wave and is the only writer of `src/app` in it; 4.6 (a test file) can run beside it because their Owns are disjoint. It starts after `investigation-room/16.1` has merged.
-  - [ ] 6.1 Wire the controller, the ACT3 and ACT4 screens and the Flashback director (Integration, wiring)
+  - [x] 6.1 Wire the controller, the ACT3 and ACT4 screens and the Flashback director (Integration, wiring)
     - ID: rewind-and-debrief/6.1
     - Covers: R1.1, R1.3, R1.4, R2.5, R4.7, R5.6, R16.4, R16.5, R17.5, R20.5, R21.1, R21.2, R21.3; design "`src/app`", "Handoff and rewind flow", "Layers and imports", DD-12, DD-17, DD-19
     - Depends on: investigation-room/16.1, 1.7, 2.2, 2.3, 4.5, 5.3
@@ -435,9 +435,9 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/6.1: wire presentation, act3, debrief and flashback director`. Note fields: Task rewind-and-debrief/6.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm run build && npm run preview`, open http://localhost:4173 and play to the Reconstruct press, Open: any line of `compose.ts` or `App.tsx` that investigation-room/16.1 owned and that changed shape.
     - _Requirements: 1.1, 1.3, 1.4, 2.5, 4.7, 5.6, 16.4, 16.5, 17.5, 20.5, 21.1, 21.2, 21.3_
 
-- [ ] 7. Write the RD-M1 journeys
+- [x] 7. Write the RD-M1 journeys
   - Parallel: 7.1 runs first. 7.2, 7.3, 7.4 and 7.5 each own one spec file, import only `helpers.ts` from 7.1 and run in parallel after it. All five need 6.1 and the investigation-room journey helpers.
-  - [ ] 7.1 Write the journey helper and the acceptance journey (branch C)
+  - [x] 7.1 Write the journey helper and the acceptance journey (branch C)
     - ID: rewind-and-debrief/7.1
     - Covers: R1.1, R1.3, R1.4, R3.4, R3.5, R9.2, R10.2, R10.9, R11.5, R11.8, R13.2, R13.4, R13.5, R13.7, R13.8, R16.1, R16.5, R19.4, R21.1, R22.1, R22.2, R22.11, R22.13; design "Playwright (`tests/e2e/rewind-and-debrief/`)", DD-19
     - Depends on: 6.1, investigation-room/17.1, investigation-room/9.13, investigation-room/2.6
@@ -450,7 +450,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/7.1: journey helper and acceptance journey`. Note fields: Task rewind-and-debrief/7.1, Base/Head shas, Files = Owns, Commands → actual results with the CI run URL, Try it: `npm run build && npm run test:e2e -- tests/e2e/rewind-and-debrief/acceptance.spec.ts --headed`, Open: the entry options of `playToAct3Handoff` that are missing, if any.
     - _Requirements: 1.1, 1.3, 1.4, 3.4, 3.5, 9.2, 10.2, 10.9, 11.5, 11.8, 13.2, 13.4, 13.5, 13.7, 13.8, 16.1, 16.5, 19.4, 21.1, 22.1, 22.2, 22.11, 22.13_
 
-  - [ ] 7.2 Write the language journey (R22.6)
+  - [x] 7.2 Write the language journey (R22.6)
     - ID: rewind-and-debrief/7.2
     - Covers: R10.5, R20.2, R20.5, R22.6, R22.11, R22.13; design "Playwright" (22.6)
     - Depends on: 7.1
@@ -460,7 +460,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/7.2: language journey`. Note fields: Task rewind-and-debrief/7.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm run build && npm run test:e2e -- tests/e2e/rewind-and-debrief/language.spec.ts --headed`, Open: none expected.
     - _Requirements: 10.5, 20.2, 20.5, 22.6, 22.11, 22.13_
 
-  - [ ] 7.3 Write the choice-once journey (R22.7)
+  - [x] 7.3 Write the choice-once journey (R22.7)
     - ID: rewind-and-debrief/7.3
     - Covers: R10.2, R10.3, R10.4, R10.5, R10.6, R10.7, R12.2, R22.7, R22.11, R22.13; design "Playwright" (22.7)
     - Depends on: 7.1
@@ -470,7 +470,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/7.3: choice-once journey`. Note fields: Task rewind-and-debrief/7.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm run build && npm run test:e2e -- tests/e2e/rewind-and-debrief/choice-once.spec.ts --headed`, Open: how the second Run reached Beat 4.
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 12.2, 22.7, 22.11, 22.13_
 
-  - [ ] 7.4 Write the restart journeys (R22.8)
+  - [x] 7.4 Write the restart journeys (R22.8)
     - ID: rewind-and-debrief/7.4
     - Covers: R5.6, R9.15, R16.4, R17.1, R17.2, R17.3, R17.4, R17.5, R22.8, R22.11, R22.13; design "Playwright" (22.8)
     - Depends on: 7.1
@@ -480,7 +480,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/7.4: restart journeys`. Note fields: Task rewind-and-debrief/7.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npm run build && npm run test:e2e -- tests/e2e/rewind-and-debrief/restart.spec.ts --headed`, Open: none expected.
     - _Requirements: 5.6, 9.15, 16.4, 17.1, 17.2, 17.3, 17.4, 17.5, 22.8, 22.11, 22.13_
 
-  - [ ] 7.5 Write the news links journey (R22.9)
+  - [x] 7.5 Write the news links journey (R22.9)
     - ID: rewind-and-debrief/7.5
     - Covers: R15.1, R15.2, R15.3, R21.1, R22.9, R22.11, R22.13; design "Playwright" (22.9)
     - Depends on: 7.1

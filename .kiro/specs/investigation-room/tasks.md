@@ -616,9 +616,9 @@ IR-M2 starts after checkpoint 6, except the content task 7.1, which has no code 
 
 IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff marker, which `rewind-and-debrief` journeys start from.
 
-- [ ] 14. Land the IR-M3 foundation
+- [x] 14. Land the IR-M3 foundation
   - Parallel: 14.1 runs alone in wave 13.
-  - [ ] 14.1 Author the IR-M3 UI text (Integration, foundation)
+  - [x] 14.1 Author the IR-M3 UI text (Integration, foundation)
     - ID: investigation-room/14.1
     - Covers: R20.2–R20.7 (labels), R21.2 (panel), R25.3, R25.4, R25.7
     - Depends on: 13, rewind-and-debrief/3.1 (the shared locale window, see Notes)
@@ -628,9 +628,9 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/14.1: IR-M3 UI text`. Note fields: Task investigation-room/14.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/locale.test.ts`, Open: keys written without script wording.
     - _Requirements: 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 21.2, 25.3, 25.4, 25.7_
 
-- [ ] 15. Build the Deduction_Board, hints and the OBJ_06 path
+- [x] 15. Build the Deduction_Board, hints and the OBJ_06 path
   - Parallel: 15.1, 15.2, 15.3 and 15.4 own disjoint files and run together in wave 14.
-  - [ ] 15.1 Build the Deduction_Board and the Reconstruct_Action
+  - [x] 15.1 Build the Deduction_Board and the Reconstruct_Action
     - ID: investigation-room/15.1
     - Covers: R1.1, R9.5 (X closes to Room_Mode), R11.3 (X), R11.6, R20.2–R20.8, R21.1 (Assistant button), R21.3, R21.4, R21.5 (no marking), R24.1; D-5
     - Depends on: 14.1
@@ -640,7 +640,7 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/15.1: deduction board and reconstruct`. Note fields: Task investigation-room/15.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 1.1, 9.5, 11.3, 11.6, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 21.1, 21.3, 21.4, 21.5, 24.1_
 
-  - [ ] 15.2 Add the hint panel and the OBJ_06 Label_Bar row
+  - [x] 15.2 Add the hint panel and the OBJ_06 Label_Bar row
     - ID: investigation-room/15.2
     - Covers: R10.2 (OBJ_06 row), R21.2, R21.5; D-4
     - Depends on: 14.1
@@ -650,7 +650,7 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/15.2: hint panel and OBJ_06 label`. Note fields: Task investigation-room/15.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/hud`, Open: none expected.
     - _Requirements: 10.2, 21.2, 21.5_
 
-  - [ ] 15.3 Extend the key router: Q, H, E on OBJ_06, the board keys and no room keys after ACT2
+  - [x] 15.3 Extend the key router: Q, H, E on OBJ_06, the board keys and no room keys after ACT2
     - ID: investigation-room/15.3
     - Covers: R1.2 (keys), R10.4 (OBJ_06), R11.3 (Esc), R11.5, R20.1, R21.1; D-4
     - Depends on: 14.1
@@ -660,7 +660,7 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/15.3: router keys for the board and hints`. Note fields: Task investigation-room/15.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 1.2, 10.4, 11.3, 11.5, 20.1, 21.1_
 
-  - [ ] 15.4 Make OBJ_06 targetable, keep the pose across the board and stop World input after ACT2
+  - [x] 15.4 Make OBJ_06 targetable, keep the pose across the board and stop World input after ACT2
     - ID: investigation-room/15.4
     - Covers: R1.2 (World input), R7.4 (OBJ_06), R7.6, R10.4 (OBJ_06); D-10, DD-13
     - Depends on: 13
@@ -670,9 +670,9 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/15.4: OBJ_06 target, pose keep and input stop`. Note fields: Task investigation-room/15.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the world tests, Open: none expected.
     - _Requirements: 1.2, 7.4, 7.6, 10.4_
 
-- [ ] 16. Wire the Deduction_Board and the ACT3_Handoff
+- [x] 16. Wire the Deduction_Board and the ACT3_Handoff
   - Parallel: 16.1 runs alone in wave 15.
-  - [ ] 16.1 Wire the board in ACT2 and hand the screen over at ACT2 → ACT3 (Integration, wiring)
+  - [x] 16.1 Wire the board in ACT2 and hand the screen over at ACT2 → ACT3 (Integration, wiring)
     - ID: investigation-room/16.1
     - Covers: R1.2, R1.4, R1.6, R1.7, R1.8, R1.9, R11.3 (shown exactly in ACT2), R20.8, R29.5; design "`src/app`", DD-13, DD-14
     - Depends on: 15.1, 15.2, 15.3, 15.4
@@ -682,9 +682,9 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/16.1: deduction board wiring and ACT3 handoff`. Note fields: Task investigation-room/16.1, Base/Head shas, Files = Owns actually changed, Commands → actual results, Try it: `npm run dev`, solve the board and press Reconstruct; the screen empties to the Room with no HUD, Open: the slot props `rewind-and-debrief` fills.
     - _Requirements: 1.2, 1.4, 1.6, 1.7, 1.8, 1.9, 11.3, 20.8, 29.5_
 
-- [ ] 17. Prove the full investigation in the browser
+- [x] 17. Prove the full investigation in the browser
   - Parallel: 17.1 and 17.2 own disjoint files and run together in wave 16.
-  - [ ] 17.1 Write the full-investigation journey and `playToAct3Handoff`
+  - [x] 17.1 Write the full-investigation journey and `playToAct3Handoff`
     - ID: investigation-room/17.1
     - Covers: R1.6, R7.6, R27.5, R27.8; RD-R22.1
     - Depends on: 16.1
@@ -694,7 +694,7 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/17.1: full investigation journey and ACT3 handoff helper`. Note fields: Task investigation-room/17.1, Base/Head shas, Files = Owns, Commands → actual results with the CI run URL, Try it: `npm run test:e2e -- tests/e2e/full-investigation.spec.ts --headed`, Open: the journey's run time on CI.
     - _Requirements: 1.6, 7.6, 27.5, 27.8_
 
-  - [ ] 17.2 Extend the Overlay and Pointer Lock matrix to the Deduction_Board
+  - [x] 17.2 Extend the Overlay and Pointer Lock matrix to the Deduction_Board
     - ID: investigation-room/17.2
     - Covers: R11.3, R20.8, R27.4, R27.10 (Deduction_Board)
     - Depends on: 16.1
@@ -704,7 +704,7 @@ IR-M3 starts after checkpoint 13. Its last journey ends at the ACT3_Handoff mark
     - Handoff evidence: commit `investigation-room/17.2: board rows in the overlay lock matrix`. Note fields: Task investigation-room/17.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the spec with `--headed`, Open: none expected.
     - _Requirements: 11.3, 20.8, 27.4, 27.10_
 
-- [ ] 18. Checkpoint IR-M3 — deduction and ACT3_Handoff (handoff boundary)
+- [x] 18. Checkpoint IR-M3 — deduction and ACT3_Handoff (handoff boundary)
   - ID: investigation-room/18 · Depends on: 14.1, 15.1–15.4, 16.1, 17.1, 17.2 · Owns: no files (empty commit carrying the handoff note)
   - Exit check: on the merged head, `npm ci` → exit 0; `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build` → exit 0; `npm run test:e2e` → pass locally and in the CI `e2e` job (run URL in the note).
   - Handoff evidence: commit `investigation-room/18: IR-M3 deduction and ACT3 handoff` (`git commit --allow-empty`). The note says this head is the boundary where `rewind-and-debrief` takes over: the Reconstruct press empties the screen, and until `rewind-and-debrief` is integrated no call, flashback or debrief follows, so this checkpoint is not a demo of the call. Commands → actual results, Try it: `npm run build && npm run preview`, open http://localhost:4173 and play to Reconstruct, Open: one remaining risk.
