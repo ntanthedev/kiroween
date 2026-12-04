@@ -4,15 +4,17 @@ import { describe, expect, test, vi } from 'vitest';
 import { case01 } from '../cases';
 import {
   acceptCase,
+  closeDeductionBoard,
   createStore,
   getPhase,
   getRunIdentity,
+  openDeductionBoard,
   pressReconstruct,
   selectCase,
   setLanguage,
   startGame,
 } from '../engine';
-import { reachAllSolved, reachPhoneUnlocked } from '../engine/__fixtures__/reach';
+import { reachAct4, reachAllSolved, reachPhoneUnlocked } from '../engine/__fixtures__/reach';
 import { App } from './App';
 import { composeApp, type ComposeResult } from './compose';
 
@@ -181,20 +183,98 @@ describe('App wiring (investigation-room/11.1)', () => {
     expect(screen.queryByTestId(testId)).toBeNull();
   });
 
-  test('the Effect_Layer and the Top_Layer are mounted in ACT1 and ACT2 and stay the same elements into ACT3 (DD-14)', () => {
+  test('the Scene, Effect_Layer and Top_Layer stay the same mounted elements from ACT2 into ACT3 (R1.7, DD-13, DD-14)', () => {
+    sceneMounts.count = 0;
     const result = composeApp({ createStore: () => createStore(reachAllSolved()) });
     if (!result.ok) throw new Error('compose failed');
     const { store } = result;
     expect(getPhase(store.getState())).toBe('ACT2');
     render(<App result={result} />);
+    const sceneMock = screen.getByTestId('scene-mock');
     const effectLayer = screen.getByTestId('effect-layer');
     const topLayer = screen.getByTestId('top-layer');
     expect(screen.getAllByTestId('scene-mock')).toHaveLength(1);
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('deduction-board'))).toBe(true);
+    expect(screen.getByTestId('reconstruct-button')).toBeTruthy();
+
     act(() => store.dispatch(pressReconstruct()));
     expect(getPhase(store.getState())).toBe('ACT3');
+    expect(screen.getByTestId('scene-mock')).toBe(sceneMock);
+    expect(sceneMounts.count).toBe(1);
     expect(screen.getByTestId('effect-layer')).toBe(effectLayer);
     expect(screen.getByTestId('top-layer')).toBe(topLayer);
-    expect(screen.queryByTestId('scene-mock')).toBeNull();
+    expect(screen.queryByTestId('hud')).toBeNull();
+    expect(screen.queryByTestId('deduction-board')).toBeNull();
+    expect(screen.queryByTestId('reconstruct-button')).toBeNull();
+    expect(screen.queryByTestId('click-to-continue')).toBeNull();
+  });
+
+  test('DeductionBoard mounts in layer-overlay iff getPhase === ACT2 and Scene never remounts across ACT1 <-> ACT2 (R11.3, DD-13)', () => {
+    sceneMounts.count = 0;
+    const result = composeOk();
+    const { store, channel } = result;
+    store.dispatch(startGame());
+    store.dispatch(selectCase('case_01_dem_xe_so'));
+    store.dispatch(acceptCase());
+    render(<App result={result} />);
+    act(() => channel.transitionPlaying.set(false));
+
+    const sceneMock = screen.getByTestId('scene-mock');
+    expect(screen.queryByTestId('deduction-board')).toBeNull();
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('overlay-layer'))).toBe(true);
+
+    // ACT1 -> ACT2: DeductionBoard mounts in layer-overlay; OverlayLayer unmounts; Scene stays mounted.
+    act(() => store.dispatch(openDeductionBoard()));
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('deduction-board'))).toBe(true);
+    expect(screen.queryByTestId('overlay-layer')).toBeNull();
+    expect(screen.getByTestId('scene-mock')).toBe(sceneMock);
+    expect(sceneMounts.count).toBe(1);
+
+    // ACT2 -> ACT1: DeductionBoard unmounts; OverlayLayer returns; Scene stays mounted.
+    act(() => store.dispatch(closeDeductionBoard()));
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(screen.queryByTestId('deduction-board')).toBeNull();
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('overlay-layer'))).toBe(true);
+    expect(screen.getByTestId('scene-mock')).toBe(sceneMock);
+    expect(sceneMounts.count).toBe(1);
+  });
+
+  test('ACT3 and ACT4 screen slots default to empty and render supplied rewind-and-debrief screens cleanly (R1.4, R1.7)', () => {
+    const act3Result = composeApp({ createStore: () => createStore(reachAllSolved()) });
+    if (!act3Result.ok) throw new Error('compose failed');
+    const { rerender } = render(<App result={act3Result} />);
+    act(() => act3Result.store.dispatch(pressReconstruct()));
+    expect(getPhase(act3Result.store.getState())).toBe('ACT3');
+    expect(screen.getByTestId('layer-overlay').children).toHaveLength(0);
+    expect(screen.getByTestId('layer-hud').children).toHaveLength(0);
+
+    rerender(
+      <App
+        result={act3Result}
+        slots={{
+          act3Screen: <div data-testid="rd-act3-slot" />,
+          act4Screen: <div data-testid="rd-act4-slot" />,
+        }}
+      />,
+    );
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('rd-act3-slot'))).toBe(true);
+    expect(screen.queryByTestId('rd-act4-slot')).toBeNull();
+
+    const act4Result = composeApp({ createStore: () => createStore(reachAct4()) });
+    if (!act4Result.ok) throw new Error('compose failed');
+    rerender(
+      <App
+        result={act4Result}
+        slots={{
+          act3Screen: <div data-testid="rd-act3-slot" />,
+          act4Screen: <div data-testid="rd-act4-slot" />,
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('rd-act3-slot')).toBeNull();
+    expect(screen.getByTestId('layer-overlay').contains(screen.getByTestId('rd-act4-slot'))).toBe(true);
+    expect(screen.queryByTestId('deduction-board')).toBeNull();
     expect(screen.queryByTestId('hud')).toBeNull();
   });
 
