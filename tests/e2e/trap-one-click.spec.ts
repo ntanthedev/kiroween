@@ -3,12 +3,12 @@
 // the warning shows -> close it -> `[Close / Verify]` -> Image_Magnifier on -> mark the rank insignia -> a
 // Clue_Notice for CLUE_07 appears. Real Chromium, real Pointer Lock, keyboard and mouse only.
 import { expect, test } from '@playwright/test';
-import { vi } from '../../src/locales/vi';
-import { uiVi } from '../../src/locales/ui.vi';
+import { en } from '../../src/locales/en';
+import { uiEn } from '../../src/locales/ui.en';
 import { openObject, playToRoom } from './helpers/journey';
 import { expectSameOrigin, recordNetwork } from './helpers/network';
 
-/** The text of a Text_Key in a Vietnamese dictionary (the start menu opens in Vietnamese); a missing key fails the journey instead of matching empty text. */
+/** The text of a Text_Key in an English dictionary (the start menu opens in English); a missing key fails the journey instead of matching empty text. */
 function text(dictionary: Record<string, string>, key: string): string {
   const value = dictionary[key];
   if (value === undefined) throw new Error(`no text for ${key}`);
@@ -27,7 +27,7 @@ test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnif
   // OBJ_01: the close-up shows the PIN note; the PIN is read from the screen, never assumed.
   await openObject(page, 'OBJ_01');
   const sticky = page.getByTestId('obj01-closeup').locator('[data-evidence="sticky-pin"]');
-  await expect(sticky).toHaveText(text(uiVi, 'ui.obj01.sticky.pin'));
+  await expect(sticky).toHaveText(text(uiEn, 'ui.obj01.sticky.pin'));
   const pin = /\d{4}/.exec((await sticky.textContent()) ?? '')?.[0];
   expect(pin, 'the PIN note shows four digits').toBeDefined();
   // Esc closes the close-up with no lock; the click on Click_To_Continue gives the lock back.
@@ -57,7 +57,7 @@ test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnif
   await transfer.click();
   const warning = page.getByTestId('trap-warning');
   await expect(warning).toBeVisible();
-  await expect(warning.locator('[data-evidence="trap-warning"]')).toHaveText(text(vi, 'phone.trapWarning'));
+  await expect(warning.locator('[data-evidence="trap-warning"]')).toHaveText(text(en, 'phone.trapWarning'));
   await expect(transfer).toHaveCount(0);
   await page.getByTestId('close-warning').click();
   await expect(warning).toHaveCount(0);
@@ -65,7 +65,7 @@ test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnif
   // R19.7: `[Close / Verify]` is shown and ends TRAP_01; the officer's messages are readable and the flood is gone.
   const closeVerify = page.getByTestId('close-verify');
   await expect(closeVerify).toBeVisible();
-  await expect(closeVerify).toHaveText(text(uiVi, 'ui.phone.closeVerify.button'));
+  await expect(closeVerify).toHaveText(text(uiEn, 'ui.phone.closeVerify.button'));
   await closeVerify.click();
   await expect(closeVerify).toHaveCount(0);
   await expect(page.getByTestId('officer-messages')).toBeVisible();
@@ -83,8 +83,8 @@ test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnif
     undefined,
     { polling: 'raf' },
   );
-  expect(await notice.jsonValue()).toContain(text(vi, 'clue.CLUE_07.title'));
-  await expect(page.getByTestId('officer-finding-INSIGNIA')).toHaveText(text(uiVi, 'ui.phone.finding.insignia'));
+  expect(await notice.jsonValue()).toContain(text(en, 'clue.CLUE_07.title'));
+  await expect(page.getByTestId('officer-finding-INSIGNIA')).toHaveText(text(uiEn, 'ui.phone.finding.insignia'));
 
   // R26.2, R27.8: nothing left the Static_Build's origin.
   expectSameOrigin(network, baseURL);
