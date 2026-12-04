@@ -10,7 +10,7 @@ Read in this order:
 2. The spec that owns the task: `.kiro/specs/<spec>/requirements.md` → `design.md` → `tasks.md`.
 3. Only the sections of `docs/story/case-01-dem-xe-so.md` that the requirements reference.
 
-Sources of truth: approved specs for behavior; the script for plot and dialogue; `src/cases` for IDs and machine-readable conditions. When two sources conflict, stop and report to whoever assigned the task; do not pick one yourself. `KIROWEEN_PLAYBOOK.md` is a note for humans, not a spec.
+Sources of truth: approved specs for behavior; the script for plot and dialogue; `src/cases` for IDs and machine-readable conditions. When two sources conflict, stop and report to whoever assigned the task; do not pick one yourself.
 
 ## Taking a task
 
