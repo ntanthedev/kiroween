@@ -109,12 +109,17 @@ export function useRoomKeys(store: EngineStore, channel: InteractionChannel): vo
         return;
       }
       if (mode === 'board') {
-        // On the Deduction_Board (ACT2): Esc closes without requesting Pointer
-        // Lock (R11.3, R9.10, R20.8), H requests a hint (R21.1), and all other
-        // room keys (E, Q, Tab, WASD) are ignored (R11.5).
+        // On the Deduction_Board (ACT2): Esc and Q close without requesting
+        // Pointer Lock (R11.3, R9.10, R20.8; Q is the toggle partner of the
+        // room-mode Q that opens the board), H requests a hint (R21.1), and
+        // the other room keys (E, Tab, WASD) are ignored (R11.5).
         if (event.repeat) return;
         if (event.code === 'Escape') {
           if (!event.defaultPrevented) store.dispatch(closeDeductionBoard());
+          return;
+        }
+        if (event.code === 'KeyQ' && !isEditableTarget(event.target)) {
+          store.dispatch(closeDeductionBoard());
           return;
         }
         if (event.code === 'KeyH' && !isEditableTarget(event.target)) {

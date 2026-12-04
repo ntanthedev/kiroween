@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import {
   createStore,
@@ -471,6 +472,57 @@ describe('useRoomKeys: Deduction_Board (ACT2) keys (R11.3, R11.5, R20.8, R27.4)'
     expect(port.request).not.toHaveBeenCalled();
   });
 
+  // Bug condition exploration (investigation-board-q-toggle-fix, task 1). Fails on unfixed code.
+  test('Q closes the Deduction_Board to ACT1 with no Pointer Lock request (Validates: Requirements 1.1, 2.1)', () => {
+    const { store, channel, port, actions } = openBoard();
+    press('KeyQ');
+    expect(actions.map((a) => a.type)).toEqual(['CLOSE_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(channel.overlay.get()).toBeNull();
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('Q with repeat, with Ctrl/Alt/Meta, or from an <input> does nothing on the Deduction_Board (Validates: Requirements 2.3, 3.6, 3.7)', () => {
+    const { store, channel, port, actions } = openBoard();
+    const before = store.getState();
+    press('KeyQ', { repeat: true });
+    for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) press('KeyQ', mod);
+    const input = document.body.appendChild(document.createElement('input'));
+    act(() => {
+      fireEvent.keyDown(input, { code: 'KeyQ' });
+    });
+    input.remove();
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(channel.overlay.get()).toBeNull();
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('a held Q from the room (keydown then repeat keydown) leaves the Deduction_Board open (Validates: Requirements 2.3)', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    press('KeyQ');
+    press('KeyQ', { repeat: true });
+    press('KeyQ', { repeat: true });
+    expect(actions.map((a) => a.type)).toEqual(['OPEN_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT2');
+  });
+
+  test('property: an odd count of Q presses from the room leaves the board open, an even count closed (Validates: Requirements 2.1, 3.1)', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 8 }), (count) => {
+        const { store, channel } = setUp();
+        const { unmount } = render(<Keys store={store} channel={channel} />);
+        for (let i = 0; i < count; i += 1) press('KeyQ');
+        const phase = getPhase(store.getState());
+        unmount();
+        return phase === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+      }),
+      { numRuns: 20 },
+    );
+  });
+
   test('a held Esc (repeat) or an already-prevented Esc does not close the Deduction_Board', () => {
     const { store, actions } = openBoard();
     press('Escape', { repeat: true });
@@ -486,13 +538,13 @@ describe('useRoomKeys: Deduction_Board (ACT2) keys (R11.3, R11.5, R20.8, R27.4)'
     expect(getPhase(store.getState())).toBe('ACT2');
   });
 
-  test('all other room keys (E, Q, Tab, WASD) are ignored on the Deduction_Board and Tab is not prevented', () => {
+  test('all other room keys (E, Tab, WASD) are ignored on the Deduction_Board and Tab is not prevented', () => {
     const { store, channel, port, actions } = openBoard();
     channel.target.set('OBJ_01');
     const before = store.getState();
     expect(sendPrevented('Tab')).toBe(false);
     expect(sendPrevented('Tab', { repeat: true })).toBe(false);
-    for (const code of ['KeyE', 'KeyQ', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter']) press(code);
+    for (const code of ['KeyE', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter']) press(code);
     expect(actions).toHaveLength(0);
     expect(store.getState()).toBe(before);
     expect(getPhase(store.getState())).toBe('ACT2');
@@ -662,5 +714,112 @@ describe('useRoomKeys: silent in ACT3 and ACT4 even if still mounted (R1.2)', ()
     expect(store.getState()).toBe(before);
     expect(getPhase(store.getState())).toBe('ACT3');
     expect(port.request).not.toHaveBeenCalled();
+  });
+});
+
+// Preservation (investigation-board-q-toggle-fix, task 2). Passes on unfixed and fixed code.
+describe('useRoomKeys: preservation of every key that is not the Q-on-board bug condition', () => {
+  const codes = ['Escape', 'KeyH', 'KeyE', 'Tab', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ'] as const;
+  const mods = [{}, { ctrlKey: true }, { altKey: true }, { metaKey: true }] as const;
+  const keyEvent = fc.record({
+    code: fc.constantFrom(...codes),
+    repeat: fc.boolean(),
+    mod: fc.constantFrom(...mods),
+    editable: fc.boolean(),
+  });
+  type Gen = { code: (typeof codes)[number]; repeat: boolean; mod: (typeof mods)[number]; editable: boolean };
+  const isBug = (e: Gen) => e.code === 'KeyQ' && !e.repeat && Object.keys(e.mod).length === 0 && !e.editable;
+
+  function fireOn(e: Gen): boolean {
+    const el = e.editable ? document.body.appendChild(document.createElement('input')) : null;
+    let notPrevented = true;
+    act(() => {
+      notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
+    });
+    el?.remove();
+    return !notPrevented;
+  }
+
+  test('property: on the Deduction_Board every non-bug key event matches the unfixed routing table (Validates: Requirements 3.1, 3.2, 3.3, 3.6, 3.7)', () => {
+    fc.assert(
+      fc.property(keyEvent.filter((e) => !isBug(e)), (e) => {
+        const { store, channel, port, actions } = setUp();
+        const { unmount } = render(<Keys store={store} channel={channel} />);
+        act(() => store.dispatch(openDeductionBoard()));
+        actions.length = 0;
+        const prevented = fireOn(e);
+        const plain = Object.keys(e.mod).length === 0 && !e.repeat;
+        let expected: string[] = [];
+        if (plain && e.code === 'Escape') expected = ['CLOSE_DEDUCTION_BOARD'];
+        if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_HINT'];
+        const phase = getPhase(store.getState());
+        const ok =
+          JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
+          phase === (expected[0] === 'CLOSE_DEDUCTION_BOARD' ? 'ACT1' : 'ACT2') &&
+          !prevented &&
+          channel.overlay.get() === null &&
+          port.request.mock.calls.length === 0;
+        unmount();
+        return ok;
+      }),
+      { numRuns: 60 },
+    );
+  });
+
+  test('property: in Room_Mode Q opens the board only when plain, non-repeat and non-editable (Validates: Requirements 3.1, 3.7)', () => {
+    fc.assert(
+      fc.property(
+        keyEvent.filter((e) => e.code === 'KeyQ'),
+        (e) => {
+          const { store, channel, actions } = setUp();
+          const { unmount } = render(<Keys store={store} channel={channel} />);
+          fireOn(e);
+          const expected = isBug(e) ? ['OPEN_DEDUCTION_BOARD'] : [];
+          const ok =
+            JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
+            getPhase(store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1');
+          unmount();
+          return ok;
+        },
+      ),
+      { numRuns: 40 },
+    );
+  });
+
+  test('property: Q dispatches nothing under any Overlay, Pause_Menu, Restart_Confirmation or transition (Validates: Requirements 3.4, 3.5)', () => {
+    const blockers = ['OBJ_01', 'WASTEBASKET', 'CABINET', 'LAPTOP', 'PHONE', 'NOTEBOOK', 'pause', 'restart', 'transition'] as const;
+    fc.assert(
+      fc.property(fc.constantFrom(...blockers), fc.boolean(), (blocker, repeat) => {
+        const { store, channel, actions } = setUp();
+        const { unmount } = render(<Keys store={store} channel={channel} />);
+        act(() => {
+          if (blocker === 'pause') channel.pause.open();
+          else if (blocker === 'restart') store.dispatch(requestRestart());
+          else if (blocker === 'transition') channel.transitionPlaying.set(true);
+          else channel.overlay.set(blocker);
+        });
+        actions.length = 0;
+        const before = store.getState();
+        press('KeyQ', { repeat });
+        const ok = actions.length === 0 && store.getState() === before && getPhase(store.getState()) === 'ACT1';
+        unmount();
+        return ok;
+      }),
+      { numRuns: 30 },
+    );
+  });
+
+  test('property: Q dispatches nothing in ACT3 and ACT4 (Validates: Requirements 3.5)', () => {
+    fc.assert(
+      fc.property(fc.constantFrom('ACT3', 'ACT4'), (label) => {
+        const { store, channel, actions } = setUp(label === 'ACT3' ? reachAct3() : reachAct4());
+        const { unmount } = render(<Keys store={store} channel={channel} />);
+        press('KeyQ');
+        const ok = actions.length === 0 && getPhase(store.getState()) === label;
+        unmount();
+        return ok;
+      }),
+      { numRuns: 6 },
+    );
   });
 });

@@ -105,9 +105,14 @@ export function useCase02RoomKeys(
       }
 
       if (mode === 'board') {
+        // Esc and Q close the board, H requests a hint, other room keys are ignored.
         if (event.repeat) return;
         if (event.code === 'Escape') {
           if (!event.defaultPrevented) case02Store.dispatch(closeCase02Board());
+          return;
+        }
+        if (event.code === 'KeyQ' && !isEditableTarget(event.target)) {
+          case02Store.dispatch(closeCase02Board());
           return;
         }
         if (event.code === 'KeyH' && !isEditableTarget(event.target)) {
