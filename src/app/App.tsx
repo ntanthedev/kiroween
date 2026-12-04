@@ -12,8 +12,10 @@
 // `getPhase` becomes `'ACT3'`; Pointer Lock is released if held, `pressure` is
 // written off for the current Run before `rewind-and-debrief` renders, and
 // `WorldSound` and `UiSound` stop every sound this spec started (R1.2, R1.4,
-// R1.6, R1.9, R29.5). The ACT3/ACT4 scene and screen slots stay empty until
-// `rewind-and-debrief/6.1` supplies them.
+// R1.6, R1.9, R29.5). In ACT3 and ACT4 the Canvas scene slot holds
+// `FlashbackDirector` and the Overlay layer renders `Act3Screens` (inside
+// `PresentationProvider`) and `DebriefScreen` by default (rewind-and-debrief/6.1),
+// with optional `slots` overrides for tests.
 //
 // The error screen is hard-coded English developer text on purpose: it is shown
 // exactly when the Case_Data or the Locale_Text failed validation, so it must
@@ -30,6 +32,9 @@ import type { InteractionChannel } from '../interaction/channel';
 import { PRESSURE_OFF, type PressureWriter } from '../interaction/presentationContract';
 import { EffectLayer } from '../ui/effects/EffectLayer';
 import { EntryFade } from '../ui/effects/EntryFade';
+import { DebriefScreen } from '../ui/debrief/DebriefScreen';
+import { Act3Screens } from '../ui/flashback/Act3Screens';
+import { PresentationProvider } from '../ui/flashback/hooks';
 import { Hud } from '../ui/hud/Hud';
 import { useSelector } from '../ui/hooks';
 import { DeductionBoard } from '../ui/overlays/DeductionBoard';
@@ -41,6 +46,7 @@ import { StartMenu } from '../ui/screens/StartMenu';
 import type { UiSound } from '../ui/sound';
 import { useRoomKeys } from '../ui/useRoomKeys';
 import { Scene, type CameraPoseReport } from '../world/Scene';
+import { FlashbackDirector } from '../world/flashback/FlashbackDirector';
 import { PlayerRig } from '../world/PlayerRig';
 import { Targeting } from '../world/Targeting';
 import { PresentProps, Room } from '../world/room/Room';
@@ -56,16 +62,17 @@ import type { AppPointerLockPort } from './pointerLockPort';
 type Composed = Extract<ComposeResult, { ok: true }>;
 
 /**
- * Clean ACT3 and ACT4 slots left for `rewind-and-debrief/6.1` (R1.7, DD-13).
- * Empty by default: `investigation-room` renders no SCARE_05, ACT3 or ACT4
- * presentation of its own (R1.4).
+ * Optional ACT3 and ACT4 slot overrides (R1.7, DD-13; rewind-and-debrief/6.1).
+ * Defaults render the real `FlashbackDirector`, `Act3Screens` (inside
+ * `PresentationProvider`) and `DebriefScreen`; tests may supply custom slots
+ * (including `null`) to override any slot individually.
  */
 export type RewindDebriefSlots = {
-  /** Mounted inside the single `<Canvas>` scene slot during ACT3 and ACT4 (`FlashbackDirector`). */
+  /** Mounted inside the single `<Canvas>` scene slot during ACT3 and ACT4 (default: `FlashbackDirector`). */
   readonly scene?: ReactNode;
-  /** Mounted above `EffectLayer` during ACT3 (`Act3Screens` inside `PresentationProvider`). */
+  /** Mounted above `EffectLayer` during ACT3 (default: `Act3Screens` inside `PresentationProvider`). */
   readonly act3Screen?: ReactNode;
-  /** Mounted above `EffectLayer` during ACT4 (`DebriefScreen`). */
+  /** Mounted above `EffectLayer` during ACT4 (default: `DebriefScreen`). */
   readonly act4Screen?: ReactNode;
 };
 
@@ -130,8 +137,8 @@ const SPAWN_REPORT: CameraPoseReport = { x: SPAWN_POINT.x, z: SPAWN_POINT.z, yaw
  * through ACT4 and never remounted across them (R1.7, DD-13, DD-14). ACT1/ACT2
  * fill the scene slot, HUD and Overlay layers with `investigation-room` content
  * (`OverlayLayer` in ACT1, `DeductionBoard` in ACT2); on `ACT2 -> ACT3` they
- * unmount in the same render and the ACT3/ACT4 slots remain empty until
- * `rewind-and-debrief/6.1` supplies them.
+ * unmount in the same render and `rewind-and-debrief` takes over the ACT3/ACT4
+ * scene slot (`FlashbackDirector`) and screen slots (`Act3Screens` / `DebriefScreen`).
  */
 function GameLayers({
   result,
@@ -142,7 +149,7 @@ function GameLayers({
   phase: Phase;
   slots?: RewindDebriefSlots;
 }) {
-  const { store, channel, port, audio, ui, world } = result;
+  const { store, channel, presentation, port, audio, ui, world } = result;
   const room = phase === 'ACT1' || phase === 'ACT2';
   const [pose, setPose] = useState<CameraPoseReport>(SPAWN_REPORT);
   const onPose = useCallback((next: CameraPoseReport) => setPose(next), []);
@@ -159,9 +166,22 @@ function GameLayers({
       <InteractionMarkers />
       <SceneScares sound={world.sound} onScarePlayed={onScarePlayed} />
     </>
+  ) : slots?.scene !== undefined ? (
+    slots.scene
   ) : (
-    (slots?.scene ?? null)
+    <FlashbackDirector presentationClock={presentation.presentationClock} />
   );
+
+  const act3Screen =
+    slots?.act3Screen !== undefined ? (
+      slots.act3Screen
+    ) : (
+      <PresentationProvider controller={presentation} store={store} contract={channel.presentationContract}>
+        <Act3Screens />
+      </PresentationProvider>
+    );
+
+  const act4Screen = slots?.act4Screen !== undefined ? slots.act4Screen : <DebriefScreen store={store} />;
 
   return (
     <div className="game" data-testid="game">
@@ -188,13 +208,17 @@ function GameLayers({
       <div className="layer layer-hud" data-testid="layer-hud">
         {room ? <Hud store={store} channel={channel} /> : null}
       </div>
-      <div className="layer layer-overlay" data-testid="layer-overlay">
+      <div
+        className="layer layer-overlay"
+        data-testid="layer-overlay"
+        style={phase === 'ACT3' || phase === 'ACT4' ? { pointerEvents: 'auto' } : undefined}
+      >
         {phase === 'ACT1' ? (
           <OverlayLayer store={store} channel={channel} sound={ui.sound} pressureWriter={ui.pressureWriter} />
         ) : null}
         {phase === 'ACT2' ? <DeductionBoard store={store} channel={channel} /> : null}
-        {phase === 'ACT3' ? (slots?.act3Screen ?? null) : null}
-        {phase === 'ACT4' ? (slots?.act4Screen ?? null) : null}
+        {phase === 'ACT3' ? act3Screen : null}
+        {phase === 'ACT4' ? act4Screen : null}
       </div>
       <div className="layer layer-top" data-testid="layer-top">
         <TopLayer store={store} channel={channel} />
