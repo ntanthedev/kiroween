@@ -14,15 +14,20 @@ import {
   SHELF_PARTS,
   WINDOW,
 } from '../room/layout';
+import { cobwebCornerTexture } from './cobwebGeometry';
 import {
+  ceilingRotDecalTexture,
   contactShadowTexture,
+  corkboardDossierTexture,
   cupRingDecalTexture,
   dampStainDecalTexture,
   encausticTileTexture,
   exposedBrickDecalTexture,
   familyPortraitTexture,
+  meanderFriezeTexture,
   peelingDoorTexture,
   plasterWallTexture,
+  rainyNightBackdropTexture,
   withRepeat,
   woodVeneerTexture,
 } from './proceduralTextures';
@@ -49,18 +54,247 @@ const ROOM_D = maxZ - minZ; // 6.0 m
 const WAINSCOT_H = 0.82;
 const SKIRT_H = 0.11;
 const DOOR_H = 2.05;
+const FRIEZE_H = 0.24;
+const CROWN_H = 0.035;
+const FRIEZE_Y = ROOM_HEIGHT - CROWN_H - FRIEZE_H / 2;
+
+type DecalPlacement = {
+  readonly id: string;
+  readonly pos: readonly [number, number, number];
+  readonly rot?: readonly [number, number, number];
+  readonly size: readonly [number, number];
+  readonly opacity?: number;
+};
+
+const CEILING_ROT_PANELS: readonly DecalPlacement[] = [
+  {
+    id: 'art-ceiling-rot-ne',
+    pos: [1.55, ROOM_HEIGHT - 0.0035, -2.05],
+    rot: [Math.PI / 2, 0, toRad(18)],
+    size: [1.65, 1.4],
+    opacity: 0.92,
+  },
+  {
+    id: 'art-ceiling-rot-nw',
+    pos: [-1.52, ROOM_HEIGHT - 0.0035, -1.96],
+    rot: [Math.PI / 2, 0, toRad(-24)],
+    size: [1.4, 1.2],
+    opacity: 0.88,
+  },
+  {
+    id: 'art-ceiling-rot-center',
+    pos: [0.18, ROOM_HEIGHT - 0.0035, -1.45],
+    rot: [Math.PI / 2, 0, toRad(42)],
+    size: [1.3, 1.1],
+    opacity: 0.82,
+  },
+  {
+    id: 'art-ceiling-rot-se',
+    pos: [1.36, ROOM_HEIGHT - 0.0035, 1.72],
+    rot: [Math.PI / 2, 0, toRad(-35)],
+    size: [1.35, 1.18],
+    opacity: 0.86,
+  },
+];
+
+const WALL_DAMP_STAINS: readonly DecalPlacement[] = [
+  {
+    id: 'art-wall-ne-leak-north',
+    pos: [1.68, 2.08, minZ + 0.0045],
+    size: [1.22, 0.96],
+    opacity: 0.86,
+  },
+  {
+    id: 'art-wall-ne-leak-east',
+    pos: [maxX - 0.0045, 2.1, -2.18],
+    rot: [0, -Math.PI / 2, 0],
+    size: [1.15, 0.94],
+    opacity: 0.84,
+  },
+  {
+    id: 'art-wall-nw-leak-north',
+    pos: [-1.96, 2.12, minZ + 0.0045],
+    size: [1.05, 0.88],
+    opacity: 0.8,
+  },
+  {
+    id: 'art-wall-west-leak',
+    pos: [minX + 0.0045, 2.12, -0.82],
+    rot: [0, Math.PI / 2, 0],
+    size: [1.12, 0.88],
+    opacity: 0.78,
+  },
+  {
+    id: 'art-wall-south-leak',
+    pos: [1.42, 2.1, maxZ - 0.0045],
+    rot: [0, Math.PI, 0],
+    size: [1.06, 0.88],
+    opacity: 0.8,
+  },
+];
+
+const EXPOSED_BRICK_CAVITIES: readonly DecalPlacement[] = [
+  {
+    id: 'art-exposed-brick-north-nw',
+    pos: [-2.04, 1.56, minZ + 0.006],
+    size: [0.88, 1.12],
+  },
+  {
+    id: 'art-exposed-brick-north-ne',
+    pos: [1.76, 1.66, minZ + 0.006],
+    size: [1.14, 0.96],
+  },
+  {
+    id: 'art-exposed-brick-west-south',
+    pos: [minX + 0.006, 1.54, 0.56],
+    rot: [0, Math.PI / 2, 0],
+    size: [1.28, 0.98],
+  },
+  {
+    id: 'art-exposed-brick-west-north',
+    pos: [minX + 0.006, 1.6, -2.16],
+    rot: [0, Math.PI / 2, 0],
+    size: [1.04, 0.92],
+  },
+  {
+    id: 'art-exposed-brick-east',
+    pos: [maxX - 0.006, 1.58, -0.3],
+    rot: [0, -Math.PI / 2, 0],
+    size: [1.32, 1.02],
+  },
+  {
+    id: 'art-exposed-brick-south',
+    pos: [1.48, 1.52, maxZ - 0.006],
+    rot: [0, Math.PI, 0],
+    size: [1.08, 0.96],
+  },
+];
+
+const COBWEB_SHEETS: readonly DecalPlacement[] = [
+  // NE ceiling corner (multi-angle intersecting sheets)
+  {
+    id: 'art-cobweb-ne-a',
+    pos: [maxX - 0.24, ROOM_HEIGHT - 0.2, minZ + 0.24],
+    rot: [toRad(-28), toRad(-45), 0],
+    size: [0.62, 0.55],
+    opacity: 0.84,
+  },
+  {
+    id: 'art-cobweb-ne-b',
+    pos: [maxX - 0.26, ROOM_HEIGHT - 0.14, minZ + 0.19],
+    rot: [toRad(54), toRad(-22), toRad(15)],
+    size: [0.56, 0.48],
+    opacity: 0.76,
+  },
+  // NW ceiling corner
+  {
+    id: 'art-cobweb-nw-a',
+    pos: [minX + 0.23, ROOM_HEIGHT - 0.19, minZ + 0.23],
+    rot: [toRad(-28), toRad(45), 0],
+    size: [0.58, 0.52],
+    opacity: 0.82,
+  },
+  {
+    id: 'art-cobweb-nw-b',
+    pos: [minX + 0.25, ROOM_HEIGHT - 0.13, minZ + 0.18],
+    rot: [toRad(52), toRad(22), toRad(-15)],
+    size: [0.52, 0.46],
+    opacity: 0.74,
+  },
+  // SE ceiling corner
+  {
+    id: 'art-cobweb-se-a',
+    pos: [maxX - 0.23, ROOM_HEIGHT - 0.19, maxZ - 0.23],
+    rot: [toRad(28), toRad(45), 0],
+    size: [0.58, 0.52],
+    opacity: 0.78,
+  },
+  {
+    id: 'art-cobweb-se-b',
+    pos: [maxX - 0.25, ROOM_HEIGHT - 0.13, maxZ - 0.18],
+    rot: [toRad(-52), toRad(22), toRad(-15)],
+    size: [0.5, 0.44],
+    opacity: 0.72,
+  },
+  // SW ceiling corner
+  {
+    id: 'art-cobweb-sw-a',
+    pos: [minX + 0.23, ROOM_HEIGHT - 0.19, maxZ - 0.23],
+    rot: [toRad(28), toRad(-45), 0],
+    size: [0.58, 0.52],
+    opacity: 0.78,
+  },
+  {
+    id: 'art-cobweb-sw-b',
+    pos: [minX + 0.25, ROOM_HEIGHT - 0.13, maxZ - 0.18],
+    rot: [toRad(-52), toRad(-22), toRad(15)],
+    size: [0.5, 0.44],
+    opacity: 0.72,
+  },
+  // Upper corner above OBJ_06 Wall Pinboard frame
+  {
+    id: 'art-cobweb-pinboard-a',
+    pos: [minX + 0.14, 1.84, -1.24],
+    rot: [toRad(-14), toRad(62), toRad(8)],
+    size: [0.42, 0.38],
+    opacity: 0.78,
+  },
+  {
+    id: 'art-cobweb-pinboard-b',
+    pos: [minX + 0.09, 1.88, -1.16],
+    rot: [toRad(26), toRad(78), toRad(-10)],
+    size: [0.36, 0.32],
+    opacity: 0.72,
+  },
+  // Door corner architrave
+  {
+    id: 'art-cobweb-door-a',
+    pos: [DOOR.x - 0.46, DOOR_H - 0.06, maxZ - 0.13],
+    rot: [toRad(18), toRad(-32), toRad(10)],
+    size: [0.42, 0.38],
+    opacity: 0.78,
+  },
+  {
+    id: 'art-cobweb-door-b',
+    pos: [DOOR.x - 0.4, DOOR_H + 0.02, maxZ - 0.11],
+    rot: [toRad(-38), toRad(-16), toRad(-8)],
+    size: [0.38, 0.34],
+    opacity: 0.72,
+  },
+  // Under-desk & side-shelf corners
+  {
+    id: 'art-cobweb-underdesk',
+    pos: [-0.49, 0.61, -1.25],
+    rot: [toRad(-26), toRad(-42), 0],
+    size: [0.28, 0.24],
+    opacity: 0.76,
+  },
+  {
+    id: 'art-cobweb-sideshelf',
+    pos: [-0.25, 0.32, -1.09],
+    rot: [toRad(-32), toRad(-24), 0],
+    size: [0.28, 0.24],
+    opacity: 0.74,
+  },
+];
 
 export function RoomArchitectureArt() {
   const tileColor = withRepeat(encausticTileTexture(), 10, 12);
   const wallNS = withRepeat(plasterWallTexture(), 4, 2);
   const wallEW = withRepeat(plasterWallTexture(), 4.8, 2);
   const ceilingPlaster = withRepeat(plasterWallTexture(), 4, 4.8);
+  const friezeNS = withRepeat(meanderFriezeTexture(), 5, 1);
+  const friezeEW = withRepeat(meanderFriezeTexture(), 6, 1);
   const deskVeneer = woodVeneerTexture();
   const wainscotWood = withRepeat(woodVeneerTexture(), 6, 1);
   const cabinetWood = withRepeat(woodVeneerTexture(), 1.5, 1.5);
   const doorTex = peelingDoorTexture();
   const dampStain = dampStainDecalTexture();
+  const ceilingRot = ceilingRotDecalTexture();
   const brickDecal = exposedBrickDecalTexture();
+  const cobwebTex = cobwebCornerTexture();
+  const nightTex = rainyNightBackdropTexture();
+  const corkTex = corkboardDossierTexture();
   const shadowTex = contactShadowTexture();
   const contactCoreTex = contactCoreTexture();
   const floorPoolShade = withOffset(coldPoolShadeTexture(), 0.14, -0.067);
@@ -88,7 +322,7 @@ export function RoomArchitectureArt() {
 
   return (
     <group name="room-architecture-art">
-      {/* 1. Encaustic cement tile floor skin (gach bong co dien) + cold tube pool shade decal (A-2) */}
+      {/* 1. Encaustic cement tile floor skin (gach bong co dien) + reduced cold tube pool shade decal */}
       <mesh
         name="art-floor-tiles"
         position={[0, 0.0014, 0]}
@@ -96,7 +330,7 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_W, ROOM_D]} />
-        <meshLambertMaterial map={tileColor} color="#c4c1b8" />
+        <meshLambertMaterial map={tileColor} color="#e8e2d2" />
       </mesh>
       <mesh
         name="art-floor-tube-pool-shade"
@@ -105,13 +339,13 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_W - 0.004, ROOM_D - 0.004]} />
-        <meshBasicMaterial map={floorPoolShade} transparent opacity={0.46} depthWrite={false} />
+        <meshBasicMaterial map={floorPoolShade} transparent opacity={0.22} depthWrite={false} />
       </mesh>
 
-      {/* 2. Aged ivory-grey lime-wash plaster walls + damp ceiling */}
+      {/* 2. Aged ochre-olive lime-wash plaster walls, colonial crown molding, meander frieze & damp rotted ceiling */}
       <mesh name="art-wall-north" position={[0, ROOM_HEIGHT / 2, minZ + 0.0015]} raycast={noRaycast}>
         <planeGeometry args={[ROOM_W, ROOM_HEIGHT]} />
-        <meshLambertMaterial map={wallNS} color="#9fa6a4" />
+        <meshLambertMaterial map={wallNS} color="#d8d0b8" />
       </mesh>
       <mesh
         name="art-wall-south"
@@ -120,7 +354,7 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_W, ROOM_HEIGHT]} />
-        <meshLambertMaterial map={wallNS} color="#989f9d" />
+        <meshLambertMaterial map={wallNS} color="#d8d0b8" />
       </mesh>
       <mesh
         name="art-wall-west"
@@ -129,7 +363,7 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_D, ROOM_HEIGHT]} />
-        <meshLambertMaterial map={wallEW} color="#9ca3a1" />
+        <meshLambertMaterial map={wallEW} color="#d8d0b8" />
       </mesh>
       <mesh
         name="art-wall-east"
@@ -138,7 +372,7 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_D, ROOM_HEIGHT]} />
-        <meshLambertMaterial map={wallEW} color="#9ca3a1" />
+        <meshLambertMaterial map={wallEW} color="#d8d0b8" />
       </mesh>
       <mesh
         name="art-ceiling-plaster"
@@ -147,76 +381,142 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[ROOM_W, ROOM_D]} />
-        <meshLambertMaterial map={ceilingPlaster} color="#7c8388" />
+        <meshLambertMaterial map={ceilingPlaster} color="#6c6452" />
       </mesh>
 
-      {/* Ceiling & NE wall water-leak stains (echoing OBJ_03 roof-repair notice; meshBasicMaterial for instant ANGLE compile) */}
+      {/* Colonial dark wood crown molding bars & Indochine Greek-key meander frieze */}
+      <mesh name="art-crown-north" position={[0, ROOM_HEIGHT - CROWN_H / 2, minZ + 0.011]} raycast={noRaycast}>
+        <boxGeometry args={[ROOM_W, CROWN_H, 0.022]} />
+        <meshLambertMaterial color="#241b13" />
+      </mesh>
+      <mesh name="art-crown-south" position={[0, ROOM_HEIGHT - CROWN_H / 2, maxZ - 0.011]} raycast={noRaycast}>
+        <boxGeometry args={[ROOM_W, CROWN_H, 0.022]} />
+        <meshLambertMaterial color="#241b13" />
+      </mesh>
+      <mesh name="art-crown-west" position={[minX + 0.011, ROOM_HEIGHT - CROWN_H / 2, 0]} raycast={noRaycast}>
+        <boxGeometry args={[0.022, CROWN_H, ROOM_D]} />
+        <meshLambertMaterial color="#241b13" />
+      </mesh>
+      <mesh name="art-crown-east" position={[maxX - 0.011, ROOM_HEIGHT - CROWN_H / 2, 0]} raycast={noRaycast}>
+        <boxGeometry args={[0.022, CROWN_H, ROOM_D]} />
+        <meshLambertMaterial color="#241b13" />
+      </mesh>
+
+      <mesh name="art-frieze-north" position={[0, FRIEZE_Y, minZ + 0.003]} raycast={noRaycast}>
+        <planeGeometry args={[ROOM_W - 0.004, FRIEZE_H]} />
+        <meshLambertMaterial map={friezeNS} color="#ffffff" />
+      </mesh>
+      <mesh
+        name="art-frieze-south"
+        position={[0, FRIEZE_Y, maxZ - 0.003]}
+        rotation={[0, Math.PI, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[ROOM_W - 0.004, FRIEZE_H]} />
+        <meshLambertMaterial map={friezeNS} color="#ffffff" />
+      </mesh>
+      <mesh
+        name="art-frieze-west"
+        position={[minX + 0.003, FRIEZE_Y, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[ROOM_D - 0.004, FRIEZE_H]} />
+        <meshLambertMaterial map={friezeEW} color="#ffffff" />
+      </mesh>
+      <mesh
+        name="art-frieze-east"
+        position={[maxX - 0.003, FRIEZE_Y, 0]}
+        rotation={[0, -Math.PI / 2, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[ROOM_D - 0.004, FRIEZE_H]} />
+        <meshLambertMaterial map={friezeEW} color="#ffffff" />
+      </mesh>
+
+      {/* Ceiling water-rot & crack panels + NE leak stain */}
+      {CEILING_ROT_PANELS.map((panel) => (
+        <mesh
+          key={panel.id}
+          name={panel.id}
+          position={[...panel.pos]}
+          rotation={panel.rot === undefined ? undefined : [...panel.rot]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[...panel.size]} />
+          <meshLambertMaterial
+            map={ceilingRot}
+            color="#ffffff"
+            transparent
+            opacity={panel.opacity ?? 0.88}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
       <mesh
         name="art-ceiling-leak-stain"
-        position={[1.72, ROOM_HEIGHT - 0.003, -2.18]}
+        position={[1.72, ROOM_HEIGHT - 0.005, -2.18]}
         rotation={[Math.PI / 2, 0, 0.25]}
         raycast={noRaycast}
       >
         <planeGeometry args={[1.45, 1.25]} />
-        <meshBasicMaterial map={dampStain} color="#24292b" transparent opacity={0.78} depthWrite={false} />
-      </mesh>
-      <mesh
-        name="art-wall-ne-leak-north"
-        position={[1.68, 2.08, minZ + 0.0032]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[1.15, 0.95]} />
-        <meshBasicMaterial map={dampStain} color="#2a3033" transparent opacity={0.74} depthWrite={false} />
-      </mesh>
-      <mesh
-        name="art-wall-ne-leak-east"
-        position={[maxX - 0.0032, 2.1, -2.18]}
-        rotation={[0, -Math.PI / 2, 0]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[1.1, 0.9]} />
-        <meshBasicMaterial map={dampStain} color="#2a3033" transparent opacity={0.72} depthWrite={false} />
+        <meshLambertMaterial map={dampStain} color="#ffffff" transparent opacity={0.82} depthWrite={false} />
       </mesh>
 
-      {/* Restrained lower-wall peeling plaster decals tucked near skirting (chan tuong)
-          so the eye-level wall behind the desk stays calm and hero props stand out */}
-      <mesh
-        name="art-exposed-brick-north"
-        position={[-2.14, 0.2, minZ + 0.0055]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[0.28, 0.2]} />
-        <meshBasicMaterial map={brickDecal} color="#454d56" transparent opacity={0.58} depthWrite={false} />
-      </mesh>
-      <mesh
-        name="art-exposed-brick-east"
-        position={[maxX - 0.0055, 0.19, -0.58]}
-        rotation={[0, -Math.PI / 2, 0]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[0.26, 0.18]} />
-        <meshBasicMaterial map={brickDecal} color="#404851" transparent opacity={0.56} depthWrite={false} />
-      </mesh>
+      {/* Upper-wall water-seepage & black mold stains */}
+      {WALL_DAMP_STAINS.map((stain) => (
+        <mesh
+          key={stain.id}
+          name={stain.id}
+          position={[...stain.pos]}
+          rotation={stain.rot === undefined ? undefined : [...stain.rot]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[...stain.size]} />
+          <meshLambertMaterial
+            map={dampStain}
+            color="#ffffff"
+            transparent
+            opacity={stain.opacity ?? 0.82}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
 
-      {/* Subtle damp-corner cobwebs in upper NE & NW ceiling corners */}
-      <mesh
-        name="art-cobweb-ne"
-        position={[maxX - 0.16, ROOM_HEIGHT - 0.12, minZ + 0.16]}
-        rotation={[toRad(32), toRad(-45), 0]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[0.34, 0.24]} />
-        <meshBasicMaterial color="#b8c2c8" transparent opacity={0.12} side={DoubleSide} depthWrite={false} />
-      </mesh>
-      <mesh
-        name="art-cobweb-nw"
-        position={[minX + 0.15, ROOM_HEIGHT - 0.11, minZ + 0.15]}
-        rotation={[toRad(32), toRad(45), 0]}
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[0.28, 0.2]} />
-        <meshBasicMaterial color="#b8c2c8" transparent opacity={0.1} side={DoubleSide} depthWrite={false} />
-      </mesh>
+      {/* 6 dramatic ragged exposed terracotta-red brick cavities flanking desk, cabinet, door & pinboard */}
+      {EXPOSED_BRICK_CAVITIES.map((cavity) => (
+        <mesh
+          key={cavity.id}
+          name={cavity.id}
+          position={[...cavity.pos]}
+          rotation={cavity.rot === undefined ? undefined : [...cavity.rot]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[...cavity.size]} />
+          <meshLambertMaterial map={brickDecal} color="#ffffff" transparent depthWrite={false} />
+        </mesh>
+      ))}
+
+      {/* Multi-angle 3D corner cobwebs (ceiling corners, pinboard, door architrave, under-desk/side shelf) */}
+      {COBWEB_SHEETS.map((web) => (
+        <mesh
+          key={web.id}
+          name={web.id}
+          position={[...web.pos]}
+          rotation={web.rot === undefined ? undefined : [...web.rot]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[...web.size]} />
+          <meshLambertMaterial
+            map={cobwebTex}
+            color="#eef3f6"
+            transparent
+            opacity={web.opacity ?? 0.78}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
 
       {/* 3. Dark wood lower wainscot, chair-rail molding & skirting with minor wear */}
       {/* North wainscot & skirting */}
@@ -307,14 +607,14 @@ export function RoomArchitectureArt() {
           <meshLambertMaterial color="#332218" />
         </mesh>
 
-        {/* Peeling green-teal / wood door leaf skin */}
+        {/* Peeling celadon-green / exposed warm timber door leaf skin */}
         <mesh
           position={[DOOR.x, DOOR_H / 2, maxZ - 0.052]}
           rotation={[0, Math.PI, 0]}
           raycast={noRaycast}
         >
           <planeGeometry args={[DOOR.width - 0.008, DOOR_H - 0.008]} />
-          <meshLambertMaterial map={doorTex} />
+          <meshLambertMaterial map={doorTex} color="#ffffff" />
         </mesh>
 
         {/* 4 recessed molded colonial door panel trims */}
@@ -328,7 +628,7 @@ export function RoomArchitectureArt() {
         ).map(([px, py, pw, ph], idx) => (
           <mesh key={idx} position={[DOOR.x + px, py, maxZ - 0.056]} raycast={noRaycast}>
             <boxGeometry args={[pw, ph, 0.008]} />
-            <meshLambertMaterial map={doorTex} color="#8ba39e" />
+            <meshLambertMaterial map={doorTex} color="#edf2ef" />
           </mesh>
         ))}
 
@@ -721,7 +1021,7 @@ export function RoomArchitectureArt() {
         </mesh>
       </group>
 
-      {/* OBJ_06 wall frame details on -X wall */}
+      {/* OBJ_06 wall frame details on -X wall (dark aged corkboard at minX + 0.047, leaving minX + 0.050 clear for PresentArtProps clue slips) */}
       <group name="art-obj06-wall-frame">
         {/* Hanging nail + wire */}
         <mesh position={[minX + 0.018, wallPhotoAt.y + 0.36, wallPhotoAt.z]} raycast={noRaycast}>
@@ -744,49 +1044,55 @@ export function RoomArchitectureArt() {
           <boxGeometry args={[0.004, 0.004, 0.19]} />
           <meshLambertMaterial color="#6e7275" emissive="#221a0d" emissiveIntensity={0.16} />
         </mesh>
-        {/* Pinned blank/photo index cards & brass pins inside frame */}
-        <mesh
-          position={[minX + 0.047, wallPhotoAt.y + 0.05, wallPhotoAt.z - 0.1]}
-          rotation={[toRad(4), Math.PI / 2, 0]}
-          raycast={noRaycast}
-        >
-          <planeGeometry args={[0.2, 0.16]} />
-          <meshLambertMaterial map={portraitTex} />
-        </mesh>
-        <mesh
-          position={[minX + 0.047, wallPhotoAt.y - 0.06, wallPhotoAt.z + 0.11]}
-          rotation={[toRad(-5), Math.PI / 2, 0]}
-          raycast={noRaycast}
-        >
-          <planeGeometry args={[0.18, 0.14]} />
-          <meshLambertMaterial color="#dfd4b9" />
-        </mesh>
-        {/* Dusty matte glass front */}
-        <mesh
-          position={[minX + 0.0485, wallPhotoAt.y, wallPhotoAt.z]}
-          rotation={[0, Math.PI / 2, 0]}
-          raycast={noRaycast}
-        >
-          <planeGeometry args={[0.56, 0.46]} />
-          <meshBasicMaterial color="#96a8b5" transparent opacity={0.09} depthWrite={false} />
-        </mesh>
+
+        <group position={[minX + 0.047, wallPhotoAt.y, wallPhotoAt.z]} rotation={[0, Math.PI / 2, 0]}>
+          {/* Full 0.56 x 0.46 m dark aged corkboard with baked dossier slips & yarn lines */}
+          <mesh name="art-obj06-corkboard" position={[0, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.56, 0.46]} />
+            <meshLambertMaterial map={corkTex} color="#ffffff" />
+          </mesh>
+
+          {/* Pinned Ms. Lan & Minh family portrait right at center-top (0.22 x 0.17 m) */}
+          <group position={[0, 0.11, 0.0012]} rotation={[0, 0, toRad(2)]}>
+            <mesh position={[0, 0, 0]} raycast={noRaycast}>
+              <planeGeometry args={[0.234, 0.184]} />
+              <meshLambertMaterial color="#dfd6be" />
+            </mesh>
+            <mesh name="art-obj06-portrait" position={[0, 0, 0.0005]} raycast={noRaycast}>
+              <planeGeometry args={[0.22, 0.17]} />
+              <meshLambertMaterial map={portraitTex} color="#ffffff" />
+            </mesh>
+          </group>
+
+          {/* Red & brass pushpin cylinder caps */}
+          {(
+            [
+              [0, 0.192, '#b8292f'],
+              [-0.14, 0.128, '#b8292f'],
+              [0.1, 0.142, '#b8292f'],
+              [-0.112, -0.05, '#c9a24d'],
+              [0.123, -0.032, '#b8292f'],
+            ] as const
+          ).map(([px, py, pinColor], idx) => (
+            <mesh
+              key={idx}
+              position={[px, py, 0.002]}
+              rotation={[Math.PI / 2, 0, 0]}
+              raycast={noRaycast}
+            >
+              <cylinderGeometry args={[0.007, 0.0085, 0.0024, 10]} />
+              <meshLambertMaterial color={pinColor} />
+            </mesh>
+          ))}
+        </group>
       </group>
 
       {/* 10. Three-layer North Window: outer rainy night backdrop, middle barred wood frame & latch, inner pleated curtains */}
       <group name="art-window-3layer">
-        {/* Outer layer: dark rainy urban night silhouette backdrop just inside window-pane */}
-        <mesh position={[WINDOW.x, WINDOW.y, minZ + 0.0215]} raycast={noRaycast}>
+        {/* Outer layer: moody stormy Saigon night & bare wet tree branch silhouettes */}
+        <mesh name="art-window-backdrop" position={[WINDOW.x, WINDOW.y, minZ + 0.0215]} raycast={noRaycast}>
           <planeGeometry args={[WINDOW.width - 0.01, WINDOW.height - 0.01]} />
-          <meshBasicMaterial color="#08111e" />
-        </mesh>
-        {/* Distant wet apartment roof silhouettes */}
-        <mesh position={[WINDOW.x - 0.28, winBottom + 0.18, minZ + 0.0222]} raycast={noRaycast}>
-          <planeGeometry args={[0.42, 0.34]} />
-          <meshBasicMaterial color="#050911" />
-        </mesh>
-        <mesh position={[WINDOW.x + 0.26, winBottom + 0.24, minZ + 0.0222]} raycast={noRaycast}>
-          <planeGeometry args={[0.46, 0.46]} />
-          <meshBasicMaterial color="#050a13" />
+          <meshBasicMaterial map={nightTex} color="#c5d6ee" />
         </mesh>
 
         {/* Window glass pane at minZ + 0.034 (A-4): renderOrder=2 draws over rain slot (+0.024..+0.032) and window-glow (+0.025) */}
@@ -797,7 +1103,7 @@ export function RoomArchitectureArt() {
           raycast={noRaycast}
         >
           <planeGeometry args={[WINDOW.width - 0.01, WINDOW.height - 0.01]} />
-          <meshLambertMaterial map={glassTex} color="#c8dcf2" transparent opacity={0.78} depthWrite={false} />
+          <meshLambertMaterial map={glassTex} color="#d6e7fa" transparent opacity={0.38} depthWrite={false} />
         </mesh>
 
         {/* Middle layer: thick wood sill, casement mullions, iron security bars & metal latch */}
@@ -879,6 +1185,128 @@ export function RoomArchitectureArt() {
             </group>
           );
         })}
+      </group>
+
+      {/* 11. Horror Storytelling Props on North & East Walls (pure Lambert, zero text) */}
+      {/* Colonial dark-wood wall clock frozen at 23:40 on North wall above desk */}
+      <group name="art-colonial-wall-clock" position={[-1.22, 1.9, minZ + 0.024]}>
+        {/* Dark teak outer case + arched pediment + lower pendulum box */}
+        <mesh position={[0, 0, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.26, 0.36, 0.042]} />
+          <meshLambertMaterial color="#2a1c13" />
+        </mesh>
+        <mesh position={[0, 0.195, 0.002]} raycast={noRaycast}>
+          <boxGeometry args={[0.21, 0.035, 0.046]} />
+          <meshLambertMaterial color="#362419" />
+        </mesh>
+        <mesh position={[0, -0.195, 0.002]} raycast={noRaycast}>
+          <boxGeometry args={[0.23, 0.03, 0.046]} />
+          <meshLambertMaterial color="#362419" />
+        </mesh>
+        {/* Lower recessed pendulum compartment & tarnished brass pendulum */}
+        <mesh position={[0, -0.095, 0.019]} raycast={noRaycast}>
+          <boxGeometry args={[0.17, 0.125, 0.008]} />
+          <meshLambertMaterial color="#160f0a" />
+        </mesh>
+        <mesh position={[0.006, -0.085, 0.025]} rotation={[0, 0, toRad(6)]} raycast={noRaycast}>
+          <boxGeometry args={[0.006, 0.088, 0.004]} />
+          <meshLambertMaterial color="#a6864c" />
+        </mesh>
+        <mesh position={[0.011, -0.132, 0.026]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.021, 0.021, 0.006, 14]} />
+          <meshLambertMaterial color="#b59457" />
+        </mesh>
+        {/* Aged cream dial face + brass bezel rim + 12 dark hour tick marks */}
+        <mesh position={[0, 0.075, 0.021]} raycast={noRaycast}>
+          <boxGeometry args={[0.2, 0.175, 0.006]} />
+          <meshLambertMaterial color="#3b281c" />
+        </mesh>
+        <mesh position={[0, 0.075, 0.025]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.076, 0.076, 0.004, 24]} />
+          <meshLambertMaterial color="#cfc4a8" />
+        </mesh>
+        {Array.from({ length: 12 }, (_, idx) => {
+          const angle = (idx / 12) * Math.PI * 2;
+          return (
+            <mesh
+              key={idx}
+              position={[Math.sin(angle) * 0.062, 0.075 + Math.cos(angle) * 0.062, 0.028]}
+              rotation={[0, 0, -angle]}
+              raycast={noRaycast}
+            >
+              <boxGeometry args={[idx % 3 === 0 ? 0.005 : 0.003, idx % 3 === 0 ? 0.012 : 0.008, 0.002]} />
+              <meshLambertMaterial color="#241c16" />
+            </mesh>
+          );
+        })}
+        {/* Frozen 23:40 hands (hour ~11:40 = +10 deg, minute 40 = +120 deg) + center pin */}
+        <group position={[0, 0.075, 0.03]} rotation={[0, 0, toRad(10)]}>
+          <mesh position={[0, 0.016, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.006, 0.038, 0.002]} />
+            <meshLambertMaterial color="#1c1510" />
+          </mesh>
+        </group>
+        <group position={[0, 0.075, 0.031]} rotation={[0, 0, toRad(120)]}>
+          <mesh position={[0, 0.024, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.004, 0.056, 0.002]} />
+            <meshLambertMaterial color="#1c1510" />
+          </mesh>
+        </group>
+        <mesh position={[0, 0.075, 0.032]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.005, 0.005, 0.003, 10]} />
+          <meshLambertMaterial color="#9e7f47" />
+        </mesh>
+      </group>
+
+      {/* Weathered red/cream October calendar sheet on East wall */}
+      <group
+        name="art-october-calendar"
+        position={[maxX - 0.009, 1.54, -1.48]}
+        rotation={[0, -Math.PI / 2, 0]}
+      >
+        {/* Top wooden dowel rod & hanging nail */}
+        <mesh position={[0, 0.165, 0.004]} raycast={noRaycast}>
+          <boxGeometry args={[0.25, 0.012, 0.012]} />
+          <meshLambertMaterial color="#2f1f14" />
+        </mesh>
+        <mesh position={[0, 0.195, 0.003]} raycast={noRaycast}>
+          <boxGeometry args={[0.008, 0.008, 0.012]} />
+          <meshLambertMaterial color="#6e5a3b" />
+        </mesh>
+        {/* Aged cream tear-off paper pad + red October header band */}
+        <mesh position={[0, 0.02, 0.002]} raycast={noRaycast}>
+          <boxGeometry args={[0.22, 0.27, 0.006]} />
+          <meshLambertMaterial color="#d2c6aa" />
+        </mesh>
+        <mesh position={[0, 0.125, 0.0055]} raycast={noRaycast}>
+          <planeGeometry args={[0.22, 0.06]} />
+          <meshLambertMaterial color="#8b2323" />
+        </mesh>
+        {/* Gold decorative rule & subtle calendar week rows (no text) */}
+        <mesh position={[0, 0.1, 0.006]} raycast={noRaycast}>
+          <planeGeometry args={[0.19, 0.004]} />
+          <meshLambertMaterial color="#c4a259" />
+        </mesh>
+        {([-0.01, -0.04, -0.07, -0.1] as const).map((ry) => (
+          <mesh key={ry} position={[0, ry + 0.06, 0.0056]} raycast={noRaycast}>
+            <planeGeometry args={[0.18, 0.003]} />
+            <meshLambertMaterial color="#8f836c" />
+          </mesh>
+        ))}
+        {/* Prominent red date block mark */}
+        <mesh position={[0.042, 0.01, 0.0062]} raycast={noRaycast}>
+          <planeGeometry args={[0.032, 0.028]} />
+          <meshLambertMaterial color="#9e2525" />
+        </mesh>
+        {/* Slightly curled bottom-right corner flap */}
+        <mesh
+          position={[0.088, -0.1, 0.008]}
+          rotation={[toRad(-18), toRad(-14), toRad(6)]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.044, 0.036]} />
+          <meshLambertMaterial color="#c2b597" side={DoubleSide} />
+        </mesh>
       </group>
     </group>
   );
