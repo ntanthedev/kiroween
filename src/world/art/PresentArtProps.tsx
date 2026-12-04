@@ -5,7 +5,9 @@ import '@react-three/fiber';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useRef } from 'react';
 import { DoubleSide, Mesh, type MeshBasicMaterial, type Object3D } from 'three';
-import { CHAIR, DESK, OBJ_ANCHORS, SHELF_PARTS, TUBE_LIGHT } from '../room/layout';
+import { getCollectedClues, getSolvedCount, type ClueId, type EngineState } from '../../engine';
+import { useEngineSelector, useWorld } from '../hooks';
+import { CHAIR, DESK, OBJ_ANCHORS, ROOM_BOUNDS, SHELF_PARTS, TUBE_LIGHT } from '../room/layout';
 import { PRESENT_BLOCKS } from '../room/roomBlocks';
 import { LaptopScreenFace } from './LaptopScreenFace';
 import { screenFollowFactor } from './laptopScreens';
@@ -153,6 +155,290 @@ export function HalfDrunkTeaCup({
         <torusGeometry args={[0.013, 0.0032, 8, 14, Math.PI * 1.15]} />
         <meshLambertMaterial color="#dcd8cb" />
       </mesh>
+    </group>
+  );
+}
+
+const selectCollectedClues = (state: EngineState) => getCollectedClues(state);
+const selectSolvedCount = (state: EngineState) => getSolvedCount(state);
+
+const WALL_PHOTO_Y = OBJ_ANCHORS.OBJ_06.y;
+const WALL_PHOTO_Z = OBJ_ANCHORS.OBJ_06.z;
+const BOARD_SLIP_X = ROOM_BOUNDS.minX + 0.05;
+const BOARD_THREAD_X = ROOM_BOUNDS.minX + 0.0516;
+const BOARD_PIN_X = ROOM_BOUNDS.minX + 0.0526;
+
+const PORTRAIT_PIN_AT = {
+  y: WALL_PHOTO_Y + 0.122,
+  z: WALL_PHOTO_Z - 0.1,
+} as const;
+
+const CASE_CARD_PIN_AT = {
+  y: WALL_PHOTO_Y + 0.002,
+  z: WALL_PHOTO_Z + 0.11,
+} as const;
+
+type PinboardSlipSpec = {
+  readonly clueId: ClueId;
+  readonly dy: number;
+  readonly dz: number;
+  readonly width: number;
+  readonly height: number;
+  readonly tiltRad: number;
+  readonly paperColor: string;
+  readonly accentColor: string;
+};
+
+const PINBOARD_SLIPS: readonly PinboardSlipSpec[] = [
+  {
+    clueId: 'CLUE_01',
+    dy: 0.145,
+    dz: -0.215,
+    width: 0.088,
+    height: 0.068,
+    tiltRad: toRad(-4),
+    paperColor: '#dfd4b8',
+    accentColor: '#8a222b',
+  },
+  {
+    clueId: 'CLUE_02',
+    dy: -0.145,
+    dz: -0.19,
+    width: 0.09,
+    height: 0.068,
+    tiltRad: toRad(4.5),
+    paperColor: '#e2d7b4',
+    accentColor: '#b58d3d',
+  },
+  {
+    clueId: 'CLUE_03',
+    dy: 0.14,
+    dz: 0.205,
+    width: 0.082,
+    height: 0.068,
+    tiltRad: toRad(3.5),
+    paperColor: '#e6d784',
+    accentColor: '#9c7830',
+  },
+  {
+    clueId: 'CLUE_04',
+    dy: -0.145,
+    dz: -0.02,
+    width: 0.092,
+    height: 0.068,
+    tiltRad: toRad(-3.5),
+    paperColor: '#d9cfba',
+    accentColor: '#a83434',
+  },
+  {
+    clueId: 'CLUE_05',
+    dy: -0.005,
+    dz: 0.21,
+    width: 0.084,
+    height: 0.068,
+    tiltRad: toRad(-5),
+    paperColor: '#ded5bf',
+    accentColor: '#5c6b7a',
+  },
+  {
+    clueId: 'CLUE_06',
+    dy: -0.145,
+    dz: 0.155,
+    width: 0.088,
+    height: 0.068,
+    tiltRad: toRad(4),
+    paperColor: '#dbd1b8',
+    accentColor: '#3f5f75',
+  },
+  {
+    clueId: 'CLUE_07',
+    dy: -0.02,
+    dz: -0.22,
+    width: 0.084,
+    height: 0.068,
+    tiltRad: toRad(-3),
+    paperColor: '#e1d6bc',
+    accentColor: '#9e2b2b',
+  },
+];
+
+function slipPinWorld(slip: PinboardSlipSpec): { readonly y: number; readonly z: number } {
+  const py = slip.height * 0.36;
+  return {
+    y: WALL_PHOTO_Y + slip.dy + py * Math.cos(slip.tiltRad),
+    z: WALL_PHOTO_Z + slip.dz + py * Math.sin(slip.tiltRad),
+  };
+}
+
+const SLIP_BY_ID = new Map<ClueId, PinboardSlipSpec>(
+  PINBOARD_SLIPS.map((slip) => [slip.clueId, slip]),
+);
+
+const CONCLUSION_THREAD_LINKS: readonly (readonly [number, ClueId, ClueId])[] = [
+  [1, 'CLUE_01', 'CLUE_05'],
+  [1, 'CLUE_05', 'CLUE_06'],
+  [2, 'CLUE_03', 'CLUE_04'],
+  [3, 'CLUE_02', 'CLUE_07'],
+];
+
+function PinboardThread({
+  fromY,
+  fromZ,
+  toY,
+  toZ,
+  color = '#c43136',
+}: {
+  fromY: number;
+  fromZ: number;
+  toY: number;
+  toZ: number;
+  color?: string;
+}) {
+  const dy = toY - fromY;
+  const dz = toZ - fromZ;
+  const length = Math.hypot(dy, dz);
+  if (length <= 0.001) return null;
+  const angleX = Math.atan2(-dy, dz);
+  return (
+    <mesh
+      position={[BOARD_THREAD_X, (fromY + toY) / 2, (fromZ + toZ) / 2]}
+      rotation={[angleX, 0, 0]}
+      raycast={noRaycast}
+    >
+      <boxGeometry args={[0.0022, 0.0024, length]} />
+      <meshLambertMaterial color={color} />
+    </mesh>
+  );
+}
+
+/**
+ * Reactive 3D wall-pinboard dressing on OBJ_06: anchors Ms. Lan & Minh's photo
+ * with red pushpins & a baseline case thread, then pins red-threaded evidence
+ * slips and conclusion cross-threads as clues and conclusions are uncovered.
+ */
+function WallPinboardDressing() {
+  const { store } = useWorld();
+  const collectedClues = useEngineSelector(store, selectCollectedClues);
+  const solvedCount = useEngineSelector(store, selectSolvedCount);
+  const collectedSet = new Set<ClueId>(collectedClues);
+
+  return (
+    <group name="art-obj06-clue-pinboard">
+      {/* Red pushpin anchoring the Ms. Lan & Minh family portrait */}
+      <mesh
+        position={[BOARD_PIN_X, PORTRAIT_PIN_AT.y, PORTRAIT_PIN_AT.z]}
+        rotation={[0, 0, Math.PI / 2]}
+        raycast={noRaycast}
+      >
+        <cylinderGeometry args={[0.0065, 0.008, 0.006, 10]} />
+        <meshLambertMaterial color="#c43136" />
+      </mesh>
+      {/* Red pushpin + baseline thread to the existing pinned case index card */}
+      <mesh
+        position={[BOARD_PIN_X, CASE_CARD_PIN_AT.y, CASE_CARD_PIN_AT.z]}
+        rotation={[0, 0, Math.PI / 2]}
+        raycast={noRaycast}
+      >
+        <cylinderGeometry args={[0.0055, 0.0068, 0.0055, 10]} />
+        <meshLambertMaterial color="#b92d31" />
+      </mesh>
+      <PinboardThread
+        fromY={PORTRAIT_PIN_AT.y}
+        fromZ={PORTRAIT_PIN_AT.z}
+        toY={CASE_CARD_PIN_AT.y}
+        toZ={CASE_CARD_PIN_AT.z}
+        color="#a6292e"
+      />
+
+      {PINBOARD_SLIPS.filter((slip) => collectedSet.has(slip.clueId)).map((slip) => {
+        const pin = slipPinWorld(slip);
+        return (
+          <group key={slip.clueId} name={`art-obj06-slip-${slip.clueId}`}>
+            <group
+              position={[BOARD_SLIP_X, WALL_PHOTO_Y + slip.dy, WALL_PHOTO_Z + slip.dz]}
+              rotation={[slip.tiltRad, 0, 0]}
+            >
+              {/* Soft backing shadow */}
+              <mesh
+                position={[-0.0004, -0.002, 0.002]}
+                rotation={[0, Math.PI / 2, 0]}
+                raycast={noRaycast}
+              >
+                <planeGeometry args={[slip.width + 0.006, slip.height + 0.006]} />
+                <meshBasicMaterial color="#0b0d10" transparent opacity={0.36} depthWrite={false} />
+              </mesh>
+              {/* Aged evidence paper slip */}
+              <mesh position={[0, 0, 0]} rotation={[0, Math.PI / 2, 0]} raycast={noRaycast}>
+                <planeGeometry args={[slip.width, slip.height]} />
+                <meshLambertMaterial color={slip.paperColor} />
+              </mesh>
+              {/* Category header band */}
+              <mesh
+                position={[0.0004, slip.height * 0.28, 0]}
+                rotation={[0, Math.PI / 2, 0]}
+                raycast={noRaycast}
+              >
+                <planeGeometry args={[slip.width * 0.84, 0.01]} />
+                <meshLambertMaterial color={slip.accentColor} />
+              </mesh>
+              {/* Ruled ink lines */}
+              <mesh
+                position={[0.0004, 0.002, 0]}
+                rotation={[0, Math.PI / 2, 0]}
+                raycast={noRaycast}
+              >
+                <planeGeometry args={[slip.width * 0.78, 0.0045]} />
+                <meshLambertMaterial color="#3c372f" />
+              </mesh>
+              <mesh
+                position={[0.0004, -0.012, slip.width * 0.06]}
+                rotation={[0, Math.PI / 2, 0]}
+                raycast={noRaycast}
+              >
+                <planeGeometry args={[slip.width * 0.64, 0.0045]} />
+                <meshLambertMaterial color="#4a443b" />
+              </mesh>
+              {/* 3D red pushpin head */}
+              <mesh
+                position={[0.0032, slip.height * 0.36, 0]}
+                rotation={[0, 0, Math.PI / 2]}
+                raycast={noRaycast}
+              >
+                <cylinderGeometry args={[0.0052, 0.0065, 0.0055, 10]} />
+                <meshLambertMaterial color="#c9363b" />
+              </mesh>
+            </group>
+
+            <PinboardThread
+              fromY={PORTRAIT_PIN_AT.y}
+              fromZ={PORTRAIT_PIN_AT.z}
+              toY={pin.y}
+              toZ={pin.z}
+            />
+          </group>
+        );
+      })}
+
+      {CONCLUSION_THREAD_LINKS.map(([minSolved, fromId, toId]) => {
+        if (solvedCount < minSolved || !collectedSet.has(fromId) || !collectedSet.has(toId)) {
+          return null;
+        }
+        const fromSlip = SLIP_BY_ID.get(fromId);
+        const toSlip = SLIP_BY_ID.get(toId);
+        if (fromSlip === undefined || toSlip === undefined) return null;
+        const fromPin = slipPinWorld(fromSlip);
+        const toPin = slipPinWorld(toSlip);
+        return (
+          <PinboardThread
+            key={`${fromId}-${toId}`}
+            fromY={fromPin.y}
+            fromZ={fromPin.z}
+            toY={toPin.y}
+            toZ={toPin.z}
+            color="#df4247"
+          />
+        );
+      })}
     </group>
   );
 }
@@ -630,6 +916,9 @@ export function PresentArtProps() {
           <meshLambertMaterial color="#c8c4b6" />
         </mesh>
       </group>
+
+      {/* 8. Reactive 3D Wall-Pinboard Dressing on OBJ_06 */}
+      <WallPinboardDressing />
     </group>
   );
 }

@@ -685,3 +685,52 @@ describe('Safe initial focus and X close button (R9.5, R11.3, R11.6, R27.4, R27.
     expect(port.request).not.toHaveBeenCalled();
   });
 });
+
+describe('Pinned Case Subject dossier and unpinned clue slots', () => {
+  test('renders pinned FamilyPhotoArt dossier, progress chips, and 7 empty slots when no clues exist', () => {
+    const { store, channel } = createBoardEnv(reachAct1(), 'EN');
+    const { container } = render(<DeductionBoard store={store} channel={channel} />);
+
+    const dossier = screen.getByTestId('board-subject-dossier');
+    expect(dossier).toBeTruthy();
+
+    const photoPin = screen.getByTestId('board-subject-photo');
+    expect(photoPin.getAttribute('aria-hidden')).toBe('true');
+    const photoImg = photoPin.querySelector('img');
+    expect(photoImg).toBeTruthy();
+    expect(photoPin.querySelector('[data-evidence]')).toBeNull();
+
+    expect(screen.getByTestId('board-subject-title').textContent).toBe(
+      'Case #01 Subject — Ms. Lan & Minh',
+    );
+    expect(screen.getByTestId('board-subject-meta').textContent).toContain('300M VND');
+    expect(screen.getByTestId('board-clue-progress').textContent).toBe('Clues: 0/7');
+    expect(screen.getByTestId('board-conclusion-progress').textContent).toBe('Conclusions: 0/3');
+
+    const emptySlots = screen.getByTestId('board-empty-slots');
+    expect(emptySlots.getAttribute('aria-hidden')).toBe('true');
+    expect(emptySlots.querySelectorAll('.empty-clue-slot')).toHaveLength(7);
+
+    // Readability guard: no CSS url(...) backgroundImage anywhere inside DeductionBoard.
+    const styleText = container.querySelector('style')?.textContent ?? '';
+    expect(styleText).not.toMatch(/url\s*\(/i);
+
+    act(() => {
+      store.dispatch(setLanguage('VI'));
+    });
+    expect(screen.getByTestId('board-subject-title').textContent).toBe(
+      'Hồ sơ #01 — Cô Lan & Minh',
+    );
+    expect(screen.getByTestId('board-clue-progress').textContent).toBe('Manh mối: 0/7');
+    expect(screen.getByTestId('board-conclusion-progress').textContent).toBe('Kết luận: 0/3');
+  });
+
+  test('updates dossier chips with collected clues and solved conclusions and hides empty slots', () => {
+    const { store, channel } = createBoardEnv(reachSolved(['DED_03']), 'EN');
+    render(<DeductionBoard store={store} channel={channel} />);
+
+    expect(screen.getByTestId('board-clue-progress').textContent).toBe('Clues: 7/7');
+    expect(screen.getByTestId('board-conclusion-progress').textContent).toBe('Conclusions: 1/3');
+    expect(screen.queryByTestId('board-empty-slots')).toBeNull();
+  });
+});

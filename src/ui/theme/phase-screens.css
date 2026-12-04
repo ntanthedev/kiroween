@@ -56,44 +56,100 @@
 }
 
 /* ============================================================================
-   1. START MENU — Lau Chu Hoa nocturnal threshold
+   1. START MENU — Lau Chu Hoa pitch-black & crimson horror threshold
    ============================================================================ */
 
-.phase-screen.start-menu {
-  background-color: #070c0f;
-  background-image:
-    radial-gradient(ellipse 68% 54% at 50% 34%, rgba(125, 30, 38, 0.22) 0%, rgba(125, 30, 38, 0.05) 48%, transparent 76%),
-    radial-gradient(ellipse 46% 62% at 86% 24%, rgba(132, 168, 184, 0.14) 0%, rgba(84, 118, 134, 0.04) 55%, transparent 78%),
-    linear-gradient(160deg, #070c0f 0%, #0a1216 52%, #060a0d 100%);
+@keyframes start-ember-pulse {
+  0%,
+  100% {
+    text-shadow:
+      0 0 18px rgba(196, 36, 48, 0.72),
+      0 0 46px rgba(155, 22, 34, 0.52),
+      0 0 82px rgba(125, 30, 38, 0.36),
+      0 6px 24px rgba(0, 0, 0, 0.95);
+  }
+  50% {
+    text-shadow:
+      0 0 24px rgba(218, 44, 58, 0.88),
+      0 0 60px rgba(175, 24, 38, 0.68),
+      0 0 98px rgba(140, 22, 32, 0.48),
+      0 6px 26px rgba(0, 0, 0, 0.98);
+  }
 }
 
-/* Decorative corner SVG vignette: ajar doorway cold light shaft + torn burgundy passbook */
+@keyframes start-beam-sweep {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: rotate(3.5deg);
+    opacity: 0.96;
+  }
+}
+
+.phase-screen.start-menu {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: clamp(1rem, 2.5vh, 2rem) clamp(1.25rem, 4vw, 3rem);
+  background-color: #030507;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 50% 34%, rgba(155, 22, 34, 0.32) 0%, rgba(105, 16, 24, 0.12) 44%, transparent 74%),
+    radial-gradient(ellipse 44% 58% at 86% 26%, rgba(120, 158, 176, 0.14) 0%, rgba(62, 92, 108, 0.04) 55%, transparent 78%),
+    linear-gradient(165deg, #030507 0%, #090c10 48%, #040507 100%);
+}
+
+/* Subtle crimson architectural haze behind the title stage */
+.start-menu-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(166, 30, 42, 0.18) 0%, transparent 52%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 92px,
+      rgba(207, 169, 104, 0.025) 92px,
+      rgba(207, 169, 104, 0.025) 93px
+    );
+}
+
+/* Decorative corner SVG vignette: ghostly ajar doorway + flashlight sweep + torn passbook */
 .start-menu-vignette {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: min(520px, 52vw);
-  height: min(440px, 68vh);
+  width: min(560px, 56vw);
+  height: min(460px, 70vh);
   pointer-events: none;
   z-index: 1;
-  opacity: 0.92;
+  opacity: 0.94;
+}
+
+.start-menu-beam {
+  transform-origin: 24px 196px;
+  animation: start-beam-sweep 7.5s ease-in-out infinite;
 }
 
 .start-menu-stage {
-  width: min(46rem, 100%);
+  width: min(50rem, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.75rem;
-  padding: 1.5rem 1rem;
+  gap: 1.5rem;
+  padding: 1rem;
 }
 
 .start-menu-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  max-width: 42rem;
+  gap: 0.72rem;
+  max-width: 46rem;
 }
 
 .start-menu-ornament {
@@ -111,32 +167,56 @@
 }
 
 .start-menu-ornament-diamond {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   background: var(--phase-crimson-bright);
   border: 1px solid var(--phase-brass-bright);
   transform: rotate(45deg);
-  box-shadow: 0 0 12px rgba(166, 43, 53, 0.65);
+  box-shadow: 0 0 14px rgba(196, 36, 48, 0.8);
+}
+
+.start-menu-eyebrow {
+  margin: 0.2rem 0 0;
+  font-family: var(--phase-font-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e4c687;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
 }
 
 .start-menu-title {
   margin: 0;
   font-family: var(--phase-font-serif);
-  font-size: clamp(2rem, 4.3vw, 3.25rem);
+  font-size: clamp(2.85rem, 7vw, 5.1rem);
   font-weight: 700;
-  line-height: 1.28;
-  letter-spacing: 0.025em;
-  color: #f5ede0;
+  line-height: 1.06;
+  letter-spacing: 0.14em;
+  color: #f6ead4;
   text-shadow:
-    0 2px 14px rgba(125, 30, 38, 0.65),
-    0 0 36px rgba(166, 139, 96, 0.24),
-    0 4px 20px rgba(0, 0, 0, 0.85);
+    0 0 18px rgba(196, 36, 48, 0.72),
+    0 0 46px rgba(155, 22, 34, 0.52),
+    0 0 82px rgba(125, 30, 38, 0.36),
+    0 6px 24px rgba(0, 0, 0, 0.95);
+  animation: start-ember-pulse 4.8s ease-in-out infinite;
+}
+
+.start-menu-subtitle {
+  margin: 0.15rem 0 0.35rem;
+  max-width: 37rem;
+  font-family: var(--phase-font-serif);
+  font-style: italic;
+  font-size: clamp(1rem, 1.45vw, 1.12rem);
+  line-height: 1.55;
+  color: #dfd5c4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
 }
 
 .start-menu-rule {
-  width: min(14rem, 55%);
+  width: min(16rem, 58%);
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--phase-brass) 25%, var(--phase-crimson-bright) 50%, var(--phase-brass) 75%, transparent);
+  background: linear-gradient(90deg, transparent, var(--phase-brass) 22%, var(--phase-crimson-bright) 50%, var(--phase-brass) 78%, transparent);
 }
 
 /* Shared parent for Start button & SettingsControls (preserves StartMenu.test.tsx sibling invariant) */
@@ -289,7 +369,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
+}
+
+.case-select-brand {
+  margin: 0;
+  font-family: var(--phase-font-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--phase-brass-glow);
+  text-shadow: 0 0 14px rgba(166, 43, 53, 0.5);
 }
 
 .case-select-board h1 {
@@ -806,6 +897,8 @@
 
 /* Reduced motion & in-game Reduce Effects compliance */
 @media (prefers-reduced-motion: reduce) {
+  .start-menu-title,
+  .start-menu-beam,
   .briefing-wave span,
   .briefing-rain-layer,
   .briefing-live-dot {
@@ -818,6 +911,8 @@
   }
 }
 
+[data-reduce-effects='true'] .start-menu-title,
+[data-reduce-effects='true'] .start-menu-beam,
 [data-reduce-effects='true'] .briefing-wave span,
 [data-reduce-effects='true'] .briefing-rain-layer,
 [data-reduce-effects='true'] .briefing-live-dot {

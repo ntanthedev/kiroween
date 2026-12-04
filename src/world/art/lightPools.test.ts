@@ -113,6 +113,13 @@ describe('lightPools (deterministic shade pools, contact cores, and rainy glass)
     expect(minAlpha).toBeLessThan(40);
     expect(maxAlpha).toBeGreaterThan(120);
     expect(streakPixels).toBeGreaterThan(150);
+
+    // Upgraded stormy glass contains crisp specular droplet/rivulet highlights
+    let brightBeads = 0;
+    for (let i = 0; i < bytes.length; i += 4) {
+      if (bytes[i + 3]! > 130 && bytes[i + 2]! > 220) brightBeads += 1;
+    }
+    expect(brightBeads).toBeGreaterThan(25);
   });
 
   test('withOffset returns a cached variant without mutating the base singleton', () => {

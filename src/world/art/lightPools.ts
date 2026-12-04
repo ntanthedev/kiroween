@@ -124,36 +124,46 @@ export function contactCoreTexture(): DataTexture {
 }
 
 /**
- * Rainy night window glass layer (A-4): translucent pane sheen, subtle edge
- * condensation near the wooden sash, and deterministic vertical water rivulets
- * & droplet beads. Mounted on a `MeshLambertMaterial` at `minZ + 0.034` with
- * `renderOrder={2}` so lightning brightens the wet streaks and the light cut
- * takes them dark.
+ * Rainy night window glass layer (A-4): translucent storm-misted pane, subtle
+ * exterior bokeh glow points, crisp beaded condensation droplets with specular
+ * rims, and slender curved raindrop rivulets running down the glass. Mounted on
+ * a `MeshLambertMaterial` at `minZ + 0.034` with `renderOrder={2}` so lightning
+ * brightens the wet streaks and the light cut takes them dark.
  */
 export function glassStreakTexture(): DataTexture {
   return getOrBuild('window-glass-streaks', 128, 128, (data, width, height) => {
     const rand = createPrng(0x61a55904);
 
-    // Deterministic water rivulets & droplet beads across the window glass
-    const rivulets = Array.from({ length: 26 }, () => {
-      const u0 = 0.06 + rand() * 0.88;
-      const topV = 0.52 + rand() * 0.46;
-      const len = 0.24 + rand() * 0.52;
-      const botV = Math.max(0.05, topV - len);
-      const halfW = 0.0045 + rand() * 0.0055;
-      const wobbleAmp = (rand() - 0.5) * 0.014;
-      const wobbleFreq = 2.5 + rand() * 4.0;
+    // Subtle exterior out-of-focus bokeh discs (distant courtyard / street glow)
+    const bokehPoints = Array.from({ length: 14 }, (_, idx) => ({
+      u: 0.1 + rand() * 0.8,
+      v: 0.12 + rand() * 0.76,
+      r: 0.036 + rand() * 0.048,
+      warm: idx % 3 === 0,
+      strength: 0.35 + rand() * 0.45,
+    }));
+
+    // Slender curved wind-driven water rivulets with teardrop head beads
+    const rivulets = Array.from({ length: 32 }, () => {
+      const u0 = 0.05 + rand() * 0.9;
+      const topV = 0.46 + rand() * 0.52;
+      const len = 0.22 + rand() * 0.56;
+      const botV = Math.max(0.04, topV - len);
+      const halfW = 0.0028 + rand() * 0.0034; // slender crisp track
+      const wobbleAmp = (rand() - 0.5) * 0.016;
+      const wobbleFreq = 2.8 + rand() * 4.5;
+      const drift = (rand() - 0.35) * 0.014; // slight storm wind slant
       const phase = rand() * Math.PI * 2;
-      const strength = 0.55 + rand() * 0.45;
-      return { u0, topV, botV, halfW, wobbleAmp, wobbleFreq, phase, strength };
+      const strength = 0.62 + rand() * 0.38;
+      return { u0, topV, botV, halfW, wobbleAmp, wobbleFreq, drift, phase, strength };
     });
 
-    // Scattered fine condensation droplets clinging to the glass
-    const droplets = Array.from({ length: 48 }, () => ({
-      u: 0.05 + rand() * 0.9,
-      v: 0.05 + rand() * 0.9,
-      r: 0.007 + rand() * 0.011,
-      strength: 0.4 + rand() * 0.5,
+    // Crisp beaded condensation droplets clinging across the glass
+    const droplets = Array.from({ length: 92 }, () => ({
+      u: 0.04 + rand() * 0.92,
+      v: 0.04 + rand() * 0.92,
+      r: 0.0055 + rand() * 0.0095,
+      strength: 0.48 + rand() * 0.52,
     }));
 
     for (let y = 0; y < height; y += 1) {
@@ -161,51 +171,88 @@ export function glassStreakTexture(): DataTexture {
       for (let x = 0; x < width; x += 1) {
         const u = (x + 0.5) / width;
 
-        // Subtle cool misty pane base + diagonal reflection sheen
+        // Cool misty pane base + soft sash-edge condensation + diagonal reflection sheen
         const edgeDist = Math.min(u, 1 - u, v, 1 - v);
         const edgeFrost = 1 - smoothstep(0.01, 0.14, edgeDist);
-        const diag = Math.exp(-(((u * 0.72 + v * 0.52) - 0.64) ** 2) / 0.022);
-        const fineGrain = (rand() - 0.5) * 6;
+        const diag = Math.exp(-(((u * 0.72 + v * 0.52) - 0.64) ** 2) / 0.024);
+        const fineGrain = (rand() - 0.5) * 5;
 
-        let alpha = 26 + edgeFrost * 34 + diag * 20 + fineGrain * 0.5;
-        let r = 152 + diag * 28 + edgeFrost * 14 + fineGrain;
-        let g = 176 + diag * 26 + edgeFrost * 14 + fineGrain;
-        let b = 204 + diag * 22 + edgeFrost * 14 + fineGrain;
+        let alpha = 22 + edgeFrost * 32 + diag * 16 + fineGrain * 0.45;
+        let r = 140 + diag * 26 + edgeFrost * 14 + fineGrain;
+        let g = 166 + diag * 24 + edgeFrost * 14 + fineGrain;
+        let b = 196 + diag * 22 + edgeFrost * 14 + fineGrain;
 
-        // Water rivulets & heavier beads at the lower tip of each trail
-        for (const riv of rivulets) {
-          if (v > riv.topV + 0.02 || v < riv.botV - 0.03) continue;
-          const t = clamp01((riv.topV - v) / Math.max(0.01, riv.topV - riv.botV));
-          const centerU = riv.u0 + Math.sin(v * riv.wobbleFreq * Math.PI * 2 + riv.phase) * riv.wobbleAmp;
-          const du = Math.abs(u - centerU);
-          if (du < riv.halfW * 2.5 && v >= riv.botV && v <= riv.topV) {
-            const trailMask = (1 - smoothstep(riv.halfW * 0.4, riv.halfW * 1.9, du)) * (0.35 + 0.65 * t);
-            const boost = trailMask * riv.strength;
-            alpha += boost * 82;
-            r = lerp(r, 204, boost * 0.65);
-            g = lerp(g, 224, boost * 0.65);
-            b = lerp(b, 244, boost * 0.65);
-          }
-          const beadDist = Math.hypot(u - centerU, (v - riv.botV) * 0.85);
-          const beadR = riv.halfW * 2.1;
-          if (beadDist < beadR) {
-            const beadMask = (1 - smoothstep(beadR * 0.3, beadR, beadDist)) * riv.strength;
-            alpha += beadMask * 115;
-            r = lerp(r, 224, beadMask * 0.75);
-            g = lerp(g, 238, beadMask * 0.75);
-            b = lerp(b, 252, beadMask * 0.75);
+        // Subtle bokeh glow discs softly diffused behind wet glass
+        for (const bk of bokehPoints) {
+          if (Math.abs(u - bk.u) >= bk.r || Math.abs(v - bk.v) >= bk.r) continue;
+          const d = Math.hypot(u - bk.u, v - bk.v);
+          if (d > bk.r) continue;
+          const fall = (1 - smoothstep(bk.r * 0.25, bk.r, d)) * bk.strength;
+          const ringBoost = Math.exp(-(((d / bk.r) - 0.72) ** 2) / 0.05) * 0.35 * bk.strength;
+          const bMask = fall * 0.65 + ringBoost;
+          alpha += bMask * 18;
+          if (bk.warm) {
+            r = lerp(r, 232, bMask * 0.35);
+            g = lerp(g, 198, bMask * 0.3);
+            b = lerp(b, 148, bMask * 0.2);
+          } else {
+            r = lerp(r, 178, bMask * 0.3);
+            g = lerp(g, 212, bMask * 0.35);
+            b = lerp(b, 242, bMask * 0.38);
           }
         }
 
-        // Small static rain droplets
+        // Slender curved raindrop rivulets + refractive teardrop head beads
+        for (const riv of rivulets) {
+          if (v > riv.topV + 0.02 || v < riv.botV - 0.03) continue;
+          if (Math.abs(u - riv.u0) > 0.048) continue;
+          const t = clamp01((riv.topV - v) / Math.max(0.01, riv.topV - riv.botV));
+          const centerU =
+            riv.u0 +
+            riv.drift * t +
+            Math.sin(v * riv.wobbleFreq * Math.PI * 2 + riv.phase) * riv.wobbleAmp +
+            Math.sin(v * riv.wobbleFreq * Math.PI * 4.3 + riv.phase * 1.7) * riv.wobbleAmp * 0.35;
+          const du = u - centerU;
+          const absDu = Math.abs(du);
+
+          if (absDu < riv.halfW * 2.6 && v >= riv.botV && v <= riv.topV) {
+            const trailMask = (1 - smoothstep(riv.halfW * 0.3, riv.halfW * 1.75, absDu)) * (0.28 + 0.72 * t);
+            const glint = du > 0 ? 1.15 : 0.85;
+            const boost = trailMask * riv.strength;
+            alpha += boost * 92;
+            r = lerp(r, 208 * glint, boost * 0.68);
+            g = lerp(g, 228 * glint, boost * 0.68);
+            b = lerp(b, 248 * glint, boost * 0.68);
+          }
+
+          // Teardrop head bead at bottom tip with crisp specular highlight
+          const beadDist = Math.hypot(du, (v - riv.botV) * 0.78);
+          const beadR = riv.halfW * 2.6;
+          if (beadDist < beadR) {
+            const beadMask = (1 - smoothstep(beadR * 0.25, beadR, beadDist)) * riv.strength;
+            const rimLight = smoothstep(-beadR, beadR, -(v - riv.botV) * 0.7 + du * 0.7);
+            alpha += beadMask * 135;
+            r = lerp(r, 212 + rimLight * 36, beadMask * 0.82);
+            g = lerp(g, 230 + rimLight * 24, beadMask * 0.82);
+            b = lerp(b, 248 + rimLight * 7, beadMask * 0.82);
+          }
+        }
+
+        // Crisp beaded condensation droplets with dark top meniscus & bright lower specular
         for (const drop of droplets) {
-          const d = Math.hypot(u - drop.u, v - drop.v);
+          const dx = u - drop.u;
+          const dy = v - drop.v;
+          if (Math.abs(dx) >= drop.r || Math.abs(dy) >= drop.r) continue;
+          const d = Math.hypot(dx, dy);
           if (d < drop.r) {
-            const dropMask = (1 - smoothstep(drop.r * 0.35, drop.r, d)) * drop.strength;
-            alpha += dropMask * 68;
-            r = lerp(r, 210, dropMask * 0.55);
-            g = lerp(g, 228, dropMask * 0.55);
-            b = lerp(b, 246, dropMask * 0.55);
+            const dropMask = (1 - smoothstep(drop.r * 0.3, drop.r, d)) * drop.strength;
+            const spec = Math.exp(-(((dx + drop.r * 0.22) ** 2 + (dy - drop.r * 0.25) ** 2) / (drop.r * drop.r * 0.22)));
+            const lowerRim = smoothstep(0, drop.r, -dy) * 0.45;
+            const lightFactor = spec * 0.9 + lowerRim;
+            alpha += dropMask * (76 + spec * 44);
+            r = lerp(r, 178 + lightFactor * 70, dropMask * 0.72);
+            g = lerp(g, 204 + lightFactor * 48, dropMask * 0.72);
+            b = lerp(b, 228 + lightFactor * 26, dropMask * 0.72);
           }
         }
 
@@ -213,7 +260,7 @@ export function glassStreakTexture(): DataTexture {
         data[idx] = clampByte(r);
         data[idx + 1] = clampByte(g);
         data[idx + 2] = clampByte(b);
-        data[idx + 3] = clampByte(Math.min(185, alpha));
+        data[idx + 3] = clampByte(Math.min(205, alpha));
       }
     }
   });

@@ -111,4 +111,25 @@ describe('StartMenu', () => {
     expect(actions.some((a) => a.type === 'START_GAME')).toBe(false);
     expect(getPhase(store.getState())).toBe('START_MENU');
   });
+
+  test('renders the AFTER TRACE brand heading alongside localized Case #01 eyebrow and subtitle', () => {
+    const { store } = recordingStore();
+    render(<StartMenu store={store} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AFTER TRACE');
+    expect(screen.getByTestId('start-menu-eyebrow').textContent).toBe(uiVi[UI_KEYS.brandEyebrow]);
+    expect(screen.getByTestId('start-menu-subtitle').textContent).toBe(uiVi[UI_KEYS.brandSubtitle]);
+
+    fireEvent.click(screen.getByTestId('settings-language-EN'));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AFTER TRACE');
+    expect(screen.getByTestId('start-menu-eyebrow').textContent).toBe(uiEn[UI_KEYS.brandEyebrow]);
+    expect(screen.getByTestId('start-menu-subtitle').textContent).toBe(uiEn[UI_KEYS.brandSubtitle]);
+  });
+
+  test('sets data-reduce-effects="true" when reduceEffects is enabled', () => {
+    const { store } = recordingStore();
+    render(<StartMenu store={store} />);
+    expect(screen.getByTestId('start-menu').getAttribute('data-reduce-effects')).toBeNull();
+    fireEvent.click(screen.getByTestId('settings-reduce-effects'));
+    expect(screen.getByTestId('start-menu').getAttribute('data-reduce-effects')).toBe('true');
+  });
 });

@@ -9,6 +9,7 @@ import '../theme/tokens.css';
 import '../theme/hud-pause.css';
 import { getClockLabel, getHudHeader, getStage, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
+import { getFlashlightOn, subscribeFlashlight } from '../../interaction/flashlightState';
 import { t } from '../../locales/ui';
 import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
@@ -18,6 +19,7 @@ import { HintPanel } from './HintPanel';
 import { LabelBar } from './LabelBar';
 
 const BOTTOM_BAR_KEYS = [UI_KEYS.hudBarNotebook, UI_KEYS.hudBarBoard, UI_KEYS.hudBarHints] as const;
+const FLASHLIGHT_CHANNEL = { subscribe: subscribeFlashlight, get: getFlashlightOn } as const;
 
 function KeyHint({ text }: { text: string }) {
   const colon = text.indexOf(':');
@@ -37,6 +39,7 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
   const clockKey = useSelector(store, getClockLabel);
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
+  const flashlightOn = useChannel(FLASHLIGHT_CHANNEL);
   if (header === null) return null;
   return (
     <div className="hud" data-testid="hud">
@@ -88,6 +91,16 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
             <KeyHint text={t(language, key)} />
           </span>
         ))}
+      </div>
+      <div
+        className="hud-flashlight"
+        data-testid="hud-flashlight"
+        data-on={flashlightOn ? 'true' : 'false'}
+      >
+        <span className="hud-flashlight-dot" aria-hidden="true" />
+        <span className="hud-flashlight-label">
+          {t(language, flashlightOn ? UI_KEYS.hudFlashlightOn : UI_KEYS.hudFlashlightOff)}
+        </span>
       </div>
       {mode === 'room' && lock === 'locked' ? <div className="crosshair" data-testid="crosshair" aria-hidden="true" /> : null}
       <LabelBar store={store} channel={channel} />

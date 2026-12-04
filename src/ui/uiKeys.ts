@@ -3,7 +3,10 @@
 // grouped by the screen that uses them. The set equals both dictionaries'
 // key sets (src/ui/locale.test.ts).
 export const UI_KEYS = {
-  // START_MENU
+  // BRANDING & START_MENU
+  brandTitle: 'ui.brand.title',
+  brandEyebrow: 'ui.brand.eyebrow',
+  brandSubtitle: 'ui.brand.subtitle',
   startButton: 'ui.start.button',
 
   // CASE_SELECT
@@ -61,6 +64,8 @@ export const UI_KEYS = {
   hudBarNotebook: 'ui.hud.bar.notebook',
   hudBarBoard: 'ui.hud.bar.board',
   hudBarHints: 'ui.hud.bar.hints',
+  hudFlashlightOn: 'ui.hud.flashlight.on',
+  hudFlashlightOff: 'ui.hud.flashlight.off',
   hudPause: 'ui.hud.pause',
   hudPauseLabel: 'ui.hud.pause.label',
 
@@ -288,6 +293,8 @@ export const UI_KEYS = {
 
   // Deduction_Board and Reconstruct_Action (script section 7, R20, R21)
   boardTitle: 'ui.board.title',
+  boardSubjectTitle: 'ui.board.subject.title',
+  boardSubjectMeta: 'ui.board.subject.meta',
   boardClose: 'ui.board.close',
   boardInstructions: 'ui.board.instructions',
   boardSelectedCount: 'ui.board.selectedCount',

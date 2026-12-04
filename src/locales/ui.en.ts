@@ -4,6 +4,10 @@
 // src/ui/uiKeys.ts and src/ui/flashback/uiKeys.ts; src/ui/locale.test.ts keeps the key sets in step.
 // USD amounts use the rate recorded in `enMeta` (src/locales/index.ts).
 export const uiEn: Record<string, string> = {
+  'ui.brand.title': 'AFTER TRACE',
+  'ui.brand.eyebrow': 'CASE #01: THE TORN PASSBOOK',
+  'ui.brand.subtitle':
+    'Investigate the 23:40 aftermath, rewind to 23:15, and confront the trap from her chair',
   'ui.start.button': 'Start',
 
   'ui.caseSelect.heading': 'Case files',
@@ -55,6 +59,8 @@ export const uiEn: Record<string, string> = {
   'ui.hud.bar.notebook': 'Tab: Notebook',
   'ui.hud.bar.board': 'Q: Deduction board',
   'ui.hud.bar.hints': 'H: Assistant (Hints)',
+  'ui.hud.flashlight.on': 'F: Flashlight ON',
+  'ui.hud.flashlight.off': 'F: Flashlight OFF',
   'ui.hud.pause': 'II',
   'ui.hud.pause.label': 'Pause',
 
@@ -279,6 +285,8 @@ export const uiEn: Record<string, string> = {
   'ui.hint.heading': 'Assistant hint',
 
   'ui.board.title': 'Deduction Board',
+  'ui.board.subject.title': 'Case #01 Subject — Ms. Lan & Minh',
+  'ui.board.subject.meta': '23:40 Living Room • 300M VND passbook torn • Missing in heavy rain',
   'ui.board.close': 'Close',
   'ui.board.instructions': 'Select clue cards to link with red string, then press Combine.',
   'ui.board.selectedCount': 'Selected: {count}',
