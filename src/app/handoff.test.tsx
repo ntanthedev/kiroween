@@ -399,8 +399,9 @@ describe('ACT3_Handoff (investigation-room/16.1)', () => {
     expect(channel.presentationContract.getPressure(runId)).toEqual({ on: false });
     expect(screen.queryByTestId('red-border')).toBeNull();
 
-    // Now simulate rewind-and-debrief writing pressure in ACT3 (Beat 4) and advancing through ACT3 -> ACT4:
-    // IR must make ZERO further writes to pressure, while EffectLayer renders RD's pressure cleanly.
+    // Now advance into ACT3 Beat 4 and through ACT3 -> ACT4:
+    // RD writes pressure `{ on: true, periodMs: 450 }` at `beat4.enter`, shared RedBorder + HeartbeatPlayer follow it,
+    // RD writes `{ on: false }` inside `choose` (still in ACT3), and zero pressure writes occur on `proceedFromConsequence()`.
     pressureSetSpy.mockClear();
     act(() => {
       store.dispatch(confirmTestDeposit());
@@ -409,20 +410,24 @@ describe('ACT3_Handoff (investigation-room/16.1)', () => {
       store.dispatch(advanceBeat());
       store.dispatch(reportBeat4Presented());
     });
-    expect(pressureSetSpy).not.toHaveBeenCalled();
-
-    // RD writes pressure on at 450ms -> shared RedBorder + HeartbeatPlayer follow it in ACT3.
-    act(() => {
-      ui.pressureWriter.set(runId, { on: true, periodMs: 450 });
-    });
+    expect(pressureSetSpy).toHaveBeenCalledTimes(1);
+    expect(pressureSetSpy).toHaveBeenCalledWith(runId, { on: true, periodMs: 450 });
     expect(channel.presentationContract.getPressure(runId)).toEqual({ on: true, periodMs: 450 });
     expect(screen.getByTestId('red-border')).toBeTruthy();
     expect(heartbeatStartSpy).toHaveBeenCalledWith(450);
 
-    // Choose and proceed to ACT4: IR writes nothing to pressure across ACT3 -> ACT4.
+    // Choose writes pressure off in ACT3; proceedFromConsequence to ACT4 writes nothing to pressure.
     pressureSetSpy.mockClear();
     act(() => {
       store.dispatch(choose('ANSWER'));
+    });
+    expect(getPhase(store.getState())).toBe('ACT3');
+    expect(pressureSetSpy).toHaveBeenCalledTimes(1);
+    expect(pressureSetSpy).toHaveBeenCalledWith(runId, { on: false });
+    expect(channel.presentationContract.getPressure(runId)).toEqual({ on: false });
+
+    pressureSetSpy.mockClear();
+    act(() => {
       store.dispatch(proceedFromConsequence());
     });
     expect(getPhase(store.getState())).toBe('ACT4');
