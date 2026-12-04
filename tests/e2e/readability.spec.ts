@@ -396,6 +396,8 @@ test('readable evidence: the laptop, before and after the SCARE_03 glitch, at 12
   await openObject(page, 'OBJ_04');
   const laptop = page.getByTestId(OBJECT_SCREEN_TESTID.OBJ_04);
   await expect(laptop).toBeVisible();
+  await expect(laptop.getByTestId('laptop-desktop')).toBeVisible();
+  await laptop.getByTestId('laptop-notif-browser').click();
   await auditBothViewports(page, 'laptop tab 1', { ids: ['address', 'system-error'] });
 
   await laptop.getByTestId('check-domain').click();
@@ -433,6 +435,9 @@ test('readable evidence: the phone, through the TRAP_01 flood, at 1280x720 and 1
   // The PIN of the sticky note, typed with the digit keys (R18.1).
   await page.keyboard.type('2009');
   await expect(phone).toHaveAttribute('data-locked', 'false');
+  await expect(phone.getByTestId('phone-home')).toBeVisible();
+  await phone.getByTestId('phone-app-messages').click();
+  await expect(phone.getByTestId('phone-messages')).toBeVisible();
 
   const thread = (n: 1 | 2) => phone.locator(`button.thread-row[data-thread="${n}"]`);
   const back = phone.getByTestId('phone-messages').locator('button.back');

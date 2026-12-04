@@ -19,23 +19,42 @@ const THREADS: ReadonlyArray<{ thread: ThreadNumber; name: UiKey }> = [
   { thread: 2, name: UI_KEYS.phoneThread2Name },
 ];
 
-export function Messages({ store, pressureWriter }: { store: EngineStore; pressureWriter: PressureWriter }) {
+export function Messages({
+  store,
+  pressureWriter,
+  onBackHome,
+  onThreadChange,
+}: {
+  store: EngineStore;
+  pressureWriter: PressureWriter;
+  onBackHome?: () => void;
+  onThreadChange?: (shown: ThreadNumber | null) => void;
+}) {
   const language = useLanguage(store);
   const [shown, setShown] = useState<ThreadNumber | null>(null);
   const backButton = useRef<HTMLButtonElement>(null);
+  const backHomeButton = useRef<HTMLButtonElement>(null);
   const threadButtons = useRef<Partial<Record<ThreadNumber, HTMLButtonElement | null>>>({});
   const lastShown = useRef<ThreadNumber | null>(null);
 
-  // The button that was pressed leaves the screen with the list, so focus moves on
-  // to the Back button, and back to the thread's row when the list returns.
+  useEffect(() => {
+    onThreadChange?.(shown);
+    return () => onThreadChange?.(null);
+  }, [shown, onThreadChange]);
+
+  // When entering Messages from HomeScreen, focus lands on `phone-back-home`.
+  // When opening a thread, focus moves to Back; when leaving a thread, focus returns
+  // to that thread's row.
   useEffect(() => {
     if (shown !== null) {
       lastShown.current = shown;
       backButton.current?.focus();
     } else if (lastShown.current !== null) {
       threadButtons.current[lastShown.current]?.focus();
+    } else if (onBackHome !== undefined) {
+      backHomeButton.current?.focus();
     }
-  }, [shown]);
+  }, [shown, onBackHome]);
 
   const restFocus = useCallback(() => backButton.current?.focus(), []);
   const open = (thread: ThreadNumber) => {
@@ -79,7 +98,33 @@ export function Messages({ store, pressureWriter }: { store: EngineStore; pressu
 
   return (
     <section className="phone-messages" data-testid="phone-messages" data-shown-thread="none">
-      <h3>{t(language, UI_KEYS.phoneMessagesHeading)}</h3>
+      <header className="phone-messages-list-header">
+        {onBackHome === undefined ? null : (
+          <button
+            ref={backHomeButton}
+            type="button"
+            className="phone-back-home"
+            data-testid="phone-back-home"
+            {...activateProps(onBackHome)}
+          >
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9,2.5 4.5,7 9,11.5" />
+            </svg>
+            {t(language, UI_KEYS.phoneBackHome)}
+          </button>
+        )}
+        <h3>{t(language, UI_KEYS.phoneMessagesHeading)}</h3>
+      </header>
       <ul className="thread-list">
         {THREADS.map(({ thread, name }) => (
           <li key={thread}>

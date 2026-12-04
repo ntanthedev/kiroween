@@ -42,6 +42,9 @@ test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnif
   await expect(phone).toHaveAttribute('data-locked', 'true');
   await page.keyboard.type(pin ?? '');
   await expect(phone).toHaveAttribute('data-locked', 'false');
+  await expect(phone.getByTestId('phone-home')).toBeVisible();
+  await phone.getByTestId('phone-notif-messages').click();
+  await expect(phone.getByTestId('phone-messages')).toBeVisible();
 
   // Thread 2: the flood and the Transfer_Button show (R19.4) and no warning yet.
   await page.locator('.thread-row[data-thread="2"]').click();

@@ -71,10 +71,12 @@ for (const viewport of VIEWPORTS) {
     expect(pin, 'OBJ_01 sticky note displays a 4-digit PIN').toBeDefined();
     await closeByX(page, 'obj01-closeup');
 
-    // Laptop tab 2: Master Quang photo (CERT_TEXT, SIX_FINGER, and outside (20, 20)).
+    // Laptop desktop -> Web Browser tab 2: Master Quang photo (CERT_TEXT, SIX_FINGER, and outside (20, 20)).
     await openObject(page, 'OBJ_04');
     const laptop = page.getByTestId('laptop');
     await expect(laptop).toBeVisible();
+    await expect(laptop.getByTestId('laptop-desktop')).toBeVisible();
+    await laptop.getByTestId('laptop-app-browser').click();
     await laptop.getByTestId('laptop-tab-2').click();
     await expect(laptop.getByTestId('laptop-tab2-panel')).toBeVisible();
 
@@ -118,6 +120,9 @@ for (const viewport of VIEWPORTS) {
     await expect(phone).toHaveAttribute('data-locked', 'true');
     await page.keyboard.type(pin ?? '');
     await expect(phone).toHaveAttribute('data-locked', 'false');
+    await expect(phone.getByTestId('phone-home')).toBeVisible();
+    await phone.getByTestId('phone-app-messages').click();
+    await expect(phone.getByTestId('phone-messages')).toBeVisible();
 
     await phone.locator('.thread-row[data-thread="2"]').click();
     await expect(phone.getByTestId('flood')).toBeVisible();

@@ -22,8 +22,12 @@ function setUp(language: 'VI' | 'EN' = 'EN', store: EngineStore = createStore(re
   const view = render(<Phone store={store} channel={channel} pressureWriter={writers.pressure} />);
   return { store, channel, writers, view };
 }
-const openThread1 = (language: 'VI' | 'EN' = 'EN') =>
+const openThread1 = (language: 'VI' | 'EN' = 'EN') => {
+  if (screen.queryByTestId('phone-home') !== null) {
+    fireEvent.click(screen.getByTestId('phone-app-messages'));
+  }
   fireEvent.click(screen.getByRole('button', { name: (language === 'EN' ? uiEn : uiVi)[UI_KEYS.phoneThread1Name] }));
+};
 const xrayButton = () => screen.getByTestId('xray-button') as HTMLButtonElement;
 const collected = (store: EngineStore) => getCollectedClues(store.getState());
 describe('Thread1', () => {
