@@ -7,7 +7,7 @@
 // and no total score. On mount, keyboard focus moves onto the heading, so no
 // Restart_Action, link or download control has default focus. When `getDebrief`
 // is `null` in ACT4 the screen shows the unavailable notice and both
-// Restart_Actions, never an empty screen. The Rule Card button is added by 13.3.
+// Restart_Actions, never an empty screen.
 import { useEffect, useRef } from 'react';
 import { getDebrief, type EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
@@ -17,6 +17,7 @@ import { AlternativeConsequences } from './AlternativeConsequences';
 import { DebriefLanguage } from './DebriefLanguage';
 import { NewsLinks } from './NewsLinks';
 import { RestartButtons } from './RestartButtons';
+import { RuleCardButton } from './RuleCardButton';
 import { SkillResults } from './SkillResults';
 import './debrief.css';
 
@@ -69,6 +70,7 @@ export function DebriefScreen({ store }: { store: EngineStore }) {
             />
             <AlternativeConsequences language={language} alternatives={debrief.alternativeConsequences} />
             <NewsLinks language={language} links={debrief.newsLinks} />
+            <RuleCardButton store={store} ruleCardKeys={debrief.ruleCardKeys} />
             <p className="debrief-scammed" data-testid="debrief-scammed" data-evidence="debrief-scammed">
               {t(language, debrief.scammedLineKey)}
             </p>
