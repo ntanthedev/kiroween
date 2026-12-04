@@ -104,7 +104,7 @@ beforeEach(() => {
   sceneState.mounts = 0;
   sceneState.unmounts = 0;
   sceneState.renders = [];
-  document.documentElement.lang = 'vi';
+  document.documentElement.lang = 'en';
 });
 
 afterEach(() => {

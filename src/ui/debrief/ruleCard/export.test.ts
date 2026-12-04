@@ -142,13 +142,13 @@ describe('exportRuleCard', () => {
         },
       });
 
-      expect(result).toEqual({ status: 'downloaded', fileName: 'family-rule-card-vi.png' });
+      expect(result).toEqual({ status: 'downloaded', fileName: 'family-rule-card-en.png' });
       expect(order).toEqual(['font', 'draw', 'blob', 'runCheck', 'download']);
       expect(fake.canvas.width).toBe(1080);
       expect(fake.canvas.height).toBe(1920);
       expect(fake.getBlobType()).toBe('image/png');
       expect(downloaded).toHaveLength(1);
-      expect(downloaded[0]?.fileName).toBe('family-rule-card-vi.png');
+      expect(downloaded[0]?.fileName).toBe('family-rule-card-en.png');
       expect(dispatchSpy).not.toHaveBeenCalled();
       expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
@@ -171,17 +171,17 @@ describe('exportRuleCard', () => {
       download: (_blob, fileName) => downloads.push(fileName),
     });
 
-    // Switch Language from VI to EN while font is still loading.
-    store.dispatch(setLanguage('EN'));
-    expect(getPreferences(store.getState()).language).toBe('EN');
+    // Switch Language from EN to VI while font is still loading.
+    store.dispatch(setLanguage('VI'));
+    expect(getPreferences(store.getState()).language).toBe('VI');
 
     gate.resolve();
     const result = await pending;
 
-    expect(result).toEqual({ status: 'downloaded', fileName: 'family-rule-card-vi.png' });
-    expect(downloads).toEqual(['family-rule-card-vi.png']);
-    expect(fake.drawnTexts.join(' ')).toContain(t('VI', FLASHBACK_UI_KEYS.debriefHeading));
-    expect(fake.drawnTexts.join(' ')).not.toContain(t('EN', FLASHBACK_UI_KEYS.debriefHeading));
+    expect(result).toEqual({ status: 'downloaded', fileName: 'family-rule-card-en.png' });
+    expect(downloads).toEqual(['family-rule-card-en.png']);
+    expect(fake.drawnTexts.join(' ')).toContain(t('EN', FLASHBACK_UI_KEYS.debriefHeading));
+    expect(fake.drawnTexts.join(' ')).not.toContain(t('VI', FLASHBACK_UI_KEYS.debriefHeading));
   });
 
   test('uses family-rule-card-en.png and EN rule text when Language is EN at click', async () => {

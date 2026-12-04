@@ -82,26 +82,30 @@ describe('Case #02 composition and validation', () => {
     const result = composeOk();
     const { store, case02: c2 } = result;
 
-    // Case #01 -> Case #02 + bridgeStore
-    store.dispatch(setLanguage('EN'));
-    store.dispatch(setReduceEffects(true));
+    expect(getPreferences(store.getState()).language).toBe('EN');
     expect(getCase02Preferences(c2.store.getState()).language).toBe('EN');
-    expect(getCase02Preferences(c2.store.getState()).reduceEffects).toBe(true);
     expect(getPreferences(c2.bridgeStore.getState()).language).toBe('EN');
+
+    // Case #01 -> Case #02 + bridgeStore
+    store.dispatch(setLanguage('VI'));
+    store.dispatch(setReduceEffects(true));
+    expect(getCase02Preferences(c2.store.getState()).language).toBe('VI');
+    expect(getCase02Preferences(c2.store.getState()).reduceEffects).toBe(true);
+    expect(getPreferences(c2.bridgeStore.getState()).language).toBe('VI');
     expect(getPreferences(c2.bridgeStore.getState()).reduceEffects).toBe(true);
 
     // Case #02 -> Case #01
-    c2.store.dispatch(setCase02Language('VI'));
+    c2.store.dispatch(setCase02Language('EN'));
     c2.store.dispatch(setCase02ReduceEffects(false));
-    expect(getPreferences(store.getState()).language).toBe('VI');
+    expect(getPreferences(store.getState()).language).toBe('EN');
     expect(getPreferences(store.getState()).reduceEffects).toBe(false);
-    expect(getPreferences(c2.bridgeStore.getState()).language).toBe('VI');
+    expect(getPreferences(c2.bridgeStore.getState()).language).toBe('EN');
     expect(getPreferences(c2.bridgeStore.getState()).reduceEffects).toBe(false);
 
     // Bridge store -> both stores
-    c2.bridgeStore.dispatch(setLanguage('EN'));
-    expect(getPreferences(store.getState()).language).toBe('EN');
-    expect(getCase02Preferences(c2.store.getState()).language).toBe('EN');
+    c2.bridgeStore.dispatch(setLanguage('VI'));
+    expect(getPreferences(store.getState()).language).toBe('VI');
+    expect(getCase02Preferences(c2.store.getState()).language).toBe('VI');
   });
 });
 

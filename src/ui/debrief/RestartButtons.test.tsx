@@ -35,15 +35,15 @@ const BUTTONS = [
 ] as const;
 
 describe('RestartButtons', () => {
-  test('renders both buttons with the VI and EN labels', () => {
+  test('renders both buttons with the EN and VI labels', () => {
     const { store } = act4Store();
     render(<RestartButtons store={store} />);
     expect(getPhase(store.getState())).toBe('ACT4');
-    expect(screen.getByTestId('restart-play-again').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefPlayAgain]);
-    expect(screen.getByTestId('restart-to-board').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefBackToBoard]);
-    act(() => store.dispatch(setLanguage('EN')));
     expect(screen.getByTestId('restart-play-again').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefPlayAgain]);
     expect(screen.getByTestId('restart-to-board').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefBackToBoard]);
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('restart-play-again').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefPlayAgain]);
+    expect(screen.getByTestId('restart-to-board').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefBackToBoard]);
   });
 
   describe.each(BUTTONS)('$testId', ({ testId, action, type }) => {

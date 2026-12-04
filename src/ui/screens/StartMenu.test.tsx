@@ -35,14 +35,14 @@ describe('StartMenu', () => {
     render(<StartMenu store={store} />);
     const button = startButton();
     expect(document.activeElement).toBe(button);
-    expect(button.textContent).toBe(uiVi[UI_KEYS.startButton]);
+    expect(button.textContent).toBe(uiEn[UI_KEYS.startButton]);
   });
 
-  test('renders English text after the Language preference is EN', () => {
+  test('renders Vietnamese text after the Language preference is VI', () => {
     const { store } = recordingStore();
-    store.dispatch(setLanguage('EN'));
+    store.dispatch(setLanguage('VI'));
     render(<StartMenu store={store} />);
-    expect(startButton().textContent).toBe(uiEn[UI_KEYS.startButton]);
+    expect(startButton().textContent).toBe(uiVi[UI_KEYS.startButton]);
   });
 
   test('a click dispatches startGame once and leaves START_MENU', () => {
@@ -71,12 +71,12 @@ describe('StartMenu', () => {
 
   test('shows the Language choice and Reduce effects with the values of getPreferences, next to Start', () => {
     const { store } = recordingStore();
-    store.dispatch(setLanguage('EN'));
+    store.dispatch(setLanguage('VI'));
     store.dispatch(setReduceEffects(true));
     render(<StartMenu store={store} />);
-    expect(getPreferences(store.getState())).toMatchObject({ language: 'EN', reduceEffects: true });
-    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('true');
+    expect(getPreferences(store.getState())).toMatchObject({ language: 'VI', reduceEffects: true });
+    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByTestId('settings-reduce-effects').getAttribute('aria-checked')).toBe('true');
     expect(startButton().parentElement).toBe(screen.getByTestId('settings-controls').parentElement);
   });
@@ -84,9 +84,14 @@ describe('StartMenu', () => {
   test('picking a Language dispatches setLanguage once and all visible text follows, including Start', () => {
     const { store, actions } = recordingStore();
     render(<StartMenu store={store} />);
+    expect(startButton().textContent).toBe(uiEn[UI_KEYS.startButton]);
+    fireEvent.click(screen.getByTestId('settings-language-VI'));
+    expect(actions).toEqual([setLanguage('VI')]);
     expect(startButton().textContent).toBe(uiVi[UI_KEYS.startButton]);
+    expect(screen.getByTestId('settings-language-VI').textContent).toBe(uiVi[UI_KEYS.settingsLanguageVi]);
+    expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiVi[UI_KEYS.settingsReduceEffects]);
     fireEvent.click(screen.getByTestId('settings-language-EN'));
-    expect(actions).toEqual([setLanguage('EN')]);
+    expect(actions).toEqual([setLanguage('VI'), setLanguage('EN')]);
     expect(startButton().textContent).toBe(uiEn[UI_KEYS.startButton]);
     expect(screen.getByTestId('settings-language-EN').textContent).toBe(uiEn[UI_KEYS.settingsLanguageEn]);
     expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiEn[UI_KEYS.settingsReduceEffects]);
@@ -106,7 +111,7 @@ describe('StartMenu', () => {
   test('Language and Reduce effects changes do not start the game', () => {
     const { store, actions } = recordingStore();
     render(<StartMenu store={store} />);
-    fireEvent.click(screen.getByTestId('settings-language-EN'));
+    fireEvent.click(screen.getByTestId('settings-language-VI'));
     fireEvent.click(screen.getByTestId('settings-reduce-effects'));
     expect(actions.some((a) => a.type === 'START_GAME')).toBe(false);
     expect(getPhase(store.getState())).toBe('START_MENU');

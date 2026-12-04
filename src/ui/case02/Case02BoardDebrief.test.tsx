@@ -104,6 +104,7 @@ afterEach(() => {
 describe('Case02Board (ACT2)', () => {
   test('solves H1, H2 (with chronology), and H3, handles wrong attempts without losing evidence, reveals 5-step timeline, and reconstructs', () => {
     const store = reachAct2AllEvidence();
+    store.dispatch(setCase02Language('VI'));
     render(<Case02Board case02Store={store} />);
 
     expect(screen.getByTestId('case02-board')).toBeTruthy();
@@ -206,6 +207,7 @@ describe('Case02Act3 (Margaret POV)', () => {
   test('is strictly player-paced with no timer, keeps persistent $48,500 disclaimer, and handles all 3 POV choices', () => {
     vi.useFakeTimers();
     const store = reachAct3();
+    store.dispatch(setCase02Language('VI'));
     render(<Case02Act3 case02Store={store} />);
 
     expect(screen.getByTestId('case02-act3-clock').textContent).toBe('19:12');
@@ -295,6 +297,7 @@ describe('Case02Act3 (Margaret POV)', () => {
 describe('Case02Debrief (ACT4)', () => {
   test('renders Notebook inscription, dialogue, 3 summary rows, inline alternative preview without erasing primary choice, FTC link, and VI/EN toggle', () => {
     const store = reachAct4('CALL_EMILY');
+    store.dispatch(setCase02Language('VI'));
     render(<Case02Debrief case02Store={store} />);
 
     expect(screen.getByTestId('case02-debrief-notebook-note').textContent).toContain(
@@ -358,6 +361,7 @@ describe('Case02Debrief (ACT4)', () => {
 
   test('exports Case #02 Rule Card with 3 rules + title and shows error notice on failure', async () => {
     const store = reachAct4('BOOKMARKED_SUPPORT');
+    store.dispatch(setCase02Language('VI'));
     const captured: { runId: number; language: string; title: string; rules: readonly string[] }[] = [];
     const exporter = vi
       .fn(async (deps: ExportRuleCardDeps): Promise<ExportRuleCardResult> => {
