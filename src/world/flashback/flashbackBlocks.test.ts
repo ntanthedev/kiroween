@@ -260,23 +260,34 @@ describe('flashbackSceneFor: rain and curtain', () => {
     for (const look of allFlashbackLooks()) expect(flashbackSceneFor(look).rain).toBe(HEAVY_RAIN);
   });
 
-  it('describes dense, fast rain outside the north wall', () => {
+  it('describes dense, fast rain inside the north window rain slot (+0.024 to +0.032 from minZ, J-5)', () => {
     expect(HEAVY_RAIN.streaks).toBe(240);
     expect(HEAVY_RAIN.fallSpeed).toBe(9);
-    expect(HEAVY_RAIN.area.z).toBeLessThan(ROOM_BOUNDS.minZ);
-    expect(HEAVY_RAIN.area.minX).toBeLessThan(FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width / 2);
-    expect(HEAVY_RAIN.area.maxX).toBeGreaterThan(FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width / 2);
+    expect(FLASHBACK_WINDOW.rainSlotMinZ).toBeCloseTo(ROOM_BOUNDS.minZ + 0.024, 9);
+    expect(FLASHBACK_WINDOW.rainSlotMaxZ).toBeCloseTo(ROOM_BOUNDS.minZ + 0.032, 9);
+    expect(HEAVY_RAIN.area.z).toBeGreaterThanOrEqual(FLASHBACK_WINDOW.rainSlotMinZ);
+    expect(HEAVY_RAIN.area.z).toBeLessThanOrEqual(FLASHBACK_WINDOW.rainSlotMaxZ);
+    const winMinX = FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width / 2;
+    const winMaxX = FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width / 2;
+    const winMinY = FLASHBACK_WINDOW.y - FLASHBACK_WINDOW.height / 2;
+    const winMaxY = FLASHBACK_WINDOW.y + FLASHBACK_WINDOW.height / 2;
+    expect(HEAVY_RAIN.area.minX - HEAVY_RAIN.streakWidth / 2).toBeGreaterThan(winMinX);
+    expect(HEAVY_RAIN.area.maxX + HEAVY_RAIN.streakWidth / 2).toBeLessThan(winMaxX);
+    expect(HEAVY_RAIN.area.minY - HEAVY_RAIN.streakLength / 2).toBeGreaterThan(winMinY);
+    expect(HEAVY_RAIN.area.maxY + HEAVY_RAIN.streakLength / 2).toBeLessThan(winMaxY);
   });
 
-  it('places every rain streak seed inside the rain area, deterministically and distinctly', () => {
+  it('places every rain streak seed inside the window rain slot (+0.024..+0.032 from minZ), deterministically and distinctly', () => {
     const seen = new Set<string>();
+    const halfDepth = HEAVY_RAIN.streakWidth / 2;
     for (let i = 0; i < HEAVY_RAIN.streaks; i += 1) {
       const seed = rainStreakSeed(i);
       expect(seed).toEqual(rainStreakSeed(i));
       expect(seed.x).toBeGreaterThanOrEqual(HEAVY_RAIN.area.minX);
       expect(seed.x).toBeLessThanOrEqual(HEAVY_RAIN.area.maxX);
       expect(seed.z).toBeLessThanOrEqual(HEAVY_RAIN.area.z);
-      expect(seed.z).toBeGreaterThan(HEAVY_RAIN.area.z - 0.5);
+      expect(seed.z - halfDepth).toBeGreaterThanOrEqual(FLASHBACK_WINDOW.rainSlotMinZ - EPS);
+      expect(seed.z + halfDepth).toBeLessThanOrEqual(FLASHBACK_WINDOW.rainSlotMaxZ + EPS);
       expect(seed.phase).toBeGreaterThanOrEqual(0);
       expect(seed.phase).toBeLessThan(1);
       seen.add(`${seed.x.toFixed(6)},${seed.phase.toFixed(6)}`);

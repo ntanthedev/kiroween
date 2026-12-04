@@ -336,6 +336,9 @@ describe('App wiring (investigation-room/11.1)', () => {
       const runId = getRunIdentity(store.getState());
       expect(channel.presentationContract.getPressure(runId).on).toBe(false);
       act(() => {
+        fireEvent.click(screen.getByTestId('phone-app-messages'));
+      });
+      act(() => {
         fireEvent.click(document.querySelector('button.thread-row[data-thread="2"]') as HTMLElement);
       });
       expect(channel.presentationContract.getPressure(runId).on).toBe(true);

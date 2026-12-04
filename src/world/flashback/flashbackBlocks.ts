@@ -3,7 +3,7 @@
 // `layout.ts` anchors, so the render and the tests agree. No React or Three
 // import. It holds no Present-only prop: no pushed-over chair, no torn
 // passbook pieces, no phone face down on the side shelf.
-import { DESK, DESK_ANCHOR, ROOM_BOUNDS, ROOM_HEIGHT } from '../room/layout';
+import { DESK, DESK_ANCHOR, ROOM_BOUNDS, WINDOW } from '../room/layout';
 import type { Block, Vec3Tuple } from '../room/roomBlocks';
 import type { RoomLook } from './roomLook';
 
@@ -138,14 +138,16 @@ const phoneBlocks = (phone: RoomLook['phone']): readonly FlashbackBlock[] => {
   ];
 };
 
-/** The window the heavy rain falls outside of, on the north wall behind the laptop. */
+/** The window the heavy rain falls inside of, on the north wall behind the laptop (J-5). */
 export const FLASHBACK_WINDOW = {
-  x: 0.2,
-  y: 1.5,
-  width: 1.2,
-  height: 1,
-  /** Just outside the wall's outer face, so the streaks are seen through the glass. */
-  rainZ: ROOM_BOUNDS.minZ - 0.5,
+  x: WINDOW.x,
+  y: WINDOW.y,
+  width: WINDOW.width,
+  height: WINDOW.height,
+  /** Rain slot (+0.024 to +0.032 from minZ): in front of night backdrop (+0.0222) and behind glass (+0.034). */
+  rainSlotMinZ: ROOM_BOUNDS.minZ + 0.024,
+  rainSlotMaxZ: ROOM_BOUNDS.minZ + 0.032,
+  rainZ: ROOM_BOUNDS.minZ + 0.03,
 };
 
 export type RainParams = {
@@ -163,19 +165,19 @@ export type RainParams = {
   area: { minX: number; maxX: number; minY: number; maxY: number; z: number };
 };
 
-/** Heavy rain (R4.2): dense, fast streaks over a band wider than the window. */
+/** Heavy rain (R4.2, J-5): dense, fast streaks inside the north window rain slot (+0.024..+0.032 from minZ). */
 export const HEAVY_RAIN: RainParams = {
   streaks: 240,
   fallSpeed: 9,
-  streakLength: 0.35,
-  streakWidth: 0.008,
+  streakLength: 0.18,
+  streakWidth: 0.004,
   color: '#9fb6d8',
   opacity: 0.55,
   area: {
-    minX: FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width,
-    maxX: FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width,
-    minY: 0,
-    maxY: ROOM_HEIGHT,
+    minX: FLASHBACK_WINDOW.x - FLASHBACK_WINDOW.width / 2 + 0.04,
+    maxX: FLASHBACK_WINDOW.x + FLASHBACK_WINDOW.width / 2 - 0.04,
+    minY: FLASHBACK_WINDOW.y - FLASHBACK_WINDOW.height / 2 + 0.1,
+    maxY: FLASHBACK_WINDOW.y + FLASHBACK_WINDOW.height / 2 - 0.1,
     z: FLASHBACK_WINDOW.rainZ,
   },
 };
@@ -213,7 +215,7 @@ export function rainStreakSeed(
   const fract = (value: number) => value - Math.floor(value);
   return {
     x: area.minX + fract(index * golden) * (area.maxX - area.minX),
-    z: area.z - fract(index * 0.7548776662466927) * 0.4,
+    z: area.z - fract(index * 0.7548776662466927) * 0.004,
     phase: fract(index * 0.5698402909980532 + 0.31),
   };
 }

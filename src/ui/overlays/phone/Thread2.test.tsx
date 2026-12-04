@@ -29,8 +29,12 @@ function setUp({ language = 'EN', reduce = false }: { language?: 'VI' | 'EN'; re
   const view = render(<Phone store={store} channel={channel} pressureWriter={writers.pressure} />);
   return { store, channel, writers, view };
 }
-const openThread2 = (language: 'VI' | 'EN' = 'EN') =>
+const openThread2 = (language: 'VI' | 'EN' = 'EN') => {
+  if (screen.queryByTestId('phone-home') !== null) {
+    fireEvent.click(screen.getByTestId('phone-app-messages'));
+  }
   fireEvent.click(screen.getByRole('button', { name: (language === 'EN' ? uiEn : uiVi)[UI_KEYS.phoneThread2Name] }));
+};
 const view2 = (store: EngineStore) => getThread2View(store.getState());
 const transfer = () => screen.queryByTestId('transfer-button');
 const closeVerifyButton = () => screen.queryByTestId('close-verify');

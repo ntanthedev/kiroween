@@ -41,7 +41,7 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   baseURL,
 }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
 
   // START_MENU -> switch to EN -> Case #01 -> Accept -> Click_To_Continue.
@@ -79,9 +79,11 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   expect(await clueCounter(page)).toContain('2/7');
   await closeByX(page, 'wastebasket');
 
-  // 3. OBJ_04 -> CLUE_04 (Check Domain) and CLUE_05 (Tab 2 Image_Magnifier).
+  // 3. OBJ_04 -> Laptop desktop -> Web Browser -> CLUE_04 (Check Domain) and CLUE_05 (Tab 2 Image_Magnifier).
   await openObject(page, 'OBJ_04');
   await expect(page.getByTestId('laptop')).toBeVisible();
+  await expect(page.getByTestId('laptop-desktop')).toBeVisible();
+  await page.getByTestId('laptop-app-browser').click();
   await page.getByTestId('check-domain').click();
   await expect(page.locator('[data-evidence="domain-result"]')).toBeVisible();
   expect(await clueCounter(page)).toContain('3/7');
@@ -97,7 +99,7 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   expect(await clueCounter(page)).toContain('4/7');
   await closeByX(page, 'laptop');
 
-  // 4. OBJ_05 -> 1 wrong PIN before 2009, Thread 1 X-Ray (CLUE_06), Thread 2 [Close / Verify] with 0 Transfer clicks + Magnifier (CLUE_07).
+  // 4. OBJ_05 -> 1 wrong PIN before 2009 -> HomeScreen -> Messages -> Thread 1 X-Ray (CLUE_06), Thread 2 [Close / Verify] with 0 Transfer clicks + Magnifier (CLUE_07).
   await openObject(page, 'OBJ_05');
   const phone = page.getByTestId('phone');
   await expect(phone).toHaveAttribute('data-locked', 'true');
@@ -106,6 +108,9 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   await expect(page.getByTestId('phone-wrong-passcode')).toHaveText(t('EN', 'phone.wrongPasscode'));
   await page.keyboard.type(pin ?? '');
   await expect(phone).toHaveAttribute('data-locked', 'false');
+  await expect(page.getByTestId('phone-home')).toBeVisible();
+  await page.getByTestId('phone-app-messages').click();
+  await expect(page.getByTestId('phone-messages')).toBeVisible();
 
   await page.locator('.thread-row[data-thread="1"]').click();
   await expect(page.getByTestId('phone-thread1')).toBeVisible();
@@ -210,7 +215,7 @@ test('playToAct3Handoff helper in VI with Reduce effects on and 1 Transfer click
   page,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
 
   await playToAct3Handoff(page, { language: 'VI', reduceEffects: true, pressTransferOnce: true });

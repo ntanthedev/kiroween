@@ -108,6 +108,9 @@ test('TRAP_01 focus safety: the flood never takes focus, E and Enter transfer no
   await expect(page.getByTestId('phone-lock')).toBeVisible();
   for (const digit of pin ?? '') await page.keyboard.press(`Digit${digit}`);
   await expect(page.getByTestId('phone-lock')).toBeHidden();
+  await expect(page.getByTestId('phone-home')).toBeVisible();
+  await page.getByTestId('phone-app-messages').click();
+  await expect(page.getByTestId('phone-messages')).toBeVisible();
 
   // Open thread 2: the flood appears. The log starts before the click, so the first focus move is seen.
   await startFocusLog(page);

@@ -26,6 +26,12 @@ import {
   withRepeat,
   woodVeneerTexture,
 } from './proceduralTextures';
+import {
+  coldPoolShadeTexture,
+  contactCoreTexture,
+  glassStreakTexture,
+  withOffset,
+} from './lightPools';
 
 const noRaycast = (): void => undefined;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;
@@ -56,6 +62,9 @@ export function RoomArchitectureArt() {
   const dampStain = dampStainDecalTexture();
   const brickDecal = exposedBrickDecalTexture();
   const shadowTex = contactShadowTexture();
+  const contactCoreTex = contactCoreTexture();
+  const floorPoolShade = withOffset(coldPoolShadeTexture(), 0.14, -0.067);
+  const glassTex = glassStreakTexture();
   const cupRingTex = cupRingDecalTexture();
   const portraitTex = familyPortraitTexture();
 
@@ -79,7 +88,7 @@ export function RoomArchitectureArt() {
 
   return (
     <group name="room-architecture-art">
-      {/* 1. Encaustic cement tile floor skin (gach bong co dien) */}
+      {/* 1. Encaustic cement tile floor skin (gach bong co dien) + cold tube pool shade decal (A-2) */}
       <mesh
         name="art-floor-tiles"
         position={[0, 0.0014, 0]}
@@ -88,6 +97,15 @@ export function RoomArchitectureArt() {
       >
         <planeGeometry args={[ROOM_W, ROOM_D]} />
         <meshLambertMaterial map={tileColor} color="#c4c1b8" />
+      </mesh>
+      <mesh
+        name="art-floor-tube-pool-shade"
+        position={[0, 0.0018, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[ROOM_W - 0.004, ROOM_D - 0.004]} />
+        <meshBasicMaterial map={floorPoolShade} transparent opacity={0.46} depthWrite={false} />
       </mesh>
 
       {/* 2. Aged ivory-grey lime-wash plaster walls + damp ceiling */}
@@ -423,10 +441,21 @@ export function RoomArchitectureArt() {
             [desk.maxX - 0.03, desk.maxZ - 0.03],
           ] as const
         ).map(([lx, lz], idx) => (
-          <mesh key={idx} position={[lx, 0.0026, lz]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
-            <planeGeometry args={[0.18, 0.18]} />
-            <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
-          </mesh>
+          <group key={idx}>
+            <mesh position={[lx, 0.0026, lz]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+              <planeGeometry args={[0.18, 0.18]} />
+              <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
+            </mesh>
+            <mesh
+              name={`art-desk-leg-core-${idx}`}
+              position={[lx, 0.003, lz]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              raycast={noRaycast}
+            >
+              <planeGeometry args={[0.11, 0.11]} />
+              <meshBasicMaterial map={contactCoreTex} transparent opacity={0.88} depthWrite={false} />
+            </mesh>
+          </group>
         ))}
       </group>
 
@@ -459,7 +488,7 @@ export function RoomArchitectureArt() {
         </mesh>
       </group>
 
-      {/* 7. Cabinet doors, center seam, worn brass handles, folded cloth & tied papers */}
+      {/* 7. Cabinet doors, center seam, worn brass handles, folded cloth & tied papers (A-2 contrast) */}
       <group name="art-cabinet">
         <mesh
           position={[(CABINET_BOX.minX + CABINET_BOX.maxX) / 2, 0.0022, (CABINET_BOX.minZ + CABINET_BOX.maxZ) / 2]}
@@ -469,31 +498,78 @@ export function RoomArchitectureArt() {
           <planeGeometry args={[0.78, 1.08]} />
           <meshBasicMaterial map={shadowTex} transparent opacity={0.62} depthWrite={false} />
         </mesh>
-        {/* Top veneer */}
+        <mesh
+          name="art-cabinet-contact-core"
+          position={[(CABINET_BOX.minX + CABINET_BOX.maxX) / 2, 0.0026, (CABINET_BOX.minZ + CABINET_BOX.maxZ) / 2]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.66, 0.96]} />
+          <meshBasicMaterial map={contactCoreTex} transparent opacity={0.78} depthWrite={false} />
+        </mesh>
+        {/* Top veneer & light front bevel lip so cabinet outline reads against the dark NE corner */}
         <mesh
           position={[(CABINET_BOX.minX + CABINET_BOX.maxX) / 2, CABINET_BOX.maxY + 0.0012, (CABINET_BOX.minZ + CABINET_BOX.maxZ) / 2]}
           rotation={[-Math.PI / 2, 0, 0]}
           raycast={noRaycast}
         >
           <planeGeometry args={[0.596, 0.896]} />
-          <meshLambertMaterial map={cabinetWood} color="#755136" />
+          <meshLambertMaterial color="#9e7a54" />
         </mesh>
-        {/* Two recessed front doors facing -X (x = 1.7) + dark center seam */}
+        <mesh
+          position={[CABINET_BOX.minX - 0.004, CABINET_BOX.maxY - 0.012, (CABINET_BOX.minZ + CABINET_BOX.maxZ) / 2]}
+          raycast={noRaycast}
+        >
+          <boxGeometry args={[0.014, 0.024, 0.91]} />
+          <meshLambertMaterial color="#cfa87c" />
+        </mesh>
+        {/* South side (+Z) veneer skin facing toward the center of the room */}
+        <mesh
+          position={[(CABINET_BOX.minX + CABINET_BOX.maxX) / 2, CABINET_BOX.maxY / 2, CABINET_BOX.maxZ + 0.002]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.596, CABINET_BOX.maxY - 0.008]} />
+          <meshLambertMaterial map={cabinetWood} color="#c89e72" />
+        </mesh>
+        {/* Two recessed front doors facing -X (x = 1.7) in warm camphor wood + lighter edge rails so S-07 meets >=1.5:1 contrast while NE corner stays dark */}
         {([-2.51, -2.09] as const).map((dz) => (
-          <mesh key={dz} position={[CABINET_BOX.minX - 0.004, 0.46, dz]} raycast={noRaycast}>
-            <boxGeometry args={[0.008, 0.76, 0.38]} />
-            <meshLambertMaterial map={cabinetWood} color="#6d4a31" />
-          </mesh>
+          <group key={dz}>
+            <mesh position={[CABINET_BOX.minX - 0.004, 0.46, dz]} raycast={noRaycast}>
+              <boxGeometry args={[0.008, 0.76, 0.38]} />
+              <meshLambertMaterial color="#ad8860" />
+            </mesh>
+            {/* Subtle recessed inner wood-grain panel + pale-wood door edge molding */}
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz]} raycast={noRaycast}>
+              <boxGeometry args={[0.003, 0.58, 0.25]} />
+              <meshLambertMaterial map={cabinetWood} color="#e2be94" />
+            </mesh>
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.828, dz]} raycast={noRaycast}>
+              <boxGeometry args={[0.004, 0.016, 0.368]} />
+              <meshLambertMaterial color="#d4ae82" />
+            </mesh>
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.092, dz]} raycast={noRaycast}>
+              <boxGeometry args={[0.004, 0.016, 0.368]} />
+              <meshLambertMaterial color="#c49d72" />
+            </mesh>
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz - 0.176]} raycast={noRaycast}>
+              <boxGeometry args={[0.004, 0.752, 0.016]} />
+              <meshLambertMaterial color="#d0a97e" />
+            </mesh>
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz + 0.176]} raycast={noRaycast}>
+              <boxGeometry args={[0.004, 0.752, 0.016]} />
+              <meshLambertMaterial color="#d0a97e" />
+            </mesh>
+          </group>
         ))}
-        <mesh position={[CABINET_BOX.minX - 0.005, 0.46, -2.3]} raycast={noRaycast}>
-          <boxGeometry args={[0.009, 0.78, 0.01]} />
+        <mesh position={[CABINET_BOX.minX - 0.006, 0.46, -2.3]} raycast={noRaycast}>
+          <boxGeometry args={[0.011, 0.78, 0.012]} />
           <meshLambertMaterial color="#23160e" />
         </mesh>
-        {/* Worn brass cabinet handles */}
+        {/* Worn brass cabinet handles (pure Lambert so SCARE_05 darkens them completely) */}
         {([-2.345, -2.255] as const).map((hz) => (
           <mesh key={hz} position={[CABINET_BOX.minX - 0.016, 0.54, hz]} raycast={noRaycast}>
-            <boxGeometry args={[0.016, 0.085, 0.014]} />
-            <meshLambertMaterial color="#a48652" emissive="#221a0d" emissiveIntensity={0.16} />
+            <boxGeometry args={[0.016, 0.092, 0.016]} />
+            <meshLambertMaterial color="#e0c07e" />
           </mesh>
         ))}
         {/* Folded linen cloth runner & twine-tied paper stack on cabinet top (clear of OBJ_03) */}
@@ -535,6 +611,15 @@ export function RoomArchitectureArt() {
         <mesh position={[binAt.x, 0.0022, binAt.z]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
           <planeGeometry args={[0.38, 0.38]} />
           <meshBasicMaterial map={shadowTex} transparent opacity={0.62} depthWrite={false} />
+        </mesh>
+        <mesh
+          name="art-wastebasket-contact-core"
+          position={[binAt.x, 0.0028, binAt.z]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.31, 0.31]} />
+          <meshBasicMaterial map={contactCoreTex} transparent opacity={0.9} depthWrite={false} />
         </mesh>
         {/* Top rolled plastic lip collar (4 sides) + dark interior mouth */}
         <mesh position={[binAt.x, 0.302, binAt.z - 0.132]} raycast={noRaycast}>
@@ -614,10 +699,10 @@ export function RoomArchitectureArt() {
         position={[photoAt.x, CABINET_BOX.maxY + 0.1, photoAt.z]}
         rotation={[0, photoYaw, 0]}
       >
-        {/* Brass inner liner */}
+        {/* Brass inner liner & light frame edge bevel (A-2 Family_Corner readability) */}
         <mesh position={[0, 0, 0.016]} raycast={noRaycast}>
-          <planeGeometry args={[0.206, 0.166]} />
-          <meshLambertMaterial color="#95794b" />
+          <planeGeometry args={[0.214, 0.174]} />
+          <meshLambertMaterial color="#caa86c" />
         </mesh>
         {/* Warm stylized portrait of Ms. Lan & Minh */}
         <mesh position={[0, 0, 0.022]} raycast={noRaycast}>
@@ -702,6 +787,17 @@ export function RoomArchitectureArt() {
         <mesh position={[WINDOW.x + 0.26, winBottom + 0.24, minZ + 0.0222]} raycast={noRaycast}>
           <planeGeometry args={[0.46, 0.46]} />
           <meshBasicMaterial color="#050a13" />
+        </mesh>
+
+        {/* Window glass pane at minZ + 0.034 (A-4): renderOrder=2 draws over rain slot (+0.024..+0.032) and window-glow (+0.025) */}
+        <mesh
+          name="art-window-glass"
+          position={[WINDOW.x, WINDOW.y, minZ + 0.034]}
+          renderOrder={2}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[WINDOW.width - 0.01, WINDOW.height - 0.01]} />
+          <meshLambertMaterial map={glassTex} color="#c8dcf2" transparent opacity={0.78} depthWrite={false} />
         </mesh>
 
         {/* Middle layer: thick wood sill, casement mullions, iron security bars & metal latch */}

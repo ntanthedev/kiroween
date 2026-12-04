@@ -116,7 +116,7 @@ export async function waitForCameraStill(page: Page): Promise<CameraPose> {
       return true;
     },
     undefined,
-    { timeout: 8000, polling: 'raf' },
+    { timeout: 15_000, polling: 'raf' },
   );
   return cameraPose(page);
 }
@@ -533,9 +533,11 @@ export async function playToAct3Handoff(page: Page, opts: PlayToAct3Options = {}
   await expect(page.locator('[data-evidence="loan-note-text"]')).toBeVisible();
   await closeObjectByX(page, 'wastebasket');
 
-  // OBJ_04 -> CLUE_04 (Check Domain) and CLUE_05 (Tab 2 Magnifier on CERT_TEXT + SIX_FINGER).
+  // OBJ_04 -> Laptop desktop -> Web Browser -> CLUE_04 (Check Domain) and CLUE_05 (Tab 2 Magnifier on CERT_TEXT + SIX_FINGER).
   await openObject(page, 'OBJ_04');
   await expect(page.getByTestId('laptop')).toBeVisible();
+  await expect(page.getByTestId('laptop-desktop')).toBeVisible();
+  await page.getByTestId('laptop-notif-browser').click();
   await page.getByTestId('check-domain').click();
   await expect(page.locator('[data-evidence="domain-result"]')).toBeVisible();
   await page.getByTestId('laptop-tab-2').click();
@@ -548,12 +550,15 @@ export async function playToAct3Handoff(page: Page, opts: PlayToAct3Options = {}
   await expect(page.locator('[data-evidence="anomaly-six-finger"]')).toBeVisible();
   await closeObjectByX(page, 'laptop');
 
-  // OBJ_05 -> unlock with PIN, Thread 1 X-Ray (CLUE_06), Thread 2 TRAP_01 + Magnifier (CLUE_07).
+  // OBJ_05 -> unlock with PIN -> HomeScreen -> Messages -> Thread 1 X-Ray (CLUE_06), Thread 2 TRAP_01 + Magnifier (CLUE_07).
   await openObject(page, 'OBJ_05');
   const phone = page.getByTestId('phone');
   await expect(phone).toHaveAttribute('data-locked', 'true');
   await page.keyboard.type(pin ?? '');
   await expect(phone).toHaveAttribute('data-locked', 'false');
+  await expect(page.getByTestId('phone-home')).toBeVisible();
+  await page.getByTestId('phone-notif-messages').click();
+  await expect(page.getByTestId('phone-messages')).toBeVisible();
 
   await page.locator('.thread-row[data-thread="1"]').click();
   await expect(page.getByTestId('phone-thread1')).toBeVisible();
