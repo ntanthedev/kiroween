@@ -164,6 +164,30 @@ export const UI_KEYS = {
   floodMsg2: 'ui.phone.flood.msg2',
   transferButton: 'ui.phone.transfer.button',
   closeVerifyButton: 'ui.phone.closeVerify.button',
+
+  // Label_Bar row of OBJ_06 (script section 6)
+  labelObj06Name: 'ui.label.OBJ_06.name',
+  labelObj06Action: 'ui.label.OBJ_06.action',
+
+  // HUD HintPanel (R21.2)
+  hintHeading: 'ui.hint.heading',
+
+  // Deduction_Board and Reconstruct_Action (script section 7, R20, R21)
+  boardTitle: 'ui.board.title',
+  boardClose: 'ui.board.close',
+  boardInstructions: 'ui.board.instructions',
+  boardSelectedCount: 'ui.board.selectedCount',
+  boardCluesHeading: 'ui.board.clues.heading',
+  boardCluesEmpty: 'ui.board.clues.empty',
+  boardRedString: 'ui.board.redString',
+  boardCombine: 'ui.board.combine',
+  boardAssistant: 'ui.board.assistant',
+  boardNoConclusion: 'ui.board.feedback.noConclusion',
+  boardNothingFormed: 'ui.board.feedback.nothingFormed',
+  boardConclusionsHeading: 'ui.board.conclusions.heading',
+  boardConclusionsEmpty: 'ui.board.conclusions.empty',
+  boardChainHeading: 'ui.board.chain.heading',
+  boardReconstruct: 'ui.board.reconstruct',
 } as const;
 
 /** A UI_Text_Key id. */
