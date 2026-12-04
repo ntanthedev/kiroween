@@ -247,7 +247,7 @@ const noRemoteBoundary = {
     'no-restricted-syntax': ['error', { selector: remoteMemberSelector, message: noRemoteMessage }],
   },
 };export default defineConfig(
-  { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/'] },
+  { ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/', '.agents/'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   engineBoundary,
