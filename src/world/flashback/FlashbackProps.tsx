@@ -10,7 +10,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { InstancedMesh, Object3D, type Group } from 'three';
 import type { PresentationClock } from '../../presentation/controller';
-import { FlashbackArtProps } from '../art/FlashbackArtProps';
+import { FlashbackArtPhone, FlashbackArtProps } from '../art/FlashbackArtProps';
 import {
   curtainAngle,
   flashbackSceneFor,
@@ -107,8 +107,9 @@ export function FlashbackProps({ look, presentationClock }: FlashbackPropsProps)
       <Blocks blocks={staticBlocks} />
       <PhoneVibration presentationClock={presentationClock}>
         <Blocks blocks={phoneBlocks} />
+        <FlashbackArtPhone look={look} />
       </PhoneVibration>
-      <FlashbackArtProps look={look} />
+      <FlashbackArtProps look={look} phone="external" />
       <Curtain curtain={scene.curtain} />
       {scene.rain === null ? null : <Rain rain={scene.rain} />}
     </group>
