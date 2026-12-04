@@ -3,6 +3,10 @@
 // phần còn lại do tác giả viết (R25.7). Id của key nằm ở src/ui/uiKeys.ts và src/ui/flashback/uiKeys.ts;
 // src/ui/locale.test.ts giữ các tập key khớp nhau.
 export const uiVi: Record<string, string> = {
+  'ui.brand.title': 'AFTER TRACE',
+  'ui.brand.eyebrow': 'HỒ SƠ #01: ĐÊM XÉ SỔ',
+  'ui.brand.subtitle':
+    'Điều tra hiện trường lúc 23:40, tua ngược về 23:15 và tự mình đối mặt bẫy kép',
   'ui.start.button': 'Bắt đầu',
 
   'ui.caseSelect.heading': 'Hồ sơ vụ án',
@@ -52,6 +56,8 @@ export const uiVi: Record<string, string> = {
   'ui.hud.bar.notebook': 'Tab: Sổ tay',
   'ui.hud.bar.board': 'Q: Bảng suy luận',
   'ui.hud.bar.hints': 'H: Trợ lý (Gợi ý)',
+  'ui.hud.flashlight.on': 'F: Đèn pin BẬT',
+  'ui.hud.flashlight.off': 'F: Đèn pin TẮT',
   'ui.hud.pause': 'II',
   'ui.hud.pause.label': 'Tạm dừng',
 
@@ -276,6 +282,8 @@ export const uiVi: Record<string, string> = {
   'ui.hint.heading': 'Gợi ý từ Trợ lý',
 
   'ui.board.title': 'Bảng Suy Luận',
+  'ui.board.subject.title': 'Hồ sơ #01 — Cô Lan & Minh',
+  'ui.board.subject.meta': 'Phòng khách 23:40 • Sổ tiết kiệm 300 triệu bị xé • Lao ra ngoài trời mưa',
   'ui.board.close': 'Đóng',
   'ui.board.instructions': 'Chọn các thẻ manh mối để nối dây đỏ, rồi bấm Ghép.',
   'ui.board.selectedCount': 'Đang chọn: {count}',

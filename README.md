@@ -1,4 +1,6 @@
-# The Torn Passbook (Đêm Xé Sổ)
+# After Trace
+
+### Case #01: The Torn Passbook (Đêm Xé Sổ)
 
 > **Investigate the aftermath at 23:40. Rewind to 23:15. Sit in the victim's chair at the very same desk.**
 
@@ -11,7 +13,7 @@
 
 Recognizing online fraud from a checklist is easy when you are calm. Recognizing it when trust, isolation, shame, and panic close in is another matter entirely.
 
-**The Torn Passbook** is a first-person 3D psychological mystery and media-literacy game built around **one Vietnamese apartment room experienced twice at the same desk** (Kiroween 2026 — **Costume Contest**):
+**After Trace** (*Case #01: The Torn Passbook / Đêm Xé Sổ*) is a first-person 3D psychological mystery and media-literacy game built around **one Vietnamese apartment room experienced twice at the same desk** (Kiroween 2026 — **Costume Contest**):
 
 1. **23:40 — The Detective's Desk (ACT 1 & ACT 2):** Ms. Lan has already torn up her 300-million-VND savings passbook and run out into the rain. You walk the dim aftermath room, inspect six interactive evidence points (torn passbook & handwritten notes, wastebasket loan note & discarded police leaflet, family cabinet, laptop with a live domain checker & AI-image magnifier, and a PIN-locked phone with a bot X-Ray & urgency-pressure trap), collect **7 clues**, and link **3 deductions** on the wall pinboard.
 2. **23:15 — The Victim's Chair (ACT 3 & ACT 4):** Press **Reconstruct the case** and the room rewinds 25 minutes. The desk is unchanged, yet everything shifts: the passbook is intact, the lamp glows warm before turning cold red as fake profits freeze, and the "capital recovery officer" floods Ms. Lan's phone while her son Minh calls. There is **no forced countdown**—only a deliberate final decision (A, B, or C) followed by its consequence, a `DECODED` debrief scoring **5 media-literacy skills**, verified real-world news references, and a shareable **3-Step Family Rule Card**.
@@ -31,6 +33,7 @@ Play on a desktop browser at `1280×720` or `1920×1080` with keyboard and mouse
 | `W` `A` `S` `D` | Walk around Ms. Lan's room (ACT 1, while Pointer Lock is active) |
 | `Mouse` | Look around in first-person; click the canvas or **Click to continue** to re-lock |
 | `E` | Inspect the targeted object when the center label bar is visible |
+| `F` | Toggle the investigator's **Flashlight** (`ON` / `OFF`) in the 23:40 room (ACT 1) |
 | `M` | Toggle the **Image Magnifier** (`2.5×` lens) on Laptop Tab 2 and Phone Thread 2 |
 | `Tab` | Open / close the Collected Clues Notebook (ACT 1) |
 | `Q` | Open the Deduction Board (ACT 1 → ACT 2) |

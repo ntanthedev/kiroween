@@ -116,6 +116,7 @@ export function CaseSelect({ store }: { store: EngineStore }) {
     >
       <section className="case-select-board">
         <header className="case-select-header">
+          <p className="case-select-brand">{t(language, UI_KEYS.brandTitle)}</p>
           <h1>{t(language, UI_KEYS.caseSelectHeading)}</h1>
           <div className="case-select-rule" aria-hidden="true" />
         </header>
