@@ -56,8 +56,10 @@ test('Case #01: Q closes the Deduction_Board to the room with Click_To_Continue,
   expectSameOrigin(network, baseURL);
 });
 
-// Skipped like the full Case #02 journey: App.tsx renders <CaseSelect store={store} /> without case02Store, so Case #02 is not
-// reachable from the menu in the shipped build. Unskip together with case-02-the-other-end.spec.ts.
+// Skipped on `main` like the full Case #02 journey (case-02-the-other-end.spec.ts): commit f6178ce locks Case #02 as
+// COMING_SOON, so App.tsx renders <CaseSelect store={store} /> without case02Store and the menu cannot start Case #02.
+// This test has run and passed once, on a local build that passed case02Store back to CaseSelect (2026-12-05). Unskip it
+// when Case #02 is unlocked, together with case-02-the-other-end.spec.ts.
 test.skip('Case #02: Q closes the Evidence_Board to the room with Click_To_Continue, Q reopens it, and Q does nothing under the Pause_Menu', async ({
   page,
   baseURL,

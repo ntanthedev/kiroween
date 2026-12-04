@@ -61,6 +61,7 @@
     - Unit: held `Q` (keydown then `repeat: true` keydown) from room mode leaves the board open
     - E2E in `tests/e2e`: Case #01 reach the board, press `Q`, check the room and Click_To_Continue are shown, press `Q` again to reopen; repeat for Case #02
     - E2E: with the Pause_Menu open over the board, `Q` does nothing
+    - Result: the Case #01 journey runs on `main`. The Case #02 journey is written but `test.skip` on `main`, because commit `f6178ce` locks Case #02 as COMING_SOON and the menu cannot start it. It passed once on a local build that passed `case02Store` back to `CaseSelect`. Until Case #02 is unlocked, `Q` on the Evidence_Board is covered by unit tests only. Unskip it together with `case-02-the-other-end.spec.ts`
     - _Requirements: 2.1, 2.2, 2.3, 3.5, 3.6, 3.7_
 
 - [x] 4. Checkpoint - Ensure all tests pass
