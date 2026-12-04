@@ -22,7 +22,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 - **RoomLook**: The display value that `roomLookFor` in `src/world/flashback/roomLook.ts` returns (`lights`, `laptop`, `phone` and the other fields), owned by `rewind-and-debrief/2.1`.
 - **Art_Pass**: The work this spec describes.
 - **Art_Baseline**: `main` at `d51dc7e`, see Introduction.
-- **Work_Corner**: The north-west part of the Room: the Desk, the side shelf at its +X end, the north window with its bars and curtains, and the OBJ_06 wall board on the −X wall.
+- **Work_Corner**: The north part of the Room from the −X wall to the window's east edge (x ≤ 0.8): the Desk, the side shelf at its +X end, the north window with its bars and curtains, and the OBJ_06 wall board on the −X wall.
 - **Family_Corner**: The north-east corner of the Room: the wooden cabinet with the OBJ_03 photo frame and the walls behind it.
 - **Shot**: A named, fixed Camera pose, Room state, Language and Reduce effects value from the shot list in `design.md`, captured at 1280 × 720 and 1920 × 1080.
 - **Same_Angle_Pair**: Two captures of one Shot, before and after a change, taken on the same Capture_Machine with the same build command, browser version, renderer string and viewport.
@@ -32,7 +32,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 - **Contact_Shadow**: A soft darker area where an object meets the floor or the Desk top.
 - **Magnifier_Photo**: The "Master Quang" photo on laptop tab 2 and the "Lt. Col. Hung" ID photo in phone thread 2, each laid out at 480 × 360 CSS px (`PHOTO_WIDTH` × `PHOTO_HEIGHT` in `src/ui/magnifier/hitAreas.ts`).
 - **Sign**: One of the five areas the Player marks with the Image_Magnifier: `SIX_FINGER` and `CERT_TEXT` (`EXPERT_AREAS`), `INSIGNIA`, `NAMEPLATE` and `ACCOUNT` (`OFFICER_AREAS`), each with its rectangle in `hitAreas.ts`.
-- **Family_Photo**: The photo of Ms. Lan with her son Minh on the cabinet screen (IR-R16.1) and its 3D frame on the cabinet.
+- **Family_Photo**: The photo of Ms. Lan with her son Minh on the cabinet screen (IR-R16.1). The small 3D frame on the cabinet keeps `familyPortraitTexture` and is not part of R6.
 - **Phone_Cluster**: Every mesh of the 23:15 phone on the Desk (body, case, screen and notification bars), without its Contact_Shadow.
 - **Join_Point**: A file owned by another spec's task where art from this spec is connected.
 - **Reviewer**: A person other than the implementer who looks at the Same_Angle_Pairs and plays the build.
@@ -68,8 +68,8 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 
 #### Acceptance Criteria
 
-1. WHEN the Camera is at the Spawn_Point (IR-R7.3), THE World SHALL show the torn passbook as the first focal point on the Desk: lit by a focused cold Light_Pool, with its two halves and the torn white core distinguishable at 1280 × 720 and 1920 × 1080, while the red laptop screen and the phone stay in view (IR-R7.3) and the laptop Screen_Graphic is not brighter on screen than the passbook pool.
-2. WHEN the Player holds W from the Spawn_Point with no mouse movement until the Desk stops the Player and then presses E, THE Game SHALL behave as IR-R10.6 and IR-R14.1 set (OBJ_01 is the Target and its close-up opens); no art mesh catches the targeting ray, and no art prop lies on the floor strip 0.3 m either side of the x = −1.1 walk line between the Spawn_Point and the Desk.
+1. WHEN the Camera is at the Spawn_Point (IR-R7.3), THE World SHALL show the torn passbook as the first focal point on the Desk: lit by a focused cold Light_Pool, with its two halves and the torn white core distinguishable at 1280 × 720 and 1920 × 1080, while the red laptop screen and the phone stay in view (IR-R7.3); in the S-01 capture at each size, the 95th-percentile relative luminance of the `laptopScreen` crop SHALL be at most that of the `passbookPool` crop (crop boxes in `tests/e2e/environment-art/shots.ts`), with both values recorded in the capture log.
+2. WHEN the Player holds W from the Spawn_Point with no mouse movement until the Desk stops the Player and then presses E, THE Game SHALL behave as IR-R10.6 and IR-R14.1 set (OBJ_01 is the Target and its close-up opens); no art mesh catches the targeting ray, and no mesh the Art_Pass adds that rises more than 0.005 m above the floor lies in the strip 0.3 m either side of x = −1.1 between z = 2.5 and `DESK.box.maxZ`. Flat floor decals (y ≤ 0.005) are allowed. The Art_Baseline toppled chair (`CHAIR`, `chair-seat`, `chair-back` and its art frame), its scuff and its contact shadow stay where they are.
 3. WHILE the Room is in the Present state, THE World SHALL show a Contact_Shadow under the toppled chair, under each Desk leg and under the wastebasket that is visible in the spawn Shot and the OBJ_02 Shot, so that none of them appears to float.
 4. WHILE the Room is in the Present state, THE World SHALL show the rain behind the window glass: from the window Shot, the rain streaks are seen through a glass layer, with the mullions, iron bars and curtains in front of the glass.
 5. WHILE the Room is in the Present state, THE World SHALL keep the cold light focused on the Desk top and the floor under the ceiling tube, with the corners dark, and SHALL add no light source to the Present lights in `src/world/room/Room.tsx`.
@@ -96,7 +96,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 2. WHILE RoomLook `laptop` is `greenProfit`, THE World SHALL show a green Screen_Graphic of a rising profit chart, and WHILE it is `redFrozen`, the frozen Screen_Graphic of R5.1, so that the 23:15 screen turns into the 23:40 screen at the Beat 3 `frozen` step (RD-R4.4, RD-R4.5).
 3. THE World SHALL draw no letters, digits or words in any Screen_Graphic or other 3D texture; the words of each screen stay in the DOM Object_Screens and Beat_Panels (IR-R17.2, IR-R25.1, RD-R20.1).
 4. WHILE the Room is in the Present state, THE World SHALL show the phone face down on the side shelf with its lit edge visible from the spawn Shot and its phone shape recognisable from the OBJ_05 Shot (IR-R7.2, IR-R7.3).
-5. WHEN the phone vibrates on a text-message arrival in ACT3 (RD-R4.9, `rewind-and-debrief/11.3`), THE World SHALL move the whole Phone_Cluster as one, and SHALL keep the Desk, the other props and the phone's Contact_Shadow still.
+5. WHERE `rewind-and-debrief/11.3` and the J-3 change of `design.md` have merged, WHEN the phone vibrates on a text-message arrival in ACT3 (RD-R4.9), THE World SHALL move the whole Phone_Cluster as one, and SHALL keep the Desk, the other props and the phone's Contact_Shadow still.
 6. WHERE Reduce_Effects is on, THE World SHALL show no motion of the Phone_Cluster and no camera shake, with the replacement highlight shown by the Beat_Panels (RD-R18.4, `rewind-and-debrief/12.3`).
 7. WHILE a screen block that a Screen_Graphic covers is dimmed or dark (the SCARE_05 light cut of RD-R3.1 and its Reduce-effects fade), THE World SHALL show the Screen_Graphic no brighter than that block.
 
@@ -108,9 +108,9 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 
 1. THE Art_Pass SHALL replace a Magnifier_Photo or the Family_Photo only WHEN its Same_Angle_Pair at the lens positions shows each of its Signs (or, for the Family_Photo, the mother and son) easier to recognise than the Art_Baseline drawing, judged by a Reviewer; otherwise THE UI SHALL keep the Art_Baseline drawing.
 2. THE Art_Pass SHALL use only original images of fictional characters, made for this project, that copy no image, character or layout from the two reference games (OQ-1), show no real person's likeness and reproduce no real official emblem.
-3. THE UI SHALL lay out each Magnifier_Photo at 480 × 360 in the coordinate system of `src/ui/magnifier/hitAreas.ts`, SHALL leave `EXPERT_AREAS` and `OFFICER_AREAS` unchanged, and SHALL draw each Sign with its visible centre inside its rectangle and at least 8 photo px from every edge of it.
-4. WHILE the Image_Magnifier is on, WHEN the Player clicks the visible centre of `SIX_FINGER`, `CERT_TEXT`, `INSIGNIA`, `NAMEPLATE` or `ACCOUNT` with the mouse at 1280 × 720 or 1920 × 1080, THE Game SHALL respond as IR-R17.6 and IR-R19.9 set, and WHEN the Player clicks the point (20, 20) of either photo, outside every rectangle, THE Game SHALL respond as IR-R17.7 sets (no Action).
-5. THE UI SHALL put no DOM `id`, `data-testid` or `data-evidence` inside a Magnifier_Photo, because the Image_Magnifier draws the photo twice (IR-R28.3).
+3. THE UI SHALL lay out each Magnifier_Photo at 480 × 360 in the coordinate system of `src/ui/magnifier/hitAreas.ts`, SHALL leave `EXPERT_AREAS` and `OFFICER_AREAS` unchanged, and SHALL draw each Sign so that its visible centre lies within 12 photo px of its rectangle's centre and at least 8 photo px from every edge of the rectangle; the same lens position (the rectangle centre) then shows the Sign in the Art_Baseline drawing and in a redraw.
+4. WHILE the Image_Magnifier is on, WHEN the Player clicks the rectangle centre of `SIX_FINGER`, `CERT_TEXT`, `INSIGNIA`, `NAMEPLATE` or `ACCOUNT` (where R6.3 puts the drawn Sign) with the mouse at 1280 × 720 or 1920 × 1080, THE Game SHALL respond as IR-R17.6 and IR-R19.9 set, and WHEN the Player clicks the point (20, 20) of either photo, outside every rectangle, THE Game SHALL respond as IR-R17.7 sets (no Action).
+5. THE UI SHALL put no DOM `id`, `data-testid` or `data-evidence` inside a Magnifier_Photo, because the Image_Magnifier renders the photo a second time inside its lens (`src/ui/magnifier/ImageMagnifier.tsx`; `investigation-room/HANDOFF.md` line 51).
 6. WHILE the cabinet screen is open, THE UI SHALL show a Family_Photo in which a Reviewer recognises a mother and her adult son at both viewport sizes, with its caption kept as DOM Evidence_Text (IR-R16.1).
 7. THE Static_Build SHALL contain every photo the UI shows, and THE UI SHALL load none of them from the network (IR-R26.2, IR-R26.3).
 
@@ -146,7 +146,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 #### Acceptance Criteria
 
 1. THE Art_Pass SHALL make no style change to the HUD, the Start, Case select and Briefing screens or the Pause_Menu.
-2. WHEN a capture at 1280 × 720 or 1920 × 1080 shows a visible HUD or menu bug (overlap, clipping, cut text, a control off screen), THE Art_Pass SHALL record it in the capture log with the Shot, viewport, Language and steps to reproduce, and SHALL hand it to the owner of the file.
+2. WHEN a capture at 1280 × 720 or 1920 × 1080 shows a visible HUD or menu bug (overlap, clipping, cut text, a control off screen), THE Art_Pass SHALL record it in the capture log rows of the task that saw it (`design.md` "Capture log") with the Shot, viewport, Language and steps to reproduce, and SHALL hand it to the owner of the file.
 
 ### Requirement 10: Assets, credits and the static build
 
@@ -157,7 +157,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 1. THE Art_Pass SHALL make new 3D surfaces from React Three Fiber meshes and `THREE.DataTexture` textures, and SHALL add a model file only under the GLB gate of `design.md`, for at most one object.
 2. WHERE an external asset is added, THE repository SHALL record its source URL and license in `src/world/assets/CREDITS.md`, with a license as IR-R7.5 allows.
 3. THE Static_Build SHALL contain every texture, image and model the Art_Pass uses, and THE Game SHALL fetch none of them from another origin (IR-R26.2, IR-R26.3, RD-R21.2).
-4. WHEN a task adds an art file, THE task SHALL list it in `src/world/assets/CREDITS.md` in the turn that `design.md` "Ownership and turns" gives that file.
+4. THE repository SHALL list every art file the Art_Pass adds in `src/world/assets/CREDITS.md` as original work, written by the wiring task that mounts it (task 5 for World files, task 6 for photo files) in the J-8 turn of `design.md` "Ownership and turns".
 
 ### Requirement 11: Same-angle measurement and keep or drop
 
@@ -168,7 +168,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 1. THE capture journey SHALL record each Shot of `design.md` at 1280 × 720 and 1920 × 1080 on the base commit before a change and on the task head after it, as Same_Angle_Pairs.
 2. THE performance probe SHALL record, per Shot and on the Capture_Machine, the p50 and p95 frame time, the draw calls and triangles per frame and the shader programs linked, and the build SHALL record the initial-load size of `dist/assets` (raw and gzip).
 3. THE capture log SHALL record a real baseline from the Art_Baseline before any Art_Pass change merges, and SHALL compare each later measurement only with a measurement of the same Shot on the same Capture_Machine, build command, browser version, renderer string and viewport.
-4. IF a change exceeds a regression threshold of `design.md` and its Same_Angle_Pair does not meet that row's keep criterion, THEN THE task SHALL drop the change and record the drop with its numbers.
+4. IF a change exceeds a regression threshold of `design.md` and its Same_Angle_Pair does not meet that row's keep criterion, THEN THE task SHALL drop the change and record the drop with its numbers in its capture log rows (`design.md` "Capture log").
 5. THE Art_Pass SHALL use no audit score and no frame rate measured on another machine as an acceptance condition.
 
 ## Delivery priorities
@@ -184,11 +184,16 @@ P1 may be deferred. The P0 capture round is delivered in either case.
 
 These need a person at a desktop screen; a journey only gathers the captures. No criterion of this spec needs listening, because the Art_Pass adds no sound.
 
+- R2.1: the window, Desk, side shelf and wall board stand out from the wall behind them.
 - R2.4: lived-in, not abandoned.
-- R3.1: the passbook is the first focal point from the door.
+- R3.1: the passbook is the first focal point from the door (the luminance rule of R3.1 is measured; the focal point is judged).
+- R3.3: the chair, Desk legs and wastebasket do not appear to float.
+- R3.4: the rain reads as seen through glass, behind the bars and curtains.
 - R4.1: the same room is recognised from the Seat_View.
+- R4.3: the materials read as warm and dim, then as cold red.
 - R5.1 and R5.2: "account frozen" and "rising profit" read from the Screen_Graphics.
-- R5.5 and R5.6: the Phone_Cluster vibrates as one and stays still under Reduce effects (once `rewind-and-debrief/11.3` has merged).
+- R5.4: the phone shape is recognisable from the OBJ_05 Shot.
+- R5.5 and R5.6: the Phone_Cluster vibrates as one and stays still under Reduce effects (once `rewind-and-debrief/11.3` and J-3 have merged; until then R5.5 is "blocked on J-3").
 - R6.1 and R6.6: each Sign and the mother and son are easier to recognise.
 
 ## Decisions made in this document
