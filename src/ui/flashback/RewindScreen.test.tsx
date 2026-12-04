@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { createStore, getPhase, pressReconstruct, setLanguage, type EngineState } from '../../engine';
+import { createStore, getPhase, pressReconstruct, setLanguage, setReduceEffects, type EngineState } from '../../engine';
 import { reachAllSolved } from '../../engine/__fixtures__/reach';
 import { createInteractionChannel } from '../../interaction/channel';
 import { createFakeAudio } from '../../presentation/__fixtures__/FakeAudio';
@@ -82,5 +82,26 @@ describe('RewindScreen', () => {
     // The rewind never shows again for this Run: a remount reads the done ref.
     expect(log.filter((kind) => kind === 'rewind').length).toBeGreaterThan(0);
     expect(log[log.length - 1]).toBe('beat');
+  });
+  test('mounts VhsNoise from the noise step until done with the active Reduce effects variant', () => {
+    const setup = setUp();
+    mount(setup);
+    act(() => setup.store.dispatch(pressReconstruct()));
+    // At cut (0 ms): no noise yet.
+    expect(screen.queryByTestId('vhs-noise')).toBeNull();
+    // At noise (300 ms): VhsNoise appears inside RewindScreen with full variant and no interactive controls.
+    act(() => setup.clock.advance(300));
+    const screenNode = screen.getByTestId('rewind-screen');
+    const noise = screen.getByTestId('vhs-noise');
+    expect(screenNode.contains(noise)).toBe(true);
+    expect(noise.getAttribute('data-variant')).toBe('full');
+    expect(screenNode.querySelectorAll('button, a, input, select, textarea, [role="button"], [tabindex]').length).toBe(0);
+    // Reduce effects switches it to the still dim overlay.
+    act(() => setup.store.dispatch(setReduceEffects(true)));
+    expect(screen.getByTestId('vhs-noise').getAttribute('data-variant')).toBe('still');
+    // At done (4000 ms): both RewindScreen and VhsNoise are gone.
+    act(() => setup.clock.advance(3700));
+    expect(screen.queryByTestId('rewind-screen')).toBeNull();
+    expect(screen.queryByTestId('vhs-noise')).toBeNull();
   });
 });

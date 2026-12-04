@@ -1,31 +1,28 @@
-// The ACT3 HUD (design "`src/ui/flashback`", R5.1, R5.2, R12.1). Top left: the
-// objective and the open question of `getStage`. Top right: the clock and the
-// Pause button, which asks the Pause_Menu to open through `controller.pause`
-// and never requests the Pointer Lock (R1.3). While the rewind screen shows the
-// clock reads the first spin label, `23:40`; the spin itself is task 12.1. It
-// has no countdown, timer or time-limit element (R12.1).
+// The ACT3 HUD (design "`src/ui/flashback`", R3.7, R5.1, R5.2, R12.1). Top
+// left: the objective and the open question of `getStage`. Top right: the clock
+// (spinning backwards from `23:40` via `SpinClock` during the rewind, then
+// `getClockLabel`) and the Pause button, which asks the Pause_Menu to open
+// through `controller.pause` and never requests the Pointer Lock (R1.3). It has
+// no countdown, timer or time-limit element (R12.1).
 import { getClockLabel, getStage } from '../../engine';
 import { t } from '../../locales/ui';
 import { act3ScreenFor } from '../../presentation/router';
-import { spinClockLabel } from '../../presentation/rewindClock';
 import { useEngineState } from '../hooks';
 import {
   usePresentation,
   usePresentationLanguage,
   usePresentationSelector,
-  useReduceEffects,
   useStepRef,
 } from './hooks';
+import { SpinClock } from './SpinClock';
 import { FLASHBACK_UI_KEYS } from './uiKeys';
 export function Act3Hud() {
   const { controller, store } = usePresentation();
   const language = usePresentationLanguage();
-  const reduce = useReduceEffects();
   const stage = usePresentationSelector(getStage);
   const clockKey = usePresentationSelector(getClockLabel);
   const ref = useStepRef();
   const rewinding = act3ScreenFor(useEngineState(store), ref).kind === 'rewind';
-  const clockText = rewinding ? spinClockLabel(0, reduce) : null;
   return (
     <div className="act3-hud" data-testid="act3-hud">
       <div className="hud-top-left" data-testid="hud-top-left">
@@ -41,11 +38,11 @@ export function Act3Hud() {
         )}
       </div>
       <div className="hud-top-right" data-testid="hud-top-right">
-        {clockText === null && clockKey === null ? null : (
+        {rewinding || clockKey !== null ? (
           <div className="hud-clock" data-testid="hud-clock">
-            {clockText ?? (clockKey === null ? '' : t(language, clockKey))}
+            {rewinding ? <SpinClock /> : clockKey === null ? '' : t(language, clockKey)}
           </div>
-        )}
+        ) : null}
         <button
           type="button"
           className="hud-pause"

@@ -1,0 +1,71 @@
+/* VHS noise layer for the SCARE_05 rewind (design "`src/ui/flashback`", R3.1,
+   R18.2, R18.7, R19.2, R19.5). Stacked inside RewindScreen (`.act3-screen`,
+   z-index 2) strictly below `.act3-hud` (z-index 3), non-interactive, with no
+   external assets and no luminance flashing. */
+
+@keyframes vhs-noise-drift {
+  0% {
+    background-position:
+      0 0,
+      0 0;
+  }
+  25% {
+    background-position:
+      0 6px,
+      0 -18px;
+  }
+  50% {
+    background-position:
+      0 2px,
+      0 24px;
+  }
+  75% {
+    background-position:
+      0 9px,
+      0 -10px;
+  }
+  100% {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+
+.vhs-noise {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vhs-noise[data-variant='full'] {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(226, 224, 214, 0.08) 0 1px,
+      rgba(8, 12, 12, 0.34) 1px 3px,
+      rgba(12, 18, 18, 0.16) 3px 5px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(8, 12, 12, 0.44) 0 14%,
+      rgba(168, 178, 172, 0.14) 14% 16%,
+      rgba(8, 12, 12, 0.38) 16% 42%,
+      rgba(196, 190, 174, 0.12) 42% 43.5%,
+      rgba(8, 12, 12, 0.46) 43.5% 100%
+    );
+  background-size:
+    100% 10px,
+    100% 160px;
+  animation: vhs-noise-drift 480ms steps(4, end) infinite;
+}
+
+.vhs-noise[data-variant='still'] {
+  background: rgba(8, 12, 12, 0.42);
+  animation: none;
+}
+
+.vhs-noise[data-paused='true'] {
+  animation-play-state: paused;
+}
