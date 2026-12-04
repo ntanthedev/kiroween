@@ -430,8 +430,9 @@ describe('the contract is written only in ACT3 (item 7)', () => {
     expect(h.step()).toBeNull();
   });
 
-  it('every step write of a whole ACT3 happens in ACT3, and pressure is never written', () => {
+  it('every step and pressure write of a whole ACT3 happens in ACT3 (Beat 4 pressure on/off)', () => {
     const h = reconstructed();
+    const runId = h.runId();
     h.advance(4000);
     h.store.dispatch(confirmTestDeposit());
     for (let beat = 0; beat < 3; beat += 1) {
@@ -447,7 +448,11 @@ describe('the contract is written only in ACT3 (item 7)', () => {
     h.advance(10_000);
     expect(h.stepWrites.length).toBeGreaterThan(20);
     expect(h.stepWrites.every((write) => write.phase === 'ACT3')).toBe(true);
-    expect(h.pressureWrites).toEqual([]);
+    expect(h.pressureWrites.every((write) => write.phase === 'ACT3')).toBe(true);
+    expect(h.pressureWrites.map((write) => ({ runId: write.runId, value: write.value }))).toEqual([
+      { runId, value: { on: true, periodMs: 450 } },
+      { runId, value: { on: false } },
+    ]);
   });
 
   it('a Restart_Confirmation cancelled in Beat 1 changes nothing', () => {

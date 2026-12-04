@@ -1,10 +1,11 @@
-// The Beat 3 panel (design "`src/ui/flashback`", R8.1 to R8.5, R12.5, R19.1,
-// R19.6). The phone first shows the "Master Quang" last-slot message. At the
-// `frozen` step the laptop shows the 300,000,000 VND balance in the alert tone
-// (`data-tone="alert"`, bright red in flashback.css) with the ACCOUNT FROZEN
-// line; at `gone` the "Master Quang" message is replaced by `User does not
-// exist`; then the explanation and Continue. The lighting shift and the shake
-// at `frozen` belong to the World. A remount reads `ref ?? adoptedStepFor(state)`.
+// The Beat 3 panel (design "`src/ui/flashback`", R8.1 to R8.5, R12.5, R18.4,
+// R19.1, R19.3, R19.6). The phone first shows the "Master Quang" last-slot
+// message. At the `frozen` step the laptop shows the 300,000,000 VND balance in
+// the alert tone (`data-tone="alert"`, bright red in flashback.css) with the
+// ACCOUNT FROZEN line; under Reduce effects the frozen balance line receives a
+// motionless highlight in place of the World's canvas shake (R18.4). At `gone`
+// the "Master Quang" message is replaced by `User does not exist`; then the
+// explanation and Continue. A remount reads `ref ?? adoptedStepFor(state)`.
 import { advanceBeat, getBeat } from '../../engine';
 import { t } from '../../locales/ui';
 import { progressOf } from '../../presentation/progress';
@@ -14,6 +15,7 @@ import { useEngineState } from '../hooks';
 import { BeatPanel } from './BeatPanel';
 import { ContinueControl } from './ContinueControl';
 import { usePresentation, usePresentationLanguage, usePresentationSelector, useStepRef } from './hooks';
+import { MessageArrival } from './MessageArrival';
 import { FLASHBACK_UI_KEYS } from './uiKeys';
 const stepIndex = (id: string): number => SEQUENCES.beat3.steps.findIndex((step) => step.id === id);
 const INTRO_STEP = stepIndex('intro');
@@ -45,13 +47,29 @@ export function Beat3Panel() {
           data-testid="phone-screen"
         >
           {showGone ? (
-            <p className="phone-message" data-testid="beat3-gone" data-evidence={FLASHBACK_UI_KEYS.beat3Gone}>
+            <MessageArrival
+              key="beat3-gone"
+              as="p"
+              kind="beat3"
+              step={GONE_STEP}
+              className="phone-message"
+              data-testid="beat3-gone"
+              data-evidence={FLASHBACK_UI_KEYS.beat3Gone}
+            >
               {t(language, FLASHBACK_UI_KEYS.beat3Gone)}
-            </p>
+            </MessageArrival>
           ) : (
-            <p className="phone-message" data-testid="beat3-last-slot" data-evidence={FLASHBACK_UI_KEYS.beat3LastSlot}>
+            <MessageArrival
+              key="beat3-last-slot"
+              as="p"
+              kind="beat3"
+              step={INTRO_STEP}
+              className="phone-message"
+              data-testid="beat3-last-slot"
+              data-evidence={FLASHBACK_UI_KEYS.beat3LastSlot}
+            >
               {t(language, FLASHBACK_UI_KEYS.beat3LastSlot)}
-            </p>
+            </MessageArrival>
           )}
         </div>
       ) : null}
@@ -63,9 +81,18 @@ export function Beat3Panel() {
           data-testid="laptop-screen"
           data-tone="alert"
         >
-          <p className="laptop-line" data-testid="beat3-balance" data-evidence={FLASHBACK_UI_KEYS.beat3Balance}>
+          <MessageArrival
+            as="p"
+            kind="beat3"
+            step={FROZEN_STEP}
+            effect="beat3Shake"
+            itemId="balance"
+            className="laptop-line"
+            data-testid="beat3-balance"
+            data-evidence={FLASHBACK_UI_KEYS.beat3Balance}
+          >
             {t(language, FLASHBACK_UI_KEYS.beat3Balance)}
-          </p>
+          </MessageArrival>
           <p className="laptop-line" data-testid="beat3-frozen" data-evidence={FLASHBACK_UI_KEYS.beat3Frozen}>
             {t(language, FLASHBACK_UI_KEYS.beat3Frozen)}
           </p>

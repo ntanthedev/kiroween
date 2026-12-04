@@ -16,3 +16,4 @@ An external asset must be CC0 or licensed for a public open-source repository (`
 
 | File | Source URL | License |
 |---|---|---|
+| `src/ui/debrief/assets/fonts/PlusJakartaSans-Variable.ttf` | https://github.com/google/fonts/tree/main/ofl/plusjakartasans (`PlusJakartaSans[wght].ttf`, upstream: https://github.com/tokotype/PlusJakartaSans) | SIL Open Font License 1.1 (`src/ui/debrief/assets/fonts/OFL.txt`) |

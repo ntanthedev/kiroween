@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import {
   createStore,
@@ -74,6 +74,9 @@ describe('DebriefScreen', () => {
         screen.getAllByTestId('debrief-alternative').map((item) => item.getAttribute('data-outcome')),
       ).toEqual(view.alternativeConsequences.map((alternative) => alternative.outcome));
       expect(screen.getAllByTestId('debrief-news-link')).toHaveLength(2);
+      expect(within(root).getByTestId('debrief-download-rule-card').textContent).toBe(
+        uiVi[FLASHBACK_UI_KEYS.debriefDownload],
+      );
       expect(screen.getByTestId('debrief-scammed').textContent).toBe(textOf(vi, view.scammedLineKey));
       expect(screen.getByTestId('debrief-fiction-note').textContent).toBe(textOf(vi, view.fictionNoteKey));
       expect(within(root).getByTestId('debrief-language')).toBeTruthy();
@@ -143,6 +146,7 @@ describe('DebriefScreen', () => {
       view.timelineKeys.map((key) => textOf(en, key)),
     );
     expect(screen.getByTestId('debrief-scammed').textContent).toBe(textOf(en, view.scammedLineKey));
+    expect(screen.getByTestId('debrief-download-rule-card').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefDownload]);
     expect(screen.getByTestId('debrief-fiction-note').textContent).toBe(textOf(en, view.fictionNoteKey));
     expect(screen.getByTestId('restart-play-again').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefPlayAgain]);
     expect(screen.getAllByTestId('debrief-skill')).toHaveLength(5);
@@ -157,11 +161,35 @@ describe('DebriefScreen', () => {
     expect(screen.getByTestId('debrief-unavailable').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefUnavailable]);
     expect(screen.getByTestId('restart-play-again')).toBeTruthy();
     expect(screen.getByTestId('restart-to-board')).toBeTruthy();
+    expect(screen.queryByTestId('debrief-download-rule-card')).toBeNull();
     expect(screen.queryByTestId('debrief-stamp')).toBeNull();
     expect(screen.queryByTestId('debrief-skills')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
 
     act(() => store.dispatch(setLanguage('EN')));
     expect(screen.getByTestId('debrief-unavailable').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefUnavailable]);
+  });
+
+  test('Rule Card failure shows the error text and leaves both Restart_Actions usable (R14.6)', async () => {
+    const store = act4Store('CHOICE_C');
+    render(<DebriefScreen store={store} />);
+
+    // Heading keeps default focus; download button is not default focus (R13.7).
+    const downloadButton = screen.getByTestId('debrief-download-rule-card');
+    expect(document.activeElement).not.toBe(downloadButton);
+
+    // In jsdom, FontFace is absent so ruleCardFont.load() rejects cleanly.
+    fireEvent.click(downloadButton, { detail: 1 });
+    const errorNotice = await screen.findByTestId('debrief-rule-card-error');
+    expect(errorNotice.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefCardError]);
+
+    // Both Restart buttons remain enabled and functional.
+    const playAgain = screen.getByTestId('restart-play-again') as HTMLButtonElement;
+    const toBoard = screen.getByTestId('restart-to-board') as HTMLButtonElement;
+    expect(playAgain.disabled).toBe(false);
+    expect(toBoard.disabled).toBe(false);
+
+    fireEvent.click(playAgain, { detail: 1 });
+    expect(getPhase(store.getState())).toBe('CASE_BRIEFING');
   });
 });

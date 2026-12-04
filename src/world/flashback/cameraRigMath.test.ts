@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { PHASES, choose, getBeat, getPhase, proceedFromConsequence, type EngineState } from '../../engine';
+import {
+  PHASES,
+  advanceBeat,
+  choose,
+  confirmTestDeposit,
+  getBeat,
+  getPhase,
+  proceedFromConsequence,
+  type EngineState,
+} from '../../engine';
 import { reachBeat4 } from '../../engine/__fixtures__/reach';
-import type { StepRef } from '../../interaction/presentationContract';
+import type { SequenceKind, StepRef } from '../../interaction/presentationContract';
 import { createHarness, type Harness } from '../../presentation/__fixtures__/harness';
 import { adoptedStepFor, readStep } from '../../presentation/router';
+import { SEQUENCES } from '../../presentation/sequences';
 import { cameraOwner } from '../cameraOwner';
 import type { CameraPose } from '../room/layout';
 import {
+  BEAT3_SHAKE_DURATION_MS,
+  BEAT3_SHAKE_END_MS,
+  BEAT3_SHAKE_START_MS,
+  ZERO_SHAKE,
+  beat3ShakeAt,
   cameraRigFrame,
   easePose,
   easeProgress,
@@ -100,13 +115,93 @@ describe('easePose', () => {
   });
 });
 
+describe('beat3ShakeAt', () => {
+  it('starts at the Beat 3 frozen step (2200 ms) and covers [2200, 2700)', () => {
+    const frozenStep = SEQUENCES.beat3.steps.find((step) => step.id === 'frozen');
+    expect(BEAT3_SHAKE_START_MS).toBe(frozenStep?.atMs);
+    expect(BEAT3_SHAKE_START_MS).toBe(2200);
+    expect(BEAT3_SHAKE_DURATION_MS).toBe(500);
+    expect(BEAT3_SHAKE_END_MS).toBe(2700);
+  });
+
+  it('is strictly zero before 2200 ms, at and after 2700 ms, and for non-finite times', () => {
+    for (const ms of [-100, 0, 1000, 2199, 2199.9, 2700, 2701, 4000, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(beat3ShakeAt('beat3', ms, false), `ms=${ms}`).toEqual(ZERO_SHAKE);
+    }
+  });
+
+  it('is strictly zero for every sequence other than beat3 and when kind is null', () => {
+    const otherKinds: readonly (SequenceKind | null)[] = [
+      null,
+      'rewind',
+      'beat1Result',
+      'beat2',
+      'beat4',
+      'consequence',
+    ];
+    for (const kind of otherKinds) {
+      expect(beat3ShakeAt(kind, 2200, false), String(kind)).toEqual(ZERO_SHAKE);
+      expect(beat3ShakeAt(kind, 2400, false), String(kind)).toEqual(ZERO_SHAKE);
+    }
+  });
+
+  it('is strictly zero throughout [2200, 2700) when Reduce effects is on', () => {
+    for (let ms = 2200; ms < 2700; ms += 17) {
+      expect(beat3ShakeAt('beat3', ms, true), `ms=${ms}`).toEqual(ZERO_SHAKE);
+    }
+  });
+
+  it('produces a deterministic non-zero jitter inside [2200, 2700) when Reduce effects is off', () => {
+    const seen = new Set<string>();
+    for (const ms of [2200, 2230, 2310, 2450, 2580, 2690]) {
+      const a = beat3ShakeAt('beat3', ms, false);
+      const b = beat3ShakeAt('beat3', ms, false);
+      expect(a).toEqual(b);
+      expect(a.active).toBe(true);
+      const magnitude = Math.hypot(a.dx, a.dy, a.yawDeg, a.pitchDeg);
+      expect(magnitude, `ms=${ms}`).toBeGreaterThan(0);
+      seen.add(`${a.dx.toFixed(6)},${a.dy.toFixed(6)},${a.yawDeg.toFixed(6)},${a.pitchDeg.toFixed(6)}`);
+    }
+    expect(seen.size).toBe(6);
+  });
+
+  it('freezes the camera shake offset while presentationClock is held on pause', () => {
+    const h = createHarness({ start: 'ACT2' });
+    h.reconstruct();
+    h.advance(4500);
+    h.store.dispatch(confirmTestDeposit());
+    h.advance(1000);
+    h.store.dispatch(advanceBeat()); // Beat 2
+    h.advance(5000);
+    h.store.dispatch(advanceBeat()); // Beat 3
+    h.advance(2350);
+
+    const clock = h.controller.presentationClock;
+    const sample = () => beat3ShakeAt(clock.current()?.kind ?? null, clock.elapsedMs(), false);
+    const mid = sample();
+    expect(mid.active).toBe(true);
+
+    h.openPause();
+    h.advance(5000);
+    expect(sample()).toEqual(mid);
+
+    h.closePause();
+    h.advance(350); // reaches 2700 ms -> end of window
+    expect(sample()).toEqual(ZERO_SHAKE);
+
+    h.dispose();
+  });
+});
+
 describe('cameraRigFrame', () => {
   it.each(PHASES.filter((phase) => phase !== 'ACT3').map((phase) => [phase] as const))(
-    'returns null in %s whatever the look',
+    'returns null in %s whatever the look or shake input',
     (phase) => {
-      for (const look of [PRESENT_LOOK, DARK_PRESENT_LOOK, BEAT1_LOOK, CONSEQUENCE_LOOK]) {
+      const activeShake = { kind: 'beat3' as const, elapsedMs: 2350, reduceEffects: false };
+      for (const look of [PRESENT_LOOK, DARK_PRESENT_LOOK, BEAT1_LOOK, BEAT3_LOOK, CONSEQUENCE_LOOK]) {
         expect(cameraRigFrame(phase, look, 0, LEFT_BY_PLAYER)).toBeNull();
         expect(cameraRigFrame(phase, look, 5000, null)).toBeNull();
+        expect(cameraRigFrame(phase, look, 800, BEAT3_POSE, activeShake)).toBeNull();
       }
     },
   );
@@ -141,8 +236,43 @@ describe('cameraRigFrame', () => {
     });
   });
 
+  it('applies Beat 3 shake only during [2200, 2700) when Reduce effects is off', () => {
+    const base = cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE);
+    const shaken = cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE, {
+      kind: 'beat3',
+      elapsedMs: 2250,
+      reduceEffects: false,
+    });
+    const reduced = cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE, {
+      kind: 'beat3',
+      elapsedMs: 2250,
+      reduceEffects: true,
+    });
+    const outside = cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE, {
+      kind: 'beat3',
+      elapsedMs: 2700,
+      reduceEffects: false,
+    });
+
+    const expectedOffset = beat3ShakeAt('beat3', 2250, false);
+    expect(base).not.toBeNull();
+    expect(shaken).toEqual({
+      x: (base as CameraPose).x + expectedOffset.dx,
+      y: (base as CameraPose).y + expectedOffset.dy,
+      z: (base as CameraPose).z,
+      yawDeg: (base as CameraPose).yawDeg + expectedOffset.yawDeg,
+      pitchDeg: (base as CameraPose).pitchDeg + expectedOffset.pitchDeg,
+    });
+    expect(reduced).toEqual(base);
+    expect(outside).toEqual(base);
+  });
+
   it('is deterministic: the same inputs give the same pose', () => {
     expect(cameraRigFrame('ACT3', BEAT4_LOOK, 321, BEAT3_POSE)).toEqual(cameraRigFrame('ACT3', BEAT4_LOOK, 321, BEAT3_POSE));
+    const shake = { kind: 'beat3' as const, elapsedMs: 2345, reduceEffects: false };
+    expect(cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE, shake)).toEqual(
+      cameraRigFrame('ACT3', BEAT3_LOOK, 800, BEAT1_POSE, shake),
+    );
   });
 });
 
@@ -292,7 +422,12 @@ describe('one camera writer per frame', () => {
     const state = h.state();
     const phase = getPhase(state);
     const player = cameraOwner(phase) === 'player';
-    const pose = cameraRigFrame(phase, lookOf(h, state), elapsedMs, held);
+    const current = h.controller.presentationClock.current();
+    const pose = cameraRigFrame(phase, lookOf(h, state), elapsedMs, held, {
+      kind: current?.kind ?? null,
+      elapsedMs: h.controller.presentationClock.elapsedMs(),
+      reduceEffects: false,
+    });
     return { phase, owners: (player ? 1 : 0) + (pose !== null ? 1 : 0), pose };
   }
 

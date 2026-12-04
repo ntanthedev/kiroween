@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { LIGHT_MODES, lightModeFor, type LightMode } from './lightModes';
+import { advanceBeat, confirmTestDeposit } from '../../engine';
+import { createHarness } from '../../presentation/__fixtures__/harness';
+import { variantOf } from '../../presentation/effects';
+import { SEQUENCES } from '../../presentation/sequences';
+import {
+  AUX_LIGHT_MODES,
+  FROZEN_AT_MS,
+  LIGHT_MODES,
+  MIN_REDUCED_LIGHT_FADE_MS,
+  RELIGHT_AT_MS,
+  flashbackLightStateFor,
+  lightFadeDurationMs,
+  lightLevelAt,
+  lightModeFor,
+  type LightMode,
+} from './lightModes';
 import { roomLookFor, type Beat3StepId, type RewindStepId, type RoomLook } from './roomLook';
 
 const channel = (hex: string, index: 0 | 1 | 2): number => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
@@ -125,5 +140,172 @@ describe('lights along the Flashback', () => {
       previous = RANK[mode];
     }
     expect(previous).toBe(RANK.coldRed);
+  });
+});
+
+describe('lightFadeDurationMs', () => {
+  it('takes its durations from the effect catalogue and keeps the reduced fade at least 500 ms', () => {
+    expect(lightFadeDurationMs(false)).toBe(variantOf('rewindLightCut', false).fadeMs);
+    expect(lightFadeDurationMs(false)).toBe(0);
+    expect(lightFadeDurationMs(true)).toBe(variantOf('rewindLightCut', true).fadeMs);
+    expect(lightFadeDurationMs(true)).toBeGreaterThanOrEqual(MIN_REDUCED_LIGHT_FADE_MS);
+  });
+});
+
+describe('lightLevelAt', () => {
+  const expectMonotone = (values: number[], label: string): void => {
+    const direction = values[values.length - 1] - values[0];
+    for (let i = 1; i < values.length; i += 1) {
+      if (direction >= 0) {
+        expect(values[i], `${label} step ${i}`).toBeGreaterThanOrEqual(values[i - 1]);
+      } else {
+        expect(values[i], `${label} step ${i}`).toBeLessThanOrEqual(values[i - 1]);
+      }
+    }
+  };
+
+  it.each([
+    ['dark', 'warmDim'],
+    ['warmDim', 'coldRed'],
+    ['dark', 'coldRed'],
+  ] as const)('interpolates %s -> %s monotonically across primary and auxiliary lights', (from, to) => {
+    const duration = 600;
+    const samples = [0, 75, 150, 300, 450, 525, 600].map((ms) => lightLevelAt(from, to, ms, duration));
+
+    // Endpoints match the mode tables verbatim.
+    expect(samples[0].progress).toBe(0);
+    expect(samples[0].ambient).toEqual(LIGHT_MODES[from].ambient);
+    expect(samples[0].point).toEqual(LIGHT_MODES[from].point);
+    expect(samples[0].aux).toEqual(AUX_LIGHT_MODES[from]);
+
+    const last = samples[samples.length - 1];
+    expect(last.progress).toBe(1);
+    expect(last.ambient).toEqual(LIGHT_MODES[to].ambient);
+    expect(last.point).toEqual(LIGHT_MODES[to].point);
+    expect(last.aux).toEqual(AUX_LIGHT_MODES[to]);
+
+    // Every primary and auxiliary scalar and color channel moves monotonically.
+    expectMonotone(samples.map((s) => s.progress), `${from}->${to} progress`);
+    expectMonotone(samples.map((s) => s.ambient.intensity), `${from}->${to} ambient.intensity`);
+    expectMonotone(samples.map((s) => s.point.intensity), `${from}->${to} point.intensity`);
+    expectMonotone(samples.map((s) => s.aux.tungstenFillIntensity), `${from}->${to} aux.tungstenFillIntensity`);
+    expectMonotone(samples.map((s) => s.aux.coldRedKeyIntensity), `${from}->${to} aux.coldRedKeyIntensity`);
+    expectMonotone(samples.map((s) => s.aux.laptopSpillIntensity), `${from}->${to} aux.laptopSpillIntensity`);
+
+    for (const c of [0, 1, 2] as const) {
+      expectMonotone(samples.map((s) => channel(s.ambient.color, c)), `${from}->${to} ambient.color[${c}]`);
+      expectMonotone(samples.map((s) => channel(s.point.color, c)), `${from}->${to} point.color[${c}]`);
+      expectMonotone(samples.map((s) => channel(s.aux.laptopSpillColor, c)), `${from}->${to} aux.laptopSpillColor[${c}]`);
+      expectMonotone(samples.map((s) => channel(s.aux.fogColor, c)), `${from}->${to} aux.fogColor[${c}]`);
+    }
+  });
+
+  it('reaches the exact midpoint at half the duration for primary and auxiliary lights', () => {
+    const relightMid = lightLevelAt('dark', 'warmDim', 300, 600);
+    expect(relightMid.progress).toBeCloseTo(0.5, 10);
+    expect(relightMid.ambient.intensity).toBeCloseTo((0.05 + 0.7) / 2, 10);
+    expect(relightMid.point.intensity).toBeCloseTo(11, 10);
+    expect(relightMid.aux.tungstenFillIntensity).toBeCloseTo(1.6, 10);
+    expect(relightMid.aux.coldRedKeyIntensity).toBe(0);
+    expect(relightMid.aux.laptopSpillIntensity).toBeCloseTo(0.19, 10);
+
+    const frozenMid = lightLevelAt('warmDim', 'coldRed', 300, 600);
+    expect(frozenMid.progress).toBeCloseTo(0.5, 10);
+    expect(frozenMid.ambient.intensity).toBeCloseTo((0.7 + 0.6) / 2, 10);
+    expect(frozenMid.point.intensity).toBeCloseTo((22 + 24) / 2, 10);
+    expect(frozenMid.aux.tungstenFillIntensity).toBeCloseTo(1.6, 10);
+    expect(frozenMid.aux.coldRedKeyIntensity).toBeCloseTo(1.8, 10);
+    expect(frozenMid.aux.laptopSpillIntensity).toBeCloseTo((0.38 + 0.65) / 2, 10);
+  });
+
+  it('switches immediately when duration is zero or from equals to, and clamps out-of-range elapsed values', () => {
+    const instant = lightLevelAt('dark', 'warmDim', 0, 0);
+    expect(instant.progress).toBe(1);
+    expect(instant.ambient).toEqual(LIGHT_MODES.warmDim.ambient);
+    expect(instant.aux).toEqual(AUX_LIGHT_MODES.warmDim);
+
+    const same = lightLevelAt('coldRed', 'coldRed', 100, 600);
+    expect(same.progress).toBe(1);
+    expect(same.ambient).toEqual(LIGHT_MODES.coldRed.ambient);
+
+    expect(lightLevelAt('dark', 'warmDim', -50, 600).progress).toBe(0);
+    expect(lightLevelAt('dark', 'warmDim', Number.NaN, 600).progress).toBe(0);
+    expect(lightLevelAt('dark', 'warmDim', 1200, 600).progress).toBe(1);
+    expect(lightLevelAt('dark', 'warmDim', 100, Number.NaN).progress).toBe(1);
+  });
+});
+
+describe('flashbackLightStateFor', () => {
+  it('starts both full and reduced transitions at the exact SEQUENCES trigger steps', () => {
+    const relightStep = SEQUENCES.rewind.steps.find((s) => s.id === 'relight');
+    const frozenStep = SEQUENCES.beat3.steps.find((s) => s.id === 'frozen');
+    expect(RELIGHT_AT_MS).toBe(relightStep?.atMs);
+    expect(FROZEN_AT_MS).toBe(frozenStep?.atMs);
+
+    // At relight (2800 ms): full jumps to warmDim; reduced begins at dark and reaches warmDim at 2800 + 600.
+    expect(flashbackLightStateFor('warmDim', 'rewind', RELIGHT_AT_MS, false).progress).toBe(1);
+    expect(flashbackLightStateFor('warmDim', 'rewind', RELIGHT_AT_MS, true).progress).toBe(0);
+    expect(flashbackLightStateFor('warmDim', 'rewind', RELIGHT_AT_MS + 300, true).progress).toBeCloseTo(0.5, 10);
+    expect(flashbackLightStateFor('warmDim', 'rewind', RELIGHT_AT_MS + 600, true).progress).toBe(1);
+
+    // At Beat 3 frozen (2200 ms): full jumps to coldRed; reduced begins at warmDim and reaches coldRed at 2200 + 600.
+    expect(flashbackLightStateFor('coldRed', 'beat3', FROZEN_AT_MS, false).progress).toBe(1);
+    expect(flashbackLightStateFor('coldRed', 'beat3', FROZEN_AT_MS, true).progress).toBe(0);
+    expect(flashbackLightStateFor('coldRed', 'beat3', FROZEN_AT_MS + 300, true).progress).toBeCloseTo(0.5, 10);
+    expect(flashbackLightStateFor('coldRed', 'beat3', FROZEN_AT_MS + 600, true).progress).toBe(1);
+
+    // Outside those trigger sequences (or on adoption where kind is null), the mode is steady immediately.
+    expect(flashbackLightStateFor('warmDim', null, 0, true).progress).toBe(1);
+    expect(flashbackLightStateFor('coldRed', 'beat4', 0, true).progress).toBe(1);
+    expect(flashbackLightStateFor('dark', 'rewind', 1600, true).progress).toBe(1);
+  });
+
+  it('freezes the reduced relight and Beat 3 frozen fades while presentationClock is held on pause', () => {
+    const h = createHarness({ start: 'ACT2' });
+    const clock = h.controller.presentationClock;
+    const readLight = (mode: LightMode) =>
+      flashbackLightStateFor(mode, clock.current()?.kind ?? null, clock.elapsedMs(), true);
+
+    // Rewind -> relight at 2800 ms, advance 240 ms into the 600 ms fade.
+    h.reconstruct();
+    h.advance(RELIGHT_AT_MS + 240);
+    const heldRelight = readLight('warmDim');
+    expect(heldRelight.progress).toBeCloseTo(240 / 600, 10);
+
+    // Pause holds the fade level however far real time advances.
+    h.openPause();
+    h.advance(5000);
+    expect(readLight('warmDim')).toEqual(heldRelight);
+
+    // Resume completes the remaining 360 ms cleanly.
+    h.closePause();
+    h.advance(360);
+    expect(readLight('warmDim').progress).toBe(1);
+    expect(readLight('warmDim').aux).toEqual(AUX_LIGHT_MODES.warmDim);
+
+    // Move forward to Beat 3 and repeat the pause check across Beat 3 frozen.
+    h.advance(2000);
+    h.store.dispatch(confirmTestDeposit());
+    h.advance(1000);
+    h.store.dispatch(advanceBeat()); // Beat 2
+    h.advance(5000);
+    h.store.dispatch(advanceBeat()); // Beat 3
+    h.advance(FROZEN_AT_MS + 180);
+
+    const heldFrozen = readLight('coldRed');
+    expect(heldFrozen.progress).toBeCloseTo(180 / 600, 10);
+    expect(heldFrozen.aux.tungstenFillIntensity).toBeCloseTo(3.2 * 0.7, 10);
+    expect(heldFrozen.aux.coldRedKeyIntensity).toBeCloseTo(3.6 * 0.3, 10);
+
+    h.openPause();
+    h.advance(10_000);
+    expect(readLight('coldRed')).toEqual(heldFrozen);
+
+    h.closePause();
+    h.advance(420);
+    expect(readLight('coldRed').progress).toBe(1);
+    expect(readLight('coldRed').aux).toEqual(AUX_LIGHT_MODES.coldRed);
+
+    h.dispose();
   });
 });

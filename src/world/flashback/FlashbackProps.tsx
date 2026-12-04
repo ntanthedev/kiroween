@@ -1,15 +1,15 @@
-// The Flashback_State props (design "src/world/flashback", DD-17): the chair in
-// front of the Desk, the intact passbook, the phone beside the hand, the laptop
-// screen, heavy rain and the swaying curtain. Mounted by `FlashbackDirector`
-// from the rewind `switch` step on. React Three Fiber components are not
-// rendered in jsdom (no WebGL): the rules live in flashbackBlocks.ts, and the
-// rendering is proven by the journey in 7.1. The shared Room geometry stays in
-// investigation-room's `Room`; this adds no prop to it. The phone does not move
-// in RD-M1 (vibration is 11.3).
+// The Flashback_State props (design "src/world/flashback", DD-17, R7.2, R9.3):
+// the chair in front of the Desk, the intact passbook, the phone beside the
+// hand (wrapped in `PhoneVibration` so it buzzes on text-message arrivals while
+// the desk, passbook and laptop stay still), the laptop screen, heavy rain and
+// the swaying curtain. Mounted by `FlashbackDirector` from the rewind `switch`
+// step on. React Three Fiber components are not rendered in jsdom (no WebGL):
+// the rules live in flashbackBlocks.ts and phoneVibrationMath.ts.
 import '@react-three/fiber';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { InstancedMesh, Object3D, type Group } from 'three';
+import type { PresentationClock } from '../../presentation/controller';
 import { FlashbackArtProps } from '../art/FlashbackArtProps';
 import {
   curtainAngle,
@@ -19,6 +19,7 @@ import {
   type FlashbackBlock,
   type RainParams,
 } from './flashbackBlocks';
+import { PhoneVibration } from './PhoneVibration';
 import type { RoomLook } from './roomLook';
 
 function Blocks({ blocks }: { blocks: readonly FlashbackBlock[] }) {
@@ -88,14 +89,25 @@ function Rain({ rain }: { rain: RainParams }) {
   );
 }
 
-export type FlashbackPropsProps = { look: RoomLook };
+const isPhoneBlock = (block: FlashbackBlock): boolean => block.id.startsWith('fb-phone-');
+
+export type FlashbackPropsProps = {
+  look: RoomLook;
+  presentationClock?: PresentationClock;
+};
 
 /** The Flashback_State props for a `RoomLook`. Renders the same intact room in every Beat and the Consequence. */
-export function FlashbackProps({ look }: FlashbackPropsProps) {
+export function FlashbackProps({ look, presentationClock }: FlashbackPropsProps) {
   const scene = flashbackSceneFor(look);
+  const staticBlocks = scene.blocks.filter((block) => !isPhoneBlock(block));
+  const phoneBlocks = scene.blocks.filter(isPhoneBlock);
+
   return (
     <group name="flashback-props">
-      <Blocks blocks={scene.blocks} />
+      <Blocks blocks={staticBlocks} />
+      <PhoneVibration presentationClock={presentationClock}>
+        <Blocks blocks={phoneBlocks} />
+      </PhoneVibration>
       <FlashbackArtProps look={look} />
       <Curtain curtain={scene.curtain} />
       {scene.rain === null ? null : <Rain rain={scene.rain} />}

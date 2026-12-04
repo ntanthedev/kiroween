@@ -1,0 +1,76 @@
+/* The three ACT3 Consequence scenes (design "`src/ui/flashback`", R11.2 to
+   R11.5, R18.1, R19.1, R19.2). Compact horizontal layout keeps all texts and
+   Continue inside 1280 x 720 without clipping. High-contrast opaque dark
+   surfaces keep the ivory caption (>= 16 px) above 13:1 contrast. Motion runs
+   only on the decorative illustration in the full variant; Reduce effects has
+   zero motion. */
+
+@keyframes consequence-scene-enter {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.consequence-scene {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  background: #121a19;
+  border: 1px solid rgba(166, 139, 96, 0.45);
+  border-radius: 6px;
+}
+
+.consequence-scene[data-outcome='bad'] {
+  background: #1d1012;
+  border-color: rgba(184, 74, 64, 0.72);
+}
+
+.consequence-scene[data-outcome='neutral'] {
+  background: #121819;
+  border-color: rgba(166, 139, 96, 0.52);
+}
+
+.consequence-scene[data-outcome='best'] {
+  background: #0f1f19;
+  border-color: rgba(79, 148, 112, 0.72);
+}
+
+.consequence-scene-visual {
+  flex: 0 0 auto;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(8, 12, 12, 0.55);
+  border: 1px solid rgba(240, 232, 215, 0.14);
+}
+
+.consequence-scene--animated .consequence-scene-visual {
+  animation: consequence-scene-enter 360ms ease-out 1 both;
+}
+
+.consequence-scene--still,
+.consequence-scene--still .consequence-scene-visual {
+  animation: none;
+  transition: none;
+  transform: none;
+}
+
+.consequence-scene[data-paused='true'] .consequence-scene-visual {
+  animation-play-state: paused;
+}
+
+.consequence-scene-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-ivory, #f0e8d7);
+  font-size: 1rem;
+  line-height: 1.5;
+}

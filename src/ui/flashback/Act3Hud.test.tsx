@@ -94,8 +94,48 @@ describe('Act3Hud text', () => {
     act(() => setup.store.dispatch(pressReconstruct()));
     expect(setup.channel.presentationContract.getStep(setup.store.getState().run.runId)?.kind).toBe('rewind');
     expect(screen.getByTestId('hud-clock').textContent).toBe('23:40');
+    expect(screen.getByTestId('hud-clock').contains(screen.getByTestId('spin-clock'))).toBe(true);
     act(() => setup.clock.advance(4000));
     expect(screen.getByTestId('hud-clock').textContent).toBe('Oct 10');
+    expect(screen.queryByTestId('spin-clock')).toBeNull();
+  });
+  test('the clock spins down via SpinClock during rewind and falls back to getClockLabel at 3400 ms', () => {
+    const callbacks = new Map<number, FrameRequestCallback>();
+    let nextId = 1;
+    const origRaf = window.requestAnimationFrame;
+    const origCaf = window.cancelAnimationFrame;
+    window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+      const id = nextId++;
+      callbacks.set(id, cb);
+      return id;
+    }) as typeof window.requestAnimationFrame;
+    window.cancelAnimationFrame = ((id: number) => {
+      callbacks.delete(id);
+    }) as typeof window.cancelAnimationFrame;
+    const flush = () => {
+      const batch = [...callbacks.entries()];
+      callbacks.clear();
+      for (const [, cb] of batch) cb(0);
+    };
+    try {
+      const setup = setUp();
+      mount(setup);
+      act(() => setup.store.dispatch(pressReconstruct()));
+      expect(screen.getByTestId('hud-clock').textContent).toBe('23:40');
+      act(() => {
+        setup.clock.advance(600);
+        flush();
+      });
+      expect(screen.getByTestId('hud-clock').textContent).toBe('23:10');
+      act(() => {
+        setup.clock.advance(2800);
+        flush();
+      });
+      expect(screen.getByTestId('hud-clock').textContent).toBe('Oct 10');
+    } finally {
+      window.requestAnimationFrame = origRaf;
+      window.cancelAnimationFrame = origCaf;
+    }
   });
   test('the clock reads 23:40 under Reduce effects too', () => {
     const setup = setUp();

@@ -7,6 +7,7 @@ import {
   getBeat,
   getRunIdentity,
   setLanguage,
+  setReduceEffects,
   type Action,
   type EngineState,
 } from '../../engine';
@@ -184,5 +185,52 @@ describe('Beat3Panel text rules', () => {
     mount(setup);
     const ids = ['beat-narration', 'beat3-gone', 'beat3-balance', 'beat3-frozen', 'beat-explanation'];
     for (const id of ids) expect(screen.getByTestId(id).hasAttribute('data-evidence')).toBe(true);
+  });
+});
+describe('Beat3Panel arrival motion and frozen highlight (12.3)', () => {
+  test('applies arrival motion to phone messages at their steps and keeps frozen balance still in full mode', () => {
+    const setup = live();
+    mount(setup);
+    // At intro (0 ms): last-slot arrives with full motion.
+    expect(screen.getByTestId('beat3-last-slot').getAttribute('data-arrival')).toBe('active');
+    expect(screen.getByTestId('beat3-last-slot').getAttribute('data-variant')).toBe('full');
+
+    // At frozen (2200 ms): last-slot clears arrival; balance stays still in DOM (World shakes canvas).
+    act(() => setup.clock.advance(2200));
+    expect(screen.getByTestId('beat3-last-slot').getAttribute('data-arrival')).toBeNull();
+    const balance = screen.getByTestId('beat3-balance');
+    expect(balance.classList.contains('message-arrival--motion')).toBe(false);
+    expect(balance.getAttribute('data-arrival')).toBeNull();
+
+    // At gone (4000 ms): "User does not exist" arrives.
+    act(() => setup.clock.advance(1800));
+    const gone = screen.getByTestId('beat3-gone');
+    expect(gone.getAttribute('data-arrival')).toBe('active');
+    expect(gone.getAttribute('data-variant')).toBe('full');
+
+    // At explanation (5200 ms): gone clears arrival.
+    act(() => setup.clock.advance(1200));
+    expect(screen.getByTestId('beat3-gone').getAttribute('data-arrival')).toBeNull();
+  });
+
+  test('under Reduce effects shows motionless highlight on the frozen balance at frozen and not after remount', () => {
+    const setup = live();
+    setup.store.dispatch(setReduceEffects(true));
+    const first = mount(setup);
+    expect(screen.getByTestId('beat3-last-slot').getAttribute('data-variant')).toBe('still');
+    expect(screen.getByTestId('beat3-last-slot').classList.contains('message-arrival--motion')).toBe(false);
+
+    act(() => setup.clock.advance(2200));
+    const balance = screen.getByTestId('beat3-balance');
+    expect(balance.getAttribute('data-arrival')).toBe('active');
+    expect(balance.getAttribute('data-variant')).toBe('still');
+    expect(balance.classList.contains('message-arrival--highlight')).toBe(true);
+    expect(balance.classList.contains('message-arrival--motion')).toBe(false);
+
+    // Remount at frozen replays no highlight.
+    first.unmount();
+    mount(setup);
+    expect(screen.getByTestId('beat3-balance').getAttribute('data-arrival')).toBeNull();
+    expect(screen.getByTestId('beat3-balance').classList.contains('message-arrival--highlight')).toBe(false);
   });
 });

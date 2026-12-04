@@ -1,9 +1,11 @@
-// The Beat 2 panel (design "`src/ui/flashback`", R7.1 to R7.5, R12.5, R19.1,
-// R19.6). The laptop shows the 10,000,000 VND deposit and then the 12,500,000
-// VND withdrawal; the phone shows the four group messages one after another by
-// the `g1` to `g4` steps. The explanation and Continue follow the `explanation`
-// step. A remount reads `ref ?? adoptedStepFor(state)`, so everything already
-// revealed shows at once. RD-M1 adds no arrival animation or sound.
+// The Beat 2 panel (design "`src/ui/flashback`", R7.1 to R7.5, R12.5, R18.4,
+// R19.1, R19.6). The laptop shows the 10,000,000 VND deposit and then the
+// 12,500,000 VND withdrawal; the phone shows the four group messages one after
+// another by the `g1` to `g4` steps, each wrapped in `MessageArrival` (slide-in
+// in full mode, motionless highlight under Reduce effects, none on remount or
+// adoption). The explanation and Continue follow the `explanation` step. A
+// remount reads `ref ?? adoptedStepFor(state)`, so everything already revealed
+// shows at once.
 import { advanceBeat, getBeat } from '../../engine';
 import { t } from '../../locales/ui';
 import { progressOf } from '../../presentation/progress';
@@ -13,6 +15,7 @@ import { useEngineState } from '../hooks';
 import { BeatPanel } from './BeatPanel';
 import { ContinueControl } from './ContinueControl';
 import { usePresentation, usePresentationLanguage, usePresentationSelector, useStepRef } from './hooks';
+import { MessageArrival } from './MessageArrival';
 import { FLASHBACK_UI_KEYS } from './uiKeys';
 const EXPLANATION_STEP = SEQUENCES.beat2.steps.findIndex((step) => step.id === 'explanation');
 /** The group messages in arrival order: message `k` (1-based) arrives at step `g<k>`, index `k - 1`. */
@@ -61,9 +64,18 @@ export function Beat2Panel() {
         </p>
         <ul className="phone-messages" data-testid="beat2-messages">
           {messages.map((key, index) => (
-            <li key={key} className="phone-message" data-testid="beat2-message" data-index={index + 1} data-evidence={key}>
+            <MessageArrival
+              key={key}
+              as="li"
+              kind="beat2"
+              step={index}
+              className="phone-message"
+              data-testid="beat2-message"
+              data-index={index + 1}
+              data-evidence={key}
+            >
               {t(language, key)}
-            </li>
+            </MessageArrival>
           ))}
         </ul>
       </div>

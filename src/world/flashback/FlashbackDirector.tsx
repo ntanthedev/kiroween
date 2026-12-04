@@ -48,8 +48,8 @@ export function FlashbackDirector({ presentationClock }: FlashbackDirectorProps)
       {plan.present !== null && <PresentProps visible={plan.present.visible} lighting={plan.present.lighting} />}
       {plan.flashback && (
         <>
-          <FlashbackProps look={look} />
-          <FlashbackLights look={look} />
+          <FlashbackProps look={look} presentationClock={presentationClock} />
+          <FlashbackLights look={look} presentationClock={presentationClock} />
         </>
       )}
       <CameraRig look={look} presentationClock={presentationClock} />
