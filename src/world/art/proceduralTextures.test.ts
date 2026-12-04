@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
   ClampToEdgeWrapping,
   LinearFilter,
-  LinearMipmapLinearFilter,
   NoColorSpace,
   RepeatWrapping,
   SRGBColorSpace,
@@ -52,7 +51,7 @@ describe('proceduralTextures (Node deterministic DataTextures)', () => {
     }
   });
 
-  test('every texture getter returns a cached singleton DataTexture with mipmaps and RepeatWrapping', () => {
+  test('every texture getter returns a cached singleton DataTexture with LinearFilter and RepeatWrapping', () => {
     const all = getAllProceduralTextures();
     expect(encausticTileTexture()).toBe(all.encausticTile);
     expect(encausticTileRoughnessTexture()).toBe(all.encausticTileRoughness);
@@ -73,9 +72,9 @@ describe('proceduralTextures (Node deterministic DataTextures)', () => {
       expect(height, name).toBeGreaterThanOrEqual(64);
       expect(data, name).toBeInstanceOf(Uint8Array);
       expect((data as Uint8Array).byteLength, name).toBe(width * height * 4);
-      expect(tex.minFilter, name).toBe(LinearMipmapLinearFilter);
+      expect(tex.minFilter, name).toBe(LinearFilter);
       expect(tex.magFilter, name).toBe(LinearFilter);
-      expect(tex.generateMipmaps, name).toBe(true);
+      expect(tex.generateMipmaps, name).toBe(false);
       expect(tex.wrapS, name).toBe(RepeatWrapping);
       expect(tex.wrapT, name).toBe(RepeatWrapping);
 

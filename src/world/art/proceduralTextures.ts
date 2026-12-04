@@ -107,7 +107,7 @@ function getOrBuildTexture(
     srgb = true,
     wrapS = RepeatWrapping,
     wrapT = RepeatWrapping,
-    mipmaps = true,
+    mipmaps = false,
   } = options;
   const data = new Uint8Array(width * height * 4);
   fill(data, width, height);
@@ -324,6 +324,10 @@ export function plasterWallTexture(): DataTexture {
     { width: 192, height: 192, srgb: true, wrapS: RepeatWrapping, wrapT: RepeatWrapping },
     (data, width, height) => {
       const rand = createPrng(0x77a11e02);
+      const dripColAArr = new Float32Array(width);
+      for (let x = 0; x < width; x += 1) {
+        dripColAArr[x] = fbmTileable(x / width, 0.25, 16, 2, 3, 491);
+      }
       for (let y = 0; y < height; y += 1) {
         const v = y / height;
         for (let x = 0; x < width; x += 1) {
@@ -332,24 +336,29 @@ export function plasterWallTexture(): DataTexture {
           const brush = fbmTileable(u, v, 16, 4, 2, 409);
           const dampPatch = fbmTileable(u, v, 3, 3, 3, 457);
           const sootDetail = fbmTileable(u, v, 8, 8, 3, 557);
-          const dripColA = fbmTileable(u, 0.25, 16, 2, 3, 491);
+          const dripColA = dripColAArr[x]!;
           const dripColB = fbmTileable(u, v, 10, 2, 2, 463);
           const speckle = (rand() - 0.5) * 6;
 
           // Sparse, isolated razor-thin hairline cracks (gated so no closed loops form)
-          const warp = (fbmTileable(u, v, 4, 4, 2, 521) - 0.5) * 0.06;
-          const ridgeA = Math.abs(fbmTileable(u + warp, v + warp * 0.7, 5, 5, 3, 503) - 0.5);
-          const crackGate =
-            smoothstep(0.64, 0.8, dampPatch) *
-            smoothstep(0.55, 0.78, fbmTileable(u + 0.37, v + 0.19, 3, 3, 2, 599));
-          const crackMask = (1 - smoothstep(0.0007, 0.0035, ridgeA)) * crackGate;
+          let crackMask = 0;
+          if (dampPatch > 0.64) {
+            const warp = (fbmTileable(u, v, 4, 4, 2, 521) - 0.5) * 0.06;
+            const ridgeA = Math.abs(fbmTileable(u + warp, v + warp * 0.7, 5, 5, 3, 503) - 0.5);
+            const crackGate =
+              smoothstep(0.64, 0.8, dampPatch) *
+              smoothstep(0.55, 0.78, fbmTileable(u + 0.37, v + 0.19, 3, 3, 2, 599));
+            crackMask = (1 - smoothstep(0.0007, 0.0035, ridgeA)) * crackGate;
+          }
 
           // Soft smoky dark-olive/soot mold blotches + subtle mildew speckles
           const smokyBlotch =
             smoothstep(0.45, 0.82, dampPatch) * (0.45 + 0.55 * smoothstep(0.35, 0.78, sootDetail));
-          const sporeField = fbmTileable(u, v, 24, 24, 2, 577);
-          const mildewMask =
-            smoothstep(0.56, 0.78, dampPatch) * smoothstep(0.7, 0.88, sporeField);
+          let mildewMask = 0;
+          if (dampPatch > 0.56) {
+            const sporeField = fbmTileable(u, v, 24, 24, 2, 577);
+            mildewMask = smoothstep(0.56, 0.78, dampPatch) * smoothstep(0.7, 0.88, sporeField);
+          }
 
           // Continuous gentle vertical top-down water-seepage streaks
           const dripMask =
@@ -812,21 +821,32 @@ export function rainyNightBackdropTexture(): DataTexture {
       const rand = createPrng(0x2a147168);
 
       // Bare jagged storm-whipped branch segments reaching from left & right edges
-      const branches: ReadonlyArray<{ ax: number; ay: number; bx: number; by: number; r: number }> = [
-        // Left tree bough & forks
-        { ax: -0.02, ay: 0.42, bx: 0.16, by: 0.56, r: 0.011 },
-        { ax: 0.16, ay: 0.56, bx: 0.29, by: 0.67, r: 0.0075 },
-        { ax: 0.29, ay: 0.67, bx: 0.41, by: 0.78, r: 0.0045 },
-        { ax: 0.16, ay: 0.56, bx: 0.22, by: 0.74, r: 0.005 },
-        { ax: 0.22, ay: 0.74, bx: 0.17, by: 0.89, r: 0.003 },
-        { ax: 0.29, ay: 0.67, bx: 0.36, by: 0.61, r: 0.0035 },
-        // Right courtyard tree branches
-        { ax: 1.02, ay: 0.48, bx: 0.82, by: 0.61, r: 0.01 },
-        { ax: 0.82, ay: 0.61, bx: 0.68, by: 0.73, r: 0.0065 },
-        { ax: 0.68, ay: 0.73, bx: 0.57, by: 0.84, r: 0.0038 },
-        { ax: 0.82, ay: 0.61, bx: 0.74, by: 0.52, r: 0.0045 },
-        { ax: 0.68, ay: 0.73, bx: 0.75, by: 0.88, r: 0.003 },
-      ];
+      const branches = (
+        [
+          // Left tree bough & forks
+          { ax: -0.02, ay: 0.42, bx: 0.16, by: 0.56, r: 0.011 },
+          { ax: 0.16, ay: 0.56, bx: 0.29, by: 0.67, r: 0.0075 },
+          { ax: 0.29, ay: 0.67, bx: 0.41, by: 0.78, r: 0.0045 },
+          { ax: 0.16, ay: 0.56, bx: 0.22, by: 0.74, r: 0.005 },
+          { ax: 0.22, ay: 0.74, bx: 0.17, by: 0.89, r: 0.003 },
+          { ax: 0.29, ay: 0.67, bx: 0.36, by: 0.61, r: 0.0035 },
+          // Right courtyard tree branches
+          { ax: 1.02, ay: 0.48, bx: 0.82, by: 0.61, r: 0.01 },
+          { ax: 0.82, ay: 0.61, bx: 0.68, by: 0.73, r: 0.0065 },
+          { ax: 0.68, ay: 0.73, bx: 0.57, by: 0.84, r: 0.0038 },
+          { ax: 0.82, ay: 0.61, bx: 0.74, by: 0.52, r: 0.0045 },
+          { ax: 0.68, ay: 0.73, bx: 0.75, by: 0.88, r: 0.003 },
+        ] as const
+      ).map((br) => {
+        const pad = br.r * 1.5;
+        return {
+          ...br,
+          minX: Math.min(br.ax, br.bx) - pad,
+          maxX: Math.max(br.ax, br.bx) + pad,
+          minY: Math.min(br.ay, br.by) - pad,
+          maxY: Math.max(br.ay, br.by) + pad,
+        };
+      });
 
       for (let y = 0; y < height; y += 1) {
         const v = y / (height - 1); // 0 = bottom, 1 = top
@@ -866,6 +886,7 @@ export function rainyNightBackdropTexture(): DataTexture {
           let branchCov = 0;
           let wetRim = 0;
           for (const br of branches) {
+            if (u < br.minX || u > br.maxX || v < br.minY || v > br.maxY) continue;
             const d = distToSegment2D(u, v, br.ax, br.ay, br.bx, br.by);
             if (d < br.r * 1.45) {
               branchCov = Math.max(branchCov, 1 - smoothstep(br.r * 0.6, br.r * 1.15, d));
@@ -932,6 +953,7 @@ export function corkboardDossierTexture(): DataTexture {
 
           // Subtle dark pushpin holes scattered on cork
           for (const hole of pinholes) {
+            if (Math.abs(u - hole.u) >= 0.008 || Math.abs(v - hole.v) >= 0.008) continue;
             const hd = Math.hypot(u - hole.u, v - hole.v);
             if (hd < 0.008) {
               const holeMask = 1 - smoothstep(0.002, 0.008, hd);

@@ -456,6 +456,7 @@ export function RoomArchitectureArt() {
             map={ceilingRot}
             color="#ffffff"
             transparent
+            alphaTest={0.02}
             opacity={panel.opacity ?? 0.88}
             depthWrite={false}
           />
@@ -468,7 +469,14 @@ export function RoomArchitectureArt() {
         raycast={noRaycast}
       >
         <planeGeometry args={[1.45, 1.25]} />
-        <meshLambertMaterial map={dampStain} color="#ffffff" transparent opacity={0.82} depthWrite={false} />
+        <meshLambertMaterial
+          map={dampStain}
+          color="#ffffff"
+          transparent
+          alphaTest={0.02}
+          opacity={0.82}
+          depthWrite={false}
+        />
       </mesh>
 
       {/* Upper-wall water-seepage & black mold stains */}
@@ -485,6 +493,7 @@ export function RoomArchitectureArt() {
             map={dampStain}
             color="#ffffff"
             transparent
+            alphaTest={0.02}
             opacity={stain.opacity ?? 0.82}
             depthWrite={false}
           />
@@ -501,7 +510,13 @@ export function RoomArchitectureArt() {
           raycast={noRaycast}
         >
           <planeGeometry args={[...cavity.size]} />
-          <meshLambertMaterial map={brickDecal} color="#ffffff" transparent depthWrite={false} />
+          <meshLambertMaterial
+            map={brickDecal}
+            color="#ffffff"
+            transparent
+            alphaTest={0.02}
+            depthWrite={false}
+          />
         </mesh>
       ))}
 
@@ -519,6 +534,7 @@ export function RoomArchitectureArt() {
             map={cobwebTex}
             color="#eef3f6"
             transparent
+            alphaTest={0.02}
             opacity={web.opacity ?? 0.78}
             side={DoubleSide}
             depthWrite={false}

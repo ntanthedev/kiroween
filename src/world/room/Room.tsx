@@ -80,10 +80,10 @@ export type PresentPropsProps = {
 // Light levels, tuned for Lau Chu Hoa flashlight-horror mood: deep dark room
 // pierced by the player's warm handheld beam, a dying ceiling tube flicker,
 // lightning flashes through the stormy window, and focused crimson laptop spill.
-// 4 PointLights here (+1 in SceneScares + 1 SpotLight & 1 bounce PointLight in
-// FlashlightRig = 7 local lights total, castShadow=false) for fast ANGLE compile.
+// 4 PointLights here (+1 in SceneScares + 1 SpotLight in FlashlightRig = 6 local
+// lights total, castShadow=false) for fast ANGLE compile.
 const AMBIENT_COLOR = '#7f98bd';
-const AMBIENT_BASE = 0.045;
+const AMBIENT_BASE = 0.052;
 const AMBIENT_LIGHTNING = 0.45;
 const TUBE_COLOR = '#b8d0ff';
 const TUBE_BASE = 1.1;

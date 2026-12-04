@@ -184,6 +184,7 @@ export function glassStreakTexture(): DataTexture {
 
         // Subtle bokeh glow discs softly diffused behind wet glass
         for (const bk of bokehPoints) {
+          if (Math.abs(u - bk.u) >= bk.r || Math.abs(v - bk.v) >= bk.r) continue;
           const d = Math.hypot(u - bk.u, v - bk.v);
           if (d > bk.r) continue;
           const fall = (1 - smoothstep(bk.r * 0.25, bk.r, d)) * bk.strength;
@@ -204,6 +205,7 @@ export function glassStreakTexture(): DataTexture {
         // Slender curved raindrop rivulets + refractive teardrop head beads
         for (const riv of rivulets) {
           if (v > riv.topV + 0.02 || v < riv.botV - 0.03) continue;
+          if (Math.abs(u - riv.u0) > 0.048) continue;
           const t = clamp01((riv.topV - v) / Math.max(0.01, riv.topV - riv.botV));
           const centerU =
             riv.u0 +
@@ -240,6 +242,7 @@ export function glassStreakTexture(): DataTexture {
         for (const drop of droplets) {
           const dx = u - drop.u;
           const dy = v - drop.v;
+          if (Math.abs(dx) >= drop.r || Math.abs(dy) >= drop.r) continue;
           const d = Math.hypot(dx, dy);
           if (d < drop.r) {
             const dropMask = (1 - smoothstep(drop.r * 0.3, drop.r, d)) * drop.strength;
