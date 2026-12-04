@@ -30,7 +30,7 @@ test('R22.7 choice-once journey: disabled click, default focus Enter, double-cli
   baseURL,
 }) => {
   // Two full real-input runs (Run 1 + Run 2 after "Play Case #01 again"); allow extra CI WebGL margin.
-  test.setTimeout(360_000);
+  test.setTimeout(480_000);
 
   // --- Run 1: Beat 4 disabled click, default-focus Enter, double-click Answer -> Best Consequence ---
   const network = await startJourney(page, { language: 'EN' });

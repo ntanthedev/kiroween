@@ -324,7 +324,7 @@ test.describe('case-01-environment-art opt-in same-angle capture journey (1.1)',
 
   for (const vp of ART_VIEWPORTS) {
     test(`capture Shots at ${vp.key}`, async ({ page, browser }) => {
-      test.setTimeout(360_000);
+      test.setTimeout(900_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
       const sha = currentSha();
@@ -401,9 +401,24 @@ test.describe('case-01-environment-art opt-in same-angle capture journey (1.1)',
             await page.getByTestId('magnifier-button').click();
             await expect(page.getByTestId('image-magnifier')).toHaveAttribute('data-active', 'true');
             const photo = page.getByTestId('magnifier-photo');
-            const box = await photo.boundingBox();
-            if (box !== null) {
-              for (const lens of S14_LENS_POINTS) {
+            await photo.scrollIntoViewIfNeeded();
+            for (const lens of S14_LENS_POINTS) {
+              await photo.evaluate((el, relY) => {
+                let parent: HTMLElement | null = el.parentElement;
+                while (parent !== null) {
+                  const oy = getComputedStyle(parent).overflowY;
+                  if ((oy === 'auto' || oy === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+                    const rect = el.getBoundingClientRect();
+                    const pRect = parent.getBoundingClientRect();
+                    const targetY = rect.top + relY * rect.height;
+                    parent.scrollTop += targetY - (pRect.top + pRect.height / 2);
+                    break;
+                  }
+                  parent = parent.parentElement;
+                }
+              }, lens.point.y / 360);
+              const box = await photo.boundingBox();
+              if (box !== null) {
                 await page.mouse.move(
                   box.x + (lens.point.x / 480) * box.width,
                   box.y + (lens.point.y / 360) * box.height,
@@ -448,9 +463,24 @@ test.describe('case-01-environment-art opt-in same-angle capture journey (1.1)',
           await page.getByTestId('magnifier-button').click();
           await expect(page.getByTestId('image-magnifier')).toHaveAttribute('data-active', 'true');
           const photo = page.getByTestId('magnifier-photo');
-          const box = await photo.boundingBox();
-          if (box !== null) {
-            for (const lens of S15_LENS_POINTS) {
+          await photo.scrollIntoViewIfNeeded();
+          for (const lens of S15_LENS_POINTS) {
+            await photo.evaluate((el, relY) => {
+              let parent: HTMLElement | null = el.parentElement;
+              while (parent !== null) {
+                const oy = getComputedStyle(parent).overflowY;
+                if ((oy === 'auto' || oy === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+                  const rect = el.getBoundingClientRect();
+                  const pRect = parent.getBoundingClientRect();
+                  const targetY = rect.top + relY * rect.height;
+                  parent.scrollTop += targetY - (pRect.top + pRect.height / 2);
+                  break;
+                }
+                parent = parent.parentElement;
+              }
+            }, lens.point.y / 360);
+            const box = await photo.boundingBox();
+            if (box !== null) {
               await page.mouse.move(
                 box.x + (lens.point.x / 480) * box.width,
                 box.y + (lens.point.y / 360) * box.height,

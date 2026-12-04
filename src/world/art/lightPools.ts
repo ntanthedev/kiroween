@@ -6,7 +6,6 @@ import {
   ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
-  LinearMipmapLinearFilter,
   RGBAFormat,
   SRGBColorSpace,
   UnsignedByteType,
@@ -40,9 +39,9 @@ function getOrBuild(
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = ClampToEdgeWrapping;
   texture.wrapT = ClampToEdgeWrapping;
-  texture.minFilter = LinearMipmapLinearFilter;
+  texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
-  texture.generateMipmaps = true;
+  texture.generateMipmaps = false;
   texture.needsUpdate = true;
 
   CACHE.set(key, texture);

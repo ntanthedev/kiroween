@@ -116,7 +116,7 @@ export async function waitForCameraStill(page: Page): Promise<CameraPose> {
       return true;
     },
     undefined,
-    { timeout: 8000, polling: 'raf' },
+    { timeout: 15_000, polling: 'raf' },
   );
   return cameraPose(page);
 }

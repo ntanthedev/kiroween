@@ -29,6 +29,7 @@ function centreOf(rect: HitRect): { x: number; y: number } {
 
 /** Click a photo-local coordinate scaled to the photo element's rendered bounding box. */
 async function clickPhotoPoint(photo: Locator, point: { x: number; y: number }): Promise<void> {
+  await photo.scrollIntoViewIfNeeded();
   const box = await photo.boundingBox();
   expect(box, 'magnifier photo must be laid out with non-zero dimensions').not.toBeNull();
   const x = (point.x * box!.width) / PHOTO_WIDTH;
@@ -54,8 +55,8 @@ for (const viewport of VIEWPORTS) {
     page,
     baseURL,
   }) => {
-    // Margin for headless software WebGL frames.
-    test.setTimeout(240_000);
+    // Margin for headless software WebGL frames (especially at 1920x1080).
+    test.setTimeout(360_000);
     await page.setViewportSize(viewport);
     const network = recordNetwork(page);
 

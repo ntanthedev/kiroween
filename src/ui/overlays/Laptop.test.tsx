@@ -293,6 +293,18 @@ describe('Laptop: tab 2 and the Image Magnifier (R17.4-R17.7, R28)', () => {
     expect(magnifierButton().getAttribute('aria-pressed')).toBe('false');
   });
 
+  test('switching from scrolled tab 1 to tab 2 resets #laptop-panel scrollTop to 0', () => {
+    open(setUp());
+    openBrowser();
+    const panel = document.getElementById('laptop-panel') as HTMLDivElement;
+    expect(panel).toBeTruthy();
+    expect(panel.tabIndex).toBe(0);
+    panel.scrollTop = 180;
+    expect(panel.scrollTop).toBe(180);
+    goToTab2();
+    expect(panel.scrollTop).toBe(0);
+  });
+
   test('the first six-finger mark plays the SCARE_03 glitch over the screen, and the text stays in the DOM', () => {
     const rig = setUp();
     open(rig);

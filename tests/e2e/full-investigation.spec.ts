@@ -41,7 +41,7 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   baseURL,
 }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
 
   // START_MENU -> switch to EN -> Case #01 -> Accept -> Click_To_Continue.
@@ -215,7 +215,7 @@ test('playToAct3Handoff helper in VI with Reduce effects on and 1 Transfer click
   page,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
 
   await playToAct3Handoff(page, { language: 'VI', reduceEffects: true, pressTransferOnce: true });

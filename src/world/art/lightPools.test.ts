@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
   ClampToEdgeWrapping,
   LinearFilter,
-  LinearMipmapLinearFilter,
   SRGBColorSpace,
   type DataTexture,
 } from 'three';
@@ -41,9 +40,9 @@ describe('lightPools (deterministic shade pools, contact cores, and rainy glass)
       expect(first.colorSpace, name).toBe(SRGBColorSpace);
       expect(first.wrapS, name).toBe(ClampToEdgeWrapping);
       expect(first.wrapT, name).toBe(ClampToEdgeWrapping);
-      expect(first.minFilter, name).toBe(LinearMipmapLinearFilter);
+      expect(first.minFilter, name).toBe(LinearFilter);
       expect(first.magFilter, name).toBe(LinearFilter);
-      expect(first.generateMipmaps, name).toBe(true);
+      expect(first.generateMipmaps, name).toBe(false);
     }
   });
 

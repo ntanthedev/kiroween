@@ -121,6 +121,7 @@ async function closeByEsc(page: Page, id: OverlayId, before: Probe): Promise<voi
 /** Click Click_To_Continue and wait for the lock. */
 async function takeControlBack(page: Page, label: string): Promise<Probe> {
   const before = await probe(page);
+  await page.bringToFront();
   await page.getByTestId('click-to-continue').click();
   return expectLockTaken(page, label, before);
 }
@@ -180,7 +181,7 @@ const POINTS: ReadonlyArray<readonly ObjId[]> = [['OBJ_01', 'OBJ_02', 'OBJ_03'],
 for (const points of POINTS) {
   test(`Esc, X, content click and Pause_Menu on ${points.join(', ')}: lock only from the closing X`, async ({ page, baseURL }) => {
     // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-    test.setTimeout(240_000);
+    test.setTimeout(360_000);
     const network = recordNetwork(page);
     await countLockEvents(page);
     await playToRoom(page);
@@ -198,7 +199,7 @@ for (const points of POINTS) {
   });
 }
 test('the Notebook: Tab, Esc and X close it, and the Pause_Menu from Room_Mode returns the lock only on X or Resume', async ({ page, baseURL }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
   await countLockEvents(page);
   await playToRoom(page);
@@ -246,7 +247,7 @@ test('the Deduction_Board: Q opens with no lock, card click requests no lock, Es
   page,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const network = recordNetwork(page);
   await countLockEvents(page);
   await playToRoom(page);

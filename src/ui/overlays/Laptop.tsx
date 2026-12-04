@@ -163,6 +163,7 @@ export function Laptop({
   const magnifier = useMagnifier(view === 'browser' ? tab : 'desktop');
   const closeButton = useRef<HTMLButtonElement>(null);
   const showDesktopButton = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<LaptopView>('desktop');
   const domainChecked = useSelector(store, selectDomainChecked);
   const found = useSelector(store, selectFound);
@@ -179,6 +180,14 @@ export function Laptop({
       showDesktopButton.current?.focus();
     }
   }, [view]);
+
+  // Reset browser tabpanel scroll position when switching tabs so Tab 1 scroll
+  // never hides `[Image Magnifier]` above the fold on Tab 2.
+  useEffect(() => {
+    if (panelRef.current !== null) {
+      panelRef.current.scrollTop = 0;
+    }
+  }, [tab]);
 
   const openApp = useCallback((app: LaptopAppId) => {
     viewRef.current = app;
@@ -305,9 +314,11 @@ export function Laptop({
                 ))}
               </div>
               <div
+                ref={panelRef}
                 role="tabpanel"
                 id="laptop-panel"
                 className="laptop-tabpanel"
+                tabIndex={0}
                 aria-labelledby={`laptop-tab-${tab}`}
                 style={{ overflow: 'auto', minHeight: 0, flex: 1 }}
               >

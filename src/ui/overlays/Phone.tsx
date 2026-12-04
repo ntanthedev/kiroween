@@ -81,6 +81,7 @@ export function Phone({
       data-locked={locked ? 'true' : 'false'}
       data-app={locked ? 'lock' : effectiveApp}
       role="dialog"
+      tabIndex={0}
       aria-label={t(language, UI_KEYS.phoneHeading)}
       style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
     >

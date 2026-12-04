@@ -38,7 +38,9 @@
    ============================================================================ */
 .object-screen.laptop button:focus-visible,
 .object-screen.phone button:focus-visible,
-.image-magnifier button:focus-visible {
+.image-magnifier button:focus-visible,
+.laptop-tabpanel:focus-visible,
+.object-screen.phone:focus-visible {
   outline: 2px solid var(--dev-brass-bright);
   outline-offset: 2px;
 }
@@ -95,7 +97,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.45rem 0.9rem;
+  padding: 0.34rem 0.85rem;
   background: linear-gradient(180deg, #1b2427 0%, #131b1d 100%);
   border-bottom: 1px solid #2b383c;
   border-radius: 12px 12px 0 0;
@@ -199,7 +201,7 @@
   align-items: flex-end;
   gap: 0.35rem;
   margin: 0;
-  padding: 0.35rem 0.9rem 0;
+  padding: 0.25rem 0.9rem 0;
   background: #0c1214;
   border-bottom: 1px solid #2b393d;
 }
@@ -209,14 +211,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 1rem;
+  padding: 0.36rem 0.9rem;
   color: #c8c3b6;
   background: #141d20;
   border: 1px solid #263337;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   font-size: 0.95rem;
-  line-height: 1.25;
+  line-height: 1.2;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
@@ -250,7 +252,7 @@
 
 /* Browser panel viewport */
 .laptop-tabpanel {
-  padding: 0.75rem 1.1rem 1rem;
+  padding: 0.48rem 1rem 0.75rem;
   background: transparent;
   scrollbar-color: #a68b60 #0f1716;
   scrollbar-width: thin;
@@ -485,17 +487,17 @@
    IMAGE MAGNIFIER — Brass-rimmed detective lens & tool bar
    ============================================================================ */
 .image-magnifier {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.55rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.38rem 0.6rem;
 }
 
 .image-magnifier .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .image-magnifier .magnifier-button {
@@ -549,13 +551,14 @@
 
 .image-magnifier .magnifier-hint {
   margin: 0;
-  padding: 0.3rem 0.65rem;
+  justify-self: start;
+  padding: 0.28rem 0.6rem;
   color: #dfd7c5;
   background: #121b1a;
   border: 1px solid #2b3b38;
   border-radius: 5px;
   font-size: 0.95rem;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .image-magnifier[data-active='true'] .magnifier-hint {
@@ -566,8 +569,10 @@
 
 /* Outer decorative frame wraps .magnifier-photo without altering its exact 480x360 box */
 .magnifier-frame {
+  grid-column: 1 / -1;
+  justify-self: start;
   display: inline-block;
-  padding: 5px;
+  padding: 4px;
   background: #0c1213;
   border: 2px solid #354547;
   border-radius: 10px;
@@ -617,7 +622,7 @@
   max-height: calc(100% - 13.75rem);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0.4rem 0.85rem 0.55rem;
+  padding: 0.3rem 0.8rem 0.4rem;
   color: var(--dev-ivory);
   background: #101617;
   border: 2px solid #354447;
@@ -636,7 +641,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.08rem 0.45rem 0.35rem;
+  padding: 0.04rem 0.45rem 0.2rem;
 }
 
 .phone-status-left {
@@ -727,8 +732,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.45rem;
-  padding: 0.2rem 0;
+  margin-top: 0.25rem;
+  padding: 0.12rem 0;
 }
 
 .phone-home-pill {
@@ -749,8 +754,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  padding: 0.28rem 0.65rem;
-  margin-bottom: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  margin-bottom: 0.25rem;
   background: #151e20;
   border: 1px solid #293639;
   border-radius: 12px;
@@ -767,7 +772,7 @@
   background: #121a1b;
   border: 1px solid #263437;
   border-radius: 16px;
-  padding: 0.5rem;
+  padding: 0.38rem;
 }
 
 /* ============================================================================
@@ -926,7 +931,7 @@
 .phone-messages {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .phone-messages > h3 {
@@ -1006,8 +1011,8 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.65rem;
-  padding-bottom: 0.45rem;
+  gap: 0.4rem 0.6rem;
+  padding-bottom: 0.3rem;
   border-bottom: 1px solid #2b3b3d;
 }
 
@@ -1226,19 +1231,19 @@
 .thread2 .officer-messages {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.45rem;
 }
 
 .thread2 .officer-messages > p {
   margin: 0;
-  padding: 0.7rem 0.9rem;
+  padding: 0.5rem 0.8rem;
   color: #f0e8d7;
   background: #1b2826;
   border: 1px solid #304542;
   border-left: 3px solid var(--dev-red-ox);
   border-radius: 4px 12px 12px 12px;
   font-size: max(1rem, 16px);
-  line-height: 1.48;
+  line-height: 1.44;
 }
 
 .thread2 .officer-findings {
@@ -2271,7 +2276,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
-  padding: 0.32rem 0.6rem;
+  padding: 0.24rem 0.6rem;
   background: #0b1113;
   border-top: 1px solid #2a393e;
   border-radius: 0 0 12px 12px;
