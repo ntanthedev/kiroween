@@ -90,6 +90,10 @@
 }
 
 .phase-screen.start-menu {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: clamp(1rem, 2.5vh, 2rem) clamp(1.25rem, 4vw, 3rem);
   background-color: #030507;
   background-image:
     radial-gradient(ellipse 62% 48% at 50% 34%, rgba(155, 22, 34, 0.32) 0%, rgba(105, 16, 24, 0.12) 44%, transparent 74%),
