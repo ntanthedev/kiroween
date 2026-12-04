@@ -92,7 +92,7 @@ describe('src/engine import boundary (R2.5, R2.7, R2.8)', () => {
       const ids = await boundaryIds(code, 'src/engine/x.ts');
       expect(ids.length).toBeGreaterThan(0);
       expect(ids.every((id) => id.startsWith('error:'))).toBe(true);
-    });
+    }, 30_000); // The first case loads eslint.config.js and the TypeScript parser.
 
     test('names the rule that fires for each kind of violation', async () => {
       const ids = (code: string) => boundaryIds(code, 'src/engine/x.ts');
