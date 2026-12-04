@@ -3,17 +3,29 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   createStore,
   getClueCount,
+  getCurrentHint,
+  getHintRequestCount,
   getPhase,
   getRestartConfirmation,
+  openDeductionBoard,
+  pressReconstruct,
   requestRestart,
   setLanguage,
   type Action,
   type EngineEvent,
+  type EngineState,
   type EngineStore,
 } from '../engine';
-import { ACT1_PREFIX, freshEngineForTest } from '../engine/__fixtures__/reach';
-import { createInteractionChannel, type PointerLockPort } from '../interaction/channel';
+import {
+  ACT1_PREFIX,
+  freshEngineForTest,
+  reachAct3,
+  reachAct4,
+  reachAllSolved,
+} from '../engine/__fixtures__/reach';
+import { createInteractionChannel, type OverlayKind, type PointerLockPort } from '../interaction/channel';
 import { OverlayLayer } from './overlays/OverlayLayer';
+import { TopLayer } from './pause/TopLayer';
 import { useRoomKeys } from './useRoomKeys';
 
 function Keys({ store, channel }: { store: EngineStore; channel: ReturnType<typeof createInteractionChannel>['channel'] }) {
@@ -21,9 +33,9 @@ function Keys({ store, channel }: { store: EngineStore; channel: ReturnType<type
   return <OverlayLayer store={store} channel={channel} />;
 }
 
-/** A real ACT1 store that records dispatches and CLUE_COLLECTED events, and a real channel. */
-function setUp() {
-  const real = createStore(freshEngineForTest());
+/** A real store that records dispatches and events, and a real channel. Defaults to ACT1. */
+function setUp(from: EngineState | null = null) {
+  const real = createStore(from ?? freshEngineForTest());
   const actions: Action[] = [];
   const store: EngineStore = {
     ...real,
@@ -36,12 +48,24 @@ function setUp() {
   store.subscribeEvents((event) => events.push(event));
   const port = { request: vi.fn<() => void>(), exit: vi.fn<() => void>() } satisfies PointerLockPort;
   const { channel } = createInteractionChannel(store, port);
-  for (const action of ACT1_PREFIX) store.dispatch(action);
+  if (from === null) {
+    for (const action of ACT1_PREFIX) store.dispatch(action);
+    expect(getPhase(store.getState())).toBe('ACT1');
+  }
   store.dispatch(setLanguage('EN'));
-  expect(getPhase(store.getState())).toBe('ACT1');
   actions.length = 0;
   events.length = 0;
   return { store, channel, port, actions, events };
+}
+
+function lock(channel: ReturnType<typeof setUp>['channel'], port: ReturnType<typeof setUp>['port']) {
+  act(() => {
+    channel.pointerLock.request();
+    channel.pointerLock.onLockChange(true);
+  });
+  expect(channel.pointerLock.get()).toBe('locked');
+  port.request.mockClear();
+  port.exit.mockClear();
 }
 
 const press = (code: string, init: KeyboardEventInit = {}) =>
@@ -297,5 +321,346 @@ describe('useRoomKeys: blocked input', () => {
     unmount();
     press('KeyE');
     expect(actions).toHaveLength(0);
+  });
+});
+
+describe('useRoomKeys: Q and E on OBJ_06 in Room_Mode (R10.4, R20.1, R20.8)', () => {
+  test('Q dispatches openDeductionBoard once, opens no local Overlay, and releases Pointer Lock', () => {
+    const { store, channel, port, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    lock(channel, port);
+    press('KeyQ');
+    expect(actions.map((a) => a.type)).toEqual(['OPEN_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(channel.overlay.get()).toBeNull();
+    expect(channel.pointerLock.get()).toBe('unlocked');
+    expect(port.exit).toHaveBeenCalledTimes(1);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('a held Q (repeat) does not dispatch openDeductionBoard', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    const before = store.getState();
+    press('KeyQ', { repeat: true });
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT1');
+  });
+
+  test('E on OBJ_06 dispatches openDeductionBoard with no local Overlay and releases Pointer Lock', () => {
+    const { store, channel, port, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    lock(channel, port);
+    channel.target.set('OBJ_06');
+    press('KeyE');
+    expect(actions.map((a) => a.type)).toEqual(['OPEN_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(channel.overlay.get()).toBeNull();
+    expect(channel.pointerLock.get()).toBe('unlocked');
+    expect(port.exit).toHaveBeenCalledTimes(1);
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('a held E (repeat) on OBJ_06 does not dispatch openDeductionBoard', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_06');
+    const before = store.getState();
+    press('KeyE', { repeat: true });
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(channel.overlay.get()).toBeNull();
+  });
+
+  test('Q does nothing while a transition plays, Pause_Menu is open, or Restart_Confirmation is shown', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    act(() => channel.transitionPlaying.set(true));
+    press('KeyQ');
+    act(() => channel.transitionPlaying.set(false));
+    act(() => channel.pause.open());
+    press('KeyQ');
+    act(() => store.dispatch(requestRestart()));
+    actions.length = 0;
+    press('KeyQ');
+    expect(actions).toHaveLength(0);
+    expect(getPhase(store.getState())).toBe('ACT1');
+  });
+});
+
+describe('useRoomKeys: H for hints in Room_Mode, Deduction_Board, and Overlays (R21.1, D-4)', () => {
+  test('H in Room_Mode dispatches requestHint once and keeps ACT1 with no Overlay or lock change', () => {
+    const { store, channel, port, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    lock(channel, port);
+    expect(getHintRequestCount(store.getState())).toBe(0);
+    expect(getCurrentHint(store.getState())).toBeNull();
+    press('KeyH');
+    expect(actions.map((a) => a.type)).toEqual(['REQUEST_HINT']);
+    expect(getHintRequestCount(store.getState())).toBe(1);
+    expect(getCurrentHint(store.getState())).not.toBeNull();
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(channel.overlay.get()).toBeNull();
+    expect(channel.pointerLock.get()).toBe('locked');
+    expect(port.request).not.toHaveBeenCalled();
+    expect(port.exit).not.toHaveBeenCalled();
+  });
+
+  test('a held H (repeat) in Room_Mode does not dispatch requestHint', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    press('KeyH', { repeat: true });
+    expect(actions).toHaveLength(0);
+    expect(getHintRequestCount(store.getState())).toBe(0);
+  });
+
+  test('H on the Deduction_Board (ACT2) dispatches requestHint once without requesting Pointer Lock', () => {
+    const { store, channel, port, actions } = setUp(reachAllSolved());
+    expect(getPhase(store.getState())).toBe('ACT2');
+    render(<Keys store={store} channel={channel} />);
+    press('KeyH');
+    expect(actions.map((a) => a.type)).toEqual(['REQUEST_HINT']);
+    expect(getHintRequestCount(store.getState())).toBe(1);
+    expect(getCurrentHint(store.getState())).toEqual({
+      tier: 'RECONSTRUCT_POINTER',
+      textKey: 'hint.reconstruct',
+    });
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(port.request).not.toHaveBeenCalled();
+    // Repeat H does not dispatch a second time.
+    press('KeyH', { repeat: true });
+    expect(actions.map((a) => a.type)).toEqual(['REQUEST_HINT']);
+    expect(getHintRequestCount(store.getState())).toBe(1);
+  });
+
+  const overlays: readonly OverlayKind[] = ['OBJ_01', 'WASTEBASKET', 'CABINET', 'LAPTOP', 'PHONE', 'NOTEBOOK'];
+
+  test.each(overlays)('H does nothing while %s is open (D-4)', (overlay) => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    act(() => channel.overlay.set(overlay));
+    const before = store.getState();
+    press('KeyH');
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getHintRequestCount(store.getState())).toBe(0);
+    expect(getCurrentHint(store.getState())).toBeNull();
+    expect(channel.overlay.get()).toBe(overlay);
+  });
+});
+
+describe('useRoomKeys: Deduction_Board (ACT2) keys (R11.3, R11.5, R20.8, R27.4)', () => {
+  function openBoard() {
+    const ctx = setUp();
+    render(<Keys store={ctx.store} channel={ctx.channel} />);
+    act(() => ctx.store.dispatch(openDeductionBoard()));
+    expect(getPhase(ctx.store.getState())).toBe('ACT2');
+    ctx.actions.length = 0;
+    return ctx;
+  }
+
+  test('Esc closes the Deduction_Board to ACT1 with no Pointer Lock request', () => {
+    const { store, channel, port, actions } = openBoard();
+    press('Escape');
+    expect(actions.map((a) => a.type)).toEqual(['CLOSE_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(channel.overlay.get()).toBeNull();
+    expect(channel.pointerLock.get()).toBe('unlocked');
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('a held Esc (repeat) or an already-prevented Esc does not close the Deduction_Board', () => {
+    const { store, actions } = openBoard();
+    press('Escape', { repeat: true });
+    expect(actions).toHaveLength(0);
+    expect(getPhase(store.getState())).toBe('ACT2');
+
+    act(() => {
+      const ev = new KeyboardEvent('keydown', { code: 'Escape', cancelable: true });
+      ev.preventDefault();
+      window.dispatchEvent(ev);
+    });
+    expect(actions).toHaveLength(0);
+    expect(getPhase(store.getState())).toBe('ACT2');
+  });
+
+  test('all other room keys (E, Q, Tab, WASD) are ignored on the Deduction_Board and Tab is not prevented', () => {
+    const { store, channel, port, actions } = openBoard();
+    channel.target.set('OBJ_01');
+    const before = store.getState();
+    expect(sendPrevented('Tab')).toBe(false);
+    expect(sendPrevented('Tab', { repeat: true })).toBe(false);
+    for (const code of ['KeyE', 'KeyQ', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter']) press(code);
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(channel.overlay.get()).toBeNull();
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('with Pause_Menu open over the Deduction_Board, Esc closes only Pause_Menu and next Esc closes the board', () => {
+    const { store, channel, port, actions } = setUp();
+    function WithPause() {
+      useRoomKeys(store, channel);
+      return <TopLayer store={store} channel={channel} />;
+    }
+    render(<WithPause />);
+    act(() => store.dispatch(openDeductionBoard()));
+    act(() => channel.pause.open());
+    actions.length = 0;
+
+    // Pause_Menu blocks board keys (H, Q, E, Tab) and claims the first Esc.
+    press('KeyH');
+    press('KeyQ');
+    expect(sendPrevented('Tab')).toBe(false);
+    expect(actions).toHaveLength(0);
+
+    press('Escape');
+    expect(channel.presentationContract.getPauseOpen()).toBe(false);
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(actions).toHaveLength(0);
+    expect(port.request).not.toHaveBeenCalled();
+
+    // A held repeat from that Esc does not cascade into closing the board.
+    press('Escape', { repeat: true });
+    expect(getPhase(store.getState())).toBe('ACT2');
+    expect(actions).toHaveLength(0);
+
+    // A new Esc press closes the Deduction_Board without requesting Pointer Lock.
+    press('Escape');
+    expect(actions.map((a) => a.type)).toEqual(['CLOSE_DEDUCTION_BOARD']);
+    expect(getPhase(store.getState())).toBe('ACT1');
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('with Restart_Confirmation or transitionPlaying in ACT2, router acts on no key', () => {
+    const { store, channel, actions } = openBoard();
+    act(() => channel.transitionPlaying.set(true));
+    press('Escape');
+    press('KeyH');
+    act(() => channel.transitionPlaying.set(false));
+
+    act(() => store.dispatch(requestRestart()));
+    actions.length = 0;
+    const before = store.getState();
+    expect(sendPrevented('Escape')).toBe(false);
+    press('KeyH');
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT2');
+  });
+});
+
+describe('useRoomKeys: modifier and editable target guards', () => {
+  test('Ctrl/Alt/Meta shortcuts never trigger room, overlay, or board keys', () => {
+    const { store, channel, actions } = setUp();
+    render(<Keys store={store} channel={channel} />);
+    channel.target.set('OBJ_06');
+    const before = store.getState();
+    for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+      press('KeyQ', mod);
+      press('KeyH', mod);
+      press('KeyE', mod);
+      expect(sendPrevented('Tab', mod)).toBe(false);
+    }
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(channel.overlay.get()).toBeNull();
+    expect(getPhase(store.getState())).toBe('ACT1');
+
+    act(() => store.dispatch(openDeductionBoard()));
+    actions.length = 0;
+    for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+      press('KeyH', mod);
+      press('Escape', mod);
+    }
+    expect(actions).toHaveLength(0);
+    expect(getPhase(store.getState())).toBe('ACT2');
+  });
+
+  test('editable targets ignore letter and Tab shortcuts in Room_Mode and on the Deduction_Board', () => {
+    const { store, channel, actions } = setUp();
+    function WithInputs() {
+      useRoomKeys(store, channel);
+      return (
+        <div>
+          <input data-testid="text-input" />
+          <textarea data-testid="text-area" />
+          <div data-testid="editable-div" contentEditable suppressContentEditableWarning />
+        </div>
+      );
+    }
+    render(<WithInputs />);
+    channel.target.set('OBJ_01');
+    const targets = [
+      screen.getByTestId('text-input'),
+      screen.getByTestId('text-area'),
+      screen.getByTestId('editable-div'),
+    ];
+    for (const el of targets) {
+      act(() => {
+        fireEvent.keyDown(el, { code: 'KeyE' });
+        fireEvent.keyDown(el, { code: 'KeyQ' });
+        fireEvent.keyDown(el, { code: 'KeyH' });
+        fireEvent.keyDown(el, { code: 'Tab' });
+      });
+    }
+    expect(actions).toHaveLength(0);
+    expect(channel.overlay.get()).toBeNull();
+    expect(getPhase(store.getState())).toBe('ACT1');
+
+    act(() => store.dispatch(openDeductionBoard()));
+    actions.length = 0;
+    for (const el of targets) {
+      act(() => {
+        fireEvent.keyDown(el, { code: 'KeyH' });
+      });
+    }
+    expect(actions).toHaveLength(0);
+  });
+});
+
+describe('useRoomKeys: silent in ACT3 and ACT4 even if still mounted (R1.2)', () => {
+  const allKeys = ['KeyE', 'KeyQ', 'KeyH', 'Tab', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
+
+  test.each([
+    { label: 'ACT3', build: () => reachAct3() },
+    { label: 'ACT4', build: () => reachAct4() },
+  ])('in $label the router acts on no key and prevents none, even with target or overlay set', ({ label, build }) => {
+    const { store, channel, port, actions } = setUp(build());
+    expect(getPhase(store.getState())).toBe(label);
+    render(<Keys store={store} channel={channel} />);
+    act(() => {
+      channel.target.set('OBJ_06');
+      channel.overlay.set('NOTEBOOK');
+    });
+    const before = store.getState();
+    for (const code of allKeys) {
+      expect(sendPrevented(code)).toBe(false);
+    }
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe(label);
+    expect(channel.overlay.get()).toBe('NOTEBOOK');
+    expect(port.request).not.toHaveBeenCalled();
+    expect(port.exit).not.toHaveBeenCalled();
+  });
+
+  test('immediately after ACT2 -> ACT3 transition (pressReconstruct) while still mounted, no key acts', () => {
+    const { store, channel, port, actions } = setUp(reachAllSolved());
+    render(<Keys store={store} channel={channel} />);
+    act(() => store.dispatch(pressReconstruct()));
+    expect(getPhase(store.getState())).toBe('ACT3');
+    actions.length = 0;
+    const before = store.getState();
+    for (const code of allKeys) {
+      expect(sendPrevented(code)).toBe(false);
+    }
+    expect(actions).toHaveLength(0);
+    expect(store.getState()).toBe(before);
+    expect(getPhase(store.getState())).toBe('ACT3');
+    expect(port.request).not.toHaveBeenCalled();
   });
 });
