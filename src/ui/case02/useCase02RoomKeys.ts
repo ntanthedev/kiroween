@@ -115,7 +115,7 @@ export function useCase02RoomKeys(
           if (!event.defaultPrevented) case02Store.dispatch(closeCase02Board());
           return;
         }
-        if (event.code === 'KeyQ' && !isEditableTarget(event.target)) {
+        if (event.code === 'KeyQ' && !event.defaultPrevented && !isEditableTarget(event.target)) {
           case02Store.dispatch(closeCase02Board());
           return;
         }

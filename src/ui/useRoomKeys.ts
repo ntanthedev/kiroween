@@ -121,7 +121,7 @@ export function useRoomKeys(store: EngineStore, channel: InteractionChannel): vo
           if (!event.defaultPrevented) store.dispatch(closeDeductionBoard());
           return;
         }
-        if (event.code === 'KeyQ' && !isEditableTarget(event.target)) {
+        if (event.code === 'KeyQ' && !event.defaultPrevented && !isEditableTarget(event.target)) {
           store.dispatch(closeDeductionBoard());
           return;
         }

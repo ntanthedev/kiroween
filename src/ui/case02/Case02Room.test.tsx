@@ -121,6 +121,29 @@ describe('Case02 room keys: Q on the Evidence_Board', () => {
     expect(port.request).not.toHaveBeenCalled();
   });
 
+  test('an already-prevented Q does not close the board (Validates: Requirements 2.2, 3.2)', () => {
+    const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+    const types: string[] = [];
+    const spyStore: Case02Store = {
+      ...case02Store,
+      dispatch: (action) => {
+        types.push(action.type);
+        case02Store.dispatch(action);
+      },
+    };
+    render(<RoomHarness case02Store={spyStore} bridgeStore={bridgeStore} channel={channel} />);
+    pressKey('KeyQ');
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+    types.length = 0;
+    act(() => {
+      const ev = new KeyboardEvent('keydown', { code: 'KeyQ', cancelable: true });
+      ev.preventDefault();
+      window.dispatchEvent(ev);
+    });
+    expect(types).toEqual([]);
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+  });
+
   test('Q with repeat, with Ctrl/Alt/Meta, or from an <input> does nothing on the board (Validates: Requirements 2.3, 3.6, 3.7)', () => {
     const { case02Store, bridgeStore, channel, port } = setupCase02({ phase: 'ACT1' });
     const types: string[] = [];

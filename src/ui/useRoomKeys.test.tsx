@@ -525,16 +525,19 @@ describe('useRoomKeys: Deduction_Board (ACT2) keys (R11.3, R11.5, R20.8, R27.4)'
     );
   });
 
-  test('a held Esc (repeat) or an already-prevented Esc does not close the Deduction_Board', () => {
+  test('a held Esc or Q (repeat) or an already-prevented Esc or Q does not close the Deduction_Board', () => {
     const { store, actions } = openBoard();
     press('Escape', { repeat: true });
+    press('KeyQ', { repeat: true });
     expect(actions).toHaveLength(0);
     expect(getPhase(store.getState())).toBe('ACT2');
 
     act(() => {
-      const ev = new KeyboardEvent('keydown', { code: 'Escape', cancelable: true });
-      ev.preventDefault();
-      window.dispatchEvent(ev);
+      for (const code of ['Escape', 'KeyQ']) {
+        const ev = new KeyboardEvent('keydown', { code, cancelable: true });
+        ev.preventDefault();
+        window.dispatchEvent(ev);
+      }
     });
     expect(actions).toHaveLength(0);
     expect(getPhase(store.getState())).toBe('ACT2');
