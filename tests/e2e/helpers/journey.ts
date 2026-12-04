@@ -422,7 +422,7 @@ export async function openObject(page: Page, objId: ObjId): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export type PlayToAct3Options = {
-  /** Choose VI or EN on START_MENU before Start; omitted leaves the current Session language (VI on fresh load). */
+  /** Choose VI or EN on START_MENU before Start; omitted leaves the current Session language (EN on fresh load). */
   language?: 'VI' | 'EN';
   /** Set the Reduce effects switch on START_MENU before Start; omitted leaves the current Session value (false on fresh load). */
   reduceEffects?: boolean;
