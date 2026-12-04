@@ -1,11 +1,13 @@
-// The Beat 1 panel (design "`src/ui/flashback`", R6.1 to R6.7, R12.5, R19.1,
-// R19.6). Narration comes from the BeatPanel frame; the laptop shows the
-// "Master Quang" ad, the 2,000,000 VND order with [Confirm], and once the Engine
-// returns the deposit result, that result. The explanation and Continue show
-// only when the Engine returned the explanation key and the `explanation` step
-// of `beat1Result` was reached (design "Screens gated by progress"). A remount
-// reads `ref ?? adoptedStepFor(state)`, so everything already revealed shows at
-// once. RD-M1 adds no arrival animation, flash, shake or sound.
+// The Beat 1 panel (design "`src/ui/flashback`", R6.1 to R6.7, R12.5, R18.3,
+// R19.1, R19.2, R19.6). Narration comes from the BeatPanel frame; the laptop
+// shows the "Master Quang" ad, the 2,000,000 VND order with [Confirm], and once
+// the Engine returns the deposit result, that result. At the `result` step of
+// `beat1Result`, `GreenFlash` and `Fireworks` render behind the laptop text
+// (or a gradual green tint >= 500 ms and still highlight under Reduce effects).
+// The explanation and Continue show only when the Engine returned the
+// explanation key and the `explanation` step of `beat1Result` was reached. A
+// remount reads `ref ?? adoptedStepFor(state)`, so everything already revealed
+// shows at once without replaying the flash or fireworks.
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { advanceBeat, confirmTestDeposit, getBeat, getBeatContentKeys, getTestDepositResult } from '../../engine';
 import { t } from '../../locales/ui';
@@ -15,6 +17,8 @@ import { SEQUENCES } from '../../presentation/sequences';
 import { useEngineState } from '../hooks';
 import { BeatPanel } from './BeatPanel';
 import { ContinueControl } from './ContinueControl';
+import { Fireworks } from './Fireworks';
+import { BEAT1_TEXT_Z_INDEX, GreenFlash } from './GreenFlash';
 import { usePresentation, usePresentationLanguage, usePresentationSelector, useStepRef } from './hooks';
 import { FLASHBACK_UI_KEYS } from './uiKeys';
 const stepIndex = (id: string): number => SEQUENCES.beat1Result.steps.findIndex((step) => step.id === id);
@@ -54,33 +58,45 @@ export function Beat1Panel() {
       continueSlot={showExplanation ? <ContinueControl action={advanceBeat()} /> : undefined}
     >
       <div
-        className="laptop-screen"
+        className="laptop-screen beat1-laptop"
         role="region"
         aria-label={t(language, FLASHBACK_UI_KEYS.regionLaptop)}
         data-testid="laptop-screen"
       >
-        <p className="laptop-line" data-testid="beat1-ad" data-evidence={FLASHBACK_UI_KEYS.beat1Ad}>
-          {t(language, FLASHBACK_UI_KEYS.beat1Ad)}
-        </p>
-        <p className="laptop-line" data-testid="beat1-order" data-evidence={FLASHBACK_UI_KEYS.beat1Order}>
-          {t(language, FLASHBACK_UI_KEYS.beat1Order)}
-        </p>
-        <button
-          type="button"
-          className="beat1-confirm"
-          data-testid="beat1-confirm"
-          disabled={resultKey !== null}
-          onClick={onClick}
-          onKeyDown={onKeyDown}
-          onKeyUp={onKeyUp}
-        >
-          {t(language, FLASHBACK_UI_KEYS.beat1Confirm)}
-        </button>
-        {showResult && resultKey !== null ? (
-          <p className="laptop-line beat1-result" data-testid="beat1-result" data-evidence={resultKey}>
-            {t(language, resultKey)}
-          </p>
+        {resultKey !== null ? (
+          <>
+            <GreenFlash />
+            <Fireworks />
+          </>
         ) : null}
+        <div
+          className="beat1-laptop-content"
+          data-testid="beat1-laptop-content"
+          style={{ position: 'relative', zIndex: BEAT1_TEXT_Z_INDEX }}
+        >
+          <p className="laptop-line" data-testid="beat1-ad" data-evidence={FLASHBACK_UI_KEYS.beat1Ad}>
+            {t(language, FLASHBACK_UI_KEYS.beat1Ad)}
+          </p>
+          <p className="laptop-line" data-testid="beat1-order" data-evidence={FLASHBACK_UI_KEYS.beat1Order}>
+            {t(language, FLASHBACK_UI_KEYS.beat1Order)}
+          </p>
+          <button
+            type="button"
+            className="beat1-confirm"
+            data-testid="beat1-confirm"
+            disabled={resultKey !== null}
+            onClick={onClick}
+            onKeyDown={onKeyDown}
+            onKeyUp={onKeyUp}
+          >
+            {t(language, FLASHBACK_UI_KEYS.beat1Confirm)}
+          </button>
+          {showResult && resultKey !== null ? (
+            <p className="laptop-line beat1-result" data-testid="beat1-result" data-evidence={resultKey}>
+              {t(language, resultKey)}
+            </p>
+          ) : null}
+        </div>
       </div>
     </BeatPanel>
   );

@@ -1,0 +1,145 @@
+/* Beat 1 test-deposit green flash, fireworks and Reduce effects tint/highlight
+   (design "`src/ui/flashback`", R6.3, R18.3, R18.7, R19.2, R19.5).
+   `.beat1-laptop` forms its own stacking context so the effect layers sit at
+   z-index 0 strictly below `.beat1-laptop-content` (z-index 1). Colors stay
+   dark enough over `#0b1214` that `#ece6d8` and `#88e6a3` Evidence_Text keep
+   contrast well above 4.5:1 at every millisecond. */
+
+.beat1-laptop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.beat1-laptop-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+@keyframes beat1-green-flash {
+  0% {
+    background-color: rgba(34, 174, 92, 0.08);
+    box-shadow: inset 0 0 0 rgba(76, 214, 128, 0);
+  }
+  14% {
+    background-color: rgba(34, 174, 92, 0.42);
+    box-shadow: inset 0 0 36px rgba(102, 232, 148, 0.55);
+  }
+  100% {
+    background-color: rgba(20, 110, 62, 0.12);
+    box-shadow: inset 0 0 12px rgba(76, 214, 128, 0.14);
+  }
+}
+
+@keyframes beat1-green-tint {
+  0% {
+    background-color: rgba(20, 110, 62, 0);
+  }
+  55% {
+    background-color: rgba(20, 110, 62, 0.24);
+  }
+  100% {
+    background-color: rgba(20, 110, 62, 0.14);
+  }
+}
+
+.green-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.green-flash--flash {
+  animation-name: beat1-green-flash;
+  animation-duration: 380ms;
+  animation-timing-function: ease-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+.green-flash--tint {
+  animation-name: beat1-green-tint;
+  animation-duration: 500ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+.green-flash[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+@keyframes beat1-firework-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.9;
+  }
+  65% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+.fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.fireworks--still {
+  box-shadow:
+    inset 0 0 0 2px rgba(136, 230, 163, 0.5),
+    inset 0 0 20px rgba(34, 134, 78, 0.24);
+  animation: none;
+}
+
+.fireworks-burst {
+  position: absolute;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle at 50% 8%, rgba(136, 230, 163, 0.72) 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 28%, rgba(212, 180, 124, 0.7) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 88% 70%, rgba(136, 230, 163, 0.68) 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 92%, rgba(212, 180, 124, 0.65) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 14% 72%, rgba(136, 230, 163, 0.68) 0 3px, transparent 4px),
+    radial-gradient(circle at 16% 28%, rgba(212, 180, 124, 0.7) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 50% 50%, rgba(86, 204, 124, 0.24) 0 18%, transparent 58%);
+  animation: beat1-firework-burst 680ms ease-out 1 forwards;
+  animation-play-state: inherit;
+}
+
+.fireworks-burst--left {
+  top: 26%;
+  left: 72%;
+}
+
+.fireworks-burst--right {
+  top: 68%;
+  left: 86%;
+  animation-delay: 110ms;
+}
+
+.fireworks-burst--top {
+  top: 32%;
+  left: 90%;
+  animation-delay: 200ms;
+}
+
+.fireworks[data-paused='true'],
+.fireworks[data-paused='true'] .fireworks-burst {
+  animation-play-state: paused;
+}
