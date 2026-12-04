@@ -80,6 +80,7 @@ export const uiEn: Record<string, string> = {
   'ui.hud.pause': 'II',
   'ui.hud.pause.label': 'Pause',
   'ui.hud.missionBadge': 'MISSION',
+  'ui.hud.stageTip': 'WASD: Move • Mouse + E: Inspect • Q: Board • H: Hints',
   'ui.hud.controls.move': 'Move',
   'ui.hud.controls.look': 'Look',
   'ui.hud.controls.inspect': 'Inspect',

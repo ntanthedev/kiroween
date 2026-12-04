@@ -5,16 +5,18 @@ import { case02, validateCase02Data } from '../../cases';
 import {
   acceptCase,
   createStore,
+  openDeductionBoard,
   selectCase,
   setLanguage,
   startGame,
   type EngineStore,
 } from '../../engine';
-import { ACT1_PREFIX, freshEngineForTest } from '../../engine/__fixtures__/reach';
+import { ACT1_PREFIX, freshEngineForTest, reachAllClues } from '../../engine/__fixtures__/reach';
 import {
   acceptCase02,
   createCase02Engine,
   createCase02Store,
+  openCase02Board,
   selectCase02,
   setCase02Language,
 } from '../../engine/case02';
@@ -158,6 +160,8 @@ describe('HUD mission badge, controls hint, and room-entry guidance card', () =>
     expect(screen.getByTestId('hud-mission-badge').textContent).toBe(uiEn[UI_KEYS.hudMissionBadge]);
     expect(screen.getByTestId('hud-objective').textContent).toBe(en['hud.stage.arrival.objective']);
     expect(screen.getByTestId('hud-stage').contains(screen.getByTestId('hud-mission-badge'))).toBe(true);
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('false');
+    expect(screen.getByTestId('hud-stage-tip').textContent).toBe(uiEn[UI_KEYS.hudStageTip]);
 
     const hint = screen.getByTestId('hud-controls-hint');
     expect(hint.textContent).toContain('WASD');
@@ -176,6 +180,7 @@ describe('HUD mission badge, controls hint, and room-entry guidance card', () =>
     act(() => store.dispatch(setLanguage('VI')));
     expect(screen.getByTestId('hud-mission-badge').textContent).toBe(uiVi[UI_KEYS.hudMissionBadge]);
     expect(screen.getByTestId('hud-objective').textContent).toBe(viText['hud.stage.arrival.objective']);
+    expect(screen.getByTestId('hud-stage-tip').textContent).toBe(uiVi[UI_KEYS.hudStageTip]);
     expect(hint.textContent).toContain(uiVi[UI_KEYS.hudControlsMove]);
     expect(roomCard.textContent).toContain(viText['hud.stage.arrival.objective']);
     expect(screen.getByTestId('click-to-continue').textContent).toBe(uiVi[UI_KEYS.clickToContinue]);
@@ -187,13 +192,29 @@ describe('HUD mission badge, controls hint, and room-entry guidance card', () =>
     expect(screen.queryByTestId('room-guidance-card')).toBeNull();
     expect(screen.getByTestId('hud-mission-badge')).toBeTruthy();
     expect(screen.getByTestId('hud-controls-hint')).toBeTruthy();
+
+    act(() => channel.overlay.set('OBJ_01'));
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('true');
+    act(() => channel.overlay.set(null));
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('false');
   });
 
-  test('Case02Hud renders mission badge, controls hint, and room guidance card in EN and VI', () => {
+  test('Case #01 Hud uses compact mode in ACT2 Deduction Board', () => {
+    const store = createStore(reachAllClues());
+    const { channel } = createInteractionChannel(store);
+    store.dispatch(openDeductionBoard());
+    store.dispatch(setLanguage('EN'));
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('true');
+  });
+
+  test('Case02Hud renders mission badge, stage tip, compact mode, controls hint, and room guidance card in EN and VI', () => {
     const { case02Store, bridgeStore, channel } = createCase02Setup('ACT1', 'EN');
     render(<Case02Hud case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />);
 
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('false');
     expect(screen.getByTestId('hud-mission-badge').textContent).toBe(uiEn[UI_KEYS.hudMissionBadge]);
+    expect(screen.getByTestId('hud-stage-tip').textContent).toBe(uiEn[UI_KEYS.hudStageTip]);
     expect(screen.getByTestId('hud-controls-hint').textContent).toContain(uiEn[UI_KEYS.hudControlsInspect]);
     expect(screen.getByTestId('room-guidance-card').textContent).toContain(
       case02En['case02.hud.stage.investigate.objective'],
@@ -201,10 +222,19 @@ describe('HUD mission badge, controls hint, and room-entry guidance card', () =>
 
     act(() => case02Store.dispatch(setCase02Language('VI')));
     expect(screen.getByTestId('hud-mission-badge').textContent).toBe(uiVi[UI_KEYS.hudMissionBadge]);
+    expect(screen.getByTestId('hud-stage-tip').textContent).toBe(uiVi[UI_KEYS.hudStageTip]);
     expect(screen.getByTestId('hud-controls-hint').textContent).toContain(uiVi[UI_KEYS.hudControlsInspect]);
     expect(screen.getByTestId('room-guidance-card').textContent).toContain(
       case02Vi['case02.hud.stage.investigate.objective'],
     );
     expect(screen.getByTestId('click-to-continue').textContent).toBe(uiVi[UI_KEYS.clickToContinue]);
+
+    act(() => channel.overlay.set('OBJ_01'));
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('true');
+    act(() => channel.overlay.set(null));
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('false');
+
+    act(() => case02Store.dispatch(openCase02Board()));
+    expect(screen.getByTestId('hud-top-left').getAttribute('data-compact')).toBe('true');
   });
 });

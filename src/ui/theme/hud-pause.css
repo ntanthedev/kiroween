@@ -4,9 +4,32 @@
    Pure CSS colors and gradients only (R26.3, readability invariant). */
 
 /* ============================================================================
-   HUD — Top-Left Identity, Counter & Stage (compact <= 114px height for R11.9)
+   HUD — Top-Left Identity, Counter & Stage
+   Room Mode (data-compact="false"): prominent, readable mission dossier card.
+   Overlay/ACT2 Mode (data-compact="true"): compact <= 112px height for R11.9.
    ============================================================================ */
-.hud .hud-top-left,
+.hud .hud-top-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(35rem, calc(100vw - 12rem));
+  box-sizing: border-box;
+  padding: 0.68rem 1.2rem 0.76rem 0.95rem;
+  background: linear-gradient(
+    135deg,
+    rgba(10, 16, 18, 0.94) 0%,
+    rgba(15, 23, 25, 0.88) 80%,
+    rgba(15, 23, 25, 0.68) 100%
+  );
+  border-left: 4px solid #f2b84b;
+  border-bottom: 1px solid rgba(212, 180, 124, 0.24);
+  border-right: 1px solid rgba(212, 180, 124, 0.16);
+  border-radius: 0 0 10px 0;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  color: var(--text-ivory);
+  line-height: 1.24;
+}
+
 .act3-hud .hud-top-left {
   position: absolute;
   top: 0;
@@ -24,46 +47,47 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.2rem 0.65rem;
+  gap: 0.24rem 0.7rem;
 }
 
 .hud .hud-identity {
   display: flex;
   flex-direction: column;
-  gap: 0.02rem;
+  gap: 0.04rem;
 }
 
 .hud .hud-case-title {
   font-family: var(--font-text);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--brass-bright);
-  line-height: 1.15;
+  line-height: 1.18;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .hud .hud-location {
   font-family: var(--font-serif);
-  font-size: 0.875rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-ivory);
   opacity: 1;
-  line-height: 1.15;
+  line-height: 1.2;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .hud .hud-counter {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.48rem;
+  padding: 0.14rem 0.55rem;
   background: rgba(15, 23, 22, 0.86);
   border: 1px solid rgba(166, 139, 96, 0.5);
   border-radius: var(--radius-sm);
   color: #cbbba0;
   font-family: var(--font-text);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -72,13 +96,13 @@
 }
 
 .hud .hud-stage {
-  margin-top: 0.22rem;
-  padding: 0.24rem 0.55rem 0.26rem;
+  margin-top: 0.44rem;
+  padding: 0.48rem 0.72rem 0.52rem;
   max-width: 100%;
   background: linear-gradient(90deg, rgba(48, 35, 12, 0.96) 0%, rgba(26, 22, 14, 0.94) 100%);
   border: 1.5px solid #f2b84b;
   border-left: 4px solid #ffd166;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.6),
     0 0 16px rgba(242, 184, 75, 0.22);
@@ -94,18 +118,18 @@
 .hud .hud-stage-row {
   display: flex;
   align-items: baseline;
-  gap: 0.42rem;
+  gap: 0.48rem;
 }
 
 .hud .hud-mission-badge {
   flex: 0 0 auto;
-  padding: 0.06rem 0.36rem;
-  background: rgba(255, 209, 102, 0.14);
-  border: 1px solid #f2b84b;
+  padding: 0.12rem 0.46rem;
+  background: #ffd166;
+  border: 1px solid #ffe39e;
   border-radius: 3px;
-  color: #ffd166;
+  color: #161106;
   font-family: var(--font-text);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.18;
@@ -113,7 +137,15 @@
   white-space: nowrap;
 }
 
-.hud .hud-objective,
+.hud .hud-objective {
+  font-family: var(--font-text);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff9eb;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
 .act3-hud .hud-objective {
   font-family: var(--font-text);
   font-size: 0.8rem;
@@ -123,7 +155,16 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
 }
 
-.hud .hud-question,
+.hud .hud-question {
+  margin-top: 0.18rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #f3e4c2;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
 .act3-hud .hud-question {
   margin-top: 0.08rem;
   font-family: var(--font-serif);
@@ -132,6 +173,66 @@
   color: #f3e4c2;
   line-height: 1.18;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.hud .hud-stage-tip {
+  margin-top: 0.32rem;
+  padding-top: 0.26rem;
+  border-top: 1px solid rgba(242, 184, 75, 0.22);
+  font-family: var(--font-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #e2cfa2;
+  line-height: 1.25;
+}
+
+/* Compact Overlay / ACT2 Mode (<= 112px height so R11.9 .object-screen at 120px never overlaps) */
+.hud .hud-top-left[data-compact='true'] {
+  max-width: min(32rem, calc(100vw - 11.5rem));
+  padding: 0.34rem 1.15rem 0.38rem 0.8rem;
+  border-radius: 0 0 6px 0;
+  line-height: 1.18;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-case-title {
+  font-size: 0.65rem;
+  line-height: 1.15;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-location {
+  font-size: 0.875rem;
+  line-height: 1.15;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-counter {
+  padding: 0.1rem 0.48rem;
+  font-size: 0.72rem;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-stage {
+  margin-top: 0.2rem;
+  padding: 0.22rem 0.52rem;
+  border-radius: var(--radius-sm);
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-mission-badge {
+  padding: 0.06rem 0.36rem;
+  font-size: 0.64rem;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-objective {
+  font-size: 0.8rem;
+  line-height: 1.18;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-question {
+  margin-top: 0.08rem;
+  font-size: 0.74rem;
+  line-height: 1.18;
+}
+
+.hud .hud-top-left[data-compact='true'] .hud-stage-tip {
+  display: none;
 }
 
 /* ============================================================================

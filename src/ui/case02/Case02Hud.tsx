@@ -71,12 +71,13 @@ export function Case02Hud({
     transitionPlaying,
   );
   const bottomItems = BOTTOM_BAR_ITEMS[language];
+  const compact = overlay !== null || enginePhase === 'ACT2';
   const objectiveText = stage === null ? undefined : t(language, stage.objectiveKey);
   const questionText = stage === null ? undefined : t(language, stage.questionKey);
 
   return (
     <div className="hud" data-testid="hud">
-      <div className="hud-top-left" data-testid="hud-top-left">
+      <div className="hud-top-left" data-testid="hud-top-left" data-compact={compact ? 'true' : 'false'}>
         <div className="hud-header-top">
           <div className="hud-identity">
             <div className="hud-case-title">{t(language, header.caseTitleKey)}</div>
@@ -101,6 +102,9 @@ export function Case02Hud({
             </div>
             <div className="hud-question" data-testid="hud-question">
               {questionText}
+            </div>
+            <div className="hud-stage-tip" data-testid="hud-stage-tip">
+              {t(language, UI_KEYS.hudStageTip)}
             </div>
           </div>
         )}

@@ -77,6 +77,7 @@ export const uiVi: Record<string, string> = {
   'ui.hud.pause': 'II',
   'ui.hud.pause.label': 'Tạm dừng',
   'ui.hud.missionBadge': 'NHIỆM VỤ',
+  'ui.hud.stageTip': 'WASD: Di chuyển • Chuột + E: Khám xét • Q: Bảng suy luận • H: Gợi ý',
   'ui.hud.controls.move': 'Di chuyển',
   'ui.hud.controls.look': 'Nhìn',
   'ui.hud.controls.inspect': 'Kiểm tra',

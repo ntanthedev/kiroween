@@ -85,6 +85,7 @@ export const UI_KEYS = {
   hudPause: 'ui.hud.pause',
   hudPauseLabel: 'ui.hud.pause.label',
   hudMissionBadge: 'ui.hud.missionBadge',
+  hudStageTip: 'ui.hud.stageTip',
   hudControlsMove: 'ui.hud.controls.move',
   hudControlsLook: 'ui.hud.controls.look',
   hudControlsInspect: 'ui.hud.controls.inspect',

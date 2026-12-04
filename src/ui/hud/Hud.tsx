@@ -7,7 +7,7 @@
 // Pointer Lock (R9.3).
 import '../theme/tokens.css';
 import '../theme/hud-pause.css';
-import { getClockLabel, getHudHeader, getStage, type EngineStore } from '../../engine';
+import { getClockLabel, getHudHeader, getPhase, getStage, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import { t, type UiLanguage } from '../../locales/ui';
 import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
@@ -60,15 +60,18 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
   const language = useLanguage(store);
   const header = useSelector(store, getHudHeader);
   const stage = useSelector(store, getStage);
+  const phase = useSelector(store, getPhase);
   const clockKey = useSelector(store, getClockLabel);
+  const overlay = useChannel(channel.overlay);
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
   if (header === null) return null;
+  const compact = overlay !== null || phase === 'ACT2';
   const objectiveText = stage === null ? undefined : t(language, stage.objectiveKey);
   const questionText = stage === null ? undefined : t(language, stage.questionKey);
   return (
     <div className="hud" data-testid="hud">
-      <div className="hud-top-left" data-testid="hud-top-left">
+      <div className="hud-top-left" data-testid="hud-top-left" data-compact={compact ? 'true' : 'false'}>
         <div className="hud-header-top">
           <div className="hud-identity">
             <div className="hud-case-title">{t(language, header.caseTitleKey)}</div>
@@ -90,6 +93,9 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
             </div>
             <div className="hud-question" data-testid="hud-question">
               {questionText}
+            </div>
+            <div className="hud-stage-tip" data-testid="hud-stage-tip">
+              {t(language, UI_KEYS.hudStageTip)}
             </div>
           </div>
         )}
