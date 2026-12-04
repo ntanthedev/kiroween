@@ -94,12 +94,12 @@ export const vi: Record<string, string> = {
   'hint.reconstruct': `Cả ba kết luận đã giải. Mở bảng suy luận và bấm Tái dựng vụ án.`,
 
   // Flashback (script section 9)
-  'beat.1.content': `Cô Lan thấy quảng cáo của "Thầy Quang" hứa "Cam kết lợi nhuận 20%/ngày". Màn hình laptop hiện lệnh nạp thử 2 triệu.`,
+  'beat.1.content': `Cô Lan bị cuốn vào một cách kiếm tiền tưởng chừng dễ dàng. Cô quyết định thử một khoản nhỏ trước, cho biết.`,
   'beat.1.depositResult': `+2.400.000 VNĐ ĐÃ VỀ TÀI KHOẢN`,
   'beat.1.explanation': `Khoản lãi đầu tiên là tiền thật, được trả để lấy lòng tin trước khi cô nạp khoản lớn.`,
-  'beat.2.content': `Cô nạp thêm 10 triệu và rút được 12,5 triệu. Tin nhắn nhóm nhảy liên tục: "Chúc mừng chị Lan!", "Vào gói VIP 300tr đi chị ơi kẻo hết suất!".`,
+  'beat.2.content': `Tin vào kết quả đầu tiên, cô bỏ thêm tiền của mình vào. Nhóm chat quanh cô rộn ràng, các thành viên cổ vũ lẫn nhau.`,
   'beat.2.explanation': `Phần lớn những người reo hò trong nhóm là tài khoản ảo. Khi ai cũng có vẻ đang thắng, người ta ngại nghi ngờ.`,
-  'beat.3.content': `"Thầy Quang" báo tối nay là suất VIP cuối cùng và dặn không được kể cho Minh. Số dư 300.000.000đ vừa nạp xong lập tức chuyển đỏ rực: TÀI KHOẢN ĐÓNG BĂNG — LỖI CÚ PHÁP. Tin nhắn từ "Thầy Quang" biến mất (Người dùng không tồn tại).`,
+  'beat.3.content': `Cắt nhanh: những con số cô tự hào chuyển đỏ trong chớp mắt. Ánh sáng căn phòng chuyển đỏ lạnh, màn hình rung nhẹ, và những người từng dẫn dắt cô biến mất.`,
   'beat.3.explanation': `'Suất cuối' và 'đừng kể cho Minh' để hối thúc cô và tách cô khỏi gia đình. Khi 300 triệu đã vào, tài khoản bị đóng băng và 'thầy' biến mất.`,
   'beat.4.officerMessage': `Chị Lan! Hồ sơ thu hồi 300 triệu của chị đã duyệt xong, chỉ cần chuyển 20 triệu phí xác minh trước 00h00 là tiền về ngay. Tuyệt đối KHÔNG báo con trai hay công an phường kẻo lộ chuyên án là mất trắng 300 triệu!`,
   'beat.4.incomingCall': `Cuộc gọi đến: Minh (Con trai)`,

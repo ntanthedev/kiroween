@@ -1,0 +1,347 @@
+/* The ACT3 screens (design "`src/ui/flashback`", R19.2, R19.5, R10.9, R5.5).
+   Laid out for 1280 x 720: the HUD keeps the top band, the panel takes the area
+   below the clock and to the right of the HUD objective, and scrolls instead
+   of clipping when a language needs more room. Nothing here truncates text: no
+   ellipsis, no line clamp, no fixed height on narration, items or captions.
+   Evidence_Text keeps 1rem (app.css) or more, and colors keep a contrast
+   ratio of 4.5 or more against their background.
+
+   Stacking inside .act3-root (its own stacking context, so the scale holds
+   wherever the root is mounted):
+     0  the Room canvas below (outside this root)
+     1  .act3-effect  every effect layer of ACT3 (noise, flash, fireworks, scenes)
+     2  .act3-screen  the open panel and its Evidence_Text
+     3  .act3-hud     objective, question, clock, Pause button
+   An effect layer is always below the Evidence_Text of an open panel (R19.2),
+   so when an effect ends and its element unmounts nothing is left over the
+   text (R19.5). */
+
+.act3-root {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+  color: #f4f1e6;
+}
+
+.act3-root button,
+.act3-root .beat-panel,
+.act3-root .consequence-screen {
+  pointer-events: auto;
+}
+
+.act3-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* HUD */
+.act3-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.act3-hud .hud-top-left {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  max-width: 22rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  background: rgba(5, 7, 11, 0.85);
+  border-left: 3px solid #ffd36b;
+  line-height: 1.4;
+}
+
+.act3-hud .hud-top-left:empty {
+  display: none;
+}
+
+.act3-hud .hud-objective {
+  font-weight: 700;
+}
+
+.act3-hud .hud-top-right {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.act3-hud .hud-clock {
+  padding: 0.35rem 0.75rem;
+  background: rgba(5, 7, 11, 0.85);
+  border: 1px solid #5b6b8a;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.act3-hud .hud-pause {
+  min-width: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  color: #eceff4;
+  background: #1c2433;
+  border: 1px solid #5b6b8a;
+  border-radius: 4px;
+}
+
+/* Screen area: right of the HUD objective column, below the clock. */
+.act3-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4.5rem 1.5rem 1.5rem 24rem;
+  pointer-events: none;
+}
+
+.rewind-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.beat-panel,
+.consequence-screen {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: rgba(14, 16, 22, 0.96);
+  border: 1px solid #5b6b8a;
+  border-radius: 8px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.beat-panel p,
+.beat-panel ul,
+.beat-panel ol,
+.beat-panel h3,
+.consequence-screen h2,
+.consequence-screen p {
+  margin: 0;
+}
+
+.beat-panel ul,
+.beat-panel ol {
+  padding: 0;
+  list-style: none;
+}
+
+.beat-narration {
+  color: #f4f1e6;
+}
+
+.beat-explanation {
+  padding: 0.5rem 0.75rem;
+  color: #fff3c4;
+  background: rgba(255, 211, 107, 0.12);
+  border-left: 3px solid #ffd36b;
+}
+
+.beat-continue,
+.consequence-continue {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Laptop and phone mock-ups. */
+.beat-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.laptop-screen,
+.phone-screen,
+.beat4-phone {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #0b1018;
+  border: 1px solid #3c4b6b;
+  border-radius: 6px;
+}
+
+.laptop-line {
+  color: #e7ecf5;
+}
+
+.laptop-screen[data-tone='alert'] {
+  border-color: #ff6b6b;
+}
+
+.laptop-screen[data-tone='alert'] .laptop-line {
+  color: #ff6b6b;
+  font-weight: 700;
+}
+
+.phone-title,
+.beat4-thread-title {
+  font-weight: 700;
+  color: #ffd36b;
+}
+
+.phone-messages,
+.beat4-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.phone-message,
+.beat4-message {
+  padding: 0.5rem 0.75rem;
+  color: #f4f1e6;
+  background: #1c2433;
+  border-radius: 8px;
+}
+
+.beat1-result {
+  color: #7be495;
+  font-weight: 700;
+}
+
+/* Beat 4: the thread on the left, Minh's call and the three actions on the
+   right. Every item sits in the flow of its own cell, so a later message never
+   covers an earlier item, a button or a caption (R19.4). */
+.beat4-phone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+  align-items: start;
+}
+
+.beat4-thread {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.beat4-thread:focus {
+  outline: none;
+}
+
+.beat4-thread:focus-visible {
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+
+.beat4-call {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0.6rem 0.9rem;
+  color: #fff;
+  background: #3b1f2b;
+  border: 1px solid #ff6b6b;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.phone-actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.phone-action-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.phone-action-caption {
+  color: #cfd6e6;
+}
+
+/* Buttons. A disabled Phone_Action keeps its label at full contrast: the state
+   shows in the border, the cursor and a dashed outline, never in dimmed text. */
+.beat1-confirm,
+.continue-control,
+.phone-action {
+  padding: 0.6rem 1.1rem;
+  color: #eceff4;
+  background: #1c2433;
+  border: 1px solid #5b6b8a;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.continue-control {
+  min-width: 8rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.beat1-confirm:hover,
+.beat1-confirm:focus-visible,
+.continue-control:hover,
+.continue-control:focus-visible,
+.phone-action:enabled:hover,
+.phone-action:enabled:focus-visible,
+.act3-hud .hud-pause:hover,
+.act3-hud .hud-pause:focus-visible {
+  background: #2a3a58;
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+
+.phone-action:disabled {
+  color: #eceff4;
+  background: #141a26;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.phone-action:disabled .phone-action-label {
+  color: #eceff4;
+}
+
+.phone-action-label {
+  font-weight: 700;
+}
+
+/* Consequence. The scene area stays empty in RD-M1; the canvas under it shows
+   the still Seat_View. */
+/* Two classes, so app.css's [data-evidence] size does not shrink it. */
+.act3-root .consequence-title {
+  font-size: 1.5rem;
+  color: #ffd36b;
+}
+
+.consequence-money {
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3px solid #ff6b6b;
+}
+
+.consequence-scene:empty {
+  display: none;
+}

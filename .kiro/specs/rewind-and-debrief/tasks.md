@@ -274,7 +274,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/2.4: property 10 room look`. Note fields: Task rewind-and-debrief/2.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.8, 17.5_
 
-- [ ] 3. Add the text of this spec
+- [x] 3. Add the text of this spec
   - Parallel: 3.1 and 3.2 own disjoint files and have no dependency on this spec's other tasks, so they run in wave 0 as soon as their investigation-room conditions hold (Notes). 3.3 needs both.
   - [x] 3.1 Add this spec's UI_Text_Keys, VI and EN (Integration, foundation)
     - ID: rewind-and-debrief/3.1
@@ -290,7 +290,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/3.1: flashback and debrief UI text keys`. Note fields: Task rewind-and-debrief/3.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: any key the panels added beyond the design's list, and the merge window.
     - _Requirements: 9.8, 10.8, 20.1, 20.4_
 
-  - [ ] 3.2 Trim the Beat 1–3 narration (requirements C-7)
+  - [x] 3.2 Trim the Beat 1–3 narration (requirements C-7)
     - ID: rewind-and-debrief/3.2
     - Covers: R19.6; design "Dependencies and handoffs" (C-7 trims), DD-18, requirements C-7
     - Depends on: investigation-room/7.1
@@ -300,7 +300,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/3.2: trim beat 1-3 narration`. Note fields: Task rewind-and-debrief/3.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: read the three keys in VI and EN next to the on-screen item texts of 3.1, Open: none expected.
     - _Requirements: 19.6_
 
-  - [ ] 3.3 Write the flashback text rules test
+  - [x] 3.3 Write the flashback text rules test
     - ID: rewind-and-debrief/3.3
     - Covers: R9.8, R10.8, R10.10, R19.6, R20.4; design "Testing Strategy" (locale tests)
     - Depends on: 3.1, 3.2
@@ -310,9 +310,9 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/3.3: flashback text rules test`. Note fields: Task rewind-and-debrief/3.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: shorten a caption to repeat the officer message locally and rerun (expect failure, then revert), Open: none expected.
     - _Requirements: 9.8, 10.8, 10.10, 19.6, 20.4_
 
-- [ ] 4. Build the ACT3 screens in `src/ui/flashback`
+- [x] 4. Build the ACT3 screens in `src/ui/flashback`
   - Parallel: 4.1 runs first. 4.2, 4.3 and 4.4 own disjoint files and need only 4.1, so they run in parallel. 4.5 composes them; 4.6 needs 4.5 and runs beside 6.1. Task 5 (debrief) does not depend on task 4 and can run beside it.
-  - [ ] 4.1 Build the ACT3 hooks, HUD, keys, focus restore, Rewind screen and Beat frame
+  - [x] 4.1 Build the ACT3 hooks, HUD, keys, focus restore, Rewind screen and Beat frame
     - ID: rewind-and-debrief/4.1
     - Covers: R1.3, R1.4, R2.2, R2.6, R3.4, R5.1, R5.2, R5.4, R5.5, R12.1, R12.2, R16.3, R19.1, R20.1; design "`src/ui/flashback`" (`hooks.ts`, `ContinueControl.tsx`, `Act3Hud.tsx`, `useAct3Keys.ts`, `useFocusRestore.ts`, `RewindScreen.tsx`, `BeatPanel.tsx`), "Reading state", "Pause", "Focus", "Multi-click guard", DD-6
     - Depends on: 3.1, 1.7, investigation-room/2.7, investigation-room/9.6
@@ -330,7 +330,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.1: ACT3 hooks, HUD, keys and frame`. Note fields: Task rewind-and-debrief/4.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/flashback`, Open: any UI_Text_Key found missing and sent to the integrator.
     - _Requirements: 1.3, 1.4, 2.2, 2.6, 3.4, 5.1, 5.2, 5.4, 5.5, 12.1, 12.2, 16.3, 19.1, 20.1_
 
-  - [ ] 4.2 Build the Beat 1, Beat 2 and Beat 3 panels
+  - [x] 4.2 Build the Beat 1, Beat 2 and Beat 3 panels
     - ID: rewind-and-debrief/4.2
     - Covers: R2.2, R5.5, R6.1, R6.2, R6.4, R6.5, R6.6, R6.7, R7.1, R7.3, R7.4, R7.5, R8.1, R8.2, R8.3, R8.4, R8.5, R12.5, R19.1, R19.6; design "`src/ui/flashback`" (`Beat1Panel.tsx`, `Beat2Panel.tsx`, `Beat3Panel.tsx`), "Screens gated by progress", DD-2
     - Depends on: 4.1
@@ -345,7 +345,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.2: beat 1-3 panels`. Note fields: Task rewind-and-debrief/4.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/flashback/Beat1Panel.test.tsx`, Open: any UI_Text_Key found missing.
     - _Requirements: 2.2, 5.5, 6.1, 6.2, 6.4, 6.5, 6.6, 6.7, 7.1, 7.3, 7.4, 7.5, 8.1, 8.2, 8.3, 8.4, 8.5, 12.5, 19.1, 19.6_
 
-  - [ ] 4.3 Build the Beat 4 panel and the Phone_Action buttons
+  - [x] 4.3 Build the Beat 4 panel and the Phone_Action buttons
     - ID: rewind-and-debrief/4.3
     - Covers: R2.2, R2.4, R4.9, R9.1, R9.2, R9.7, R9.8, R9.9, R9.10, R10.1, R10.2, R10.3, R10.5, R10.6, R10.9, R12.4, R19.1, R19.4; design "Beat 4", "Phone button activation", "Beat 4 states", DD-5, DD-14, DD-15
     - Depends on: 4.1
@@ -357,7 +357,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.3: beat 4 panel and phone action buttons`. Note fields: Task rewind-and-debrief/4.3, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/flashback/PhoneActionButtons.test.tsx`, Open: none expected.
     - _Requirements: 2.2, 2.4, 4.9, 9.1, 9.2, 9.7, 9.8, 9.9, 9.10, 10.1, 10.2, 10.3, 10.5, 10.6, 10.9, 12.4, 19.1, 19.4_
 
-  - [ ] 4.4 Build the Consequence screen
+  - [x] 4.4 Build the Consequence screen
     - ID: rewind-and-debrief/4.4
     - Covers: R2.2, R5.5, R11.1, R11.5, R11.6, R11.7, R11.8, R19.1; design "`src/ui/flashback`" (`ConsequenceScreen.tsx`), "Router"
     - Depends on: 4.1
@@ -367,7 +367,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.4: consequence screen`. Note fields: Task rewind-and-debrief/4.4, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 2.2, 5.5, 11.1, 11.5, 11.6, 11.7, 11.8, 19.1_
 
-  - [ ] 4.5 Compose the ACT3 screens from the router and style them
+  - [x] 4.5 Compose the ACT3 screens from the router and style them
     - ID: rewind-and-debrief/4.5
     - Covers: R1.1, R1.2, R1.3, R1.4, R1.5, R3.5, R5.5, R12.1, R19.2, R19.5; design "`Act3Screens.tsx`", "Router", DD-3, DD-13
     - Depends on: 4.2, 4.3, 4.4
@@ -377,7 +377,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.5: act3 screens`. Note fields: Task rewind-and-debrief/4.5, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/flashback/Act3Screens.test.tsx`, Open: the z-index scale used for the effect layers.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 3.5, 5.5, 12.1, 19.2, 19.5_
 
-  - [ ] 4.6 Write the Beat 4 state-table tests that need no sound
+  - [x] 4.6 Write the Beat 4 state-table tests that need no sound
     - ID: rewind-and-debrief/4.6
     - Covers: R5.3, R9.10, R9.11, R9.14, R9.15, R10.4, R10.5, R10.11, R17.1, R17.4, R18.6, R20.2, R22.12; design "Beat 4 states" (table), "Testing Strategy" (Beat 4 state table), DD-14
     - Depends on: 4.5
@@ -387,9 +387,9 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/4.6: beat 4 state table tests`. Note fields: Task rewind-and-debrief/4.6, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the test file, Open: none expected.
     - _Requirements: 5.3, 9.10, 9.11, 9.14, 9.15, 10.4, 10.5, 10.11, 17.1, 17.4, 18.6, 20.2, 22.12_
 
-- [ ] 5. Build the debrief screen in `src/ui/debrief`
+- [x] 5. Build the debrief screen in `src/ui/debrief`
   - Parallel: 5.1 and 5.2 own disjoint files, need no task of this spec but 3.1 and run in parallel with each other and with tasks 1, 2 and 4; 5.3 composes them.
-  - [ ] 5.1 Build the Skill_Results, the alternative Consequences and the News_Links
+  - [x] 5.1 Build the Skill_Results, the alternative Consequences and the News_Links
     - ID: rewind-and-debrief/5.1
     - Covers: R2.2, R13.2, R13.3, R13.4, R15.1, R15.2, R15.3, R19.1, R20.1; design "`src/ui/debrief`" (`SkillResults.tsx`, `AlternativeConsequences.tsx`, `NewsLinks.tsx`)
     - Depends on: 3.1, investigation-room/2.7
@@ -399,7 +399,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/5.1: skill results, alternatives and news links`. Note fields: Task rewind-and-debrief/5.1, Base/Head shas, Files = Owns, Commands → actual results, Try it: `npx vitest --run src/ui/debrief`, Open: any UI_Text_Key found missing.
     - _Requirements: 2.2, 13.2, 13.3, 13.4, 15.1, 15.2, 15.3, 19.1, 20.1_
 
-  - [ ] 5.2 Build the debrief Language control and the Restart_Action buttons
+  - [x] 5.2 Build the debrief Language control and the Restart_Action buttons
     - ID: rewind-and-debrief/5.2
     - Covers: R13.5, R13.6, R16.1, R16.2, R16.3, R20.2; design "`src/ui/debrief`" (`DebriefLanguage.tsx`, `RestartButtons.tsx`), DD-6, requirements D-6
     - Depends on: 3.1, investigation-room/2.7
@@ -409,7 +409,7 @@ Order inside RD-M1: the presentation core first (task 1); then the pure World mo
     - Handoff evidence: commit `rewind-and-debrief/5.2: debrief language and restart buttons`. Note fields: Task rewind-and-debrief/5.2, Base/Head shas, Files = Owns, Commands → actual results, Try it: run the two test files, Open: none expected.
     - _Requirements: 13.5, 13.6, 16.1, 16.2, 16.3, 20.2_
 
-  - [ ] 5.3 Build the Debrief_Screen
+  - [x] 5.3 Build the Debrief_Screen
     - ID: rewind-and-debrief/5.3
     - Covers: R2.2, R13.2, R13.3, R13.4, R13.5, R13.6, R13.7, R13.8, R15.1, R19.1; design "`src/ui/debrief`" (`DebriefScreen.tsx`), "Error Handling" (`getDebrief()` is `null`)
     - Depends on: 5.1, 5.2
