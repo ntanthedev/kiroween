@@ -9,7 +9,8 @@ import '../theme/tokens.css';
 import '../theme/hud-pause.css';
 import { getClockLabel, getHudHeader, getStage, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
-import { t } from '../../locales/ui';
+import { getFlashlightOn, subscribeFlashlight } from '../../interaction/flashlightState';
+import { t, type UiLanguage } from '../../locales/ui';
 import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
 import { ClickToContinue, useInputMode } from './ClickToContinue';
@@ -18,6 +19,24 @@ import { HintPanel } from './HintPanel';
 import { LabelBar } from './LabelBar';
 
 const BOTTOM_BAR_KEYS = [UI_KEYS.hudBarNotebook, UI_KEYS.hudBarBoard, UI_KEYS.hudBarHints] as const;
+const FLASHLIGHT_CHANNEL = { subscribe: subscribeFlashlight, get: getFlashlightOn } as const;
+const FLASHLIGHT_KEYS = {
+  on: 'ui.hud.flashlight.on',
+  off: 'ui.hud.flashlight.off',
+} as const;
+const FLASHLIGHT_FALLBACK: Record<UiLanguage, { readonly on: string; readonly off: string }> = {
+  EN: { on: 'F: Flashlight ON', off: 'F: Flashlight OFF' },
+  VI: { on: 'F: Đèn pin BẬT', off: 'F: Đèn pin TẮT' },
+};
+
+function flashlightLabel(language: UiLanguage, on: boolean): string {
+  const key = on ? FLASHLIGHT_KEYS.on : FLASHLIGHT_KEYS.off;
+  try {
+    return t(language, key);
+  } catch {
+    return on ? FLASHLIGHT_FALLBACK[language].on : FLASHLIGHT_FALLBACK[language].off;
+  }
+}
 
 function KeyHint({ text }: { text: string }) {
   const colon = text.indexOf(':');
@@ -37,6 +56,7 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
   const clockKey = useSelector(store, getClockLabel);
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
+  const flashlightOn = useChannel(FLASHLIGHT_CHANNEL);
   if (header === null) return null;
   return (
     <div className="hud" data-testid="hud">
@@ -88,6 +108,14 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
             <KeyHint text={t(language, key)} />
           </span>
         ))}
+      </div>
+      <div
+        className="hud-flashlight"
+        data-testid="hud-flashlight"
+        data-on={flashlightOn ? 'true' : 'false'}
+      >
+        <span className="hud-flashlight-dot" aria-hidden="true" />
+        <span className="hud-flashlight-label">{flashlightLabel(language, flashlightOn)}</span>
       </div>
       {mode === 'room' && lock === 'locked' ? <div className="crosshair" data-testid="crosshair" aria-hidden="true" /> : null}
       <LabelBar store={store} channel={channel} />
