@@ -44,7 +44,7 @@ import {
 } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import { inputGate } from '../../interaction/inputGate';
-import { t, type UiLanguage } from '../../locales/ui';
+import { t } from '../../locales/ui';
 import { useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
 import { FamilyPhotoArt } from './photos/FamilyPhotoArt';
@@ -77,28 +77,6 @@ type RedStringGeometry = {
 const NONE_FEEDBACK: CombinationFeedback = { kind: 'none' };
 const TOTAL_CLUE_SLOTS = 7;
 const TOTAL_CONCLUSION_SLOTS = 3;
-
-const BOARD_SUBJECT_FALLBACKS = {
-  'ui.board.subject.title': {
-    EN: 'Case #01 Subject — Ms. Lan & Minh',
-    VI: 'Hồ sơ #01 — Cô Lan & Minh',
-  },
-  'ui.board.subject.meta': {
-    EN: '23:40 Living Room • 300M VND passbook torn • Missing in heavy rain',
-    VI: 'Phòng khách 23:40 • Sổ tiết kiệm 300 triệu bị xé • Lao ra ngoài trời mưa',
-  },
-} as const;
-
-function resolveSubjectText(
-  language: UiLanguage,
-  key: keyof typeof BOARD_SUBJECT_FALLBACKS,
-): string {
-  try {
-    return t(language, key);
-  } catch {
-    return BOARD_SUBJECT_FALLBACKS[key][language];
-  }
-}
 
 /**
  * Zero-specificity (`:where(...)`) fallback theme so the board stays >= 16 px,
@@ -660,10 +638,10 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
         </div>
         <div className="dossier-meta-col">
           <h3 className="dossier-subject-title" data-testid="board-subject-title">
-            {resolveSubjectText(language, 'ui.board.subject.title')}
+            {t(language, UI_KEYS.boardSubjectTitle)}
           </h3>
           <p className="dossier-subject-meta" data-testid="board-subject-meta">
-            {resolveSubjectText(language, 'ui.board.subject.meta')}
+            {t(language, UI_KEYS.boardSubjectMeta)}
           </p>
           <div className="dossier-chips">
             <span className="dossier-chip" data-testid="board-clue-progress">
