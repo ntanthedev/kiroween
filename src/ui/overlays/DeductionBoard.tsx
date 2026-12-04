@@ -91,10 +91,10 @@ const FALLBACK_CSS = `
   max-height: calc(100% - 9rem);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 1rem 1.5rem 1.25rem;
+  padding: 0.85rem 1.35rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.72rem;
   color: #f4f1e6;
   background: #10141c;
   border: 1px solid #5b6b8a;
@@ -128,8 +128,8 @@ const FALLBACK_CSS = `
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.65rem 0.85rem;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
   background-color: #141d1b;
   background-image: linear-gradient(135deg, rgba(24, 34, 32, 0.96), rgba(14, 21, 20, 0.98));
   border: 1px solid #a68b60;
@@ -139,8 +139,8 @@ const FALLBACK_CSS = `
 :where(.deduction-board .dossier-photo-pin) {
   position: relative;
   flex: 0 0 auto;
-  width: 5.5rem;
-  padding-top: 0.4rem;
+  width: 4.5rem;
+  padding-top: 0.3rem;
 }
 :where(.deduction-board .dossier-pushpin) {
   position: absolute;
@@ -151,7 +151,7 @@ const FALLBACK_CSS = `
   pointer-events: none;
 }
 :where(.deduction-board .dossier-photo-frame) {
-  padding: 0.22rem 0.22rem 0.42rem;
+  padding: 0.2rem 0.2rem 0.36rem;
   background: #dfd3b6;
   border: 1px solid #a68b60;
   border-radius: 2px;
@@ -163,7 +163,7 @@ const FALLBACK_CSS = `
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.22rem;
 }
 :where(.deduction-board .dossier-subject-title) {
   font-size: max(1.05rem, 16px);
@@ -217,29 +217,35 @@ const FALLBACK_CSS = `
   font-size: max(1rem, 16px);
 }
 :where(.deduction-board .board-empty-slots) {
-  margin-top: 0.6rem;
+  margin-top: 0.45rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+@media (max-width: 720px) {
+  :where(.deduction-board .board-empty-slots) {
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  }
 }
 :where(.deduction-board .empty-clue-slot) {
   position: relative;
-  min-height: 2.95rem;
-  padding: 0.85rem 0.7rem 0.5rem;
+  min-height: 2.1rem;
+  padding: 0.45rem 0.5rem 0.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.32rem;
+  justify-content: flex-end;
+  gap: 0.24rem;
   background: rgba(15, 23, 22, 0.78);
   border: 1px dashed rgba(212, 180, 124, 0.36);
   border-radius: 4px;
 }
 :where(.deduction-board .empty-slot-pin) {
   position: absolute;
-  top: 0.3rem;
+  top: 0.24rem;
   left: 50%;
   transform: translateX(-50%);
-  width: 0.42rem;
-  height: 0.42rem;
+  width: 0.38rem;
+  height: 0.38rem;
   border-radius: 50%;
   background: #4a1f21;
   border: 1.5px solid #b84b47;
@@ -603,7 +609,14 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
       data-testid="deduction-board"
       role="dialog"
       aria-label={t(language, UI_KEYS.boardTitle)}
-      style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
+      style={{
+        position: 'absolute',
+        top: '7.5rem',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        padding: '0.85rem 1.35rem 1rem',
+        gap: '0.72rem',
+      }}
     >
       <style>{FALLBACK_CSS}</style>
       <header>
@@ -672,7 +685,7 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
             justifyContent: 'space-between',
             alignItems: 'baseline',
             gap: '0.75rem',
-            marginBottom: '0.5rem',
+            marginBottom: '0.35rem',
           }}
         >
           <h3>{t(language, UI_KEYS.boardCluesHeading)}</h3>
@@ -838,7 +851,7 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
         </div>
       ) : (
         <div className="board-conclusions-section">
-          <h3 style={{ marginBottom: '0.5rem' }}>{t(language, UI_KEYS.boardConclusionsHeading)}</h3>
+          <h3 style={{ marginBottom: '0.35rem' }}>{t(language, UI_KEYS.boardConclusionsHeading)}</h3>
           {solvedCards.length === 0 ? (
             <p data-testid="board-conclusions-empty">{t(language, UI_KEYS.boardConclusionsEmpty)}</p>
           ) : (
