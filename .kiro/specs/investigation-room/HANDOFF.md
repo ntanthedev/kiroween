@@ -36,7 +36,7 @@ All journeys run inside the network recorder (R27.8). Also on the branch:
 |---|---|
 | `npm ci` on the merged head | Exit 0 on `be18a73` (PR body). On `5b7a450`: done inside CI `check` and `e2e`, green |
 | `npm run typecheck`, `test`, `lint`, `build` | Local on `be18a73`: all exit 0. The first `test` run had 2 timeouts in `p01-clue-collection.test.ts`; the rerun passed 2780 tests. CI `check` on `5b7a450`: green twice, 3044 tests |
-| `npm run test:e2e` locally | 16 passed on `be18a73` (PR body). On `5b7a450`: unknown until the fix agent's report |
+| `npm run test:e2e` locally | 16 passed on `be18a73` (PR body). On `5b7a450`: 16 passed (hardware GPU), plus targeted SwiftShader runs listed in run-state.md |
 | `npm run test:e2e` in the CI `e2e` job | Green on `5b7a450`, two full attempts, 16 journeys, no retries. Red on `a3f460e` (walkTo OBJ_02). Run URLs in run-state.md |
 | Review: VI and EN wording against the scripts (R25.4), one play with Reduce effects off and one on | Not done yet. Kiro does it on the preview Gemini hands over after merge |
 | Note content: optional tasks skipped, R7.3 phone decision, UI keys without script wording | In the PR #34 body ("Handoff notes"). The body's Head and CI lines are stale |

@@ -43,10 +43,10 @@ This is the one file that holds shared live state until checkpoint `rewind-and-d
   | e2e 4/5 | 3 min 19 s | 3 min 35 s |
   | e2e 5/5 | 2 min 30 s | 2 min 38 s |
 
-  These are full CI runs. Targeted local runs by the fix agent: unknown, its report is not in yet.
+  These are full CI runs. Targeted local runs by the fix agent, kept apart: on `e56cd5a` a throttled SwiftShader repro of OBJ_01 then OBJ_02 failed before the fix (CPU throttling x1 and x8) and passed after it (x1, x8, x12); on `5b7a450` navigation x2, overlay-lock-matrix 165 x2 and readability 343 passed under SwiftShader with `--fully-parallel --workers=1` (5 passed, 7.7 min). Local on `5b7a450`: typecheck, lint, build exit 0; `npm run test` 156 files, 3044 tests passed; `npm run test:e2e` 16 passed (hardware GPU).
 - Last failing: `a3f460e`, run 47246229409, job e2e (2/3), 17 min 16 s, https://github.com/ntanthedev/kiroween/actions/runs/47246229409/job/144751504146. It failed with `walkTo(OBJ_02): the Label_Bar never named it` in `tests/e2e/overlay-lock-matrix.spec.ts:165` and `tests/e2e/readability.spec.ts:343`. On the same run `check`, e2e 1/3 (6 min 18 s) and e2e 3/3 (3 min 1 s) were green. Not seen on `5b7a450`.
 - Preview: https://kiroween-git-integration-ir-m2-checkpoint-13-ntannnns-projects.vercel.app. This branch alias follows the branch tip. It was last built from `5b7a450` (Vercel deployment `28T3Ex4n1vZ2DHfvR6EaHxf8Qgpe`, Ready 03:27Z) and needs a Vercel login.
-- Owner: the PR #34 fix agent is the writer. At this snapshot it is not released: its report has not been written. Gemini Orchestrator merges after release; Kiro reviews and playtests.
+- Owner: writer released by the PR #34 fix agent at 2026-12-04T03:41:00Z with status READY on `5b7a450`. Final review of `5b7a450`: APPROVED, no blocking findings. Nobody writes this branch now. Gemini Orchestrator merges and cleans up; Kiro reviews and playtests.
 - Stale PR body: it still says Head `09fbcb4` and "CI e2e result not yet known". The writer or Gemini should update it before merge.
 - `tasks.md`: PR #34 ticks 12.1 to 12.7, 12 and 13 itself.
 
