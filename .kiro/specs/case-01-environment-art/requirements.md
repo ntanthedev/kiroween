@@ -50,6 +50,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 3. THE Art_Pass SHALL add no blood or gore, no corpse or body shape, no ghost, apparition or hidden face, no abandoned-house look (collapsed ceiling, rubble, broken or boarded windows, new cobwebs, dust over every surface) and no new jumpscare or scare effect; the five scares stay as IR-R23.1 to IR-R23.4 and RD-R3.1 set them.
 4. THE Art_Pass SHALL build on the Art_Baseline theme tokens and procedural textures and SHALL start no second theme (visual-direction "Baseline").
 5. WHILE `getPhase` returns ACT3, THE World SHALL keep the walls, door, window, Desk, cabinet, side shelf and wall board where they are at 23:40 (RD-R4.1); the Art_Pass changes dressing, materials and light texture only.
+6. THE Art_Pass SHALL add no mesh, texture or material that moves or changes over time on its own (no rain, scrolling texture or animated decal); the 23:40 rain stays `window-rain` of `src/world/room/Room.tsx` and the 23:15 rain stays `fb-rain` of `src/world/flashback/flashbackBlocks.ts` (RD-R4.2), moved only through join point J-5 of `design.md`.
 
 ### Requirement 2: A lived-in Vietnamese room
 
@@ -157,7 +158,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 1. THE Art_Pass SHALL make new 3D surfaces from React Three Fiber meshes and `THREE.DataTexture` textures, and SHALL add a model file only under the GLB gate of `design.md`, for at most one object.
 2. WHERE an external asset is added, THE repository SHALL record its source URL and license in `src/world/assets/CREDITS.md`, with a license as IR-R7.5 allows.
 3. THE Static_Build SHALL contain every texture, image and model the Art_Pass uses, and THE Game SHALL fetch none of them from another origin (IR-R26.2, IR-R26.3, RD-R21.2).
-4. THE repository SHALL list every art file the Art_Pass adds in `src/world/assets/CREDITS.md` as original work, written by task 5 for the World files of tasks 2, 3 and 5 and by task 6 for the photo files, in the J-8 turn of `design.md` "Ownership and turns".
+4. THE repository SHALL list every art file the Art_Pass adds in `src/world/assets/CREDITS.md` as original work, written by task 5 for the World files of tasks 2, 3 and 5 and by task 6 for the photo files, in the J-8 turn of `design.md` "Ownership and turns"; a raster photo (`design.md` DD-4) is listed as "original work made for this project by `<contributor handle>`", and the PR that adds it states who made it and how and attaches its source or layered working file.
 
 ### Requirement 11: Same-angle measurement and keep or drop
 
