@@ -514,14 +514,14 @@ export function RoomArchitectureArt() {
           raycast={noRaycast}
         >
           <planeGeometry args={[0.596, 0.896]} />
-          <meshLambertMaterial map={cabinetWood} color="#be9266" />
+          <meshLambertMaterial color="#9e7a54" />
         </mesh>
         <mesh
           position={[CABINET_BOX.minX - 0.004, CABINET_BOX.maxY - 0.012, (CABINET_BOX.minZ + CABINET_BOX.maxZ) / 2]}
           raycast={noRaycast}
         >
           <boxGeometry args={[0.014, 0.024, 0.91]} />
-          <meshLambertMaterial color="#d2a878" />
+          <meshLambertMaterial color="#cfa87c" />
         </mesh>
         {/* South side (+Z) veneer skin facing toward the center of the room */}
         <mesh
@@ -529,31 +529,35 @@ export function RoomArchitectureArt() {
           raycast={noRaycast}
         >
           <planeGeometry args={[0.596, CABINET_BOX.maxY - 0.008]} />
-          <meshLambertMaterial map={cabinetWood} color="#ac8258" />
+          <meshLambertMaterial map={cabinetWood} color="#c89e72" />
         </mesh>
-        {/* Two recessed front doors facing -X (x = 1.7) with lighter edge rails + dark center seam */}
+        {/* Two recessed front doors facing -X (x = 1.7) in warm camphor wood + lighter edge rails so S-07 meets >=1.5:1 contrast while NE corner stays dark */}
         {([-2.51, -2.09] as const).map((dz) => (
           <group key={dz}>
             <mesh position={[CABINET_BOX.minX - 0.004, 0.46, dz]} raycast={noRaycast}>
               <boxGeometry args={[0.008, 0.76, 0.38]} />
-              <meshLambertMaterial map={cabinetWood} color="#c69b6d" />
+              <meshLambertMaterial color="#ad8860" />
             </mesh>
-            {/* Subtle raised pale-wood door edge molding */}
+            {/* Subtle recessed inner wood-grain panel + pale-wood door edge molding */}
+            <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz]} raycast={noRaycast}>
+              <boxGeometry args={[0.003, 0.58, 0.25]} />
+              <meshLambertMaterial map={cabinetWood} color="#e2be94" />
+            </mesh>
             <mesh position={[CABINET_BOX.minX - 0.009, 0.828, dz]} raycast={noRaycast}>
               <boxGeometry args={[0.004, 0.016, 0.368]} />
-              <meshLambertMaterial color="#d8b080" />
+              <meshLambertMaterial color="#d4ae82" />
             </mesh>
             <mesh position={[CABINET_BOX.minX - 0.009, 0.092, dz]} raycast={noRaycast}>
               <boxGeometry args={[0.004, 0.016, 0.368]} />
-              <meshLambertMaterial color="#c89e6e" />
+              <meshLambertMaterial color="#c49d72" />
             </mesh>
             <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz - 0.176]} raycast={noRaycast}>
               <boxGeometry args={[0.004, 0.752, 0.016]} />
-              <meshLambertMaterial color="#d4ab7a" />
+              <meshLambertMaterial color="#d0a97e" />
             </mesh>
             <mesh position={[CABINET_BOX.minX - 0.009, 0.46, dz + 0.176]} raycast={noRaycast}>
               <boxGeometry args={[0.004, 0.752, 0.016]} />
-              <meshLambertMaterial color="#d4ab7a" />
+              <meshLambertMaterial color="#d0a97e" />
             </mesh>
           </group>
         ))}
