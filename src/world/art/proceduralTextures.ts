@@ -314,8 +314,9 @@ export function encausticTileRoughnessTexture(): DataTexture {
 }
 
 /**
- * Sickly aged ochre-olive Indochine lime-wash plaster (#9c9273) with branching
- * dark damp cracks, mildew speckles, and subtle water-drip stains (192x192).
+ * Sickly aged ochre-olive Indochine lime-wash plaster (#9c9273) with soft smoky
+ * dark-olive/soot mold blotches, continuous vertical water-seepage streaks, and
+ * sparse razor-thin hairline cracks (192x192).
  */
 export function plasterWallTexture(): DataTexture {
   return getOrBuildTexture(
@@ -330,43 +331,55 @@ export function plasterWallTexture(): DataTexture {
           const broad = fbmTileable(u, v, 4, 4, 3, 307);
           const brush = fbmTileable(u, v, 16, 4, 2, 409);
           const dampPatch = fbmTileable(u, v, 3, 3, 3, 457);
-          const dripCol = fbmTileable(u, 0.25, 14, 2, 2, 491);
+          const sootDetail = fbmTileable(u, v, 8, 8, 3, 557);
+          const dripColA = fbmTileable(u, 0.25, 16, 2, 3, 491);
+          const dripColB = fbmTileable(u, v, 10, 2, 2, 463);
           const speckle = (rand() - 0.5) * 6;
 
-          // Branching dark damp plaster cracks via multi-scale ridged noise
-          const warp = (fbmTileable(u, v, 4, 4, 2, 521) - 0.5) * 0.08;
+          // Sparse, isolated razor-thin hairline cracks (gated so no closed loops form)
+          const warp = (fbmTileable(u, v, 4, 4, 2, 521) - 0.5) * 0.06;
           const ridgeA = Math.abs(fbmTileable(u + warp, v + warp * 0.7, 5, 5, 3, 503) - 0.5);
-          const ridgeB = Math.abs(fbmTileable(u - warp * 0.6, v + warp, 9, 9, 2, 547) - 0.5);
-          const mainCrack = 1 - smoothstep(0.004, 0.017, ridgeA);
-          const branchCrack = (1 - smoothstep(0.003, 0.012, ridgeB)) * smoothstep(0.45, 0.72, dampPatch);
-          const crackMask = Math.max(mainCrack, branchCrack * 0.78);
+          const crackGate =
+            smoothstep(0.64, 0.8, dampPatch) *
+            smoothstep(0.55, 0.78, fbmTileable(u + 0.37, v + 0.19, 3, 3, 2, 599));
+          const crackMask = (1 - smoothstep(0.0007, 0.0035, ridgeA)) * crackGate;
 
-          // Mildew speckles concentrated in damp patches
+          // Soft smoky dark-olive/soot mold blotches + subtle mildew speckles
+          const smokyBlotch =
+            smoothstep(0.45, 0.82, dampPatch) * (0.45 + 0.55 * smoothstep(0.35, 0.78, sootDetail));
           const sporeField = fbmTileable(u, v, 24, 24, 2, 577);
           const mildewMask =
-            smoothstep(0.56, 0.76, dampPatch) * smoothstep(0.68, 0.86, sporeField);
+            smoothstep(0.56, 0.78, dampPatch) * smoothstep(0.7, 0.88, sporeField);
 
-          // Subtle vertical water-drip streaks
-          const dripMask = smoothstep(0.62, 0.86, dripCol) * smoothstep(0.48, 0.82, dampPatch);
+          // Continuous gentle vertical top-down water-seepage streaks
+          const dripMask =
+            smoothstep(0.42, 0.78, dripColA * 0.68 + dripColB * 0.32) *
+            (0.45 + 0.55 * smoothstep(0.38, 0.75, dampPatch));
 
           // Base #9c9273 = (156, 146, 115)
-          let r = 156 + (broad - 0.5) * 26 + (brush - 0.5) * 11 + speckle;
-          let g = 146 + (broad - 0.5) * 25 + (brush - 0.5) * 10 + speckle;
-          let b = 115 + (broad - 0.5) * 20 + (brush - 0.5) * 8 + speckle * 0.9;
+          let r = 156 + (broad - 0.5) * 24 + (brush - 0.5) * 10 + speckle;
+          let g = 146 + (broad - 0.5) * 23 + (brush - 0.5) * 9 + speckle;
+          let b = 115 + (broad - 0.5) * 18 + (brush - 0.5) * 7 + speckle * 0.9;
 
-          // Water-drip olive darkening & mildew mottling
-          r = lerp(r, r * 0.78, dripMask * 0.55);
-          g = lerp(g, g * 0.8, dripMask * 0.55);
-          b = lerp(b, b * 0.74, dripMask * 0.55);
+          // Gentle vertical water-seepage olive darkening
+          r = lerp(r, r * 0.83, dripMask * 0.45);
+          g = lerp(g, g * 0.85, dripMask * 0.45);
+          b = lerp(b, b * 0.79, dripMask * 0.45);
 
-          r = lerp(r, 64, mildewMask * 0.65);
-          g = lerp(g, 68, mildewMask * 0.65);
-          b = lerp(b, 50, mildewMask * 0.65);
+          // Soft smoky dark-olive/soot mold blotches
+          r = lerp(r, 88, smokyBlotch * 0.36);
+          g = lerp(g, 84, smokyBlotch * 0.36);
+          b = lerp(b, 62, smokyBlotch * 0.36);
 
-          // Dark damp crack fissure
-          r = lerp(r, 42, crackMask * 0.76);
-          g = lerp(g, 40, crackMask * 0.76);
-          b = lerp(b, 32, crackMask * 0.76);
+          // Fine mildew spore mottling
+          r = lerp(r, 64, mildewMask * 0.5);
+          g = lerp(g, 66, mildewMask * 0.5);
+          b = lerp(b, 48, mildewMask * 0.5);
+
+          // Soft razor-thin hairline crack (#4a4435)
+          r = lerp(r, 74, crackMask * 0.36);
+          g = lerp(g, 68, crackMask * 0.36);
+          b = lerp(b, 53, crackMask * 0.36);
 
           writePixel(data, width, x, y, r, g, b, 255);
         }
@@ -455,8 +468,9 @@ export function meanderFriezeTexture(): DataTexture {
 }
 
 /**
- * Dark brown-black ceiling water-rot patches & jagged plaster crack seams (192x192,
- * ClampToEdgeWrapping, LinearFilter, generateMipmaps=false; outer borders alpha=0).
+ * Soft feathered brown-black ceiling water-rot patches, grime mottling, and thin
+ * dark plank/beam joints (192x192, ClampToEdgeWrapping, LinearFilter,
+ * generateMipmaps=false; outer borders alpha=0).
  */
 export function ceilingRotDecalTexture(): DataTexture {
   return getOrBuildTexture(
@@ -471,6 +485,11 @@ export function ceilingRotDecalTexture(): DataTexture {
     },
     (data, width, height) => {
       const rand = createPrng(0xce110707);
+      const cracks: ReadonlyArray<{ ax: number; ay: number; bx: number; by: number }> = [
+        { ax: 0.34, ay: 0.52, bx: 0.49, by: 0.47 },
+        { ax: 0.49, ay: 0.47, bx: 0.64, by: 0.55 },
+        { ax: 0.49, ay: 0.47, bx: 0.54, by: 0.33 },
+      ];
       for (let y = 0; y < height; y += 1) {
         const v = y / (height - 1);
         for (let x = 0; x < width; x += 1) {
@@ -481,39 +500,54 @@ export function ceilingRotDecalTexture(): DataTexture {
           }
 
           const borderFade =
-            smoothstep(0.02, 0.16, u) *
-            smoothstep(0.02, 0.16, 1 - u) *
-            smoothstep(0.02, 0.16, v) *
-            smoothstep(0.02, 0.16, 1 - v);
+            smoothstep(0.02, 0.18, u) *
+            smoothstep(0.02, 0.18, 1 - u) *
+            smoothstep(0.02, 0.18, v) *
+            smoothstep(0.02, 0.18, 1 - v);
 
           const blotchA = fbmTileable(u, v, 4, 4, 3, 701);
-          const blotchB = fbmTileable(u, v, 10, 10, 3, 719);
-          const dist = Math.hypot((u - 0.5) * 1.1, (v - 0.5) * 1.2);
-          const lobe = 1 - smoothstep(0.14, 0.48, dist + (blotchA - 0.5) * 0.28);
-          const rotDensity = clamp01(lobe * (0.58 + 0.65 * blotchB)) * borderFade;
+          const blotchB = fbmTileable(u, v, 9, 9, 3, 719);
+          const grimeMottle = fbmTileable(u, v, 16, 16, 2, 743);
 
-          // Jagged dark ceiling crack seams radiating across the water-rot patch
-          const warp = (blotchA - 0.5) * 0.1;
-          const seamA = Math.abs(fbmTileable(u + warp, v - warp, 5, 5, 3, 739) - 0.5);
-          const seamB = Math.abs(fbmTileable(u - warp, v + warp, 9, 9, 2, 751) - 0.5);
-          const crack = Math.max(
-            1 - smoothstep(0.004, 0.016, seamA),
-            (1 - smoothstep(0.003, 0.011, seamB)) * 0.8,
-          ) * smoothstep(0.05, 0.25, rotDensity);
+          // Multi-lobe soft feathered water-rot patch (no hard contour ring)
+          const dMain = Math.hypot((u - 0.5) * 1.15, (v - 0.48) * 1.25);
+          const dSat = Math.hypot((u - 0.64) * 1.6, (v - 0.62) * 1.5);
+          const lobeMain = 1 - smoothstep(0.1, 0.46, dMain + (blotchA - 0.5) * 0.24);
+          const lobeSat = (1 - smoothstep(0.08, 0.32, dSat + (blotchB - 0.5) * 0.16)) * 0.72;
+          const rotDensity =
+            clamp01(Math.max(lobeMain, lobeSat) * (0.48 + 0.65 * blotchB)) * borderFade;
 
-          // Tide ring along outer drying edge
-          const tide = Math.exp(-((rotDensity - 0.28) ** 2) / 0.01) * borderFade;
+          // Thin dark ceiling plank / beam joint seams softened by rot & border fade
+          const seamNoise = (blotchB - 0.5) * 0.004;
+          const seam1 = Math.abs(v - (0.31 + seamNoise));
+          const seam2 = Math.abs(v - (0.54 - seamNoise));
+          const seam3 = Math.abs(v - (0.73 + seamNoise));
+          const minSeam = Math.min(seam1, seam2, seam3);
+          const plankJoint =
+            (1 - smoothstep(0.002, 0.007, minSeam)) *
+            smoothstep(0.08, 0.35, rotDensity) *
+            0.78;
+
+          // Short branching linear fissure inside darkest rot core
+          let fissure = 0;
+          for (const seg of cracks) {
+            const d = distToSegment2D(u, v, seg.ax, seg.ay, seg.bx, seg.by);
+            fissure = Math.max(fissure, 1 - smoothstep(0.0015, 0.0055, d));
+          }
+          fissure *= smoothstep(0.15, 0.45, rotDensity) * 0.75;
+
+          const jointOrCrack = Math.max(plankJoint, fissure);
           const fine = (rand() - 0.5) * 6;
 
-          let r = lerp(74, 24, rotDensity) + tide * 18 + fine;
-          let g = lerp(58, 19, rotDensity) + tide * 12 + fine * 0.8;
-          let b = lerp(40, 14, rotDensity) + tide * 6 + fine * 0.6;
+          let r = lerp(70, 24, rotDensity) + (grimeMottle - 0.5) * 16 + fine;
+          let g = lerp(55, 19, rotDensity) + (grimeMottle - 0.5) * 13 + fine * 0.8;
+          let b = lerp(38, 14, rotDensity) + (grimeMottle - 0.5) * 10 + fine * 0.6;
 
-          r = lerp(r, 10, crack * 0.88);
-          g = lerp(g, 8, crack * 0.88);
-          b = lerp(b, 7, crack * 0.88);
+          r = lerp(r, 12, jointOrCrack);
+          g = lerp(g, 10, jointOrCrack);
+          b = lerp(b, 8, jointOrCrack);
 
-          const alpha = clamp01(rotDensity * 0.88 + tide * 0.26 + crack * 0.45) * 245;
+          const alpha = clamp01(rotDensity * 0.88 + jointOrCrack * 0.35) * 238;
           writePixel(data, width, x, y, r, g, b, alpha);
         }
       }
