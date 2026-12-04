@@ -59,19 +59,38 @@ function Curtain({ curtain }: { curtain: CurtainParams }) {
   );
 }
 
+const noRaycast = (): void => undefined;
+
 function Rain({ rain }: { rain: RainParams }) {
   const mesh = useRef<InstancedMesh>(null);
   const dummy = useMemo(() => new Object3D(), []);
   const seeds = useMemo(() => Array.from({ length: rain.streaks }, (_, i) => rainStreakSeed(i, rain.area)), [rain]);
-  const height = rain.area.maxY - rain.area.minY;
+  const clipMinY = rain.area.minY - 0.08;
+  const clipMaxY = rain.area.maxY + 0.08;
+  const visibleHeight = clipMaxY - clipMinY;
+  const spanX = rain.area.maxX - rain.area.minX;
+  const sinTilt = Math.sin(rain.tiltRad);
 
   const place = (elapsedS: number) => {
     const instanced = mesh.current;
     if (instanced === null) return;
     seeds.forEach((seed, index) => {
-      const travelled = (elapsedS * rain.fallSpeed) / height + seed.phase;
-      const fall = (travelled - Math.floor(travelled)) * height;
-      dummy.position.set(seed.x, rain.area.maxY - fall, seed.z);
+      const travelRange = visibleHeight + seed.length;
+      const raw = (seed.phase * travelRange + elapsedS * rain.fallSpeed * seed.speedScale) % travelRange;
+      const centerY = clipMaxY + seed.length / 2 - raw;
+      const clampedTop = Math.min(clipMaxY, centerY + seed.length / 2);
+      const clampedBottom = Math.max(clipMinY, centerY - seed.length / 2);
+      const visibleLen = clampedTop - clampedBottom;
+      if (visibleLen <= 0.004) {
+        dummy.position.set(seed.x, (clipMinY + clipMaxY) / 2, seed.z);
+        dummy.rotation.set(0, 0, rain.tiltRad);
+        dummy.scale.set(0, 0, 0);
+      } else {
+        const xOffset = (((seed.x - rain.area.minX - raw * sinTilt) % spanX) + spanX) % spanX;
+        dummy.position.set(rain.area.minX + xOffset, (clampedTop + clampedBottom) / 2, seed.z);
+        dummy.rotation.set(0, 0, rain.tiltRad);
+        dummy.scale.set(1, visibleLen, 1);
+      }
       dummy.updateMatrix();
       instanced.setMatrixAt(index, dummy.matrix);
     });
@@ -82,9 +101,15 @@ function Rain({ rain }: { rain: RainParams }) {
   useFrame((state) => place(state.clock.elapsedTime));
 
   return (
-    <instancedMesh ref={mesh} name="fb-rain" args={[undefined, undefined, rain.streaks]} frustumCulled={false}>
-      <boxGeometry args={[rain.streakWidth, rain.streakLength, rain.streakWidth]} />
-      <meshBasicMaterial color={rain.color} transparent opacity={rain.opacity} />
+    <instancedMesh
+      ref={mesh}
+      name="fb-rain"
+      args={[undefined, undefined, rain.streaks]}
+      frustumCulled={false}
+      raycast={noRaycast}
+    >
+      <boxGeometry args={[rain.streakWidth, 1, rain.streakWidth]} />
+      <meshBasicMaterial color={rain.color} transparent opacity={rain.opacity} depthWrite={false} />
     </instancedMesh>
   );
 }

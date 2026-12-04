@@ -1,89 +1,126 @@
 // START_MENU (script section 2, R4.1-R4.5). The Language and Reduce effects
 // controls (shared with the Pause_Menu) sit next to the Start button.
 import { useEffect, useRef } from 'react';
-import { CASE_CATALOG, getCaseCatalog, getPreferences, startGame, type EngineStore } from '../../engine';
+import { getPreferences, startGame, type EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
 import { activateProps, useLanguage, useSelector } from '../hooks';
 import { SettingsControls } from '../settings/SettingsControls';
 import '../theme/phase-screens.css';
 import { UI_KEYS } from '../uiKeys';
 
-/** Decorative ajar doorway light shaft + torn burgundy passbook silhouette. */
+/** Decorative ghostly ajar doorway + sweeping flashlight beam + torn burgundy passbook. */
 function DoorwayPassbookVignette() {
   return (
     <svg
       className="start-menu-vignette"
-      viewBox="0 0 420 360"
+      viewBox="0 0 460 380"
       fill="none"
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        <linearGradient id="start-light-shaft" x1="340" y1="24" x2="88" y2="345" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#9ec2d4" stopOpacity="0.34" />
-          <stop offset="48%" stopColor="#6c95a8" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#070c0f" stopOpacity="0" />
+        <linearGradient id="start-light-shaft" x1="366" y1="22" x2="88" y2="365" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9ec2d4" stopOpacity="0.32" />
+          <stop offset="46%" stopColor="#5a7d8c" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#040608" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="start-door-panel" x1="312" y1="28" x2="395" y2="288" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1b2b2c" />
-          <stop offset="100%" stopColor="#0b1315" />
+        <linearGradient id="start-flashlight-beam" x1="42" y1="184" x2="364" y2="306" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f6e3b4" stopOpacity="0.24" />
+          <stop offset="52%" stopColor="#d9aa5f" stopOpacity="0.09" />
+          <stop offset="100%" stopColor="#7d1e26" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="start-passbook-cover" x1="168" y1="226" x2="292" y2="306" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#93242e" />
-          <stop offset="100%" stopColor="#581219" />
+        <linearGradient id="start-door-void" x1="340" y1="24" x2="412" y2="292" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0e171a" />
+          <stop offset="65%" stopColor="#060a0d" />
+          <stop offset="100%" stopColor="#030507" />
         </linearGradient>
+        <linearGradient id="start-door-panel" x1="336" y1="28" x2="424" y2="294" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1b2627" />
+          <stop offset="100%" stopColor="#0a1012" />
+        </linearGradient>
+        <linearGradient id="start-passbook-cover" x1="176" y1="242" x2="318" y2="328" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9e2430" />
+          <stop offset="100%" stopColor="#521017" />
+        </linearGradient>
+        <radialGradient id="start-crimson-stain" cx="246" cy="316" r="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8c1824" stopOpacity="0.52" />
+          <stop offset="58%" stopColor="#4a0c13" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#030507" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Cold light shaft spilling across the floor from an ajar doorway */}
-      <polygon points="318,22 362,22 252,360 32,360" fill="url(#start-light-shaft)" />
+      {/* Faint crimson floor reflection beneath the torn passbook */}
+      <ellipse cx="246" cy="316" rx="108" ry="26" fill="url(#start-crimson-stain)" />
 
-      {/* Door jamb and ajar wooden door leaf */}
-      <rect x="314" y="18" width="90" height="270" stroke="#364a4d" strokeWidth="2" opacity="0.55" />
-      <polygon points="318,22 366,34 366,282 318,288" fill="url(#start-door-panel)" stroke="#536d6e" strokeWidth="1.2" opacity="0.88" />
-      <polygon points="326,48 358,56 358,136 326,134" stroke="#6c8988" strokeWidth="1" opacity="0.36" />
-      <polygon points="326,154 358,158 358,256 326,260" stroke="#6c8988" strokeWidth="1" opacity="0.32" />
+      {/* Ghostly ajar doorway frame + cold light shaft spilling across the tile floor */}
+      <rect x="336" y="20" width="96" height="278" fill="url(#start-door-void)" stroke="#3e4b4d" strokeWidth="2" opacity="0.72" />
+      <polygon points="340,22 378,22 256,374 36,374" fill="url(#start-light-shaft)" />
+
+      {/* Ghostly silhouette receding in the narrow door crack */}
+      <path
+        d="M352 174 C352 152 362 140 370 140 C376 140 381 148 381 162 L381 268 L348 268 Z"
+        fill="#05080b"
+        opacity="0.7"
+      />
+      <ellipse cx="368" cy="126" rx="9" ry="12" fill="#05080b" opacity="0.72" />
+
+      {/* Ajar colonial wooden door leaf */}
+      <polygon
+        points="366,24 428,38 428,290 366,298"
+        fill="url(#start-door-panel)"
+        stroke="#5d6f70"
+        strokeWidth="1.2"
+        opacity="0.92"
+      />
+      <polygon points="376,50 416,58 416,142 376,140" stroke="#768e8d" strokeWidth="1" opacity="0.34" />
+      <polygon points="376,158 416,162 416,262 376,268" stroke="#768e8d" strokeWidth="1" opacity="0.3" />
       {/* Brass door handle */}
-      <circle cx="327" cy="152" r="3.2" fill="#cfa968" opacity="0.72" />
+      <circle cx="376" cy="154" r="3.4" fill="#d4b47c" opacity="0.8" />
 
-      {/* Subtle floor tile perspective lines catching doorway light */}
-      <path d="M126 360 L274 286 M212 360 L318 286 M80 324 L318 308" stroke="#85a6b3" strokeWidth="0.9" opacity="0.14" />
+      {/* Sweeping investigator flashlight beam crossing the room floor */}
+      <g className="start-menu-beam">
+        <polygon points="18,176 410,278 332,374 18,224" fill="url(#start-flashlight-beam)" />
+      </g>
+
+      {/* Subtle encaustic floor tile perspective lines catching the threshold light */}
+      <path d="M124 374 L296 296 M220 374 L338 296 M74 338 L336 320" stroke="#90adb8" strokeWidth="0.9" opacity="0.14" />
 
       {/* Soft contact shadow beneath the torn passbook */}
-      <ellipse cx="228" cy="306" rx="84" ry="15" fill="#030608" opacity="0.78" />
+      <ellipse cx="244" cy="322" rx="92" ry="16" fill="#020406" opacity="0.86" />
 
       {/* Left torn burgundy passbook half + jagged white paper core */}
-      <g transform="rotate(-11 196 276)">
+      <g transform="rotate(-12 208 292)">
         <polygon
-          points="154,244 218,244 212,256 220,267 211,278 219,291 213,304 154,304"
+          points="166,260 232,260 225,272 234,283 224,294 233,307 227,320 166,320"
           fill="url(#start-passbook-cover)"
-          stroke="#b34952"
+          stroke="#c24e58"
           strokeWidth="1"
         />
         <polyline
-          points="218,244 212,256 220,267 211,278 219,291 213,304"
-          stroke="#e8dfd0"
-          strokeWidth="2.4"
+          points="232,260 225,272 234,283 224,294 233,307 227,320"
+          stroke="#efe6d6"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        <line x1="166" y1="258" x2="202" y2="258" stroke="#cfa968" strokeWidth="1.4" opacity="0.65" />
-        <line x1="166" y1="266" x2="194" y2="266" stroke="#cfa968" strokeWidth="1" opacity="0.4" />
+        <line x1="178" y1="274" x2="216" y2="274" stroke="#d4b47c" strokeWidth="1.5" opacity="0.72" />
+        <line x1="178" y1="283" x2="206" y2="283" stroke="#d4b47c" strokeWidth="1" opacity="0.45" />
       </g>
 
       {/* Right torn burgundy passbook half + matching jagged paper edge */}
-      <g transform="rotate(9 266 282)">
+      <g transform="rotate(10 282 298)">
         <polygon
-          points="236,246 298,246 298,306 232,306 239,293 230,280 239,268 231,257"
+          points="250,262 314,262 314,322 246,322 253,309 244,296 253,284 245,273"
           fill="url(#start-passbook-cover)"
-          stroke="#b34952"
+          stroke="#c24e58"
           strokeWidth="1"
         />
         <polyline
-          points="236,246 231,257 239,268 230,280 239,293 232,306"
-          stroke="#ede5d6"
-          strokeWidth="2.4"
+          points="250,262 245,273 253,284 244,296 253,309 246,322"
+          stroke="#f3ebdc"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        <rect x="252" y="264" width="32" height="22" rx="2" stroke="#cfa968" strokeWidth="1" opacity="0.45" />
+        <rect x="266" y="280" width="34" height="22" rx="2" stroke="#d4b47c" strokeWidth="1.1" opacity="0.5" />
       </g>
     </svg>
   );
@@ -91,9 +128,7 @@ function DoorwayPassbookVignette() {
 
 export function StartMenu({ store }: { store: EngineStore }) {
   const language = useLanguage(store);
-  const catalog = useSelector(store, getCaseCatalog);
   const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
-  const caseTitleKey = catalog[0]?.titleKey ?? CASE_CATALOG[0].titleKey;
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     start.current?.focus();
@@ -104,6 +139,7 @@ export function StartMenu({ store }: { store: EngineStore }) {
       data-testid="start-menu"
       data-reduce-effects={reduceEffects ? 'true' : undefined}
     >
+      <div className="start-menu-atmosphere" aria-hidden="true" />
       <DoorwayPassbookVignette />
       <div className="start-menu-stage">
         <header className="start-menu-header">
@@ -112,9 +148,13 @@ export function StartMenu({ store }: { store: EngineStore }) {
             <span className="start-menu-ornament-diamond" />
             <span className="start-menu-ornament-line" />
           </div>
-          {caseTitleKey === undefined ? null : (
-            <h1 className="start-menu-title">{t(language, caseTitleKey)}</h1>
-          )}
+          <p className="start-menu-eyebrow" data-testid="start-menu-eyebrow">
+            {t(language, UI_KEYS.brandEyebrow)}
+          </p>
+          <h1 className="start-menu-title">{t(language, UI_KEYS.brandTitle)}</h1>
+          <p className="start-menu-subtitle" data-testid="start-menu-subtitle">
+            {t(language, UI_KEYS.brandSubtitle)}
+          </p>
           <div className="start-menu-rule" aria-hidden="true" />
         </header>
         <section className="start-guidance-card" data-testid="start-guidance-card">
