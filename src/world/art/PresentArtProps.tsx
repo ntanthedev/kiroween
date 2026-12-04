@@ -2,8 +2,19 @@
 // Keeps PRESENT_BLOCKS intact for roomBlocks.test.ts and layout.test.ts R7.3.
 // Every mesh sets raycast={noRaycast} so pointer raycasting skips decorative geometry.
 import '@react-three/fiber';
-import { DoubleSide } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useRef } from 'react';
+import { DoubleSide, Mesh, type MeshBasicMaterial, type Object3D } from 'three';
 import { CHAIR, DESK, OBJ_ANCHORS, SHELF_PARTS, TUBE_LIGHT } from '../room/layout';
+import { PRESENT_BLOCKS } from '../room/roomBlocks';
+import { LaptopScreenFace } from './LaptopScreenFace';
+import { screenFollowFactor } from './laptopScreens';
+import {
+  coldPoolShadeTexture,
+  contactCoreTexture,
+  phoneGlowSpotTexture,
+  withOffset,
+} from './lightPools';
 import {
   chairScuffDecalTexture,
   contactShadowTexture,
@@ -16,6 +27,88 @@ const noRaycast = (): void => undefined;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;
 
 const DESK_TOP = DESK.box.maxY;
+const PHONE_GLOW_BASE =
+  PRESENT_BLOCKS.find((block) => block.id === 'phone-glow')?.emissiveIntensity ?? 1.55;
+
+/**
+ * Lengthened lit contact edge and soft shelf spot under the face-down phone (A-7).
+ * Each material's opacity scales by `screenFollowFactor` of the `phone-glow` block
+ * so the SCARE_05 light cut and Reduce-effects fade darken it cleanly (D-2).
+ */
+function PhoneEdgeGlow() {
+  const { scene } = useThree();
+  const blockRef = useRef<Object3D | undefined>(undefined);
+  const sliverRef = useRef<MeshBasicMaterial>(null);
+  const lipRef = useRef<MeshBasicMaterial>(null);
+  const spotRef = useRef<MeshBasicMaterial>(null);
+  const spotTex = phoneGlowSpotTexture();
+
+  useFrame(() => {
+    if (blockRef.current === undefined || blockRef.current.parent === null) {
+      blockRef.current = scene.getObjectByName('phone-glow');
+    }
+    const target = blockRef.current;
+    const targetMaterial = target instanceof Mesh ? target.material : undefined;
+    const factor = screenFollowFactor(targetMaterial, PHONE_GLOW_BASE);
+    if (sliverRef.current !== null) sliverRef.current.opacity = 0.62 * factor;
+    if (lipRef.current !== null) lipRef.current.opacity = 0.78 * factor;
+    if (spotRef.current !== null) spotRef.current.opacity = 0.34 * factor;
+  });
+
+  return (
+    <>
+      <mesh
+        name="art-phone-contact-sliver"
+        position={[-0.044, 0.0016, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[0.02, 0.16]} />
+        <meshBasicMaterial
+          ref={sliverRef}
+          color="#a8c4ff"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh
+        name="art-phone-side-leak"
+        position={[-0.0398, 0.0032, 0]}
+        rotation={[0, -Math.PI / 2, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[0.156, 0.0042]} />
+        <meshBasicMaterial
+          ref={lipRef}
+          color="#bdd4ff"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh
+        name="art-phone-shelf-spot"
+        position={[-0.058, 0.0014, 0.006]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[0.13, 0.21]} />
+        <meshBasicMaterial
+          ref={spotRef}
+          map={spotTex}
+          color="#7ca6ff"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+    </>
+  );
+}
 
 /**
  * Shared half-drunk ceramic/glass tea cup with amber tea surface & saucer,
@@ -66,9 +159,16 @@ export function HalfDrunkTeaCup({
 
 export function PresentArtProps() {
   const shadowTex = contactShadowTexture();
+  const contactCoreTex = contactCoreTexture();
+  const deskPoolShade = withOffset(coldPoolShadeTexture(), 0, -0.22);
   const tearTex = tornPaperEdgeTexture();
   const scuffTex = chairScuffDecalTexture();
   const woodTex = woodVeneerTexture();
+
+  const deskW = DESK.box.maxX - DESK.box.minX;
+  const deskD = DESK.box.maxZ - DESK.box.minZ;
+  const deskCenterX = (DESK.box.minX + DESK.box.maxX) / 2;
+  const deskCenterZ = (DESK.box.minZ + DESK.box.maxZ) / 2;
 
   const passbookAt = OBJ_ANCHORS.OBJ_01;
   const laptopAt = OBJ_ANCHORS.OBJ_04;
@@ -92,44 +192,63 @@ export function PresentArtProps() {
 
   return (
     <group name="present-art-props">
-      {/* 1. Torn Red Passbook (OBJ_01): arched wine-red halves, jagged white paper core, notebook & sticky note */}
+      {/* 1. Torn Red Passbook (OBJ_01): focused cold desk pool, arched wine-red halves, bright white paper core, notebook & sticky note */}
       <group name="art-torn-passbook">
+        {/* Cold shade decal on desk top leaving a tight lit pool around the torn passbook (A-1, DD-1) */}
+        <mesh
+          name="art-desk-passbook-pool-shade"
+          position={[deskCenterX, DESK_TOP + 0.0015, deskCenterZ]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[deskW - 0.01, deskD - 0.01]} />
+          <meshBasicMaterial map={deskPoolShade} transparent opacity={0.62} depthWrite={false} />
+        </mesh>
+
         {/* Left torn passbook half */}
         <group position={[passbookAt.x - 0.09, DESK_TOP, passbookAt.z + 0.02]} rotation={[0, toRad(12), 0]}>
           <mesh position={[0, 0.0022, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
             <planeGeometry args={[0.19, 0.14]} />
             <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
           </mesh>
-          {/* Bowed wine-red cover (#7d1e26) - outer slope & inner tear-side slope */}
+          <mesh position={[0, 0.0025, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.15, 0.105]} />
+            <meshBasicMaterial map={contactCoreTex} transparent opacity={0.74} depthWrite={false} />
+          </mesh>
+          {/* Bowed wine-red cover (#8a222b) - outer slope & inner tear-side slope */}
           <mesh position={[-0.036, 0.0125, 0]} rotation={[0, 0, toRad(7.5)]} raycast={noRaycast}>
             <boxGeometry args={[0.074, 0.0045, 0.104]} />
-            <meshLambertMaterial color="#7d1e26" />
+            <meshLambertMaterial color="#8a222b" />
           </mesh>
           <mesh position={[0.034, 0.013, 0]} rotation={[0, 0, toRad(-6.5)]} raycast={noRaycast}>
             <boxGeometry args={[0.072, 0.0045, 0.104]} />
-            <meshLambertMaterial color="#7d1e26" />
+            <meshLambertMaterial color="#8a222b" />
           </mesh>
-          {/* Subtle gold-foil emblem rule on cover (no text) */}
+          {/* Subtle gold-foil emblem rule on cover (no text; pure Lambert) */}
           <mesh position={[-0.015, 0.0172, -0.018]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
             <planeGeometry args={[0.068, 0.005]} />
-            <meshLambertMaterial color="#b59457" emissive="#221a0d" emissiveIntensity={0.16} />
+            <meshLambertMaterial color="#c4a262" />
           </mesh>
-          {/* Jagged white fibrous paper core jutting from right (+X) torn edge (meshBasicMaterial rim-lit) */}
+          {/* Bright white fibrous paper core jutting from right (+X) torn edge (pure Lambert, brighter colour for A-1) */}
+          <mesh position={[0.064, 0.0102, 0]} rotation={[0, 0, toRad(-11)]} raycast={noRaycast}>
+            <boxGeometry args={[0.034, 0.0038, 0.094]} />
+            <meshLambertMaterial color="#ffffff" />
+          </mesh>
           <mesh
-            position={[0.076, 0.0115, 0]}
-            rotation={[-Math.PI / 2 + toRad(6), toRad(-8), -Math.PI / 2]}
+            position={[0.078, 0.0122, 0]}
+            rotation={[-Math.PI / 2 + toRad(10), toRad(-10), -Math.PI / 2]}
             raycast={noRaycast}
           >
-            <planeGeometry args={[0.102, 0.038]} />
-            <meshBasicMaterial map={tearTex} color="#dce7f7" transparent side={DoubleSide} depthWrite={false} />
+            <planeGeometry args={[0.104, 0.044]} />
+            <meshLambertMaterial map={tearTex} color="#ffffff" transparent side={DoubleSide} depthWrite={false} />
           </mesh>
           <mesh
-            position={[0.072, 0.0085, 0.004]}
+            position={[0.074, 0.0088, 0.004]}
             rotation={[-Math.PI / 2 - toRad(3), toRad(-4), -Math.PI / 2]}
             raycast={noRaycast}
           >
-            <planeGeometry args={[0.098, 0.032]} />
-            <meshBasicMaterial map={tearTex} color="#c5d3e6" transparent side={DoubleSide} depthWrite={false} />
+            <planeGeometry args={[0.098, 0.036]} />
+            <meshLambertMaterial map={tearTex} color="#f0f5ff" transparent side={DoubleSide} depthWrite={false} />
           </mesh>
         </group>
 
@@ -139,30 +258,38 @@ export function PresentArtProps() {
             <planeGeometry args={[0.19, 0.14]} />
             <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
           </mesh>
+          <mesh position={[0, 0.0025, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.15, 0.105]} />
+            <meshBasicMaterial map={contactCoreTex} transparent opacity={0.74} depthWrite={false} />
+          </mesh>
           <mesh position={[-0.034, 0.013, 0]} rotation={[0, 0, toRad(6.5)]} raycast={noRaycast}>
             <boxGeometry args={[0.072, 0.0045, 0.104]} />
-            <meshLambertMaterial color="#7d1e26" />
+            <meshLambertMaterial color="#8a222b" />
           </mesh>
           <mesh position={[0.036, 0.0125, 0]} rotation={[0, 0, toRad(-7.5)]} raycast={noRaycast}>
             <boxGeometry args={[0.074, 0.0045, 0.104]} />
-            <meshLambertMaterial color="#7d1e26" />
+            <meshLambertMaterial color="#8a222b" />
           </mesh>
-          {/* Matching jagged white paper core jutting from left (-X) torn edge */}
+          {/* Matching bright white paper core jutting from left (-X) torn edge */}
+          <mesh position={[-0.064, 0.0102, 0]} rotation={[0, 0, toRad(11)]} raycast={noRaycast}>
+            <boxGeometry args={[0.034, 0.0038, 0.094]} />
+            <meshLambertMaterial color="#ffffff" />
+          </mesh>
           <mesh
-            position={[-0.076, 0.012, 0]}
-            rotation={[-Math.PI / 2 + toRad(7), toRad(9), Math.PI / 2]}
+            position={[-0.078, 0.0126, 0]}
+            rotation={[-Math.PI / 2 + toRad(10), toRad(11), Math.PI / 2]}
             raycast={noRaycast}
           >
-            <planeGeometry args={[0.102, 0.038]} />
-            <meshBasicMaterial map={tearTex} color="#dce7f7" transparent side={DoubleSide} depthWrite={false} />
+            <planeGeometry args={[0.104, 0.044]} />
+            <meshLambertMaterial map={tearTex} color="#ffffff" transparent side={DoubleSide} depthWrite={false} />
           </mesh>
           <mesh
-            position={[-0.072, 0.0088, -0.004]}
+            position={[-0.074, 0.009, -0.004]}
             rotation={[-Math.PI / 2 - toRad(2), toRad(5), Math.PI / 2]}
             raycast={noRaycast}
           >
-            <planeGeometry args={[0.098, 0.032]} />
-            <meshBasicMaterial map={tearTex} color="#c5d3e6" transparent side={DoubleSide} depthWrite={false} />
+            <planeGeometry args={[0.098, 0.036]} />
+            <meshLambertMaterial map={tearTex} color="#f0f5ff" transparent side={DoubleSide} depthWrite={false} />
           </mesh>
         </group>
 
@@ -244,7 +371,7 @@ export function PresentArtProps() {
           <meshBasicMaterial map={scuffTex} color="#171412" transparent opacity={0.82} depthWrite={false} />
         </mesh>
 
-        {/* Contact shadow under fallen chair */}
+        {/* Contact shadow + crisp contact cores under fallen chair (A-3) */}
         <mesh
           position={[CHAIR.x - 0.05, 0.0024, CHAIR.z - 0.04]}
           rotation={[-Math.PI / 2, 0, chairYaw]}
@@ -252,6 +379,24 @@ export function PresentArtProps() {
         >
           <planeGeometry args={[0.96, 0.72]} />
           <meshBasicMaterial map={shadowTex} transparent opacity={0.65} depthWrite={false} />
+        </mesh>
+        <mesh
+          name="art-chair-back-contact-core"
+          position={[CHAIR.x + 0.24 * Math.cos(chairYaw), 0.0029, CHAIR.z - 0.24 * Math.sin(chairYaw)]}
+          rotation={[-Math.PI / 2, 0, chairYaw]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.52, 0.48]} />
+          <meshBasicMaterial map={contactCoreTex} transparent opacity={0.82} depthWrite={false} />
+        </mesh>
+        <mesh
+          name="art-chair-seat-contact-core"
+          position={[CHAIR.x, 0.0031, CHAIR.z]}
+          rotation={[-Math.PI / 2, 0, chairYaw]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.16, 0.46]} />
+          <meshBasicMaterial map={contactCoreTex} transparent opacity={0.86} depthWrite={false} />
         </mesh>
 
         {/* Detailed chair frame aligned with chair-seat at CHAIR:
@@ -360,7 +505,7 @@ export function PresentArtProps() {
           <cylinderGeometry args={[0.007, 0.007, 0.23, 10]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        {/* Thin outer screen bezel trim (top, left, right, bottom) */}
+        {/* Thin outer screen bezel trim (top, left, right, bottom) + frozen Screen_Graphic (A-5) */}
         <group
           position={[
             laptopAt.x,
@@ -369,22 +514,30 @@ export function PresentArtProps() {
           ]}
           rotation={[laptopTilt, 0, 0]}
         >
-          <mesh position={[0, 0.108, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.01, 0.004]} />
+          <mesh position={[0, 0.108, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.01, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0, -0.108, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.012, 0.004]} />
+          <mesh position={[0, -0.108, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.012, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[-0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.226, 0.004]} />
+          <mesh position={[-0.158, 0, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.226, 0.004]} />
+          <mesh position={[0.158, 0, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
+          {/* 2 mm in front of the laptop-line-* front face (+0.010), following laptop-screen brightness */}
+          <LaptopScreenFace
+            kind="redText"
+            width={0.3}
+            height={0.2}
+            followBlock="laptop-screen"
+            position={[0, 0, 0.012]}
+          />
         </group>
         {/* Power cord trailing from left side of laptop off the back of the Desk */}
         <mesh position={[laptopAt.x - 0.168, DESK_TOP + 0.01, laptopAt.z - 0.05]} raycast={noRaycast}>
@@ -441,20 +594,12 @@ export function PresentArtProps() {
           <boxGeometry args={[0.079, 0.015, 0.0032]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        {/* Left (-X) raised case side leaving a 2.4mm gap + subtle shelf contact glow sliver (0 extra lights) */}
+        {/* Left (-X) raised case side leaving a 2.4mm gap + lengthened lit edge & subtle shelf spot (A-7, 0 extra lights) */}
         <mesh position={[-0.0382, 0.0092, 0]} raycast={noRaycast}>
           <boxGeometry args={[0.0024, 0.0115, 0.152]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        <mesh
-          name="art-phone-contact-sliver"
-          position={[-0.0425, 0.0016, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          raycast={noRaycast}
-        >
-          <planeGeometry args={[0.012, 0.148]} />
-          <meshBasicMaterial color="#8fb0ff" transparent opacity={0.42} depthWrite={false} />
-        </mesh>
+        <PhoneEdgeGlow />
       </group>
 
       {/* 7. Ceiling Fluorescent Metal Trough + 2 Lamp-Holder End Caps */}
