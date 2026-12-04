@@ -14,6 +14,7 @@ import { inputGate } from '../../interaction/inputGate';
 import { t } from '../../locales/ui';
 import { activateProps, useChannel } from '../hooks';
 import { ClickToContinue } from '../hud/ClickToContinue';
+import { HudControlsHint } from '../hud/Hud';
 import '../theme/hud-pause.css';
 import '../theme/tokens.css';
 import { UI_KEYS } from '../uiKeys';
@@ -70,6 +71,8 @@ export function Case02Hud({
     transitionPlaying,
   );
   const bottomItems = BOTTOM_BAR_ITEMS[language];
+  const objectiveText = stage === null ? undefined : t(language, stage.objectiveKey);
+  const questionText = stage === null ? undefined : t(language, stage.questionKey);
 
   return (
     <div className="hud" data-testid="hud">
@@ -88,11 +91,16 @@ export function Case02Hud({
         </div>
         {stage === null ? null : (
           <div className="hud-stage" data-testid="hud-stage" data-stage={stage.stage}>
-            <div className="hud-objective" data-testid="hud-objective">
-              {t(language, stage.objectiveKey)}
+            <div className="hud-stage-row">
+              <span className="hud-mission-badge" data-testid="hud-mission-badge">
+                {t(language, UI_KEYS.hudMissionBadge)}
+              </span>
+              <div className="hud-objective" data-testid="hud-objective">
+                {objectiveText}
+              </div>
             </div>
             <div className="hud-question" data-testid="hud-question">
-              {t(language, stage.questionKey)}
+              {questionText}
             </div>
           </div>
         )}
@@ -115,6 +123,8 @@ export function Case02Hud({
         </button>
       </div>
 
+      <HudControlsHint language={language} />
+
       <div className="hud-bottom-bar" data-testid="hud-bottom-bar">
         {bottomItems.map((item, index) => (
           <span key={item} className="hud-key-group">
@@ -134,7 +144,13 @@ export function Case02Hud({
       <Case02LabelBar case02Store={case02Store} channel={channel} />
       <Case02ClueNotice case02Store={case02Store} channel={channel} />
       <Case02HintPanel case02Store={case02Store} />
-      <ClickToContinue store={bridgeStore} channel={channel} />
+      <ClickToContinue
+        store={bridgeStore}
+        channel={channel}
+        objectiveText={objectiveText}
+        questionText={questionText}
+        language={language}
+      />
     </div>
   );
 }

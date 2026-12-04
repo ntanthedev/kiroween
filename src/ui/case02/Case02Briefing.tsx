@@ -9,6 +9,7 @@ import {
 } from '../../engine/case02';
 import { t } from '../../locales/ui';
 import { activateProps } from '../hooks';
+import { BriefingGuidance } from '../screens/CaseBriefing';
 import type { UiSound } from '../sound';
 import '../theme/phase-screens.css';
 import { UI_KEYS } from '../uiKeys';
@@ -85,10 +86,14 @@ export function Case02Briefing({
     >
       <div className="briefing-rain-layer" aria-hidden="true" />
       <div className="briefing-shell">
+        <BriefingGuidance language={language} />
         <section
           className="briefing-panel"
           aria-label={t(language, CASE02_BRIEFING_KEYS.caller)}
         >
+          <span className="briefing-step-tag briefing-step-2" data-testid="briefing-step-tag">
+            {t(language, UI_KEYS.briefingStep2Tag)}
+          </span>
           <header className="briefing-header-bar">
             <div className="briefing-title-group">
               <span className="briefing-live-dot" aria-hidden="true" />

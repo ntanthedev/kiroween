@@ -117,6 +117,45 @@ export function StartMenu({ store }: { store: EngineStore }) {
           )}
           <div className="start-menu-rule" aria-hidden="true" />
         </header>
+        <section className="start-guidance-card" data-testid="start-guidance-card">
+          <div className="start-guidance-col">
+            <h2 className="start-guidance-heading">{t(language, UI_KEYS.startGuidancePlayHeading)}</h2>
+            <ul className="start-guidance-list">
+              <li>
+                <span className="guidance-keys">
+                  <kbd>W</kbd>
+                  <kbd>A</kbd>
+                  <kbd>S</kbd>
+                  <kbd>D</kbd>
+                </span>
+                <span>{t(language, UI_KEYS.startGuidanceMove)}</span>
+              </li>
+              <li>
+                <span className="guidance-keys">
+                  <kbd>{t(language, UI_KEYS.startGuidanceKeyMouse)}</kbd>
+                  <span className="guidance-plus">+</span>
+                  <kbd>E</kbd>
+                </span>
+                <span>{t(language, UI_KEYS.startGuidanceInteract)}</span>
+              </li>
+              <li className="start-guidance-mission">
+                <span className="guidance-mission-pill">{t(language, UI_KEYS.startGuidanceMissionLabel)}</span>
+                <span>{t(language, UI_KEYS.startGuidanceMission)}</span>
+              </li>
+              <li>
+                <span className="guidance-keys-inline">
+                  <kbd>Tab</kbd> {t(language, UI_KEYS.startGuidanceKeyNotebook)} · <kbd>Q</kbd>{' '}
+                  {t(language, UI_KEYS.startGuidanceKeyBoard)} · <kbd>H</kbd>{' '}
+                  {t(language, UI_KEYS.startGuidanceKeyHints)}
+                </span>
+              </li>
+            </ul>
+          </div>
+          <div className="start-guidance-col start-guidance-premise">
+            <h2 className="start-guidance-heading">{t(language, UI_KEYS.startGuidancePremiseHeading)}</h2>
+            <p className="start-guidance-premise-text">{t(language, UI_KEYS.startGuidancePremise)}</p>
+          </div>
+        </section>
         <div className="start-menu-controls">
           <button
             ref={start}
