@@ -1,10 +1,12 @@
 // The pure half of the camera rig (design "One camera writer per frame",
-// `CameraRig.tsx`). No React or Three import. `cameraRigFrame` decides the pose;
+// `CameraRig.tsx`, R8.6, R18.4, R19.3). No React or Three import.
+// `cameraRigFrame` decides the pose (including deterministic Beat 3 shake);
 // the helpers around it keep the ease state and the presentation-time delta so
 // that `CameraRig.tsx` only reads the clock, calls these and writes the Camera.
 // The rig has no Player control (D-1).
 import type { Phase } from '../../engine';
-import type { StepRef } from '../../interaction/presentationContract';
+import type { SequenceKind, StepRef } from '../../interaction/presentationContract';
+import { variantOf } from '../../presentation/effects';
 import { SEQUENCES } from '../../presentation/sequences';
 import { cameraOwner } from '../cameraOwner';
 import type { CameraPose } from '../room/layout';
@@ -18,6 +20,67 @@ import {
 import { FRAMING_EASE_MS, framingFor } from './seatFraming';
 
 const DEG = Math.PI / 180;
+
+function beat3FrozenAtMs(): number {
+  const step = SEQUENCES.beat3.steps.find((entry) => entry.id === 'frozen');
+  if (step === undefined) throw new Error('Missing beat3.frozen step in SEQUENCES');
+  return step.atMs;
+}
+
+/** Beat 3 camera shake starts at `beat3.frozen` (2200 ms) and lasts 500 ms: `[2200, 2700)`. */
+export const BEAT3_SHAKE_START_MS = beat3FrozenAtMs();
+export const BEAT3_SHAKE_DURATION_MS = 500;
+export const BEAT3_SHAKE_END_MS = BEAT3_SHAKE_START_MS + BEAT3_SHAKE_DURATION_MS;
+
+export type CameraShakeOffset = {
+  readonly dx: number;
+  readonly dy: number;
+  readonly yawDeg: number;
+  readonly pitchDeg: number;
+  readonly active: boolean;
+};
+
+export const ZERO_SHAKE: CameraShakeOffset = Object.freeze({
+  dx: 0,
+  dy: 0,
+  yawDeg: 0,
+  pitchDeg: 0,
+  active: false,
+});
+
+export type RigShakeInput = {
+  readonly kind: SequenceKind | null;
+  readonly elapsedMs: number;
+  readonly reduceEffects: boolean;
+};
+
+/**
+ * Deterministic camera jitter for the Beat 3 `frozen` shock (R8.6, R18.4, R19.3).
+ * Active strictly inside `[2200, 2700)` ms of `beat3` when Reduce effects is off;
+ * strictly zero outside that window or under Reduce effects. Uses fixed harmonics
+ * of presentation time (no `Math.random`), so it freezes cleanly while paused.
+ */
+export function beat3ShakeAt(
+  kind: SequenceKind | null,
+  elapsedMs: number,
+  reduceEffects: boolean,
+): CameraShakeOffset {
+  if (kind !== 'beat3') return ZERO_SHAKE;
+  if (variantOf('beat3Shake', reduceEffects).look !== 'canvasShake') return ZERO_SHAKE;
+  if (!Number.isFinite(elapsedMs)) return ZERO_SHAKE;
+  if (elapsedMs < BEAT3_SHAKE_START_MS || elapsedMs >= BEAT3_SHAKE_END_MS) return ZERO_SHAKE;
+
+  const localMs = elapsedMs - BEAT3_SHAKE_START_MS;
+  const env = 1 - localMs / BEAT3_SHAKE_DURATION_MS;
+  const tau = (localMs / 1000) * 2 * Math.PI;
+  return {
+    dx: 0.018 * env * Math.cos(tau * 11),
+    dy: 0.014 * env * (0.7 * Math.sin(tau * 17) + 0.3 * Math.cos(tau * 7)),
+    yawDeg: 0.85 * env * Math.cos(tau * 13 + 0.4),
+    pitchDeg: 0.65 * env * Math.sin(tau * 19 + 0.8),
+    active: true,
+  };
+}
 
 /** Progress 0..1 of an 800 ms ease after `elapsedMs` of presentation time (smoothstep). */
 export function easeProgress(elapsedMs: number): number {
@@ -51,17 +114,30 @@ export function easePose(from: CameraPose, to: CameraPose, elapsedMs: number): C
  * - Flashback variant: `null` places the `look.framing` pose in one step (the
  *   `switch`, while the Room is dark); a pose eases to the framing over
  *   800 ms of presentation time, `elapsedMs` counted from the start of the move.
+ * When `shake` is supplied in the Flashback variant, deterministic Beat 3 `frozen`
+ * jitter is added to the pose while active (zero under Reduce effects).
  */
 export function cameraRigFrame(
   phase: Phase,
   look: RoomLook,
   elapsedMs: number,
   from: CameraPose | null,
+  shake?: RigShakeInput,
 ): CameraPose | null {
   if (cameraOwner(phase) !== 'rewind') return null;
   if (look.variant === 'present') return from === null ? null : { ...from };
   const target = framingFor(look);
-  return from === null ? target : easePose(from, target, elapsedMs);
+  const base = from === null ? target : easePose(from, target, elapsedMs);
+  if (shake === undefined) return base;
+  const offset = beat3ShakeAt(shake.kind, shake.elapsedMs, shake.reduceEffects);
+  if (!offset.active) return base;
+  return {
+    x: base.x + offset.dx,
+    y: base.y + offset.dy,
+    z: base.z,
+    yawDeg: base.yawDeg + offset.yawDeg,
+    pitchDeg: base.pitchDeg + offset.pitchDeg,
+  };
 }
 
 /** What `CameraRig` remembers between frames. */
