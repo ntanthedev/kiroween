@@ -342,7 +342,7 @@ async function openNotebookAndAudit(page: Page, cards: number): Promise<void> {
 
 test('readable evidence: the Notebook, the OBJ_01 close-up and the wastebasket at 1280x720 and 1920x1080', async ({ page, baseURL }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
   expect(page.viewportSize()).toEqual(SMALL);
@@ -373,7 +373,7 @@ test('readable evidence: the Notebook, the OBJ_01 close-up and the wastebasket a
 });
 
 test('readable evidence: the cabinet and the Notebook at 1280x720 and 1920x1080', async ({ page, baseURL }) => {
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
 
@@ -389,7 +389,7 @@ test('readable evidence: the cabinet and the Notebook at 1280x720 and 1920x1080'
 });
 
 test('readable evidence: the laptop, before and after the SCARE_03 glitch, at 1280x720 and 1920x1080', async ({ page, baseURL }) => {
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
 
@@ -423,7 +423,7 @@ test('readable evidence: the laptop, before and after the SCARE_03 glitch, at 12
 });
 
 test('readable evidence: the phone, through the TRAP_01 flood, at 1280x720 and 1920x1080', async ({ page, baseURL }) => {
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
 

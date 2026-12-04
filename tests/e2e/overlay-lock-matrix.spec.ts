@@ -164,7 +164,7 @@ const POINTS: ReadonlyArray<readonly ObjId[]> = [['OBJ_01', 'OBJ_02', 'OBJ_03'],
 for (const points of POINTS) {
   test(`Esc, X, content click and Pause_Menu on ${points.join(', ')}: lock only from the closing X`, async ({ page, baseURL }) => {
     // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-    test.slow();
+    test.setTimeout(240_000);
     const network = recordNetwork(page);
     await countLockEvents(page);
     await playToRoom(page);
@@ -182,7 +182,7 @@ for (const points of POINTS) {
   });
 }
 test('the Notebook: Tab, Esc and X close it, and the Pause_Menu from Room_Mode returns the lock only on X or Resume', async ({ page, baseURL }) => {
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await countLockEvents(page);
   await playToRoom(page);

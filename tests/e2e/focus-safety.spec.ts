@@ -83,7 +83,7 @@ test('TRAP_01 focus safety: the flood never takes focus, E and Enter transfer no
   baseURL,
 }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
 

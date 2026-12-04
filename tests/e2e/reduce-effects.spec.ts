@@ -20,7 +20,7 @@ async function lastScare(page: Page): Promise<string | null> {
 
 test('with Reduce effects on, SCARE_01 still occurs at the first close of OBJ_01', async ({ page, baseURL }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
 
   // Reduce effects on from the start menu, then Start -> Case #01 -> Accept -> Click_To_Continue.

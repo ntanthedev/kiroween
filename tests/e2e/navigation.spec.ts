@@ -51,8 +51,8 @@ const RUNS: ReadonlyArray<readonly ObjId[]> = [
 ];
 for (const points of RUNS) {
   test(`reach ${points.join(', ')} on foot, open each Object_Screen, close it by Esc and by X`, async ({ page, baseURL }) => {
-    // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-    test.slow();
+    // CI renders WebGL in software, so each Playwright call takes 500-800 ms there: allow 240 s instead of the default 30 s.
+    test.setTimeout(240_000);
     const network = recordNetwork(page);
     await playToRoom(page);
     expect(await pointerLockHeld(page)).toBe(true);

@@ -20,7 +20,7 @@ const INSIGNIA_POINT = { x: 132, y: 178 };
 
 test('TRAP_01 with one click: Transfer_Button, warning, [Close / Verify], magnifier, CLUE_07', async ({ page, baseURL }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
 
