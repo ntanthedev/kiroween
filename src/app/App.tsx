@@ -36,10 +36,13 @@ import {
 } from '../engine/case02';
 import type { InteractionChannel } from '../interaction/channel';
 import { PRESSURE_OFF, type PressureWriter } from '../interaction/presentationContract';
-import { Case02Act3 } from '../ui/case02/Case02Act3';
+import {
+  Case02Act3Screens,
+  Case02PresentationProvider,
+} from '../ui/case02/act3/Case02Act3Screens';
 import { Case02Board } from '../ui/case02/Case02Board';
 import { Case02Briefing } from '../ui/case02/Case02Briefing';
-import { Case02Debrief } from '../ui/case02/Case02Debrief';
+import { Case02NotebookDebrief } from '../ui/case02/debrief/Case02NotebookDebrief';
 import { Case02Hud } from '../ui/case02/Case02Hud';
 import { Case02OverlayLayer } from '../ui/case02/Case02OverlayLayer';
 import { useCase02Selector } from '../ui/case02/hooks';
@@ -60,7 +63,20 @@ import { StartMenu } from '../ui/screens/StartMenu';
 import type { UiSound } from '../ui/sound';
 import { useRoomKeys } from '../ui/useRoomKeys';
 import { Scene, type CameraPoseReport } from '../world/Scene';
-import { Case02FlashbackScene, Case02PresentProps } from '../world/case02';
+import {
+  CASE02_SPAWN_POINT,
+  Case02FlashbackScene,
+  Case02InteractionMarkers,
+  Case02PlayerRig,
+  Case02PresentScene,
+  Case02Scares,
+  Case02Targeting,
+  InvestigatorPenlightRig,
+  MargaretStudyRoom,
+  NOOP_CASE02_WORLD_SOUND,
+  type Case02WorldSound,
+} from '../world/case02';
+import type { Case02RoomScareId } from '../world/case02/case02ScarePlayback';
 import { FlashbackDirector } from '../world/flashback/FlashbackDirector';
 import { PlayerRig } from '../world/PlayerRig';
 import { Targeting } from '../world/Targeting';
@@ -91,13 +107,27 @@ export type RewindDebriefSlots = {
   readonly act4Screen?: ReactNode;
 };
 
+export type Case02RewindDebriefSlots = {
+  /** Mounted inside the single `<Canvas>` scene slot during Case #02 ACT3 and ACT4 (default: `Case02FlashbackScene`). */
+  readonly scene?: ReactNode;
+  /** Mounted above `EffectLayer` during Case #02 ACT3 (default: `Case02Act3Screens` inside `Case02PresentationProvider`). */
+  readonly act3Screen?: ReactNode;
+  /** Mounted above `EffectLayer` during Case #02 ACT4 (default: `Case02NotebookDebrief` inside `Case02PresentationProvider`). */
+  readonly act4Screen?: ReactNode;
+};
+
 export type AppProps = {
   readonly result: ComposeResult;
   readonly slots?: RewindDebriefSlots;
+  readonly case02Slots?: Case02RewindDebriefSlots;
 };
 
-export function App({ result, slots }: AppProps) {
-  return result.ok ? <OkScreen result={result} slots={slots} /> : <ErrorScreen issues={result.issues} />;
+export function App({ result, slots, case02Slots }: AppProps) {
+  return result.ok ? (
+    <OkScreen result={result} slots={slots} case02Slots={case02Slots} />
+  ) : (
+    <ErrorScreen issues={result.issues} />
+  );
 }
 
 /** The Case_Data was rejected: list every issue and start no Run (R1.6). */
@@ -117,7 +147,15 @@ function ErrorScreen({ issues }: { issues: ValidationIssue[] }) {
 }
 
 /** The Engine is running: route by Phase (and Case #02 lifecycle when active). */
-function OkScreen({ result, slots }: { result: Composed; slots?: RewindDebriefSlots }) {
+function OkScreen({
+  result,
+  slots,
+  case02Slots,
+}: {
+  result: Composed;
+  slots?: RewindDebriefSlots;
+  case02Slots?: Case02RewindDebriefSlots;
+}) {
   const { store } = result;
   const phase = useSelector(store, getPhase);
   const case02Phase = useCase02Selector(result.case02.store, getCase02LifecyclePhase);
@@ -130,7 +168,7 @@ function OkScreen({ result, slots }: { result: Composed; slots?: RewindDebriefSl
       {case02Phase === 'CASE_BRIEFING' ? (
         <Case02Briefing case02Store={result.case02.store} sound={result.ui.sound} />
       ) : case02Phase !== 'IDLE' ? (
-        <Case02GameLayers result={result} phase={case02Phase} />
+        <Case02GameLayers result={result} phase={case02Phase} slots={case02Slots} />
       ) : phase === 'ACT1' || phase === 'ACT2' || phase === 'ACT3' || phase === 'ACT4' ? (
         <GameLayers result={result} phase={phase} slots={slots} />
       ) : (
@@ -144,7 +182,7 @@ function PhaseScreen({ result, phase }: { result: Composed; phase: Phase }) {
   const { store } = result;
   switch (phase) {
     case 'CASE_SELECT':
-      return <CaseSelect store={store} />;
+      return <CaseSelect store={store} case02Store={result.case02.store} />;
     case 'CASE_BRIEFING':
       return <CaseBriefing store={store} sound={result.ui.sound} />;
     default:
@@ -341,34 +379,85 @@ function RoomSession({
   return null;
 }
 
+const CASE02_SPAWN_REPORT: CameraPoseReport = {
+  x: CASE02_SPAWN_POINT.x,
+  z: CASE02_SPAWN_POINT.z,
+  yawDeg: CASE02_SPAWN_POINT.yawDeg,
+};
+
 /**
- * Case #02 five-layer shell (`ACT1` through `ACT4`). Shares `Room`, `Scene`,
- * `PlayerRig`, `Targeting`, `InteractionMarkers`, `EntryFade`, and `TopLayer`
- * via `case02.bridgeStore` and `case02.channel`.
+ * Case #02 five-layer shell (`ACT1` through `ACT4`). Mounts `<MargaretStudyRoom />`
+ * once across `ACT1`–`ACT4` (`0` `<Canvas>` remounts, never sharing Case #01's
+ * `<Room />`), shares `Scene`, `EffectLayer`, `EntryFade`, and `TopLayer` via
+ * `case02.bridgeStore` and `case02.channel`, and swaps `ACT1`/`ACT2` study room
+ * rig/scares cleanly to `<Case02FlashbackScene />` + `<Case02Act3Screens />` /
+ * `<Case02NotebookDebrief />` on `ACT3_Handoff`.
  */
 function Case02GameLayers({
   result,
   phase,
+  slots,
 }: {
   result: Composed;
   phase: Exclude<Case02LifecyclePhase, 'IDLE' | 'CASE_BRIEFING'>;
+  slots?: Case02RewindDebriefSlots;
 }) {
-  const { case02, port, ui, world } = result;
-  const { store: case02Store, bridgeStore, channel } = case02;
+  const { case02, port, audio, ui } = result;
+  const {
+    store: case02Store,
+    bridgeStore,
+    channel,
+    pressureWriter,
+    contract,
+    presentation,
+  } = case02;
+  const worldSound = case02.worldSound ?? NOOP_CASE02_WORLD_SOUND;
   const room = phase === 'ACT1' || phase === 'ACT2';
-  const [pose, setPose] = useState<CameraPoseReport>(SPAWN_REPORT);
+  const [pose, setPose] = useState<CameraPoseReport>(CASE02_SPAWN_REPORT);
   const onPose = useCallback((next: CameraPoseReport) => setPose(next), []);
+  // Observation-only marker: latest Case #02 room scare (`C2_SCARE_01`..`C2_SCARE_05`).
+  const [lastScare, setLastScare] = useState<Case02RoomScareId | null>(null);
+  const onScarePlayed = useCallback((scare: Case02RoomScareId) => setLastScare(scare), []);
+  const clearLastScare = useCallback(() => setLastScare(null), []);
+  useEffect(() => channel.onRunReset(() => setLastScare(null)), [channel]);
 
   const sceneSlot = room ? (
     <>
-      <Case02PresentProps case02Store={case02Store} channel={channel} visible lighting="present" />
-      <PlayerRig />
-      <Targeting />
-      <InteractionMarkers />
+      <Case02PresentScene case02Store={case02Store} channel={channel} visible lighting="present" />
+      <Case02PlayerRig case02Store={case02Store} />
+      <Case02Targeting />
+      <Case02InteractionMarkers />
+      <InvestigatorPenlightRig case02Store={case02Store} sound={worldSound} />
+      <Case02Scares case02Store={case02Store} sound={worldSound} onScarePlayed={onScarePlayed} />
     </>
+  ) : slots?.scene !== undefined ? (
+    slots.scene
   ) : (
-    <Case02FlashbackScene case02Store={case02Store} channel={channel} />
+    <Case02FlashbackScene
+      case02Store={case02Store}
+      channel={channel}
+      contract={contract}
+      presentationClock={presentation.presentationClock}
+    />
   );
+
+  const act3Screen =
+    slots?.act3Screen !== undefined ? (
+      slots.act3Screen
+    ) : (
+      <Case02PresentationProvider store={case02Store} contract={contract} controller={presentation}>
+        <Case02Act3Screens />
+      </Case02PresentationProvider>
+    );
+
+  const act4Screen =
+    slots?.act4Screen !== undefined ? (
+      slots.act4Screen
+    ) : (
+      <Case02PresentationProvider store={case02Store} contract={contract} controller={presentation}>
+        <Case02NotebookDebrief case02Store={case02Store} />
+      </Case02PresentationProvider>
+    );
 
   return (
     <div className="game" data-testid="game">
@@ -376,17 +465,19 @@ function Case02GameLayers({
         className="layer layer-canvas"
         data-testid="layer-canvas"
         data-camera={JSON.stringify(pose)}
+        data-last-scare={lastScare ?? undefined}
       >
         <Scene
           store={bridgeStore}
           channel={channel}
-          room={<Room />}
+          room={<MargaretStudyRoom />}
           slot={sceneSlot}
           onLockTarget={port.setTarget}
           onPose={onPose}
         />
       </div>
       <div className="layer layer-effects" data-testid="layer-effects">
+        <EffectLayer store={bridgeStore} channel={channel} audio={audio.heartbeat} />
         {room ? <EntryFade store={bridgeStore} channel={channel} sound={ui.sound} /> : null}
       </div>
       <div className="layer layer-hud" data-testid="layer-hud">
@@ -401,8 +492,8 @@ function Case02GameLayers({
           <Case02OverlayLayer case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />
         ) : null}
         {phase === 'ACT2' ? <Case02Board case02Store={case02Store} channel={channel} /> : null}
-        {phase === 'ACT3' ? <Case02Act3 case02Store={case02Store} channel={channel} /> : null}
-        {phase === 'ACT4' ? <Case02Debrief case02Store={case02Store} /> : null}
+        {phase === 'ACT3' ? act3Screen : null}
+        {phase === 'ACT4' ? act4Screen : null}
       </div>
       <div className="layer layer-top" data-testid="layer-top">
         <TopLayer store={bridgeStore} channel={channel} />
@@ -413,8 +504,10 @@ function Case02GameLayers({
           bridgeStore={bridgeStore}
           channel={channel}
           port={port}
+          pressureWriter={pressureWriter}
           uiSound={ui.sound}
-          worldSound={world.sound}
+          worldSound={worldSound}
+          onClearLastScare={clearLastScare}
         />
       ) : null}
     </div>
@@ -423,22 +516,26 @@ function Case02GameLayers({
 
 /**
  * Room-mode lifecycle for Case #02 (`ACT1` and `ACT2`): key router, initial
- * entry transition flag, and synchronous `ACT2 -> ACT3` handoff.
+ * entry transition flag, and synchronous `ACT2 -> ACT3` handoff (`R1.2`, `DD-14`).
  */
 function Case02RoomSession({
   case02Store,
   bridgeStore,
   channel,
   port,
+  pressureWriter,
   uiSound,
   worldSound,
+  onClearLastScare,
 }: {
   case02Store: Case02Store;
   bridgeStore: EngineStore;
   channel: InteractionChannel;
   port: AppPointerLockPort;
+  pressureWriter: PressureWriter;
   uiSound: UiSound;
-  worldSound: WorldSound;
+  worldSound: Case02WorldSound;
+  onClearLastScare: () => void;
 }) {
   useCase02RoomKeys(case02Store, bridgeStore, channel);
 
@@ -465,6 +562,7 @@ function Case02RoomSession({
       prevRunId = nextRunId;
       if (!enteringAct3) return;
       handedOff = true;
+      pressureWriter.set(nextRunId, PRESSURE_OFF);
       if (channel.pointerLock.get() !== 'unlocked') {
         channel.pointerLock.release();
       } else if (typeof document !== 'undefined' && document.pointerLockElement != null) {
@@ -473,6 +571,7 @@ function Case02RoomSession({
       channel.target.set(null);
       channel.overlay.set(null);
       channel.transitionPlaying.set(false);
+      onClearLastScare();
       worldSound.stopAll();
       uiSound.stopAll();
     });
@@ -484,7 +583,7 @@ function Case02RoomSession({
         uiSound.stopAll();
       }
     };
-  }, [case02Store, channel, port, uiSound, worldSound]);
+  }, [case02Store, channel, port, pressureWriter, uiSound, worldSound, onClearLastScare]);
 
   return null;
 }

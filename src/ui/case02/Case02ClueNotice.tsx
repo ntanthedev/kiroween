@@ -1,4 +1,4 @@
-// Transient accessible banner shown for 3 s when Case #02 evidence E1–E6 is collected.
+// Transient accessible banner shown for 3 s when Case #02 evidence E1–E6 is collected (R3.4-R3.6, R10.5).
 import { useEffect, useState } from 'react';
 import {
   case02EvidenceTitleKey,
@@ -15,7 +15,7 @@ import { useCase02Language } from './hooks';
 
 export const CASE02_CLUE_NOTICE_MS = 3000;
 
-/** Subscribes to `EVIDENCE_COLLECTED` events on `case02Store` and shows a brief notice. */
+/** Subscribes to `EVIDENCE_COLLECTED` events on `case02Store` and shows a brief notice once per EventId. */
 export function Case02ClueNotice({
   case02Store,
   channel,
@@ -38,14 +38,16 @@ export function Case02ClueNotice({
 
     const unsubscribeEvents = case02Store.subscribeEvents((event) => {
       if (event.kind !== 'EVIDENCE_COLLECTED') return;
-      if (event.id.runId !== getCase02RunId(case02Store.getState())) return;
-      const key = `${event.id.runId}:${event.id.seq}`;
+      const expectedRunId = event.id.runId;
+      if (expectedRunId !== getCase02RunId(case02Store.getState())) return;
+      const key = `${expectedRunId}:${event.id.seq}`;
       if (played.has(key)) return;
       played.add(key);
       if (timer !== undefined) clearTimeout(timer);
       setEvidenceId(event.evidenceId);
       timer = setTimeout(() => {
         timer = undefined;
+        if (expectedRunId !== getCase02RunId(case02Store.getState())) return;
         setEvidenceId(null);
       }, CASE02_CLUE_NOTICE_MS);
     });

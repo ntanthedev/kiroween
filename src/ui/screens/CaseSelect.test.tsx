@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { composeApp } from '../../app/compose';
+import { case02, validateCase02Data } from '../../cases';
 import {
   createStore,
   getComingSoonNotice,
@@ -11,6 +12,32 @@ import {
   type EngineStore,
 } from '../../engine';
 import { reachAct4, restartTo } from '../../engine/__fixtures__/reach';
+import {
+  acceptCase02,
+  advanceCase02Act3,
+  checkNotebookEntry,
+  checkOutgoingCall,
+  checkSameNameBusiness,
+  chooseCase02Pov,
+  compareSecurityAndGuide,
+  createCase02Engine,
+  createCase02Store,
+  exitCase02ToBoard,
+  flagE1DomAnomaly,
+  getCase02LifecyclePhase,
+  inspectInvoices,
+  inspectSavedAlertTab,
+  inspectSessionLog,
+  openCase02Board,
+  pressCase02Reconstruct,
+  proceedToCase02Debrief,
+  selectCase02,
+  submitHypothesis,
+  tracePublicArticles,
+  type Case02Store,
+} from '../../engine/case02';
+import { case02En } from '../../locales/case02.en';
+import { case02Vi } from '../../locales/case02.vi';
 import { en } from '../../locales/en';
 import { uiEn } from '../../locales/ui.en';
 import { uiVi } from '../../locales/ui.vi';
@@ -35,6 +62,47 @@ function caseSelectStore(): { store: EngineStore; actions: Action[] } {
   return { store, actions };
 }
 
+function createFreshCase02Store(): Case02Store {
+  const validation = validateCase02Data(case02, { vi: case02Vi, en: case02En });
+  const engine = createCase02Engine(validation);
+  if (!engine.ok) throw new Error('createCase02Engine failed');
+  return createCase02Store(engine.state);
+}
+
+function finishCase02Run(store: Case02Store): void {
+  store.dispatch(selectCase02());
+  store.dispatch(acceptCase02());
+  store.dispatch(inspectSavedAlertTab());
+  store.dispatch(flagE1DomAnomaly('NEWS_ARTICLE_ORIGIN'));
+  store.dispatch(flagE1DomAnomaly('MODAL_ONMOUSELEAVE_TRAP'));
+  store.dispatch(compareSecurityAndGuide());
+  store.dispatch(checkNotebookEntry());
+  store.dispatch(checkOutgoingCall());
+  store.dispatch(inspectSessionLog());
+  store.dispatch(inspectInvoices());
+  store.dispatch(tracePublicArticles());
+  store.dispatch(checkSameNameBusiness());
+  store.dispatch(openCase02Board());
+  store.dispatch(submitHypothesis({ hypothesisId: 'H1', verdict: 'REFUTED', evidenceIds: ['E1', 'E2'] }));
+  store.dispatch(
+    submitHypothesis({
+      hypothesisId: 'H2',
+      verdict: 'SUPPORTED',
+      evidenceIds: ['E3', 'E4'],
+      chronology: ['E3', 'E4'],
+    }),
+  );
+  store.dispatch(
+    submitHypothesis({ hypothesisId: 'H3', verdict: 'INSUFFICIENT', evidenceIds: ['E5', 'E6'] }),
+  );
+  store.dispatch(pressCase02Reconstruct());
+  store.dispatch(advanceCase02Act3());
+  store.dispatch(advanceCase02Act3());
+  store.dispatch(chooseCase02Pov('BOOKMARKED_SUPPORT'));
+  store.dispatch(proceedToCase02Debrief());
+  store.dispatch(exitCase02ToBoard());
+}
+
 const selects = (actions: Action[]) => actions.filter((a) => a.type === 'SELECT_CASE');
 
 describe('CaseSelect', () => {
@@ -42,7 +110,11 @@ describe('CaseSelect', () => {
     const { store } = caseSelectStore();
     render(<CaseSelect store={store} />);
     const buttons = screen.getAllByRole('button');
-    expect(buttons.map((b) => b.getAttribute('data-case-id'))).toEqual(['case_01_dem_xe_so', 'case_02', 'case_03']);
+    expect(buttons.map((b) => b.getAttribute('data-case-id'))).toEqual([
+      'case_01_dem_xe_so',
+      'case_02',
+      'case_03',
+    ]);
     expect(document.activeElement).toBe(buttons[0]);
     expect(within(buttons[0]!).getByText(en['case.case_01_dem_xe_so.title'])).toBeTruthy();
     expect(within(buttons[0]!).getByText(uiEn[UI_KEYS.caseStatusUnlocked])).toBeTruthy();
@@ -80,6 +152,40 @@ describe('CaseSelect', () => {
     store.dispatch(setLanguage('VI'));
     render(<CaseSelect store={store} />);
     expect(screen.getByRole('heading').textContent).not.toBe(uiEn[UI_KEYS.caseSelectHeading]);
+  });
+});
+
+describe('CaseSelect dual-case mode with case02Store (R4.1, R4.2)', () => {
+  test('renders case_01_dem_xe_so and case_02 UNLOCKED and case_03 LOCKED initially; selecting case_02 enters CASE_BRIEFING', () => {
+    const { store } = caseSelectStore();
+    const case02Store = createFreshCase02Store();
+    render(<CaseSelect store={store} case02Store={case02Store} />);
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[0]!.getAttribute('data-status')).toBe('UNLOCKED');
+    expect(buttons[1]!.getAttribute('data-status')).toBe('UNLOCKED');
+    expect(buttons[2]!.getAttribute('data-status')).toBe('LOCKED');
+
+    fireEvent.keyDown(buttons[1]!, { key: 'Enter' });
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('CASE_BRIEFING');
+    expect(getPhase(store.getState())).toBe('CASE_SELECT');
+  });
+
+  test('promotes case_03 to COMING_SOON once case02Finished is true and dismisses notice via Escape or button', () => {
+    const { store } = caseSelectStore();
+    const case02Store = createFreshCase02Store();
+    finishCase02Run(case02Store);
+
+    render(<CaseSelect store={store} case02Store={case02Store} />);
+    const case03Btn = screen.getAllByRole('button')[2]!;
+    expect(case03Btn.getAttribute('data-status')).toBe('COMING_SOON');
+
+    fireEvent.click(case03Btn);
+    const notice = screen.getByTestId('coming-soon-notice');
+    expect(notice.textContent).toContain(case02En['caseSelect.case03ComingSoonNotice']);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('coming-soon-notice')).toBeNull();
   });
 });
 

@@ -1,15 +1,16 @@
 // Integration tests for Case #02 composition, bidirectional preference sync,
-// validation failure, Production Case #02 LOCKED / COMING_SOON gating, direct
-// Case #02 store/bridge lifecycle routing, and Case #01 isolation.
+// validation failure, App lifecycle routing, Case #01 isolation, and case_03
+// COMING_SOON unlock.
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
-import { case01, case02 } from '../cases';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { case02 } from '../cases';
 import {
   acceptCase02,
   checkNotebookEntry,
   checkOutgoingCall,
   checkSameNameBusiness,
   compareSecurityAndGuide,
+  flagE1DomAnomaly,
   getCase02LifecyclePhase,
   getCase02Preferences,
   getCase02RunId,
@@ -17,48 +18,22 @@ import {
   inspectSavedAlertTab,
   inspectSessionLog,
   openCase02Board,
-  selectCase02,
   setCase02Language,
   setCase02ReduceEffects,
   tracePublicArticles,
 } from '../engine/case02';
 import {
-  DED_IDS,
-  acceptCase,
-  advanceBeat,
-  checkDomain,
-  choose,
-  closeObj01Closeup,
-  closeVerify,
-  confirmTestDeposit,
   createStore,
-  examineObj03,
   getPhase,
   getPreferences,
   getRunIdentity,
-  markOfficerFinding,
-  markTab2Anomaly,
-  openDeductionBoard,
-  openObj01Closeup,
-  openPhone,
-  openThread,
-  pickUpLoanNote,
-  pressReconstruct,
-  proceedFromConsequence,
-  reportBeat4Presented,
-  restartToBoard,
-  selectCase,
   setLanguage,
   setReduceEffects,
-  submitCombination,
-  submitPin,
-  xrayThread1,
   type EngineState,
   type EngineStore,
 } from '../engine';
 import { case02En } from '../locales/case02.en';
 import { case02Vi } from '../locales/case02.vi';
-import { en } from '../locales/en';
 import { App } from './App';
 import { composeApp, type ComposeResult } from './compose';
 
@@ -135,40 +110,13 @@ describe('Case #02 composition and validation', () => {
   });
 });
 
-function finishCase01ToBoard(store: EngineStore): void {
-  store.dispatch(selectCase('case_01_dem_xe_so'));
-  store.dispatch(acceptCase());
-  store.dispatch(openObj01Closeup());
-  store.dispatch(closeObj01Closeup());
-  store.dispatch(pickUpLoanNote());
-  store.dispatch(examineObj03());
-  store.dispatch(checkDomain());
-  store.dispatch(markTab2Anomaly('SIX_FINGER'));
-  store.dispatch(markTab2Anomaly('CERT_TEXT'));
-  store.dispatch(openPhone());
-  store.dispatch(submitPin(case01.phonePin));
-  store.dispatch(xrayThread1());
-  store.dispatch(openThread(2));
-  store.dispatch(closeVerify());
-  store.dispatch(markOfficerFinding('INSIGNIA'));
-  store.dispatch(openDeductionBoard());
-  for (const dedId of DED_IDS) {
-    const ded = case01.deductions.find((d) => d.id === dedId)!;
-    store.dispatch(submitCombination(ded.requiredClues));
-  }
-  store.dispatch(pressReconstruct());
-  store.dispatch(confirmTestDeposit());
-  store.dispatch(advanceBeat());
-  store.dispatch(advanceBeat());
-  store.dispatch(advanceBeat());
-  store.dispatch(reportBeat4Presented());
-  store.dispatch(choose('ANSWER'));
-  store.dispatch(proceedFromConsequence());
-  store.dispatch(restartToBoard());
-}
+describe('Case #02 App lifecycle, Case #01 isolation, and case_03 unlock', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
-describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation', () => {
-  test('Production CaseSelect locks case_02 initially and switches it to COMING_SOON after Case #01 finishes', () => {
+  test('full Case #02 flow unlocks case_03 COMING_SOON while keeping Case #01 isolated', () => {
+    vi.useFakeTimers();
     const result = composeOk();
     const { store, case02: c2 } = result;
     store.dispatch(setLanguage('EN'));
@@ -182,57 +130,18 @@ describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation',
       'UNLOCKED',
     );
     expect(caseSelect.querySelector('[data-case-id="case_02"]')?.getAttribute('data-status')).toBe(
-      'LOCKED',
+      'UNLOCKED',
     );
     expect(caseSelect.querySelector('[data-case-id="case_03"]')?.getAttribute('data-status')).toBe(
       'LOCKED',
     );
 
-    // Clicking LOCKED case_02 opens neither case02-briefing nor coming-soon-notice
+    // Clicking LOCKED case_03 does not open coming-soon-notice
+    fireEvent.click(caseSelect.querySelector('[data-case-id="case_03"]')!);
+    expect(screen.queryByTestId('coming-soon-notice')).toBeNull();
+
+    // Selecting Case #02 opens Case02Briefing without mutating Case #01
     fireEvent.click(caseSelect.querySelector('[data-case-id="case_02"]')!);
-    expect(screen.queryByTestId('case02-briefing')).toBeNull();
-    expect(screen.queryByTestId('coming-soon-notice')).toBeNull();
-    expect(getCase02LifecyclePhase(c2.store.getState())).toBe('IDLE');
-    expect(getPhase(store.getState())).toBe('CASE_SELECT');
-
-    // Finish Case #01 through the normal play path -> back to Case Select
-    act(() => {
-      finishCase01ToBoard(store);
-    });
-    expect(getPreferences(store.getState()).case01Finished).toBe(true);
-    expect(getPhase(store.getState())).toBe('CASE_SELECT');
-
-    const updatedSelect = screen.getByTestId('case-select');
-    expect(updatedSelect.querySelector('[data-case-id="case_02"]')?.getAttribute('data-status')).toBe(
-      'COMING_SOON',
-    );
-    expect(updatedSelect.querySelector('[data-case-id="case_03"]')?.getAttribute('data-status')).toBe(
-      'LOCKED',
-    );
-
-    // Clicking COMING_SOON case_02 opens the Case #01 coming-soon-notice (never Case02Briefing)
-    fireEvent.click(updatedSelect.querySelector('[data-case-id="case_02"]')!);
-    expect(screen.queryByTestId('case02-briefing')).toBeNull();
-    expect(getCase02LifecyclePhase(c2.store.getState())).toBe('IDLE');
-    const notice = screen.getByTestId('coming-soon-notice');
-    expect(notice.textContent).toContain(en['caseSelect.comingSoonNotice']);
-    fireEvent.click(within(notice).getByRole('button'));
-    expect(screen.queryByTestId('coming-soon-notice')).toBeNull();
-  });
-
-  test('direct selectCase02() routes through Case #02 lifecycle while keeping Case #01 isolated', () => {
-    const result = composeOk();
-    const { store, case02: c2 } = result;
-    store.dispatch(setLanguage('EN'));
-
-    render(<App result={result} />);
-    fireEvent.click(screen.getByTestId('start-menu').querySelector('button.primary')!);
-    expect(getPhase(store.getState())).toBe('CASE_SELECT');
-
-    // Direct store dispatch tests Case #02 layers without Production CaseSelect entry
-    act(() => {
-      c2.store.dispatch(selectCase02());
-    });
     expect(screen.getByTestId('case02-briefing')).toBeTruthy();
     expect(screen.queryByTestId('scene-mock')).toBeNull();
     expect(getPhase(store.getState())).toBe('CASE_SELECT');
@@ -254,6 +163,8 @@ describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation',
     // Collect all 6 evidence items in ACT1
     act(() => {
       c2.store.dispatch(inspectSavedAlertTab());
+      c2.store.dispatch(flagE1DomAnomaly('NEWS_ARTICLE_ORIGIN'));
+      c2.store.dispatch(flagE1DomAnomaly('MODAL_ONMOUSELEAVE_TRAP'));
       c2.store.dispatch(compareSecurityAndGuide());
       c2.store.dispatch(checkNotebookEntry());
       c2.store.dispatch(checkOutgoingCall());
@@ -292,13 +203,30 @@ describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation',
     fireEvent.click(screen.getByTestId('case02-verdict-INSUFFICIENT'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
 
-    // Reconstruct -> ACT3
-    fireEvent.click(screen.getByTestId('case02-reconstruct'));
+    // Reconstruct -> ACT3 (C2_SCARE_06 4200 ms rewind -> BEAT_1 -> BEAT_2 -> DECISION -> OUTCOME)
+    fireEvent.click(screen.getByTestId('case02-reconstruct'), { detail: 1 });
     expect(screen.getByTestId('case02-act3')).toBeTruthy();
+    expect(screen.getByTestId('case02-rewind-screen')).toBeTruthy();
     expect(screen.queryByTestId('entry-fade')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(4200 + 1200);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-continue'));
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-continue'));
-    fireEvent.click(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT'));
+
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    fireEvent.click(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT'), { detail: 1 });
+
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-proceed'));
 
     // ACT4 Debrief -> Back to Case Board
@@ -308,9 +236,16 @@ describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation',
 
     fireEvent.click(screen.getByTestId('case02-back-to-board'));
     const updatedSelect = screen.getByTestId('case-select');
-    expect(updatedSelect.querySelector('[data-case-id="case_02"]')?.getAttribute('data-status')).toBe(
-      'LOCKED',
+    expect(updatedSelect.querySelector('[data-case-id="case_03"]')?.getAttribute('data-status')).toBe(
+      'COMING_SOON',
     );
+
+    // Clicking COMING_SOON case_03 displays the Case #03 notice and closes on button click
+    fireEvent.click(updatedSelect.querySelector('[data-case-id="case_03"]')!);
+    const notice = screen.getByTestId('coming-soon-notice');
+    expect(notice.textContent).toContain(case02En['caseSelect.case03ComingSoonNotice']);
+    fireEvent.click(within(notice).getByRole('button'));
+    expect(screen.queryByTestId('coming-soon-notice')).toBeNull();
 
     // Case #01 was never mutated and still enters cleanly
     expect(getPhase(store.getState())).toBe('CASE_SELECT');
@@ -318,6 +253,8 @@ describe('Case #02 Production gating, direct lifecycle, and Case #01 isolation',
     fireEvent.click(updatedSelect.querySelector('[data-case-id="case_01_dem_xe_so"]')!);
     expect(screen.getByTestId('case-briefing')).toBeTruthy();
     expect(getPhase(store.getState())).toBe('CASE_BRIEFING');
+
+    c2.presentation.dispose();
   });
 
   test('Pause menu and restart confirmation work inside Case #02 via bridgeStore', () => {

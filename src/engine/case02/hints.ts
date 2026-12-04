@@ -1,26 +1,37 @@
-// Pure hint computation and clearing for Case #02.
-import type { Case02ActiveState, Case02Hint } from './state';
+// Pure 4-tier progressive hint computation and stale-hint clearing for Case #02 (R10.1-R10.7).
 import {
   CASE02_EVIDENCE_IDS,
+  CASE02_HINT_OBJ_IDS,
   CASE02_HYPOTHESIS_IDS,
-  type Case02Data,
-  type Case02HypothesisSpec,
-  type Case02ObjId,
-} from './types';
+  type Case02HintObjId,
+} from './ids';
+import type { Case02ActiveState, Case02Hint } from './state';
+import type { Case02Data, Case02HypothesisSpec } from './types';
 
-function objectNeedsAction(active: Case02ActiveState, obj: Case02ObjId): boolean {
+export type Case02DeductionHintOrdinal = 1 | 2 | 3;
+
+export function computeCase02HintTier(wrongAttempts: number): Case02DeductionHintOrdinal {
+  if (wrongAttempts < 2) return 1;
+  if (wrongAttempts <= 3) return 2;
+  return 3;
+}
+
+export function hasPendingInspectionOnObject(
+  active: Case02ActiveState,
+  obj: Case02HintObjId,
+): boolean {
   switch (obj) {
     case 'OBJ_01':
       return !active.notebookChecked;
     case 'OBJ_02':
-      return !active.collectedEvidence.includes('E5');
-    case 'OBJ_03':
-      return false;
+      return !active.e5InvoicesMatched;
     case 'OBJ_04':
       return (
-        !active.collectedEvidence.includes('E1') ||
-        !active.collectedEvidence.includes('E2') ||
-        !active.collectedEvidence.includes('E4') ||
+        !active.e1AlertTabOpened ||
+        active.e1DomFlags.length < 2 ||
+        !active.e2SecurityCompared ||
+        !active.e2GuideChecked ||
+        !active.e4SessionInspected ||
         !active.articleSourceTraced ||
         !active.sameNameChecked
       );
@@ -54,21 +65,34 @@ export function computeCase02Hint(
   caseData: Case02Data,
 ): Case02Hint | null {
   if (!allCase02EvidenceCollected(active)) {
-    const order: readonly Case02ObjId[] = ['OBJ_01', 'OBJ_02', 'OBJ_04', 'OBJ_05'];
-    const pendingObj = order.find((obj) => objectNeedsAction(active, obj));
+    const pendingObj = CASE02_HINT_OBJ_IDS.find((obj) =>
+      hasPendingInspectionOnObject(active, obj),
+    );
     if (pendingObj !== undefined) return { tier: 'AREA', object: pendingObj };
   }
 
   const target = firstUnsolvedHypothesis(active, caseData);
   if (target !== null) {
-    if (active.wrongAttempts < 2) {
+    const ordinal = computeCase02HintTier(active.wrongAttempts);
+    if (ordinal === 1) {
       return { tier: 'HYPOTHESIS_QUESTION', hypothesisId: target.id };
     }
+    if (ordinal === 2) {
+      return {
+        tier: 'HYPOTHESIS_PAIR_HIGHLIGHT',
+        hypothesisId: target.id,
+        evidenceIds: [target.requiredEvidence[0], target.requiredEvidence[1]],
+      };
+    }
     return {
-      tier: 'HYPOTHESIS_GUIDE',
+      tier: 'HYPOTHESIS_FULL_GUIDE',
       hypothesisId: target.id,
-      evidenceIds: [...target.requiredEvidence],
+      evidenceIds: [target.requiredEvidence[0], target.requiredEvidence[1]],
       verdict: target.expectedVerdict,
+      chronology:
+        target.expectedChronology === undefined
+          ? null
+          : [target.expectedChronology[0], target.expectedChronology[1]],
     };
   }
 
@@ -95,8 +119,10 @@ function isHintStale(hint: Case02Hint, active: Case02ActiveState): boolean {
   if (active.rewindHappened) return true;
   switch (hint.tier) {
     case 'AREA':
-      return !objectNeedsAction(active, hint.object);
+      return !hasPendingInspectionOnObject(active, hint.object);
     case 'HYPOTHESIS_QUESTION':
+    case 'HYPOTHESIS_PAIR_HIGHLIGHT':
+    case 'HYPOTHESIS_FULL_GUIDE':
     case 'HYPOTHESIS_GUIDE':
       return active.solvedHypotheses.includes(hint.hypothesisId);
     case 'RECONSTRUCT_POINTER':

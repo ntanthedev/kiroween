@@ -1,12 +1,14 @@
-// RD-M2 Transfer ending with TRAP_01 mistaken transfer and Case #02 Coming Soon
+// RD-M2 Transfer ending with TRAP_01 mistaken transfer and Case #03 Coming Soon
 // journey (task 14.2; R13.3, R16.2, R16.5, R21.1, R22.4, R22.11, R22.13):
 // Presses the TRAP_01 Transfer_Button once during the phone flood
 // (`pressTransferOnce: true`), finishes the investigation and chooses
 // `Transfer 20,000,000 VND` in Beat 4, verifies the Bad Ending, the Debrief
 // "Evaluate" Needs attention level with the non-blaming mistaken-transfer line
 // (plus "Act correctly" and "Share responsibly" Needs attention), then presses
-// "Back to the case board", selects Case #02, and verifies the Coming_Soon_Notice.
+// "Back to the case board", verifies Case #02 is UNLOCKED and Case #03 is
+// COMING_SOON, selects Case #03, and verifies the Coming_Soon_Notice.
 import { expect, test } from '@playwright/test';
+import { case02En } from '../../../src/locales/case02.en';
 import { en } from '../../../src/locales/en';
 import { uiEn } from '../../../src/locales/ui.en';
 import {
@@ -18,7 +20,7 @@ import {
   startJourney,
 } from './helpers';
 
-test('R22.4 Transfer ending with TRAP_01 press: Evaluate Needs attention + mistaken-transfer line, then Case #02 Coming Soon', async ({
+test('R22.4 Transfer ending with TRAP_01 press: Evaluate Needs attention + mistaken-transfer line, then Case #02 Unlocked & Case #03 Coming Soon', async ({
   page,
   baseURL,
 }) => {
@@ -66,7 +68,7 @@ test('R22.4 Transfer ending with TRAP_01 press: Evaluate Needs attention + mista
   );
   await expect(shareSkill.getByTestId('debrief-skill-extra')).toHaveText(en['debrief.shareInvite']!);
 
-  // 4. Press "Back to the case board" -> CASE_SELECT -> Case #02 -> Coming_Soon_Notice.
+  // 4. Press "Back to the case board" -> CASE_SELECT -> Case #02 UNLOCKED & Case #03 COMING_SOON -> Coming_Soon_Notice.
   const backToBoard = debrief.getByTestId('restart-to-board');
   await expect(backToBoard).toHaveText(uiEn['ui.debrief.backToBoard']!);
   await backToBoard.click();
@@ -77,12 +79,16 @@ test('R22.4 Transfer ending with TRAP_01 press: Evaluate Needs attention + mista
 
   const case02 = caseSelect.locator('[data-case-id="case_02"]');
   await expect(case02).toBeVisible();
-  await expect(case02).toHaveAttribute('data-status', 'COMING_SOON');
-  await case02.click();
+  await expect(case02).toHaveAttribute('data-status', 'UNLOCKED');
+
+  const case03 = caseSelect.locator('[data-case-id="case_03"]');
+  await expect(case03).toBeVisible();
+  await expect(case03).toHaveAttribute('data-status', 'COMING_SOON');
+  await case03.click();
 
   const notice = page.getByTestId('coming-soon-notice');
   await expect(notice).toBeVisible();
-  await expect(notice.locator('#coming-soon-text')).toHaveText(en['caseSelect.comingSoonNotice']!);
+  await expect(notice.locator('#coming-soon-text')).toHaveText(case02En['caseSelect.case03ComingSoonNotice']!);
 
   // Dismissing the notice returns cleanly to the case board.
   await notice.getByRole('button').click();

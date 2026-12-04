@@ -1,16 +1,22 @@
-// Displays the active Case #02 Assistant hint from `getCase02CurrentHint`.
-import { getCase02CurrentHint, type Case02Store } from '../../engine/case02';
+// Displays the active Case #02 Assistant hint from `getCase02CurrentHint` in ACT1 (R10.8).
+// In ACT2, Case02Board renders its own `case02-board-hint` banner.
+import {
+  getCase02CurrentHint,
+  getCase02EnginePhase,
+  type Case02Store,
+} from '../../engine/case02';
 import { t } from '../../locales/ui';
 import '../theme/hud-pause.css';
 import '../theme/tokens.css';
 import { UI_KEYS } from '../uiKeys';
 import { useCase02Language, useCase02Selector } from './hooks';
 
-/** Non-blocking HUD banner showing the current Case #02 assistant hint. */
+/** Non-blocking HUD banner showing the current Case #02 assistant hint while in ACT1. */
 export function Case02HintPanel({ case02Store }: { case02Store: Case02Store }) {
   const language = useCase02Language(case02Store);
+  const enginePhase = useCase02Selector(case02Store, getCase02EnginePhase);
   const hint = useCase02Selector(case02Store, getCase02CurrentHint);
-  if (hint === null) return null;
+  if (enginePhase !== 'ACT1' || hint === null) return null;
 
   return (
     <aside

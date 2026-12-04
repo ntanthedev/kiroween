@@ -1,7 +1,11 @@
-// The in-room HUD for Case #02: The Other End.
+// The in-room Mission HUD for Case #02: The Other End (R8.7, R10.1-R10.5).
+// Top-left compacts automatically when an ACT1 overlay or ACT2 corkboard is open;
+// bottom-right renders the isolated F: Penlight ON/OFF status pill.
 import { useSyncExternalStore } from 'react';
 import type { EngineStore, Phase } from '../../engine';
 import {
+  CASE02_BOARD_LABEL_NAME_KEY,
+  CASE02_HUD_KEYS,
   getCase02ClockKey,
   getCase02EnginePhase,
   getCase02HudHeader,
@@ -9,6 +13,10 @@ import {
   getCase02Stage,
   type Case02Store,
 } from '../../engine/case02';
+import {
+  getCase02PenlightOn,
+  subscribeCase02Penlight,
+} from '../../interaction/case02PenlightState';
 import type { InteractionChannel } from '../../interaction/channel';
 import { inputGate } from '../../interaction/inputGate';
 import { t } from '../../locales/ui';
@@ -23,10 +31,10 @@ import { Case02HintPanel } from './Case02HintPanel';
 import { Case02LabelBar } from './Case02LabelBar';
 import { useCase02Language, useCase02Selector } from './hooks';
 
-const BOTTOM_BAR_ITEMS: Record<'EN' | 'VI', readonly [string, string, string]> = {
-  EN: ['Tab: Journal', 'Q: Evidence Board', 'H: Assistant'],
-  VI: ['Tab: Nhật ký', 'Q: Bảng chứng cứ', 'H: Trợ lý'],
-};
+const PENLIGHT_CHANNEL = {
+  subscribe: subscribeCase02Penlight,
+  get: getCase02PenlightOn,
+} as const;
 
 function KeyHint({ text }: { text: string }) {
   const colon = text.indexOf(':');
@@ -39,7 +47,7 @@ function KeyHint({ text }: { text: string }) {
   );
 }
 
-/** Case #02 HUD showing counter, stage objective, clock, pause, key bar, and child banners. */
+/** Case #02 HUD showing counter, stage objective, 20:45 clock, pause, penlight pill, and child banners. */
 export function Case02Hud({
   case02Store,
   bridgeStore,
@@ -58,6 +66,7 @@ export function Case02Hud({
   const overlay = useChannel(channel.overlay);
   const transitionPlaying = useChannel(channel.transitionPlaying);
   const lock = useChannel(channel.pointerLock);
+  const penlightOn = useChannel(PENLIGHT_CHANNEL);
   const contract = channel.presentationContract;
   const pauseOpen = useSyncExternalStore(contract.subscribe, contract.getPauseOpen);
 
@@ -70,14 +79,22 @@ export function Case02Hud({
     restartConfirmation,
     transitionPlaying,
   );
-  const bottomItems = BOTTOM_BAR_ITEMS[language];
+  const bottomItems = [
+    `Tab: ${t(language, UI_KEYS.roomGuidanceNotebook)}`,
+    `Q: ${t(language, CASE02_BOARD_LABEL_NAME_KEY)}`,
+    `H: ${t(language, UI_KEYS.boardAssistant)}`,
+  ] as const;
   const compact = overlay !== null || enginePhase === 'ACT2';
   const objectiveText = stage === null ? undefined : t(language, stage.objectiveKey);
   const questionText = stage === null ? undefined : t(language, stage.questionKey);
 
   return (
     <div className="hud" data-testid="hud">
-      <div className="hud-top-left" data-testid="hud-top-left" data-compact={compact ? 'true' : 'false'}>
+      <div
+        className="hud-top-left"
+        data-testid="hud-top-left"
+        data-compact={compact ? 'true' : 'false'}
+      >
         <div className="hud-header-top">
           <div className="hud-identity">
             <div className="hud-case-title">{t(language, header.caseTitleKey)}</div>
@@ -140,6 +157,17 @@ export function Case02Hud({
             <KeyHint text={item} />
           </span>
         ))}
+      </div>
+
+      <div
+        className="hud-flashlight"
+        data-testid="case02-hud-penlight"
+        data-on={penlightOn ? 'true' : 'false'}
+      >
+        <span className="hud-flashlight-dot" aria-hidden="true" />
+        <span className="hud-flashlight-label">
+          {t(language, penlightOn ? CASE02_HUD_KEYS.penlightOn : CASE02_HUD_KEYS.penlightOff)}
+        </span>
       </div>
 
       {mode === 'room' && lock === 'locked' ? (

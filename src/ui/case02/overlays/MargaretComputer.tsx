@@ -1,17 +1,19 @@
-// OBJ_04 Margaret's Computer overlay for Case #02: 4 simulated dossier tabs
-// (Tab 1 Saved News Article -> E1, Tab 2 Security Log & Official Guide -> E2,
-// Session Log -> E4, Tab 3 Public Lookup -> E6).
+// OBJ_04 Margaret's 24" All-in-One Windows 11 Desktop Workspace (R9.2, R12.1-R12.7, R15.1-R15.5, DD-9).
+// Hosts 5 applications:
+//   1. `browser`    — BrowserDevToolsInspector (E1 + Bookmarked Guide for E2)
+//   2. `comparator` — TimelineSyncComparator (E2 OS Log + E4 19:22:08 Session Audit & C2_SCARE_02)
+//   3. `tracer`     — SourceDiffTracer & Dissolved Business Registry (E6)
+//   4. `planner`    — Maple Grove Grade 3 Autumn Reading List (read-only context, 0 dispatches)
+//   5. `mail`       — Unsent Draft Email to Emily (read-only context, 0 dispatches)
+// Plus the C2_SCARE_01 Phantom Cursor layer (`pointer-events: none`, once per EventId).
 import { useEffect, useRef, useState } from 'react';
 import type { EngineStore } from '../../../engine';
 import {
-  CASE02_ROOM_PROP_KEYS,
+  CASE02_CLOCK_KEYS,
+  CASE02_OBJ04_KEYS,
   CASE02_SIMULATED_BADGE_KEY,
-  checkSameNameBusiness,
-  compareSecurityAndGuide,
-  getCase02InspectionMarks,
-  inspectSavedAlertTab,
-  inspectSessionLog,
-  tracePublicArticles,
+  getCase02Preferences,
+  getCase02RunId,
   type Case02Store,
 } from '../../../engine/case02';
 import type { InteractionChannel } from '../../../interaction/channel';
@@ -21,84 +23,153 @@ import { closeOverlay } from '../../overlays/closeOverlay';
 import '../../theme/devices.css';
 import { UI_KEYS } from '../../uiKeys';
 import '../case02-room.css';
+import { BrowserDevToolsInspector } from '../forensics/BrowserDevToolsInspector';
+import { SourceDiffTracer } from '../forensics/SourceDiffTracer';
+import { TimelineSyncComparator } from '../forensics/TimelineSyncComparator';
 import { useCase02Language, useCase02Selector } from '../hooks';
 
-type ComputerTabId = 'tab1' | 'tab2' | 'session' | 'tab3';
+export type Case02ComputerAppId = 'browser' | 'comparator' | 'tracer' | 'planner' | 'mail';
+export type Case02ComputerView = 'desktop' | Case02ComputerAppId;
 
-const TABS: ReadonlyArray<{
-  id: ComputerTabId;
-  titleKey: string;
-  testId: string;
-}> = [
-  { id: 'tab1', titleKey: CASE02_ROOM_PROP_KEYS.obj04Tab1Title, testId: 'case02-computer-tab-1' },
-  { id: 'tab2', titleKey: CASE02_ROOM_PROP_KEYS.obj04Tab2Title, testId: 'case02-computer-tab-2' },
-  {
-    id: 'session',
-    titleKey: CASE02_ROOM_PROP_KEYS.obj04SessionLogTitle,
-    testId: 'case02-computer-tab-session',
-  },
-  { id: 'tab3', titleKey: CASE02_ROOM_PROP_KEYS.obj04Tab3Title, testId: 'case02-computer-tab-3' },
+export type MargaretComputerProps = {
+  readonly case02Store: Case02Store;
+  readonly bridgeStore: EngineStore;
+  readonly channel: InteractionChannel;
+};
+
+export const CASE02_PHANTOM_CURSOR_FULL_MS = 380;
+export const CASE02_PHANTOM_CURSOR_REDUCED_MS = 600;
+
+const APP_IDS: readonly Case02ComputerAppId[] = [
+  'browser',
+  'comparator',
+  'tracer',
+  'planner',
+  'mail',
 ];
 
-/** Computer overlay with 4 simulated dossier tabs collecting E1, E2, E4, and E6. */
+function appLabel(appId: Case02ComputerAppId, language: 'EN' | 'VI'): string {
+  switch (appId) {
+    case 'browser':
+      return language === 'VI' ? 'Trình duyệt & F12' : 'Browser & F12';
+    case 'comparator':
+      return language === 'VI' ? 'Nhật ký & Phiên 19:22' : 'Logs & 19:22 Audit';
+    case 'tracer':
+      return language === 'VI' ? 'Đối chiếu Nguồn tin' : 'Source Diff & Registry';
+    case 'planner':
+      return language === 'VI' ? 'Danh sách Đọc Mùa thu' : 'Autumn Reading List';
+    case 'mail':
+      return language === 'VI' ? 'Thư nháp gửi Emily' : 'Draft to Emily';
+  }
+}
+
+/** 24" Windows 11 multi-app desktop workspace for Margaret's saved forensic dossier. */
 export function MargaretComputer({
   case02Store,
   bridgeStore,
   channel,
-}: {
-  case02Store: Case02Store;
-  bridgeStore: EngineStore;
-  channel: InteractionChannel;
-}) {
+}: MargaretComputerProps) {
   const language = useCase02Language(case02Store);
-  const marks = useCase02Selector(case02Store, getCase02InspectionMarks);
-  const [activeTab, setActiveTab] = useState<ComputerTabId>('tab1');
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const reduceEffects = useCase02Selector(
+    case02Store,
+    (state) => getCase02Preferences(state).reduceEffects,
+  );
+  const [activeView, setActiveView] = useState<Case02ComputerView>('browser');
+  const [phantomActive, setPhantomActive] = useState(false);
+
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const shortcutRefs = useRef<Partial<Record<Case02ComputerAppId, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
-    closeButton.current?.focus();
+    closeButtonRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    const played = new Set<string>();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const clearPhantom = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      setPhantomActive(false);
+    };
+
+    const unsubscribe = case02Store.subscribeEvents((event) => {
+      if (event.kind !== 'C2_SCARE' || event.scare !== 'C2_SCARE_01') return;
+      const expectedRunId = event.id.runId;
+      if (expectedRunId !== getCase02RunId(case02Store.getState())) return;
+      const key = `${expectedRunId}:${event.id.seq}`;
+      if (played.has(key)) return;
+      played.add(key);
+
+      if (timer !== undefined) clearTimeout(timer);
+      setPhantomActive(true);
+      const isReduced = getCase02Preferences(case02Store.getState()).reduceEffects;
+      const durationMs = isReduced
+        ? CASE02_PHANTOM_CURSOR_REDUCED_MS
+        : CASE02_PHANTOM_CURSOR_FULL_MS;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (expectedRunId !== getCase02RunId(case02Store.getState())) return;
+        setPhantomActive(false);
+      }, durationMs);
+    });
+
+    const unregisterReset = channel.onRunReset(() => {
+      played.clear();
+      clearPhantom();
+    });
+
+    return () => {
+      unsubscribe();
+      unregisterReset();
+      played.clear();
+      clearPhantom();
+    };
+  }, [case02Store, channel]);
+
+  const minimizeToDesktop = (fromApp: Case02ComputerAppId) => {
+    setActiveView('desktop');
+    queueMicrotask(() => {
+      shortcutRefs.current[fromApp]?.focus();
+    });
+  };
+
   const badgeText = t(language, CASE02_SIMULATED_BADGE_KEY);
-  const e1Done = marks?.e1Inspected === true;
-  const e2Done = marks?.e2Inspected === true;
-  const e4Done = marks?.e4Inspected === true;
-  const tracedDone = marks?.articleSourceTraced === true;
-  const sameNameDone = marks?.sameNameChecked === true;
+  const clockText = t(language, CASE02_CLOCK_KEYS.present);
+  const minimizeLabel = language === 'VI' ? 'Thu nhỏ về Màn hình chính' : 'Minimize to Desktop';
+  const desktopPrompt =
+    language === 'VI'
+      ? 'Chọn một công cụ trên màn hình nền hoặc thanh tác vụ bên dưới để kiểm tra hồ sơ đã lưu.'
+      : 'Select a forensic tool from the desktop icons or centered taskbar below.';
 
   return (
     <section
       className="object-screen laptop case02-overlay case02-obj04-screen"
-      data-testid="case02-obj04-screen"
+      data-testid="case02-computer"
+      data-reduce-effects={reduceEffects ? 'true' : 'false'}
       role="dialog"
-      aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}
-      style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
+      aria-label={t(language, CASE02_OBJ04_KEYS.heading)}
+      style={{ position: 'absolute', top: '6.9rem', left: '50%', transform: 'translateX(-50%)' }}
     >
       <header className="laptop-bezel-top case02-computer-header">
         <div className="case02-computer-title-group">
           <span className="win-title-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" focusable="false">
               <rect x="1.5" y="1.5" width="6" height="6" rx="0.8" fill="#4cc2ff" />
               <rect x="8.5" y="1.5" width="6" height="6" rx="0.8" fill="#269fe5" />
               <rect x="1.5" y="8.5" width="6" height="6" rx="0.8" fill="#1a88d8" />
               <rect x="8.5" y="8.5" width="6" height="6" rx="0.8" fill="#0f6cbd" />
             </svg>
           </span>
-          <h2>{t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}</h2>
-          <span className="case02-simulated-badge" data-testid="case02-simulated-badge">
-            {badgeText}
-          </span>
+          <h2>{t(language, CASE02_OBJ04_KEYS.heading)}</h2>
+          <span className="case02-simulated-badge">{badgeText}</span>
         </div>
-        <span className="win-caption-max win-caption-lead" aria-hidden="true">
-          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2">
-            <rect x="1.5" y="1.5" width="8" height="8" rx="1" />
-          </svg>
-        </span>
         <button
-          ref={closeButton}
+          ref={closeButtonRef}
           type="button"
           className="close"
-          data-testid="case02-overlay-close"
+          data-testid="case02-computer-close"
           aria-label={t(language, UI_KEYS.close)}
           onClick={() => closeOverlay(bridgeStore, channel, 'LAPTOP', { byClick: true })}
         >
@@ -106,168 +177,130 @@ export function MargaretComputer({
         </button>
       </header>
 
-      <div className="browser-tabs case02-computer-tabs" role="tablist" aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}>
-        {TABS.map((tab) => {
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              data-testid={tab.testId}
-              className={`case02-tab-btn${selected ? ' is-active' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {t(language, tab.titleKey)}
-            </button>
-          );
-        })}
-      </div>
+      <div className="case02-desktop-workspace">
+        <nav
+          className="case02-desktop-rail"
+          data-testid="case02-desktop-shortcuts"
+          aria-label={t(language, CASE02_OBJ04_KEYS.heading)}
+        >
+          {APP_IDS.map((appId) => {
+            const selected = activeView === appId;
+            return (
+              <button
+                key={appId}
+                ref={(el) => {
+                  shortcutRefs.current[appId] = el;
+                }}
+                type="button"
+                className={`case02-desktop-icon${selected ? ' is-active' : ''}`}
+                data-testid={`case02-app-${appId}`}
+                aria-pressed={selected}
+                {...activateProps(() => setActiveView(appId))}
+              >
+                <span className="case02-desktop-icon-label">{appLabel(appId, language)}</span>
+              </button>
+            );
+          })}
 
-      <div className="case02-computer-panel" role="tabpanel">
-        {activeTab === 'tab1' ? (
-          <div className="case02-tab-body" data-testid="case02-obj04-panel-tab1">
-            <div className="case02-panel-meta">
-              <div className="laptop-nav-btns" aria-hidden="true">
-                <span className="laptop-nav-btn">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 7 H3 M6.5 3.5 L3 7 L6.5 10.5" />
-                  </svg>
-                </span>
-                <span className="laptop-nav-btn is-muted">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 7 H11 M7.5 3.5 L11 7 L7.5 10.5" />
-                  </svg>
-                </span>
-                <span className="laptop-nav-btn">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11.2 5.4 A4.5 4.5 0 1 0 11.4 8.2" />
-                    <polyline points="8.6,5.4 11.4,5.4 11.4,2.6" />
-                  </svg>
-                </span>
+          <div
+            className={`case02-desktop-folder-chip${phantomActive ? ' is-targeted' : ''}`}
+            aria-hidden="true"
+          >
+            Documents\Retirement_403b.pdf
+          </div>
+        </nav>
+
+        <div className="case02-computer-panel">
+          {activeView === 'desktop' ? (
+            <div className="case02-desktop-home" data-testid="case02-computer-desktop-view">
+              <p>{desktopPrompt}</p>
+            </div>
+          ) : (
+            <div className="case02-app-window" data-testid={`case02-window-${activeView}`}>
+              <div className="case02-app-window-bar">
+                <strong className="case02-app-window-title">{appLabel(activeView, language)}</strong>
+                <button
+                  type="button"
+                  className="case02-window-min-btn"
+                  data-testid="case02-window-minimize"
+                  aria-label={minimizeLabel}
+                  {...activateProps(() => minimizeToDesktop(activeView))}
+                >
+                  — {minimizeLabel}
+                </button>
               </div>
-              <span className="case02-simulated-badge">{badgeText}</span>
-              <span className="case02-url-bar" data-evidence="obj04-tab1-url">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1Url)}
-              </span>
-            </div>
-            <h3>{t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1Title)}</h3>
-            <div className="case02-alert-frame">
-              <p data-evidence="obj04-tab1-body">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1Body)}
-              </p>
-              <p className="case02-alert-phone" data-evidence="obj04-tab1-phone">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1PopupPhone)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="case02-device-action-btn"
-              data-testid="case02-obj04-tab1-action"
-              aria-pressed={e1Done}
-              disabled={e1Done}
-              {...activateProps(() => case02Store.dispatch(inspectSavedAlertTab()))}
-            >
-              {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1Action)}
-            </button>
-          </div>
-        ) : null}
 
-        {activeTab === 'tab2' ? (
-          <div className="case02-tab-body" data-testid="case02-obj04-panel-tab2">
-            <div className="case02-panel-meta">
-              <span className="case02-simulated-badge">{badgeText}</span>
+              {activeView === 'browser' ? (
+                <BrowserDevToolsInspector case02Store={case02Store} />
+              ) : null}
+              {activeView === 'comparator' ? (
+                <TimelineSyncComparator case02Store={case02Store} channel={channel} />
+              ) : null}
+              {activeView === 'tracer' ? <SourceDiffTracer case02Store={case02Store} /> : null}
+              {activeView === 'planner' ? (
+                <div className="case02-context-app" data-testid="case02-context-planner">
+                  <h3>
+                    {language === 'VI'
+                      ? 'Danh sách Đọc Mùa thu Lớp 3 — Tiểu học Maple Grove'
+                      : 'Maple Grove Elementary — Grade 3 Autumn Reading List'}
+                  </h3>
+                  <p>
+                    {language === 'VI'
+                      ? 'Ghi chú dạy kèm tình nguyện chiều thứ Năm của cô Margaret: Charlotte’s Web, Sarah, Plain and Tall, và bộ thẻ từ vựng mùa thu cho nhóm đọc chậm. (Chi tiết đời sống — không cần giải đố.)'
+                      : "Margaret's Thursday volunteer tutoring notes: Charlotte's Web, Sarah, Plain and Tall, and laminated autumn phonics cards for her reading circle. (Personal life context — not a puzzle gate.)"}
+                  </p>
+                </div>
+              ) : null}
+              {activeView === 'mail' ? (
+                <div className="case02-context-app" data-testid="case02-context-mail">
+                  <h3>
+                    {language === 'VI'
+                      ? 'Thư nháp chưa gửi — Tới: Emily Wilson'
+                      : 'Unsent Email Draft — To: Emily Wilson'}
+                  </h3>
+                  <p>
+                    {language === 'VI'
+                      ? '“Emily con, chủ nhật này ghé nhà ăn bánh táo mẹ mới nướng nhé. Mẹ đã xếp sẵn cuốn album ảnh hiên nhà mùa thu cho con xem…” (Chi tiết đời sống ấm áp — không phát sinh hành động điều tra.)'
+                      : '"Emily dear, come by Sunday afternoon for warm spiced apple pie. I set aside the porch photo album from last October for you..." (Personal life context — dispatches zero actions.)'}
+                  </p>
+                </div>
+              ) : null}
             </div>
-            <h3>{t(language, CASE02_ROOM_PROP_KEYS.obj04Tab2Title)}</h3>
-            <div className="case02-log-box">
-              <p data-evidence="obj04-tab2-log">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab2SecurityLog)}
-              </p>
-              <p data-evidence="obj04-tab2-guide">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab2OfficialGuide)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="case02-device-action-btn"
-              data-testid="case02-obj04-tab2-action"
-              aria-pressed={e2Done}
-              disabled={e2Done}
-              {...activateProps(() => case02Store.dispatch(compareSecurityAndGuide()))}
-            >
-              {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab2Action)}
-            </button>
-          </div>
-        ) : null}
+          )}
+        </div>
 
-        {activeTab === 'session' ? (
-          <div className="case02-tab-body" data-testid="case02-obj04-panel-session">
-            <div className="case02-panel-meta">
-              <span className="case02-simulated-badge">{badgeText}</span>
-            </div>
-            <h3>{t(language, CASE02_ROOM_PROP_KEYS.obj04SessionLogTitle)}</h3>
-            <div className="case02-log-box">
-              <p data-evidence="obj04-session-body">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04SessionLogBody)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="case02-device-action-btn"
-              data-testid="case02-obj04-session-action"
-              aria-pressed={e4Done}
-              disabled={e4Done}
-              {...activateProps(() => case02Store.dispatch(inspectSessionLog()))}
-            >
-              {t(language, CASE02_ROOM_PROP_KEYS.obj04SessionLogAction)}
-            </button>
-          </div>
-        ) : null}
-
-        {activeTab === 'tab3' ? (
-          <div className="case02-tab-body" data-testid="case02-obj04-panel-tab3">
-            <div className="case02-panel-meta">
-              <span className="case02-simulated-badge">{badgeText}</span>
-            </div>
-            <h3>{t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3Title)}</h3>
-            <div className="case02-log-box">
-              <p data-evidence="obj04-tab3-article1">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3Article1)}
-              </p>
-              <p data-evidence="obj04-tab3-article2">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3Article2)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="case02-device-action-btn"
-              data-testid="case02-obj04-trace-action"
-              aria-pressed={tracedDone}
-              disabled={tracedDone}
-              {...activateProps(() => case02Store.dispatch(tracePublicArticles()))}
-            >
-              {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3TraceAction)}
-            </button>
-
-            <div className="case02-log-box">
-              <p data-evidence="obj04-tab3-business">
-                {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3BusinessResult)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="case02-device-action-btn"
-              data-testid="case02-obj04-business-action"
-              aria-pressed={sameNameDone}
-              disabled={sameNameDone}
-              {...activateProps(() => case02Store.dispatch(checkSameNameBusiness()))}
-            >
-              {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab3BusinessAction)}
-            </button>
-          </div>
-        ) : null}
+        <div
+          className={`case02-phantom-cursor${phantomActive ? ' is-active' : ''}`}
+          data-testid="case02-phantom-cursor"
+          data-active={phantomActive ? 'true' : 'false'}
+          data-reduce-effects={reduceEffects ? 'true' : 'false'}
+          aria-hidden="true"
+          style={{ pointerEvents: 'none' }}
+        />
       </div>
+
+      <footer className="case02-taskbar" data-testid="case02-taskbar">
+        <div className="case02-taskbar-apps">
+          {APP_IDS.map((appId) => {
+            const selected = activeView === appId;
+            return (
+              <button
+                key={appId}
+                type="button"
+                className={`case02-taskbar-btn${selected ? ' is-active' : ''}`}
+                data-testid={`case02-taskbar-${appId}`}
+                aria-pressed={selected}
+                {...activateProps(() => setActiveView(appId))}
+              >
+                {appLabel(appId, language)}
+              </button>
+            );
+          })}
+        </div>
+        <div className="case02-taskbar-tray" data-testid="case02-taskbar-clock">
+          {clockText}
+        </div>
+      </footer>
     </section>
   );
 }

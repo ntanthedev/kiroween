@@ -4,8 +4,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { pointerLockHeld, playToRoom } from './helpers/journey';
 import { expectSameOrigin, recordNetwork } from './helpers/network';
+import { installVirtualPointerLock } from './helpers/virtualPointerLock';
 
 async function playCase02ToRoom(page: Page): Promise<void> {
+  await installVirtualPointerLock(page);
   await page.goto('/');
   await page.getByTestId('start-menu').locator('button.primary').click();
   await page.locator('[data-case-id="case_02"]').click();
@@ -56,11 +58,7 @@ test('Case #01: Q closes the Deduction_Board to the room with Click_To_Continue,
   expectSameOrigin(network, baseURL);
 });
 
-// Skipped on `main` like the full Case #02 journey (case-02-the-other-end.spec.ts): commit f6178ce locks Case #02 as
-// COMING_SOON, so App.tsx renders <CaseSelect store={store} /> without case02Store and the menu cannot start Case #02.
-// This test has run and passed once, on a local build that passed case02Store back to CaseSelect (2026-12-05). Unskip it
-// when Case #02 is unlocked, together with case-02-the-other-end.spec.ts.
-test.skip('Case #02: Q closes the Evidence_Board to the room with Click_To_Continue, Q reopens it, and Q does nothing under the Pause_Menu', async ({
+test('Case #02: Q closes the Evidence_Board to the room with Click_To_Continue, Q reopens it, and Q does nothing under the Pause_Menu', async ({
   page,
   baseURL,
 }) => {
