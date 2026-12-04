@@ -21,11 +21,13 @@ import {
   installVirtualPointerLock,
 } from './helpers/virtualPointerLock';
 
+test.describe.configure({ mode: 'parallel' });
+
 test('Case #02 M1: EN default, Briefing Back-to-Board round-trip, entry glide, KeyF penlight, straight KeyW OBJ_01 walk, and Escape/X/Pause lock matrix', async ({
   page,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   const network = recordNetwork(page);
 

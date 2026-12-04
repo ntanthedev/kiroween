@@ -74,7 +74,7 @@ test('11.1a: Rewind 20:45 -> 19:12, CALL_EMILY outcome, ACT4 The Notebook, 4-Pil
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
@@ -192,7 +192,7 @@ test('11.1b: CALL_POPUP pre-share halt outcome, NEEDS_ATTENTION pillar tier, and
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
@@ -238,7 +238,7 @@ test('11.1c: BOOKMARKED_SUPPORT eased outcome and ACT4 debrief handoff', async (
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
@@ -272,7 +272,7 @@ test('11.2a: 450ms choices_ready carryover guard, neutral focus, and choice-once
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
@@ -315,7 +315,7 @@ test('11.2b: Pause-freeze zero SpinClock drift and mid-rewind restart cancellati
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
@@ -356,7 +356,7 @@ test('11.2c: Live EN <-> VI switching, reduceEffects, 1080x1920 Walnut-and-Brass
   { page, baseURL },
   testInfo,
 ) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);

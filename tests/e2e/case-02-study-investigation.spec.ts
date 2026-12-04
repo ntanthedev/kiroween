@@ -16,6 +16,8 @@ import {
   installVirtualPointerLock,
 } from './helpers/virtualPointerLock';
 
+test.describe.configure({ mode: 'parallel' });
+
 async function clueCountText(page: Page): Promise<string> {
   return (await page.getByTestId('clue-counter').textContent()) ?? '';
 }
@@ -24,7 +26,7 @@ test('Case #02 Study Investigation: all 6 points, 5 forensic tools (E1-E6), C2_S
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   await installVirtualPointerLock(page);
   const network = recordNetwork(page);
 

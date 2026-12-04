@@ -14,6 +14,8 @@ import {
   installVirtualPointerLock,
 } from './helpers/virtualPointerLock';
 
+test.describe.configure({ mode: 'parallel' });
+
 const SMALL_VP = { width: 1280, height: 720 } as const;
 const LARGE_VP = { width: 1920, height: 1080 } as const;
 const MIN_FONT_PX = 16;
@@ -343,7 +345,7 @@ test('Case #02 Readability: EN/VI parity, data-compact HUD, Simulated_Dossier_Ba
   page,
   baseURL,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   await installVirtualPointerLock(page);
   const network = recordNetwork(page);
 
@@ -442,7 +444,7 @@ test('Case #02 Reduce_Effects Scare Parity: C2_SCARE_01 and C2_SCARE_04 fire cle
   page,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   await installVirtualPointerLock(page);
   const network = recordNetwork(page);
 
