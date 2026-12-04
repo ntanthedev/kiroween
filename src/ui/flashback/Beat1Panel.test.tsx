@@ -8,6 +8,7 @@ import {
   getRunIdentity,
   getTestDepositResult,
   setLanguage,
+  setReduceEffects,
   type Action,
   type EngineState,
 } from '../../engine';
@@ -281,5 +282,50 @@ describe('Beat1Panel text rules', () => {
     for (const id of ['beat-narration', 'beat1-ad', 'beat1-order', 'beat1-result', 'beat-explanation']) {
       expect(screen.getByTestId(id).hasAttribute('data-evidence')).toBe(true);
     }
+  });
+});
+describe('Beat1Panel green flash and fireworks (12.2)', () => {
+  test('shows flash and fireworks at result stacked below the laptop text, then removes them at explanation and on remount', () => {
+    const setup = setUp();
+    const first = mount(setup);
+    expect(screen.queryByTestId('green-flash')).toBeNull();
+    expect(screen.queryByTestId('fireworks')).toBeNull();
+
+    confirm();
+    const flash = screen.getByTestId('green-flash');
+    const fireworks = screen.getByTestId('fireworks');
+    const content = screen.getByTestId('beat1-laptop-content');
+    const result = screen.getByTestId('beat1-result');
+    expect(flash.getAttribute('data-variant')).toBe('flash');
+    expect(fireworks.getAttribute('data-variant')).toBe('burst');
+    expect(content.contains(result)).toBe(true);
+    expect(Number(flash.style.zIndex)).toBeLessThan(Number(content.style.zIndex));
+    expect(Number(fireworks.style.zIndex)).toBeLessThan(Number(content.style.zIndex));
+
+    act(() => setup.clock.advance(900));
+    expect(screen.queryByTestId('green-flash')).toBeNull();
+    expect(screen.queryByTestId('fireworks')).toBeNull();
+    expect(screen.getByTestId('beat1-result').textContent).toBe(en['beat.1.depositResult']);
+    expect(screen.getByTestId('beat-explanation').textContent).toBe(en['beat.1.explanation']);
+
+    first.unmount();
+    mount(setup);
+    expect(screen.queryByTestId('green-flash')).toBeNull();
+    expect(screen.queryByTestId('fireworks')).toBeNull();
+  });
+
+  test('under Reduce effects shows a gradual green tint >= 500 ms and still highlight instead of flash and bursts', () => {
+    const setup = setUp();
+    setup.store.dispatch(setReduceEffects(true));
+    mount(setup);
+
+    confirm();
+    const tint = screen.getByTestId('green-flash');
+    const highlight = screen.getByTestId('fireworks');
+    expect(tint.getAttribute('data-variant')).toBe('tint');
+    expect(Number(tint.getAttribute('data-duration-ms'))).toBeGreaterThanOrEqual(500);
+    expect(highlight.getAttribute('data-variant')).toBe('still');
+    expect(highlight.querySelectorAll('.fireworks-burst')).toHaveLength(0);
+    expect(screen.getByTestId('beat1-result').textContent).toBe(en['beat.1.depositResult']);
   });
 });
