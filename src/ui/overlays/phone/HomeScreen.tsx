@@ -22,61 +22,97 @@ type AppTileSpec = {
 
 function MessagesIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 6.5 C4 5.1 5.1 4 6.5 4 H19.5 C20.9 4 22 5.1 22 6.5 V15.5 C22 16.9 20.9 18 19.5 18 H10.5 L6 22 V18 H6.5 C5.1 18 4 16.9 4 15.5 Z" />
-      <line x1="8.5" y1="9.5" x2="17.5" y2="9.5" />
-      <line x1="8.5" y1="13" x2="14.5" y2="13" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <path
+        d="M5 7.5 C5 5.8 6.4 4.5 8 4.5 H20 C21.6 4.5 23 5.8 23 7.5 V16.5 C23 18.2 21.6 19.5 20 19.5 H11.5 L6.8 23.5 V19.5 H8 C6.4 19.5 5 18.2 5 16.5 Z"
+        fill="rgba(255, 255, 255, 0.2)"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <line x1="9.2" y1="10.2" x2="18.8" y2="10.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <line x1="9.2" y1="14" x2="15.4" y2="14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function CallsIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7.2 4.5 H10.4 L11.8 9 L9.8 10.6 C10.8 12.9 12.6 14.7 14.9 15.7 L16.5 13.7 L21 15.1 V18.3 C21 19.7 19.8 20.9 18.4 20.8 C10.8 20.3 5.2 14.7 4.7 7.1 C4.6 5.7 5.8 4.5 7.2 4.5 Z" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <path
+        d="M7.8 5 H11.2 L12.7 9.8 L10.5 11.6 C11.6 14 13.5 15.9 15.9 17 L17.7 14.8 L22.5 16.3 V19.7 C22.5 21.2 21.2 22.4 19.7 22.3 C11.6 21.7 5.8 15.9 5.2 7.8 C5.1 6.3 6.3 5 7.8 5 Z"
+        fill="rgba(255, 255, 255, 0.22)"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function BankIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13,4 22,8.8 4,8.8" />
-      <line x1="6.5" y1="11.5" x2="6.5" y2="18.5" />
-      <line x1="10.8" y1="11.5" x2="10.8" y2="18.5" />
-      <line x1="15.2" y1="11.5" x2="15.2" y2="18.5" />
-      <line x1="19.5" y1="11.5" x2="19.5" y2="18.5" />
-      <line x1="4" y1="21" x2="22" y2="21" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="14,4.5 23.5,9.5 4.5,9.5" fill="rgba(255, 255, 255, 0.22)" />
+      <line x1="7" y1="12.5" x2="7" y2="20" />
+      <line x1="11.6" y1="12.5" x2="11.6" y2="20" />
+      <line x1="16.4" y1="12.5" x2="16.4" y2="20" />
+      <line x1="21" y1="12.5" x2="21" y2="20" />
+      <line x1="4.5" y1="22.5" x2="23.5" y2="22.5" strokeWidth="2.1" />
     </svg>
   );
 }
 
 function PhotosIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="4" y="5" width="18" height="16" rx="2.5" />
-      <circle cx="9.5" cy="10.2" r="1.8" />
-      <polyline points="5.5,19 10.8,13.6 14.4,17 17.2,14.2 21,18.4" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect
+        x="4.5"
+        y="5.5"
+        width="19"
+        height="17"
+        rx="3.2"
+        fill="rgba(255, 255, 255, 0.18)"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <circle cx="10.2" cy="10.8" r="2" fill="currentColor" />
+      <path
+        d="M6 20.2 L11.5 14.5 L15.3 18.1 L18.4 15 L22.2 19.6"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function NotesIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6.5 4 H16.5 L20.5 8 V20.5 C20.5 21.3 19.8 22 19 22 H6.5 C5.7 22 5 21.3 5 20.5 V5.5 C5 4.7 5.7 4 6.5 4 Z" />
-      <polyline points="16,4 16,8.5 20.5,8.5" />
-      <line x1="8.5" y1="12.5" x2="17" y2="12.5" />
-      <line x1="8.5" y1="16.2" x2="15" y2="16.2" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <path
+        d="M7 4.5 H17.5 L21.8 8.8 V21.8 C21.8 22.7 21.1 23.5 20.1 23.5 H7 C6.1 23.5 5.4 22.7 5.4 21.8 V6.2 C5.4 5.3 6.1 4.5 7 4.5 Z"
+        fill="rgba(255, 255, 255, 0.2)"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <polyline points="17.2,4.5 17.2,9.2 21.8,9.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="9.2" y1="13.5" x2="18.2" y2="13.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <line x1="9.2" y1="17.5" x2="15.8" y2="17.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
     </svg>
   );
 }
 
 function SettingsIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="13" cy="13" r="3.4" />
-      <path d="M13 4.2 V6.4 M13 19.6 V21.8 M4.2 13 H6.4 M19.6 13 H21.8 M6.8 6.8 L8.4 8.4 M17.6 17.6 L19.2 19.2 M19.2 6.8 L17.6 8.4 M8.4 17.6 L6.8 19.2" />
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="14" cy="14" r="4" fill="rgba(255, 255, 255, 0.2)" />
+      <path d="M14 4.5 V7 M14 21 V23.5 M4.5 14 H7 M21 14 H23.5 M7.3 7.3 L9.1 9.1 M18.9 18.9 L20.7 20.7 M20.7 7.3 L18.9 9.1 M9.1 18.9 L7.3 20.7" />
     </svg>
   );
 }

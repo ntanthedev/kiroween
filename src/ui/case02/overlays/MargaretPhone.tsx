@@ -44,6 +44,28 @@ export function MargaretPhone({
       aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj05Heading)}
       style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
     >
+      <div className="phone-notch-bar" aria-hidden="true">
+        <span className="phone-status-left">
+          <span className="phone-status-time">20:15</span>
+        </span>
+        <span className="phone-speaker-notch">
+          <span className="phone-speaker-slot" />
+          <span className="phone-front-cam" />
+        </span>
+        <span className="phone-status-icons">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+            <rect x="1" y="8" width="2.4" height="3" rx="0.6" />
+            <rect x="5" y="5.5" width="2.4" height="5.5" rx="0.6" />
+            <rect x="9" y="3" width="2.4" height="8" rx="0.6" />
+            <rect x="13" y="1" width="2.4" height="10" rx="0.6" opacity="0.35" />
+          </svg>
+          <svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" strokeWidth="1.2">
+            <rect x="1" y="1.5" width="15" height="8" rx="1.8" />
+            <rect x="3" y="3.3" width="9.5" height="4.4" rx="0.8" fill="#63d98a" stroke="none" />
+            <path d="M17.8 3.8 V7.2" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
+      </div>
       <header className="case02-phone-header">
         <h2>{t(language, CASE02_ROOM_PROP_KEYS.obj05Heading)}</h2>
         <button
@@ -58,7 +80,7 @@ export function MargaretPhone({
         </button>
       </header>
 
-      <div className="case02-phone-body">
+      <div className="phone-screen-body case02-phone-body">
         <div className="case02-call-entry">
           <div className="case02-call-meta">
             <span className="case02-call-time" data-evidence="obj05-call-time">
@@ -83,6 +105,9 @@ export function MargaretPhone({
         >
           {t(language, CASE02_ROOM_PROP_KEYS.obj05CheckAction)}
         </button>
+      </div>
+      <div className="phone-home-indicator" aria-hidden="true">
+        <span className="phone-home-pill" />
       </div>
     </section>
   );
