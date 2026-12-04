@@ -21,9 +21,9 @@ No change is needed in `src/interaction` or in the Pointer Lock listener pair in
 
 ### Expected Behavior (Correct)
 
-2.1 WHEN the Deduction Board is open in Case #01 (ACT2), the focused element is not editable, and the player presses `Q` (without Ctrl, Alt or Meta, and not as an auto-repeat event) THEN the system SHALL close the board exactly as `Esc` does: dispatch `closeDeductionBoard()`, return to the room, and request no Pointer Lock, so Click_To_Continue is shown.
+2.1 WHEN the Deduction Board is open in Case #01 (ACT2), the focused element is not editable, and the player presses `Q` (without Ctrl, Alt or Meta, not as an auto-repeat event, and without another handler already having called `preventDefault`) THEN the system SHALL close the board exactly as `Esc` does: dispatch `closeDeductionBoard()`, return to the room, and request no Pointer Lock, so Click_To_Continue is shown.
 
-2.2 WHEN the Evidence Board is open in Case #02, the focused element is not editable, and the player presses `Q` (without Ctrl, Alt or Meta, and not as an auto-repeat event) THEN the system SHALL close the board exactly as `Esc` does: dispatch `closeCase02Board()` and return to the room without requesting Pointer Lock.
+2.2 WHEN the Evidence Board is open in Case #02, the focused element is not editable, and the player presses `Q` (without Ctrl, Alt or Meta, not as an auto-repeat event, and without another handler already having called `preventDefault`) THEN the system SHALL close the board exactly as `Esc` does: dispatch `closeCase02Board()` and return to the room without requesting Pointer Lock.
 
 2.3 WHEN a single `Q` press that opened the board produces auto-repeat events THEN the system SHALL treat them as part of the opening press, so the board does not close and reopen from one held key.
 
@@ -53,6 +53,7 @@ FUNCTION isBugCondition(X)
   RETURN X.mode = 'board'
      AND X.code = 'KeyQ'
      AND NOT X.repeat
+     AND NOT X.defaultPrevented
      AND NOT X.ctrlKey AND NOT X.altKey AND NOT X.metaKey
      AND NOT isEditableTarget(X.target)
 END FUNCTION

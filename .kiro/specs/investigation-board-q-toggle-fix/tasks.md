@@ -32,7 +32,7 @@
 - [x] 3. Fix for Q not closing the Deduction Board and Evidence Board
 
   - [x] 3.1 Implement the fix
-    - In `src/ui/useRoomKeys.ts`, `'board'` branch: add a `KeyQ` case after `Escape` that, when `!isEditableTarget(event.target)`, dispatches `closeDeductionBoard()` and returns
+    - In `src/ui/useRoomKeys.ts`, `'board'` branch: add a `KeyQ` case after `Escape` that, when `!event.defaultPrevented && !isEditableTarget(event.target)`, dispatches `closeDeductionBoard()` and returns
     - In `src/ui/case02/useCase02RoomKeys.ts`, `'board'` branch: add the same case dispatching `closeCase02Board()`
     - Keep `Escape` and `KeyQ` as separate cases so `Esc` keeps its `defaultPrevented` guard
     - Update the `'board'` branch comment: Esc and Q close the board, E, Tab and WASD are ignored

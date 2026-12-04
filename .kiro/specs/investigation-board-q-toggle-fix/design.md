@@ -33,6 +33,7 @@ FUNCTION isBugCondition(X)
   RETURN X.mode = 'board'
          AND X.code = 'KeyQ'
          AND NOT X.repeat
+         AND NOT X.defaultPrevented
          AND NOT X.ctrlKey AND NOT X.altKey AND NOT X.metaKey
          AND NOT isEditableTarget(X.target)
 END FUNCTION
@@ -90,7 +91,7 @@ _For any_ keydown where the bug condition does NOT hold (isBugCondition returns 
 
 1. Add a `KeyQ` case after the `Escape` case, sharing its guards:
    ```ts
-   if (event.code === 'KeyQ' && !isEditableTarget(event.target)) {
+   if (event.code === 'KeyQ' && !event.defaultPrevented && !isEditableTarget(event.target)) {
      store.dispatch(closeDeductionBoard());
      return;
    }
@@ -102,7 +103,7 @@ _For any_ keydown where the bug condition does NOT hold (isBugCondition returns 
 
 3. Add the same case with `case02Store.dispatch(closeCase02Board())`.
 
-**Not changed**: `Escape` does not close when `event.defaultPrevented`. `Q` does not need that check, since no board child handles `Q` and `preventDefault`. Keep the two cases separate rather than merging them, so `Esc` keeps its `defaultPrevented` guard.
+**Not changed**: neither `Escape` nor `Q` closes when `event.defaultPrevented`, so a board child that consumes the key keeps the board open. Keep the two cases separate rather than merging them, since the key codes differ even though both check the same guards.
 
 **Tests**: Change the existing test "all other room keys (E, Q, Tab, WASD) are ignored on the Deduction_Board" in `src/ui/useRoomKeys.test.tsx` (line 489) to drop `KeyQ` from the ignored list. Add the tests below.
 
