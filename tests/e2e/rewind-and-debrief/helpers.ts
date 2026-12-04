@@ -7,7 +7,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import {
   clueCounter,
   expectAct3Handoff,
-  playToAct3Handoff,
+  playToAct3Handoff as basePlayToAct3Handoff,
   pointerLockHeld,
   restartToBriefing,
   type PlayToAct3Options,
@@ -18,7 +18,6 @@ export {
   clueCounter,
   expectAct3Handoff,
   expectSameOrigin,
-  playToAct3Handoff,
   pointerLockHeld,
   recordNetwork,
   restartToBriefing,
@@ -45,13 +44,33 @@ const ALL_PHONE_ACTIONS: readonly PhoneActionChoice[] = ['transfer', 'decline', 
 
 /** Tracks pages where `page.clock.install()` has already run so a second call never throws. */
 const clockInstalled = new WeakSet<Page>();
+/** Tracks pages where `page.clock.pauseAt()` is currently active (ACT3 deterministic stepping). */
+const clockPaused = new WeakSet<Page>();
 
 async function ensureClockInstalled(page: Page): Promise<void> {
   if (clockInstalled.has(page)) return;
   // Default running mode: `requestAnimationFrame` and `performance.now` progress
-  // naturally during `playToAct3Handoff`, while `fastForward` controls ACT3 timers.
+  // naturally during ACT1/ACT2, then pause right before entering ACT3 so CI
+  // software-WebGL frame latency never races past the 4 s rewind sequence.
   await page.clock.install();
   clockInstalled.add(page);
+}
+
+/** Freeze `page.clock` at its current time so ACT3 sequence timers advance only via `advanceClock`. */
+export async function pauseClock(page: Page): Promise<void> {
+  await ensureClockInstalled(page);
+  if (clockPaused.has(page)) return;
+  // Offset past the IPC round-trip so `pauseAt` never lands in the past while the clock is still running.
+  const target = (await page.evaluate(() => Date.now())) + 10_000;
+  await page.clock.pauseAt(target);
+  clockPaused.add(page);
+}
+
+/** Resume `page.clock` into real-time mode before entering ACT1 where Three.js/R3F rAF drives movement. */
+export async function resumeClock(page: Page): Promise<void> {
+  if (!clockPaused.has(page)) return;
+  await page.clock.resume();
+  clockPaused.delete(page);
 }
 
 // ---------------------------------------------------------------------------
@@ -87,8 +106,27 @@ export function debriefScreen(page: Page): Locator {
 // ---------------------------------------------------------------------------
 
 /**
+ * Play the real investigation through `playToAct3Handoff` with real-time rAF,
+ * then freeze `page.clock` right before clicking `reconstruct-button` so ACT3
+ * starts deterministically at `t = 0` even on slow software-WebGL CI runners.
+ */
+export async function playToAct3Handoff(page: Page, opts: PlayToAct3Options = {}): Promise<void> {
+  await resumeClock(page);
+  await basePlayToAct3Handoff(page, {
+    ...opts,
+    beforeReconstruct: async () => {
+      if (opts.beforeReconstruct) {
+        await opts.beforeReconstruct();
+      }
+      await pauseClock(page);
+    },
+  });
+}
+
+/**
  * Install `page.clock`, attach `recordNetwork` before first navigation, play the
- * real investigation through `playToAct3Handoff`, and return at the handoff marker.
+ * real investigation through `playToAct3Handoff`, and return at the handoff marker
+ * with `page.clock` paused at `t = 0` of the Rewind_Effect.
  */
 export async function startJourney(page: Page, opts?: PlayToAct3Options): Promise<NetworkRecorder> {
   await ensureClockInstalled(page);

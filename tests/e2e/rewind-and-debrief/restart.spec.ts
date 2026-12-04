@@ -18,6 +18,7 @@ import {
   playToBeat,
   pointerLockHeld,
   restartToBriefing,
+  resumeClock,
   startJourney,
 } from './helpers';
 
@@ -42,6 +43,7 @@ async function expectNoAct3Ui(page: Page): Promise<void> {
 
 /** Accept Case #01 from CASE_BRIEFING and enter the new ACT1 room with Pointer Lock held. */
 async function acceptIntoNewAct1(page: Page): Promise<void> {
+  await resumeClock(page);
   await expect(page.getByTestId('case-briefing')).toBeVisible();
   await page.getByTestId('case-briefing').getByRole('button').click();
   await expect(page.getByTestId('click-to-continue')).toBeVisible();
