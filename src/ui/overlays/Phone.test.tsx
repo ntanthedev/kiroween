@@ -199,4 +199,17 @@ describe('Phone', () => {
     expect(channel.overlay.get()).toBeNull();
     expect(port.request).toHaveBeenCalledTimes(1);
   });
+
+  test('renders portrait smartphone chassis with notch bar, direct header > button.close, 6-app grid, and dock', () => {
+    setUp();
+    const phone = screen.getByTestId('phone');
+    expect(phone.querySelector('.phone-notch-bar .phone-speaker-notch')).toBeTruthy();
+    expect(phone.querySelector('header > button.close')).toBe(screen.getByRole('button', { name: 'Close' }));
+
+    typeDigits(PIN);
+    expect(phone.querySelectorAll('.phone-app-grid .phone-app-tile')).toHaveLength(6);
+    expect(screen.getByTestId('phone-dock-calls')).toBeTruthy();
+    expect(screen.getByTestId('phone-dock-messages')).toBeTruthy();
+    expect(screen.getByTestId('phone-dock-bank')).toBeTruthy();
+  });
 });

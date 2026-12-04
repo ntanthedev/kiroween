@@ -45,98 +45,77 @@
   outline-offset: 2px;
 }
 
-.object-screen.laptop .close,
 .object-screen.phone .close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.25rem;
-  height: 2.05rem;
-  padding: 0 0.65rem;
+  min-width: 2.05rem;
+  height: 1.9rem;
+  padding: 0 0.55rem;
   color: var(--dev-ivory);
   background: #2b1d20;
   border: 1px solid #8a4b4f;
-  border-radius: 6px;
+  border-radius: 999px;
   font-weight: 700;
   font-size: max(1rem, 16px);
   line-height: 1;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.object-screen.laptop .close:hover,
 .object-screen.phone .close:hover {
   background: #472327;
   border-color: #d67a7a;
 }
 
 /* ============================================================================
-   LAPTOP (OBJ_04) — Dark aluminum bezel & investigative browser chrome
+   LAPTOP (OBJ_04) — Windows 11 window chrome & Edge browser shell
    ============================================================================ */
 .object-screen.laptop {
+  box-sizing: border-box;
   width: min(56rem, calc(100% - 3rem));
   max-height: calc(100% - 13.75rem);
   padding: 0;
   color: var(--dev-ivory);
   background: #101618;
-  border: 2px solid #39474c;
-  border-radius: 14px;
+  border: 1.5px solid #354454;
+  border-radius: 12px;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(166, 139, 96, 0.35),
+    0 24px 60px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(76, 194, 255, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font-family: var(--dev-sans);
 }
 
 .object-screen.laptop .laptop-content {
   padding: 0;
-  background: transparent;
+  background: #101618;
 }
 
 .laptop-bezel-top {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.34rem 0.85rem;
-  background: linear-gradient(180deg, #1b2427 0%, #131b1d 100%);
-  border-bottom: 1px solid #2b383c;
-  border-radius: 12px 12px 0 0;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0 0 0 0.75rem;
+  background: #151c24;
+  border-bottom: 1px solid #25323f;
   flex-shrink: 0;
 }
 
 .laptop-bezel-left {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
   min-width: 0;
-  margin-right: auto;
+  padding: 0.35rem 0;
 }
 
-.laptop-window-dots {
+.win-title-icon {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  justify-content: center;
   flex-shrink: 0;
-}
-
-.laptop-window-dots span {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  display: inline-block;
-  border: 1px solid rgba(0, 0, 0, 0.45);
-}
-
-.laptop-window-dots .dot-red {
-  background: #9c3b3b;
-}
-
-.laptop-window-dots .dot-amber {
-  background: #a68b60;
-}
-
-.laptop-window-dots .dot-green {
-  background: #3d6b57;
 }
 
 .laptop-camera-dot {
@@ -144,35 +123,84 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.42rem;
+  height: 0.42rem;
   border-radius: 50%;
-  background: #0a0f11;
-  border: 1px solid #35474d;
-  box-shadow: inset 0 0 2px #4c707d;
+  background: #0a0f14;
+  border: 1px solid #304152;
+  box-shadow: inset 0 0 2px #4cc2ff;
   pointer-events: none;
 }
 
 .laptop-show-desktop {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 2.1rem;
-  padding: 0 0.75rem;
-  color: var(--dev-ivory);
-  background: #172325;
-  border: 1px solid var(--dev-brass);
-  border-radius: 6px;
-  font-size: max(1rem, 16px);
+  gap: 0.45rem;
+  height: 2.35rem;
+  padding: 0 0.8rem;
+  color: #dbe3ec;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   flex-shrink: 0;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .laptop-show-desktop:hover {
-  background: #223438;
-  border-color: var(--dev-brass-bright);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.win-caption-min-glyph {
+  width: 0.65rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  display: inline-block;
+}
+
+.win-caption-max {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.35rem;
+  color: #9bb0c4;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.win-caption-max.win-caption-lead {
+  margin-left: auto;
+}
+
+.object-screen.laptop .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.85rem;
+  height: 2.35rem;
+  padding: 0 0.75rem;
+  color: #e5ecf3;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-weight: 600;
+  font-size: max(1rem, 16px);
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.object-screen.laptop .close:hover {
+  background: #c42b1c;
+  color: #ffffff;
 }
 
 .laptop-workspace-shell {
@@ -181,29 +209,30 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  background: #101618;
 }
 
 .object-screen.laptop header h2 {
   margin: 0;
-  font-family: var(--dev-serif);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--dev-ivory);
+  font-family: var(--dev-sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #eaf0f6;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Browser tab strip */
+/* Microsoft Edge tab strip */
 .object-screen.laptop .browser-tabs {
   display: flex;
   align-items: flex-end;
-  gap: 0.35rem;
+  gap: 0.3rem;
   margin: 0;
-  padding: 0.25rem 0.9rem 0;
-  background: #0c1214;
-  border-bottom: 1px solid #2b393d;
+  padding: 0.35rem 0.75rem 0;
+  background: #141a22;
+  border-bottom: 1px solid #26313e;
 }
 
 .object-screen.laptop .browser-tabs [role='tab'] {
@@ -211,27 +240,27 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.36rem 0.9rem;
-  color: #c8c3b6;
-  background: #141d20;
-  border: 1px solid #263337;
+  padding: 0.42rem 0.9rem;
+  color: #b7c4d2;
+  background: #18202a;
+  border: 1px solid #26313f;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.2;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .object-screen.laptop .browser-tabs [role='tab']:hover {
-  background: #1b272a;
-  color: var(--dev-ivory);
+  background: #202a36;
+  color: #ffffff;
 }
 
 .object-screen.laptop .browser-tabs [role='tab'][aria-selected='true'] {
-  color: var(--dev-ivory);
-  background: #182325;
-  border-color: var(--dev-brass);
-  box-shadow: inset 0 2px 0 var(--dev-brass-bright);
+  color: #ffffff;
+  background: #1f2732;
+  border-color: #364557;
+  box-shadow: inset 0 2px 0 #4cc2ff;
   font-weight: 700;
 }
 
@@ -243,44 +272,67 @@
 }
 
 .object-screen.laptop .browser-tab-dot.tab-alert {
-  background: #d94c4c;
+  background: #e85555;
 }
 
 .object-screen.laptop .browser-tab-dot.tab-profile {
-  background: var(--dev-brass-bright);
+  background: #4cc2ff;
 }
 
-/* Browser panel viewport */
+/* Browser panel viewport (solid opaque hex for readability invariant) */
 .laptop-tabpanel {
-  padding: 0.48rem 1rem 0.75rem;
-  background: transparent;
-  scrollbar-color: #a68b60 #0f1716;
+  padding: 0.55rem 1rem 0.8rem;
+  background: #161d24;
+  scrollbar-color: #5b738c #0e1319;
   scrollbar-width: thin;
 }
 
-/* Browser address & investigative toolbar bar */
+/* Edge address & investigative toolbar bar */
 .laptop-browser-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   margin-bottom: 0.85rem;
-  padding: 0.5rem 0.65rem;
-  background: #131c1f;
-  border: 1px solid #2b3a3e;
-  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  background: #1e2630;
+  border: 1px solid #303d4d;
+  border-radius: 10px;
+}
+
+.laptop-nav-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.laptop-nav-btn {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d6e0eb;
+  background: #171e26;
+  border: 1px solid #2c3847;
+}
+
+.laptop-nav-btn.is-muted {
+  color: #6b7b8e;
 }
 
 .laptop-url-shell {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  flex: 1 1 20rem;
+  flex: 1 1 18rem;
   min-width: 0;
-  padding: 0.38rem 0.7rem;
-  background: #0e1518;
-  border: 1px solid #35474c;
-  border-radius: 6px;
+  padding: 0.36rem 0.85rem;
+  background: #0e1319;
+  border: 1px solid #324050;
+  border-radius: 999px;
 }
 
 .laptop-url-icon {
@@ -294,7 +346,7 @@
   margin: 0;
   padding: 0;
   color: #f0e8d7;
-  background: #0e1518;
+  background: #0e1319;
   font-family: var(--dev-mono);
   font-size: max(1rem, 16px);
   line-height: 1.35;
@@ -615,90 +667,109 @@
 }
 
 /* ============================================================================
-   PHONE (OBJ_05) — Dark smartphone chassis & notch
+   PHONE (OBJ_05) — Portrait 9:14 smartphone chassis & Dynamic Island
    ============================================================================ */
 .object-screen.phone {
-  width: min(36.5rem, calc(100% - 3rem));
-  max-height: calc(100% - 13.75rem);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0.3rem 0.8rem 0.4rem;
+  box-sizing: border-box;
+  width: min(21.5rem, calc(100% - 2rem));
+  height: min(36.5rem, calc(100% - 11.5rem));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0.35rem 0.45rem 0.4rem;
   color: var(--dev-ivory);
-  background: #101617;
-  border: 2px solid #354447;
-  border-radius: 26px;
+  background: #0d1317;
+  border: 2.5px solid #4d5a63;
+  border-radius: 34px;
   box-shadow:
-    0 26px 64px rgba(0, 0, 0, 0.82),
-    0 0 0 1px rgba(166, 139, 96, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    0 28px 68px rgba(0, 0, 0, 0.86),
+    0 0 0 1px #1c242b,
+    inset 0 0 0 2px #06090b,
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   font-family: var(--dev-sans);
-  scrollbar-color: #a68b60 #0f1716;
-  scrollbar-width: thin;
+  transition: width 180ms ease;
+}
+
+.object-screen.phone:has([data-testid='officer-messages']) {
+  width: min(33.5rem, calc(100% - 2rem));
+}
+
+.object-screen.phone:has([data-testid='officer-messages']) .phone-screen-body {
+  padding: 0.32rem;
 }
 
 .phone-notch-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.04rem 0.45rem 0.2rem;
+  gap: 0.35rem;
+  padding: 0.12rem 0.55rem 0.24rem;
+  flex-shrink: 0;
 }
 
 .phone-status-left {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: #e6dfd0;
-  font-size: max(1rem, 16px);
+  gap: 0.35rem;
+  color: #eef2f6;
+  font-size: 0.78rem;
   font-weight: 600;
   line-height: 1;
+  min-width: 0;
 }
 
 .phone-status-time {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--dev-ivory);
+  color: #ffffff;
 }
 
 .phone-status-carrier {
-  color: #d6cfc0;
-  font-size: max(1rem, 16px);
-  letter-spacing: 0.02em;
+  color: #c4d0da;
+  font-size: 0.7rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .phone-speaker-notch {
+  justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 0 auto;
-  padding: 0.2rem 0.7rem;
-  background: #080c0d;
-  border: 1px solid #263235;
+  gap: 0.42rem;
+  padding: 0.22rem 0.68rem;
+  background: #040607;
+  border: 1px solid #202a30;
   border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   flex-shrink: 0;
 }
 
 .phone-speaker-slot {
-  width: 2.2rem;
-  height: 0.24rem;
+  width: 2.1rem;
+  height: 0.22rem;
   border-radius: 999px;
-  background: #263336;
+  background: #232f35;
 }
 
 .phone-front-cam {
-  width: 0.42rem;
-  height: 0.42rem;
+  width: 0.44rem;
+  height: 0.44rem;
   border-radius: 50%;
-  background: #102026;
-  border: 1px solid #385058;
+  background: #0d222e;
+  border: 1px solid #355768;
+  box-shadow: inset 0 0 2px #4cc2ff;
 }
 
 .phone-status-icons {
+  justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  color: #e6dfd0;
-  font-size: max(1rem, 16px);
+  gap: 0.3rem;
+  color: #eef2f6;
+  font-size: 0.76rem;
   font-weight: 600;
   line-height: 1;
 }
@@ -714,12 +785,13 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  margin-top: 0.4rem;
-  padding: 0.35rem 0;
+  margin-top: 0.25rem;
+  padding: 0.28rem 0 0.14rem;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 10px;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
@@ -732,73 +804,89 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.25rem;
-  padding: 0.12rem 0;
+  margin-top: 0.2rem;
+  padding: 0.14rem 0 0.08rem;
+  flex-shrink: 0;
 }
 
 .phone-home-pill {
-  width: 7.5rem;
-  height: 0.32rem;
+  width: 6.5rem;
+  height: 0.28rem;
   border-radius: 999px;
-  background: #95a4a2;
+  background: #9aa8b0;
   transition: background-color 140ms ease, width 140ms ease;
 }
 
 .phone-home-bar:hover .phone-home-pill {
   background: var(--dev-brass-bright);
-  width: 8.5rem;
+  width: 7.5rem;
 }
 
 .object-screen.phone > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.2rem 0.6rem;
+  gap: 0.5rem;
+  padding: 0.16rem 0.55rem;
   margin-bottom: 0.25rem;
-  background: #151e20;
-  border: 1px solid #293639;
-  border-radius: 12px;
+  background: #141c21;
+  border: 1px solid #26333b;
+  border-radius: 14px;
+  flex-shrink: 0;
 }
 
 .object-screen.phone > header h2 {
   margin: 0;
-  font-family: var(--dev-serif);
-  font-size: 1.12rem;
+  font-family: var(--dev-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--dev-ivory);
 }
 
 .phone-screen-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: #121a1b;
   border: 1px solid #263437;
-  border-radius: 16px;
-  padding: 0.38rem;
+  border-radius: 20px;
+  padding: 0.35rem;
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
 }
 
 /* ============================================================================
-   PHONE LOCK SCREEN — Dark glass, missed calls badge, PIN dots, tactile keypad
+   PHONE LOCK SCREEN — Portrait lock wallpaper, missed calls, PIN dots, keypad
    ============================================================================ */
 .phone-lock {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.35rem 0.2rem;
-  background: #121a1b;
-  border-radius: 12px;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0.3rem 0.45rem;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(56, 118, 146, 0.24) 0%, rgba(18, 26, 27, 0) 54%),
+    linear-gradient(180deg, #131d23 0%, #0e1518 100%);
+  border-radius: 16px;
 }
 
 .phone-missed-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   width: 100%;
   box-sizing: border-box;
-  padding: 0.42rem 0.75rem;
+  padding: 0.36rem 0.6rem;
   background: #3a1418;
   border: 1px solid #c25555;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .phone-missed-icon {
@@ -812,22 +900,22 @@
   color: #ffffff;
   background: #3a1418;
   font-weight: 700;
-  font-size: max(1rem, 16px);
-  line-height: 1.3;
+  font-size: 0.9rem;
+  line-height: 1.25;
 }
 
 .phone-lock .find-passcode {
   margin: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 0.4rem 0.75rem;
+  padding: 0.32rem 0.65rem;
   color: #f0e8d7;
   background: #192421;
   border: 1px solid var(--dev-brass);
   border-left: 4px solid var(--dev-brass-bright);
-  border-radius: 8px;
-  font-size: max(1rem, 16px);
-  line-height: 1.35;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.3;
   text-align: left;
 }
 
@@ -835,12 +923,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
-  padding: 0.32rem 1.2rem;
+  gap: 0.8rem;
+  padding: 0.25rem 1.05rem;
   background: #0d1415;
   border: 1px solid #2e4043;
   border-radius: 999px;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   letter-spacing: 0.1em;
   color: var(--dev-brass-bright);
 }
@@ -855,20 +943,20 @@
 
 .phone-lock .wrong-passcode {
   margin: 0;
-  padding: 0.35rem 0.8rem;
+  padding: 0.28rem 0.7rem;
   color: #ffffff;
   background: #6b111a;
   border: 1px solid #ff7a7a;
   border-radius: 8px;
   font-weight: 700;
-  font-size: max(1rem, 16px);
+  font-size: 0.875rem;
 }
 
 .phone-lock .pin-pad {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.34rem;
+  gap: 0.32rem;
   margin-top: 0.05rem;
 }
 
@@ -876,20 +964,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.72rem;
 }
 
 .phone-lock .pin-key {
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   color: var(--dev-ivory);
-  background: #1a2527;
-  border: 1px solid #3c5054;
+  background: #1b272c;
+  border: 1px solid #3c5059;
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  font-size: 1.2rem;
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  font-size: 1.18rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -898,30 +986,30 @@
 }
 
 .phone-lock .pin-key:hover {
-  background: #243437;
+  background: #25363d;
   border-color: var(--dev-brass-bright);
 }
 
 .phone-lock .pin-key:active {
   transform: scale(0.95);
-  background: #2c3e42;
+  background: #2e424a;
 }
 
 .phone-lock .pin-erase {
-  min-width: 4.8rem;
-  height: 2.65rem;
-  padding: 0 0.8rem;
+  min-width: 4.6rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
   border-radius: 999px;
   color: var(--dev-ivory);
-  background: #1e2526;
-  border: 1px solid #4c595b;
-  font-size: max(1rem, 16px);
+  background: #1e2528;
+  border: 1px solid #4c595e;
+  font-size: 0.92rem;
   font-weight: 600;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .phone-lock .pin-erase:hover {
-  background: #2c3537;
+  background: #2c353a;
   border-color: var(--dev-brass);
 }
 
@@ -1315,11 +1403,11 @@
    ============================================================================ */
 .phone-lock-clock-block {
   display: flex;
-  flex-direction: row;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  padding: 0.05rem 0 0.1rem;
+  gap: 0.1rem;
+  padding: 0.05rem 0 0.12rem;
 }
 
 .phone-lock-padlock {
@@ -1331,69 +1419,72 @@
 
 .phone-lock-clock {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: 2.05rem;
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 0.03em;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--dev-ivory);
+  color: #ffffff;
 }
 
 .phone-lock-date {
   margin: 0;
-  font-size: max(1rem, 16px);
-  color: #dfd7c5;
+  font-size: 0.88rem;
+  color: #cfd8e3;
   line-height: 1.2;
 }
 
 /* ============================================================================
-   PHONE HOMESCREEN — Wallpaper, push banner, 6-app grid & frosted dock
+   PHONE HOMESCREEN — Wallpaper, push banner, 3x2 squircle grid & frosted dock
    ============================================================================ */
 .phone-home {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.42rem;
-  padding: 0.4rem 0.5rem 0.34rem;
-  border-radius: 12px;
+  gap: 0.55rem;
+  padding: 0.55rem 0.58rem 0.48rem;
+  border-radius: 16px;
   background:
-    radial-gradient(circle at 22% 14%, rgba(56, 92, 86, 0.34) 0%, rgba(18, 26, 27, 0) 56%),
-    radial-gradient(circle at 82% 84%, rgba(166, 139, 96, 0.2) 0%, rgba(18, 26, 27, 0) 58%),
-    linear-gradient(170deg, #132022 0%, #0e1618 60%, #151b1a 100%);
-  border: 1px solid #26373b;
+    radial-gradient(circle at 20% 16%, rgba(44, 128, 136, 0.34) 0%, rgba(14, 22, 28, 0) 56%),
+    radial-gradient(circle at 84% 78%, rgba(182, 138, 78, 0.24) 0%, rgba(14, 22, 28, 0) 56%),
+    linear-gradient(168deg, #10202b 0%, #0b141c 56%, #141b22 100%);
+  border: 1px solid #263844;
 }
 
 .phone-home-clock-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 0.2rem;
+  padding: 0 0.25rem;
 }
 
 .phone-home-clock {
-  font-size: 1.18rem;
+  font-size: 1.35rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--dev-ivory);
-  line-height: 1.1;
+  color: #ffffff;
+  line-height: 1.08;
 }
 
 .phone-home-date {
-  font-size: max(1rem, 16px);
-  color: #dfd7c5;
+  font-size: 0.85rem;
+  color: #cdd8e3;
+  font-weight: 500;
 }
 
 .phone-notif-banner {
   width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.45rem 0.65rem;
+  gap: 0.52rem;
+  padding: 0.48rem 0.58rem;
   text-align: left;
   color: var(--dev-ivory);
-  background: linear-gradient(135deg, #2d1418 0%, #1f1417 100%);
+  background: linear-gradient(135deg, #2f1419 0%, #201419 100%);
   border: 1.5px solid #d45b5b;
-  border-left: 5px solid #ff7878;
-  border-radius: 12px;
+  border-left: 4px solid #ff7878;
+  border-radius: 15px;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
 }
@@ -1403,21 +1494,26 @@
 }
 
 .phone-notif-banner:hover {
-  background: linear-gradient(135deg, #3a191f 0%, #28191d 100%);
+  background: linear-gradient(135deg, #3c1920 0%, #2a181e 100%);
   border-color: #ff8e8e;
 }
 
 .phone-notif-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 9px;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 10px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #7c1822;
+  background: linear-gradient(155deg, #2fd065 0%, #168f3f 100%);
   color: #ffffff;
-  border: 1px solid #e07979;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.phone-notif-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .phone-notif-body {
@@ -1432,48 +1528,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  font-size: max(1rem, 16px);
+  gap: 0.35rem;
+  font-size: 0.74rem;
   color: #ffd1c7;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .phone-notif-time {
-  color: #f0e8d7;
+  color: #e8ded0;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .phone-notif-title {
-  font-size: max(1rem, 16px);
+  font-size: 0.85rem;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.2;
 }
 
 .phone-notif-preview {
-  font-size: max(1rem, 16px);
+  font-size: 0.78rem;
   color: #f3ead9;
   line-height: 1.22;
 }
 
 .phone-notif-cta {
   flex-shrink: 0;
-  padding: 0.28rem 0.6rem;
-  border-radius: 8px;
-  background: #8f1a24;
+  padding: 0.26rem 0.55rem;
+  border-radius: 999px;
+  background: #a41c28;
   border: 1px solid #f29696;
   color: #ffffff;
-  font-size: max(1rem, 16px);
+  font-size: 0.76rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
-/* 6-App Icon Grid (3 x 2) */
+/* True iOS/Android 3 x 2 Squircle Icon Grid */
 .phone-app-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.42rem;
+  gap: 0.65rem 0.35rem;
+  padding: 0.2rem 0.1rem;
 }
 
 .phone-app-tile {
@@ -1481,81 +1579,83 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.22rem;
-  padding: 0.38rem 0.25rem;
+  gap: 0.32rem;
+  padding: 0.15rem 0.1rem;
   color: var(--dev-ivory);
-  background: #162224;
-  border: 1px solid #2d4044;
-  border-radius: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 14px;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+  transition: transform 120ms ease;
 }
 
-.phone-app-tile:hover {
-  background: #1e2f32;
-  border-color: var(--dev-brass-bright);
-  transform: translateY(-1px);
+.phone-app-tile:hover .phone-app-icon-box {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
-.phone-app-tile.tone-messages {
-  background: #1b2829;
-  border-color: var(--dev-brass);
+.phone-app-tile:hover .phone-app-label {
+  color: #ffffff;
 }
 
 .phone-app-icon-box {
   position: relative;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 11px;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 120ms ease, border-color 140ms ease;
 }
 
 .phone-app-tile.tone-messages .phone-app-icon-box,
 .phone-dock-btn.tone-messages {
-  background: linear-gradient(145deg, #24634c 0%, #174435 100%);
+  background: linear-gradient(160deg, #32d769 0%, #149640 100%);
 }
 
 .phone-app-tile.tone-calls .phone-app-icon-box,
 .phone-dock-btn.tone-calls {
-  background: linear-gradient(145deg, #69232a 0%, #49161b 100%);
+  background: linear-gradient(160deg, #ef4d5e 0%, #ad1f2f 100%);
 }
 
 .phone-app-tile.tone-bank .phone-app-icon-box,
 .phone-dock-btn.tone-bank {
-  background: linear-gradient(145deg, #6b5328 0%, #473619 100%);
+  background: linear-gradient(160deg, #dfb04b 0%, #9b6c16 100%);
 }
 
 .phone-app-tile.tone-photos .phone-app-icon-box {
-  background: linear-gradient(145deg, #2a4c60 0%, #1b3342 100%);
+  background: linear-gradient(145deg, #4ea9ff 0%, #7d5df2 52%, #e05677 100%);
 }
 
 .phone-app-tile.tone-notes .phone-app-icon-box {
-  background: linear-gradient(145deg, #5a4b2c 0%, #3d321d 100%);
+  background: linear-gradient(160deg, #f3c446 0%, #c68714 100%);
 }
 
 .phone-app-tile.tone-settings .phone-app-icon-box {
-  background: linear-gradient(145deg, #364549 0%, #242f32 100%);
+  background: linear-gradient(160deg, #748492 0%, #414c56 100%);
 }
 
 .phone-app-badge {
   position: absolute;
-  top: -0.4rem;
-  right: -0.5rem;
-  min-width: 1.45rem;
-  height: 1.45rem;
-  padding: 0 0.3rem;
+  top: -0.32rem;
+  right: -0.35rem;
+  min-width: 1.32rem;
+  height: 1.32rem;
+  padding: 0 0.28rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #9e1b26;
-  border: 2px solid #101617;
+  background: #e52535;
+  border: 2px solid #0d1317;
   color: #ffffff;
-  font-size: max(1rem, 16px);
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -1565,54 +1665,65 @@
 }
 
 .phone-app-label {
-  font-size: max(1rem, 16px);
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--dev-ivory);
+  color: #eef2f6;
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.18;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  transition: color 120ms ease;
 }
 
-/* Frosted Bottom Dock */
+/* Frosted Bottom Dock pinned at bottom */
 .phone-dock {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.1rem;
-  padding: 0.3rem 0.8rem;
-  background: rgba(23, 35, 38, 0.92);
-  border: 1px solid #354c50;
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  gap: 1.25rem;
+  padding: 0.42rem 0.95rem;
+  background: rgba(24, 36, 46, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .phone-dock-btn {
   position: relative;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 10px;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  transition: transform 100ms ease, border-color 140ms ease;
+  transition: transform 110ms ease, border-color 140ms ease;
+}
+
+.phone-dock-btn svg {
+  width: 22px;
+  height: 22px;
 }
 
 .phone-dock-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--dev-brass-bright);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .phone-dock-dot {
   position: absolute;
-  top: -0.2rem;
-  right: -0.2rem;
+  top: -0.22rem;
+  right: -0.22rem;
   width: 0.72rem;
   height: 0.72rem;
   border-radius: 50%;
-  background: #e03a45;
-  border: 2px solid #101617;
+  background: #e52535;
+  border: 2px solid #0d1317;
 }
 
 /* ============================================================================
@@ -1690,9 +1801,10 @@
 .phone-call-row,
 .phone-bank-tx-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.35rem 0.65rem;
   padding: 0.55rem 0.75rem;
   background: #162123;
   border: 1px solid #2b3c3f;
@@ -1804,7 +1916,8 @@
   background: #0c1213;
   border: 1px solid #35474a;
   border-radius: 10px;
-  max-width: 19rem;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .phone-gallery-figure figcaption {
@@ -1843,9 +1956,10 @@
 
 .phone-settings-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.35rem 0.75rem;
   padding: 0.6rem 0.85rem;
   background: #162123;
   border: 1px solid #2b3c3f;
@@ -1865,7 +1979,7 @@
 }
 
 /* ============================================================================
-   LAPTOP OS DESKTOP, URGENT ALERT CARD, SECONDARY WINDOWS & TASKBAR
+   LAPTOP WINDOWS 11 DESKTOP, ACTION TOAST, SECONDARY WINDOWS & TASKBAR
    ============================================================================ */
 .laptop-desktop {
   flex: 1;
@@ -1873,101 +1987,83 @@
   overflow-y: auto;
   overflow-x: hidden;
   display: grid;
-  grid-template-columns: 14.5rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0.9rem 1.1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.15rem;
+  padding: 0.95rem 1.2rem;
   background:
-    radial-gradient(circle at 75% 24%, rgba(147, 74, 64, 0.24) 0%, rgba(16, 22, 24, 0) 52%),
-    radial-gradient(circle at 18% 82%, rgba(56, 94, 88, 0.28) 0%, rgba(16, 22, 24, 0) 56%),
-    linear-gradient(155deg, #111b1e 0%, #0c1315 62%, #141a1c 100%);
-  scrollbar-color: #a68b60 #0f1716;
+    radial-gradient(ellipse 46% 52% at 58% 48%, rgba(56, 152, 255, 0.38) 0%, rgba(16, 40, 82, 0) 70%),
+    radial-gradient(ellipse 36% 44% at 44% 58%, rgba(0, 196, 255, 0.28) 0%, rgba(12, 32, 68, 0) 68%),
+    radial-gradient(ellipse 32% 38% at 68% 34%, rgba(99, 102, 241, 0.26) 0%, rgba(15, 25, 58, 0) 68%),
+    radial-gradient(ellipse 52% 46% at 50% 72%, rgba(21, 78, 168, 0.32) 0%, rgba(7, 16, 34, 0) 72%),
+    linear-gradient(155deg, #060e1c 0%, #0a1830 52%, #071122 100%);
+  scrollbar-color: #5b738c #0a1424;
   scrollbar-width: thin;
 }
 
 .laptop-desktop-icons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+  display: grid;
+  grid-template-columns: repeat(2, 6.2rem);
+  align-content: start;
+  gap: 0.55rem;
 }
 
 .laptop-desktop-icon {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 0.35rem;
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  text-align: left;
-  color: var(--dev-ivory);
-  background: rgba(21, 32, 35, 0.88);
-  border: 1px solid #2d3f44;
-  border-radius: 10px;
+  padding: 0.45rem 0.25rem;
+  color: #f3f6fa;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .laptop-desktop-icon:hover {
-  background: #1f3135;
-  border-color: var(--dev-brass-bright);
-}
-
-.laptop-desktop-icon.tone-browser {
-  background: #23191d;
-  border-color: #c25b5b;
-}
-
-.laptop-desktop-icon.tone-browser:hover {
-  background: #302026;
-  border-color: #ff8c8c;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .laptop-desktop-icon-box {
   position: relative;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 9px;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 8px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  border: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
 }
 
-.laptop-desktop-icon.tone-browser .laptop-desktop-icon-box {
-  background: linear-gradient(145deg, #8c1e2a 0%, #5c121a 100%);
-}
-
-.laptop-desktop-icon.tone-files .laptop-desktop-icon-box {
-  background: linear-gradient(145deg, #6b5328 0%, #49381a 100%);
-}
-
-.laptop-desktop-icon.tone-ledger .laptop-desktop-icon-box {
-  background: linear-gradient(145deg, #245746 0%, #173a2e 100%);
-}
-
-.laptop-desktop-icon.tone-chat .laptop-desktop-icon-box {
-  background: linear-gradient(145deg, #2b4d63 0%, #1b3242 100%);
-}
-
-.laptop-desktop-icon.tone-trash .laptop-desktop-icon-box {
-  background: linear-gradient(145deg, #3c464a 0%, #272f32 100%);
+.laptop-desktop-icon-box svg {
+  width: 34px;
+  height: 34px;
 }
 
 .laptop-desktop-badge {
   position: absolute;
-  top: -0.4rem;
-  right: -0.45rem;
-  min-width: 1.45rem;
-  height: 1.45rem;
-  padding: 0 0.3rem;
+  top: -0.2rem;
+  right: -0.25rem;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.28rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #b81d2c;
-  border: 2px solid #101618;
+  background: #d92638;
+  border: 2px solid #091529;
   color: #ffffff;
-  font-size: max(1rem, 16px);
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -1977,26 +2073,28 @@
 }
 
 .laptop-desktop-icon-label {
-  font-size: max(1rem, 16px);
-  font-weight: 600;
-  color: var(--dev-ivory);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #f4f7fb;
   line-height: 1.25;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
 .laptop-desktop-stage {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   gap: 0.85rem;
   min-width: 0;
 }
 
 .laptop-desktop-clock-card {
   align-self: flex-end;
-  padding: 0.55rem 0.9rem;
-  background: rgba(18, 28, 31, 0.9);
-  border: 1px solid #2e4045;
+  padding: 0.55rem 0.95rem;
+  background: rgba(14, 22, 36, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
   text-align: right;
 }
 
@@ -2005,29 +2103,31 @@
   font-size: 1.7rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--dev-ivory);
+  color: #ffffff;
   line-height: 1.1;
 }
 
 .laptop-desktop-clock-meta {
   margin: 0.15rem 0 0;
-  font-size: max(1rem, 16px);
-  color: #dfd7c5;
+  font-size: 0.875rem;
+  color: #c8d6e6;
 }
 
 .laptop-alert-card {
   width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.55rem;
-  padding: 1rem 1.15rem;
+  gap: 0.5rem;
+  padding: 0.95rem 1.15rem;
   text-align: left;
   color: #ffffff;
-  background: linear-gradient(145deg, #431218 0%, #290e12 100%);
-  border: 2px solid #e06363;
-  border-left: 6px solid #ff8c8c;
-  border-radius: 12px;
+  background: linear-gradient(150deg, #1d242e 0%, #141a22 100%);
+  border: 1px solid #4c586b;
+  border-left: 5px solid #e64952;
+  border-radius: 10px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
 }
@@ -2037,8 +2137,8 @@
 }
 
 .laptop-alert-card:hover {
-  background: linear-gradient(145deg, #54171f 0%, #341117 100%);
-  border-color: #ff9c9c;
+  background: linear-gradient(150deg, #252e3b 0%, #1a222c 100%);
+  border-color: #71839c;
   transform: translateY(-1px);
 }
 
@@ -2049,29 +2149,29 @@
 }
 
 .laptop-alert-dot {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.58rem;
+  height: 0.58rem;
   border-radius: 50%;
-  background: #ff6b6b;
+  background: #ff5c63;
 }
 
 .laptop-alert-badge {
-  font-size: max(1rem, 16px);
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #ffd3cc;
+  color: #ffb8b5;
   letter-spacing: 0.03em;
 }
 
 .laptop-alert-title {
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .laptop-alert-body {
-  font-size: max(1rem, 16px);
-  color: #f7ece4;
+  font-size: 0.95rem;
+  color: #dce4ee;
   line-height: 1.45;
 }
 
@@ -2079,14 +2179,19 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  margin-top: 0.2rem;
-  padding: 0.45rem 0.9rem;
-  background: var(--dev-brass-bright);
-  color: #14120c;
-  border: 1px solid #f0d7a3;
-  border-radius: 8px;
-  font-size: max(1rem, 16px);
-  font-weight: 700;
+  margin-top: 0.25rem;
+  padding: 0.46rem 0.95rem;
+  background: #0078d4;
+  color: #ffffff;
+  border: 1px solid #4cc2ff;
+  border-radius: 6px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.laptop-alert-action svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* Laptop Secondary Windows */
@@ -2270,16 +2375,15 @@
   line-height: 1.5;
 }
 
-/* Bottom OS Taskbar */
+/* Windows 11 Bottom OS Taskbar */
 .laptop-taskbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.24rem 0.6rem;
-  background: #0b1113;
-  border-top: 1px solid #2a393e;
-  border-radius: 0 0 12px 12px;
+  gap: 0.65rem;
+  padding: 0.28rem 0.75rem;
+  background: #0b1118;
+  border-top: 1px solid #253545;
   flex-shrink: 0;
 }
 
@@ -2287,41 +2391,86 @@
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 0.28rem;
+  gap: 0.35rem;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.laptop-taskbar-btn {
+.win-start-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
-  padding: 0.24rem 0.44rem;
-  color: #dfd7c5;
-  background: #141e21;
-  border: 1px solid #29383d;
-  border-radius: 7px;
-  font-size: max(1rem, 16px);
-  font-weight: 600;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.win-search-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 1.9rem;
+  padding: 0 0.72rem 0 0.58rem;
+  border-radius: 999px;
+  background: #151e29;
+  border: 1px solid #2a394b;
+  color: #9cb0c6;
+  flex-shrink: 0;
+}
+
+.win-search-line {
+  width: 2.8rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: #2b3b4e;
+  display: inline-block;
+}
+
+.laptop-taskbar-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.32rem 0.56rem;
+  color: #dbe3ec;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .laptop-taskbar-btn:hover {
-  background: #1e2d31;
-  color: var(--dev-ivory);
-  border-color: var(--dev-brass);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .laptop-taskbar-btn[data-active='true'] {
-  color: var(--dev-ivory);
-  background: #1e2f31;
-  border-color: var(--dev-brass-bright);
-  box-shadow: inset 0 -2px 0 var(--dev-brass-bright);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.laptop-taskbar-btn[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  width: 1rem;
+  height: 3px;
+  border-radius: 999px;
+  background: #4cc2ff;
+  box-shadow: 0 0 8px rgba(76, 194, 255, 0.78);
 }
 
 .laptop-taskbar-icon {
@@ -2343,22 +2492,40 @@
   height: 0.55rem;
   border-radius: 50%;
   background: #e64545;
-  border: 1.5px solid #0b1113;
+  border: 1.5px solid #0b1118;
 }
 
 .laptop-taskbar-tray {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: #dfd7c5;
-  font-size: max(1rem, 16px);
-  font-weight: 600;
+  gap: 0.6rem;
+  color: #dbe3ec;
+  font-weight: 500;
   flex-shrink: 0;
   white-space: nowrap;
 }
 
+.laptop-tray-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.laptop-tray-datetime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
 .laptop-tray-clock {
-  color: var(--dev-ivory);
+  color: #f4f7fb;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.laptop-tray-date {
+  color: #b7c5d4;
+  font-size: 0.72rem;
 }

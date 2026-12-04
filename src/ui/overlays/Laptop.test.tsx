@@ -368,4 +368,24 @@ describe('Laptop: reopen and close (R17.8, R17.9, R11.1)', () => {
     act(() => rig.store.dispatch(setLanguage('VI')));
     expect(evidence('system-error')?.textContent).toBe(uiVi[UI_KEYS.laptopSystemError]);
   });
+
+  test('uses Windows 11 titlebar, Edge nav controls, and Windows 11 taskbar without macOS dots', () => {
+    open(setUp());
+    const laptop = screen.getByTestId('laptop');
+    expect(laptop.querySelector('.laptop-window-dots')).toBeNull();
+    expect(laptop.querySelector('header.laptop-bezel-top > button.close')).toBe(
+      screen.getByRole('button', { name: 'Close' }),
+    );
+    expect(laptop.querySelector('header.laptop-bezel-top .win-title-icon')).toBeTruthy();
+    expect(laptop.querySelector('header.laptop-bezel-top .win-caption-max')).toBeTruthy();
+
+    const taskbar = screen.getByTestId('laptop-taskbar');
+    expect(taskbar.querySelector('.win-start-logo')).toBeTruthy();
+    expect(taskbar.querySelector('.win-search-pill')).toBeTruthy();
+    expect(screen.getByTestId('laptop-taskbar-browser').getAttribute('data-active')).toBe('false');
+
+    openBrowser();
+    expect(screen.getByTestId('laptop-taskbar-browser').getAttribute('data-active')).toBe('true');
+    expect(laptop.querySelector('.laptop-browser-bar .laptop-nav-btns')).toBeTruthy();
+  });
 });

@@ -74,13 +74,26 @@ export function MargaretComputer({
       aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}
       style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
     >
-      <div className="laptop-bezel-top case02-computer-header">
+      <header className="laptop-bezel-top case02-computer-header">
         <div className="case02-computer-title-group">
+          <span className="win-title-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="6" height="6" rx="0.8" fill="#4cc2ff" />
+              <rect x="8.5" y="1.5" width="6" height="6" rx="0.8" fill="#269fe5" />
+              <rect x="1.5" y="8.5" width="6" height="6" rx="0.8" fill="#1a88d8" />
+              <rect x="8.5" y="8.5" width="6" height="6" rx="0.8" fill="#0f6cbd" />
+            </svg>
+          </span>
           <h2>{t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}</h2>
           <span className="case02-simulated-badge" data-testid="case02-simulated-badge">
             {badgeText}
           </span>
         </div>
+        <span className="win-caption-max win-caption-lead" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2">
+            <rect x="1.5" y="1.5" width="8" height="8" rx="1" />
+          </svg>
+        </span>
         <button
           ref={closeButton}
           type="button"
@@ -91,9 +104,9 @@ export function MargaretComputer({
         >
           X
         </button>
-      </div>
+      </header>
 
-      <div className="case02-computer-tabs" role="tablist" aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}>
+      <div className="browser-tabs case02-computer-tabs" role="tablist" aria-label={t(language, CASE02_ROOM_PROP_KEYS.obj04Heading)}>
         {TABS.map((tab) => {
           const selected = activeTab === tab.id;
           return (
@@ -116,6 +129,24 @@ export function MargaretComputer({
         {activeTab === 'tab1' ? (
           <div className="case02-tab-body" data-testid="case02-obj04-panel-tab1">
             <div className="case02-panel-meta">
+              <div className="laptop-nav-btns" aria-hidden="true">
+                <span className="laptop-nav-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 7 H3 M6.5 3.5 L3 7 L6.5 10.5" />
+                  </svg>
+                </span>
+                <span className="laptop-nav-btn is-muted">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 7 H11 M7.5 3.5 L11 7 L7.5 10.5" />
+                  </svg>
+                </span>
+                <span className="laptop-nav-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11.2 5.4 A4.5 4.5 0 1 0 11.4 8.2" />
+                    <polyline points="8.6,5.4 11.4,5.4 11.4,2.6" />
+                  </svg>
+                </span>
+              </div>
               <span className="case02-simulated-badge">{badgeText}</span>
               <span className="case02-url-bar" data-evidence="obj04-tab1-url">
                 {t(language, CASE02_ROOM_PROP_KEYS.obj04Tab1Url)}
