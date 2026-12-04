@@ -450,10 +450,8 @@ async function closeObjectByX(page: Page, testId: string): Promise<void> {
   await screen.locator('header > button.close').click();
   await expect(screen).toHaveCount(0);
   await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  if (await page.getByTestId('click-to-continue').isVisible()) {
-    await page.getByTestId('click-to-continue').click();
-    await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  }
+  await expect(page.getByTestId('click-to-continue')).toHaveCount(0);
+  await expect(page.getByTestId('crosshair')).toBeVisible();
 }
 
 /**
