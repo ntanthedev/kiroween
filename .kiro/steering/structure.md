@@ -13,7 +13,6 @@ inclusion: always
 | `.kiro/steering/` | `product.md`, `tech.md`, this file |
 | `.kiro/settings/mcp.json` | Workspace MCP servers |
 | `AGENTS.md` | How agents find specs, take tasks, hand off |
-| `KIROWEEN_PLAYBOOK.md` | Notes for the human operator. Not a spec |
 
 ## Target, created as tasks need it
 
