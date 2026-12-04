@@ -144,7 +144,7 @@ function PhaseScreen({ result, phase }: { result: Composed; phase: Phase }) {
   const { store } = result;
   switch (phase) {
     case 'CASE_SELECT':
-      return <CaseSelect store={store} case02Store={result.case02.store} />;
+      return <CaseSelect store={store} />;
     case 'CASE_BRIEFING':
       return <CaseBriefing store={store} sound={result.ui.sound} />;
     default:

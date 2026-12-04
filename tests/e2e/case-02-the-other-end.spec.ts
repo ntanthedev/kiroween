@@ -28,7 +28,9 @@ async function closeCase02Overlay(page: Page, screenTestId: string): Promise<voi
   await expect(page.getByTestId('crosshair')).toBeVisible();
 }
 
-test('Case #02: full investigation, 3-verdict board, Margaret POV, Notebook debrief, and case_03 unlock', async (
+// Skipped on Production (`main`): Case #02 is locked as LOCKED / COMING_SOON
+// until the clean-slate Kiro specification overhaul is completed.
+test.skip('Case #02: full investigation, 3-verdict board, Margaret POV, Notebook debrief, and case_03 unlock', async (
   { page, baseURL },
   testInfo,
 ) => {
