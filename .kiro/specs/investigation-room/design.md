@@ -469,7 +469,7 @@ export const DESK_ANCHOR = { x: -1.1, y: 0.74, z: -0.95 }; // top surface, over 
 export const CHAIR = { x: -0.5, z: -0.1, facingDeg: 160 }; // toppled to one side in the Present state (not a collider)
 
 export const CABINET = { x: 1.9, z: -2.3 };
-export const SHELF = { x: 2.2, z: 0.4 };    // phone's side shelf on the +X wall
+export const SHELF = { x: -0.25, z: -0.95 }; // phone's side shelf at the Desk's +X end
 export const WALL_PHOTO = { x: -2.5, y: 1.5, z: -1.0 }; // OBJ_06, on the -X wall
 
 // Just inside the door, aligned in X with OBJ_01 so a straight -Z walk aims at it (R10.6).
@@ -480,7 +480,7 @@ export const OBJ_ANCHORS = {
   OBJ_02: { x: -1.1, y: 0.12, z: -0.95 },  // under the Desk
   OBJ_03: { x: 1.9, y: 1.0, z: -2.26 },    // on the cabinet (front face toward room center)
   OBJ_04: { x: -0.65, y: 0.80, z: -0.95 }, // Laptop_Zone, x offset 0.45 m off the walk line (not targeted en route)
-  OBJ_05: { x: 2.16, y: 1.05, z: 0.4 },    // side shelf
+  OBJ_05: { x: -0.2, y: 0.84, z: -0.95 },  // side shelf at the Desk end, 0.4+ m off the x=-1.1 walk line
   OBJ_06: { x: -2.48, y: 1.5, z: -1.0 },   // -X wall
 } as const;
 
@@ -526,12 +526,12 @@ When `lighting` becomes `'dark'` the Present lights go out in that frame, or, wh
 | OBJ_02 | `(−1.1, 1.6, 0.30)`, yaw 180°, pitch ≈ −55°; walk: yaw 180° 2.2 m | dist ≈ 1.94 m; ray passes under the top slab (y ≈ 0.59 at z = −0.55) between the legs | occluder split needed |
 | OBJ_03 | `(1.0, 1.6, −2.3)`, yaw 90° (+X), pitch −34°; walk: yaw 90° 2.1 m, then yaw 180° 4.8 m | anchor 0.9 m across and 0.6 m below the eye: dist 1.08 m, exact aim yaw 87.5°, pitch −33.7°; perpendicular 0.04 m at yaw 90°, pitch −34° | a pitch above −12° misses the 0.40 m sphere |
 | OBJ_04 | `(−0.65, 1.6, 0.0)`, yaw 180°, pitch ≈ −33°; walk: yaw 90° 0.45 m, then yaw 180° 2.5 m | laptop-zone surface, x aligned | |
-| OBJ_05 | `(1.5, 1.6, 0.4)`, yaw 90° (+X), pitch −40°; walk: yaw 90° 2.6 m, then yaw 180° 2.1 m | phone 0.66 m across and 0.55 m below the eye: exact aim pitch atan(−0.55 / 0.66) = −39.8°, dist 0.86 m; perpendicular 0.003 m at −40° | hit only for pitch between about −67.5° and −12°; a level look misses (perpendicular 0.55 m) |
+| OBJ_05 | `(0.5, 1.6, −0.3)`, yaw 227°, pitch −38.5°; walk: yaw 90° 1.6 m, then yaw 180° 2.8 m | phone 0.7 m to the left, 0.65 m ahead and 0.76 m below the eye: exact aim yaw 227.1°, pitch −38.5°, dist 1.22 m; perpendicular 0.002 m at yaw 227°, pitch −38.5° | hit only for pitch between about −57.6° and −19.4°; a level look misses (perpendicular 0.76 m) |
 | OBJ_06 | the R10.6 stop `(−1.1, 1.6, −0.25)`, yaw 241.5°, pitch −3.6°; walk: as OBJ_01, then turn | photo 1.57 m away (1.17 m to the sphere); perpendicular 0.001 m; the segment stays at y ≥ 1.5, above the desk | the earlier pose `(−1.8, 1.6, −1.0)` is not reachable: at z = −1.0 the body circle (0.30 m) clears the Desk (minX −1.8) and the wall (−2.5) only for x ∈ [−2.2, −2.1], a 0.1 m strip; the R10.6 stop is a pose every Player already reaches |
 
 The M1 layout builds only the Room blockout, door, Desk, chair and OBJ_01; OBJ_02–OBJ_06 props arrive in M2/M3 (DD-19), but their anchors and reachable poses are fixed here so the layout test can assert all six from the start.
 
-**Scope note on R7.3 "in view at spawn".** M1 only needs the **Desk and OBJ_01** in view at spawn (the M1 milestone row scopes R7.3 to "Desk and OBJ_01 in view", and instruction F), which the −38° pitch satisfies (both lie on the −Z centre line, within the −68°…−8° vertical span). The **full** R7.3 also wants the red laptop screen and the phone in view: the laptop (OBJ_04, on the desk) is in view, but the phone at the side-shelf anchor `(2.2, 1.05, 0.4)` is ~57° off the forward axis, outside the 91.5° horizontal FOV at spawn. The M2 full-Present task reconciles this by placing OBJ_05 at the **desk end** (§6 names OBJ_05 "Side shelf / desk end", which permits it) so the face-down phone falls inside the spawn framing, or by confirming R7.3's "in view" is read as "becomes visible as the Player turns". This is the one layout point left for the M2 task; it does not affect M1.
+**Scope note on R7.3 "in view at spawn".** M1 only needs the **Desk and OBJ_01** in view at spawn (the M1 milestone row scopes R7.3 to "Desk and OBJ_01 in view", and instruction F), which the −38° pitch satisfies (both lie on the −Z centre line, within the −68°…−8° vertical span). The **full** R7.3 also wants the red laptop screen and the phone in view: the laptop (OBJ_04, on the desk) is in view. A phone on the +X wall at `(2.16, 1.05, 0.4)` would lie ~57° off the forward axis, outside the 91.5° horizontal FOV at spawn. Task 9.1 placed OBJ_05 at the **desk end** instead (§6 names OBJ_05 "Side shelf / desk end"), at `(−0.2, 0.84, −0.95)` on the shelf at `SHELF = (−0.25, −0.95)`, so the face-down phone falls inside the spawn framing; the layout test asserts it. The project owner approved keeping this position.
 
 ### Magnifier (Requirement 28)
 
