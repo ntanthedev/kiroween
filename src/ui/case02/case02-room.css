@@ -1,0 +1,333 @@
+/* Case #02 Room, Briefing & ACT1 Dossier Overlay Styles.
+   Zero external URLs or background-image: url(...).
+   All evidence/overlay DOM text stays crisp, opaque, high-contrast, >= 16px. */
+
+.case02-briefing .case02-briefing-consent {
+  margin: 0;
+  padding: 0.9rem 1.15rem;
+  background: #111a19;
+  border: 1px solid rgba(166, 139, 96, 0.36);
+  border-radius: 6px;
+  color: #e6dcc4;
+  font-size: max(1rem, 16px);
+  line-height: 1.55;
+  text-align: left;
+}
+
+.case02-overlay {
+  box-sizing: border-box;
+  max-height: calc(100% - 13.75rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
+}
+
+.case02-overlay [data-evidence],
+.case02-overlay p,
+.case02-overlay button {
+  font-size: max(1rem, 16px);
+  line-height: 1.55;
+}
+
+.case02-paper-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  background: #e6dcc4;
+  color: #1b1f1b;
+  border: 1px solid #a68b60;
+  border-radius: 4px;
+}
+
+.case02-paper-sheet p {
+  margin: 0;
+  color: #1b1f1b;
+}
+
+.case02-paper-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #5c1d24;
+}
+
+.case02-notebook-entry {
+  padding: 0.65rem 0.9rem;
+  background: #f5eedd;
+  border-left: 4px solid #6e2018;
+  font-family: var(--font-serif, 'Palatino Linotype', Georgia, serif);
+  font-size: max(1.125rem, 18px);
+  font-weight: 700;
+  color: #1b1f1b;
+}
+
+.case02-invoice-summary {
+  padding: 0.7rem 0.9rem;
+  background: #f5eedd;
+  border: 1px solid #b5a684;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #1b1f1b;
+}
+
+.case02-paper-note,
+.case02-paper-context {
+  color: #232723;
+}
+
+.case02-action-btn:disabled,
+.case02-device-action-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.case02-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: #e6dcc4;
+  color: #1b1f1b;
+  border: 1px solid #a68b60;
+  border-radius: 4px;
+}
+
+.case02-photo-card p {
+  margin: 0;
+  color: #1b1f1b;
+}
+
+.case02-photo-frame {
+  width: min(18rem, 100%);
+  border: 2px solid #593b25;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #213136;
+}
+
+.case02-family-photo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Computer overlay (OBJ_04) */
+.case02-obj04-screen {
+  width: min(56rem, calc(100% - 3rem));
+  padding: 0.9rem 1.1rem 1.1rem;
+  background: #101618;
+  color: #f0e8d7;
+  border: 2px solid #39474c;
+  border-radius: 12px;
+}
+
+.case02-computer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0 0.7rem;
+  border-bottom: 1px solid #2b3b3d;
+}
+
+.case02-computer-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.case02-computer-title-group h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'Palatino Linotype', Georgia, serif);
+  font-size: 1.25rem;
+  color: #f0e8d7;
+}
+
+.case02-simulated-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  background: #263532;
+  color: #f0e8d7;
+  border: 1px solid #d4b47c;
+  border-radius: 999px;
+  font-size: max(1rem, 16px);
+  font-weight: 600;
+}
+
+.case02-computer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.8rem 0;
+}
+
+.case02-tab-btn {
+  padding: 0.45rem 0.85rem;
+  background: #17211f;
+  color: #f0e8d7;
+  border: 1px solid #5a4e39;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-tab-btn.is-active {
+  background: #253632;
+  border-color: #d4b47c;
+  color: #f7f0e2;
+}
+
+.case02-tab-btn:focus-visible,
+.case02-device-action-btn:focus-visible {
+  outline: 2px solid #d4b47c;
+  outline-offset: 2px;
+}
+
+.case02-computer-panel {
+  background: #141d1c;
+  border: 1px solid #304245;
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+
+.case02-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.case02-tab-body h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  color: #d4b47c;
+}
+
+.case02-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.case02-url-bar {
+  padding: 0.25rem 0.65rem;
+  background: #0b1112;
+  border: 1px solid #35474a;
+  border-radius: 4px;
+  color: #f0e8d7;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.case02-alert-frame {
+  padding: 0.85rem 1rem;
+  background: #2b1619;
+  border: 2px solid #d6453a;
+  border-radius: 6px;
+  color: #f7f0e2;
+}
+
+.case02-alert-frame p {
+  margin: 0 0 0.4rem;
+  color: #f7f0e2;
+}
+
+.case02-alert-phone {
+  margin: 0;
+  font-weight: 700;
+  color: #ffd88a;
+}
+
+.case02-log-box {
+  padding: 0.85rem 1rem;
+  background: #182325;
+  border: 1px solid #35494c;
+  border-radius: 6px;
+  color: #f0e8d7;
+}
+
+.case02-log-box p {
+  margin: 0 0 0.45rem;
+  color: #f0e8d7;
+}
+
+.case02-log-box p:last-child {
+  margin-bottom: 0;
+}
+
+.case02-device-action-btn {
+  align-self: flex-start;
+  padding: 0.55rem 1.15rem;
+  background: #1f2e2b;
+  color: #f7f0e2;
+  border: 1px solid #d4b47c;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-device-action-btn:hover:not(:disabled) {
+  background: #2b403c;
+}
+
+/* Phone overlay (OBJ_05) */
+.case02-obj05-screen {
+  padding: 1rem 1.15rem 1.2rem;
+}
+
+.case02-phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid #2b3b3d;
+}
+
+.case02-phone-header h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'Palatino Linotype', Georgia, serif);
+  font-size: 1.25rem;
+  color: #f0e8d7;
+}
+
+.case02-phone-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.case02-call-entry {
+  padding: 0.9rem 1rem;
+  background: #182325;
+  border: 1px solid #35494c;
+  border-left: 4px solid #d4b47c;
+  border-radius: 8px;
+}
+
+.case02-call-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.case02-call-time {
+  font-weight: 700;
+  color: #ffd88a;
+}
+
+.case02-call-dir {
+  font-weight: 600;
+  color: #f0e8d7;
+}
+
+.case02-call-number {
+  margin: 0;
+  color: #f0e8d7;
+}
