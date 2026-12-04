@@ -8,6 +8,7 @@ import {
   getPhoneActions,
   getRunIdentity,
   setLanguage,
+  setReduceEffects,
   type Action,
   type ChoiceId,
   type EngineState,
@@ -20,18 +21,26 @@ import { createFakeClock } from '../../presentation/__fixtures__/FakeClock';
 import { createPresentationController } from '../../presentation/controller';
 import { en } from '../../locales/en';
 import { uiEn } from '../../locales/ui.en';
+import { uiVi } from '../../locales/ui.vi';
 import { vi as viText } from '../../locales/vi';
 import { ConsequenceScreen } from './ConsequenceScreen';
 import { PresentationProvider } from './hooks';
+import { FLASHBACK_UI_KEYS } from './uiKeys';
 const CHOICES: readonly { id: ChoiceId; outcome: 'bad' | 'neutral' | 'best' }[] = [
   { id: 'CHOICE_A', outcome: 'bad' },
   { id: 'CHOICE_B', outcome: 'neutral' },
   { id: 'CHOICE_C', outcome: 'best' },
 ];
-const keysOf = (outcome: string) => ({
+const keysOf = (outcome: 'bad' | 'neutral' | 'best') => ({
   title: `consequence.${outcome}.title`,
   text: `consequence.${outcome}.text`,
   money: `consequence.${outcome}.money`,
+  scene:
+    outcome === 'bad'
+      ? FLASHBACK_UI_KEYS.sceneBad
+      : outcome === 'neutral'
+        ? FLASHBACK_UI_KEYS.sceneNeutral
+        : FLASHBACK_UI_KEYS.sceneBest,
 }) as const;
 function setUp(from: EngineState, language: 'VI' | 'EN' = 'EN') {
   const store = createStore(from);
@@ -79,13 +88,16 @@ function expectNoOtherOutcome(
   root: HTMLElement,
   others: readonly ReturnType<typeof keysOf>[],
   texts: Readonly<Record<string, string>>,
+  uiTexts: Readonly<Record<string, string>>,
 ): void {
   const shown = root.textContent ?? '';
   for (const other of others) {
     expect(shown).not.toContain(texts[other.title]);
     expect(shown).not.toContain(texts[other.text]);
+    expect(shown).not.toContain(uiTexts[other.scene]);
     for (const node of root.querySelectorAll('[data-evidence]')) {
       expect(node.getAttribute('data-evidence')).not.toBe(other.money);
+      expect(node.getAttribute('data-evidence')).not.toBe(other.scene);
       expect(node.textContent).not.toBe(texts[other.money]);
     }
   }
@@ -104,7 +116,7 @@ function expectNoOtherOutcome(
     for (const testId of ['consequence-title', 'consequence-text', 'consequence-money']) {
       expect(screen.getByTestId(testId).hasAttribute('data-evidence')).toBe(true);
     }
-    expectNoOtherOutcome(screenNode, others, en);
+    expectNoOtherOutcome(screenNode, others, en, uiEn);
   });
   test('the money line states that the 300,000,000 VND was lost before 23:15 and the fate of the 20,000,000 VND', () => {
     const setup = setUp(reachConsequence(id));
@@ -123,20 +135,38 @@ function expectNoOtherOutcome(
     expect(screen.getByTestId('consequence-title').textContent).toBe(viText[own.title as keyof typeof viText]);
     expect(screen.getByTestId('consequence-text').textContent).toBe(viText[own.text as keyof typeof viText]);
     expect(screen.getByTestId('consequence-money').textContent).toBe(viText[own.money as keyof typeof viText]);
-    expectNoOtherOutcome(screen.getByTestId('consequence-screen'), others, viText);
+    expect(screen.getByTestId('consequence-scene-caption').textContent).toBe(uiVi[own.scene]);
+    expectNoOtherOutcome(screen.getByTestId('consequence-screen'), others, viText, uiVi);
   });
-  test('the screen holds only the three texts and the Continue label, and an empty scene area', () => {
+  test('the screen holds the three texts, the matching ConsequenceScene caption and the Continue label', () => {
     const setup = setUp(reachConsequence(id));
     setStep(setup, null);
     mount(setup);
     const evidence = [...screen.getByTestId('consequence-screen').querySelectorAll('[data-evidence]')];
-    expect(evidence.length).toBe(3);
+    expect(evidence.length).toBe(4);
     const scene = screen.getByTestId('consequence-scene');
-    expect(scene.childNodes.length).toBe(0);
-    expect((scene.textContent ?? '').length).toBe(0);
+    expect(scene.getAttribute('data-outcome')).toBe(outcome);
+    expect(screen.getByTestId('consequence-scene-caption').textContent).toBe(uiEn[own.scene]);
+    expect(screen.getByTestId('consequence-scene-caption').getAttribute('data-evidence')).toBe(own.scene);
     const total = (screen.getByTestId('consequence-screen').textContent ?? '').length;
     const parts = [own.title, own.text, own.money].map((key) => en[key as keyof typeof en].length);
-    expect(total).toBe(parts.reduce((sum, length) => sum + length, 0) + uiEn['ui.flashback.continue'].length);
+    expect(total).toBe(
+      parts.reduce((sum, length) => sum + length, 0) +
+        uiEn[own.scene]!.length +
+        uiEn['ui.flashback.continue']!.length,
+    );
+  });
+  test('shows the scene at step scene and renders still variant under Reduce effects', () => {
+    const setup = live(id);
+    mount(setup);
+    const scene = screen.getByTestId('consequence-scene');
+    expect(scene.getAttribute('data-outcome')).toBe(outcome);
+    expect(scene.getAttribute('data-variant')).toBe('full');
+    expect(screen.queryByTestId('continue')).toBeNull();
+    act(() => setup.store.dispatch(setReduceEffects(true)));
+    expect(scene.getAttribute('data-variant')).toBe('still');
+    expect(scene.classList.contains('consequence-scene--still')).toBe(true);
+    expect(scene.classList.contains('consequence-scene--animated')).toBe(false);
   });
   test('Continue is hidden before the settled step and shows at it; Continue dispatches proceedFromConsequence once', () => {
     const setup = live(id);
