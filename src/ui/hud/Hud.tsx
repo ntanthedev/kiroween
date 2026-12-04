@@ -12,6 +12,7 @@ import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
 import { ClickToContinue, useInputMode } from './ClickToContinue';
 import { ClueNotice } from './ClueNotice';
+import { HintPanel } from './HintPanel';
 import { LabelBar } from './LabelBar';
 export function Hud({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
   const language = useLanguage(store);
@@ -70,6 +71,7 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
       {mode === 'room' && lock === 'locked' ? <div className="crosshair" data-testid="crosshair" aria-hidden="true" /> : null}
       <LabelBar store={store} channel={channel} />
       <ClueNotice store={store} channel={channel} />
+      <HintPanel store={store} />
       <ClickToContinue store={store} channel={channel} />
     </div>
   );
