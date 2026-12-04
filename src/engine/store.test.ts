@@ -158,13 +158,13 @@ describe('Engine_Store notifications', () => {
       events.push(event);
     });
 
-    store.dispatch(setLanguage('EN'));
-    expect(store.getState().prefs.language).toBe('EN');
+    store.dispatch(setLanguage('VI'));
+    expect(store.getState().prefs.language).toBe('VI');
     expect([callsA, callsB]).toEqual([1, 1]);
     expect(events).toEqual([]);
 
     const before = store.getState();
-    store.dispatch(setLanguage('EN'));
+    store.dispatch(setLanguage('VI'));
     expect([callsA, callsB]).toEqual([1, 1]);
     expect(events).toEqual([]);
     expect(store.getState()).toBe(before);
@@ -202,7 +202,7 @@ describe('Engine_Store subscriptions', () => {
     // A second Unsubscribe call does nothing and leaves the other subscriptions alone.
     expect(() => unsubscribeSelfState()).not.toThrow();
     expect(() => unsubscribeSelfEvents()).not.toThrow();
-    store.dispatch(setLanguage('EN'));
+    store.dispatch(setLanguage('VI'));
 
     expect(selfStateCalls).toBe(1);
     expect(selfEvents).toHaveLength(1);
@@ -238,7 +238,7 @@ describe('Engine_Store subscriptions', () => {
 
     unsubscribeStateB();
     unsubscribeEventsB();
-    store.dispatch(setLanguage('EN'));
+    store.dispatch(setLanguage('VI'));
     expect(stateCalls).toBe(3);
     expect(events).toHaveLength(3);
   });

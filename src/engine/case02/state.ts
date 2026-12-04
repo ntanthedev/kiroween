@@ -164,7 +164,7 @@ function frozenCase02Data(data: Case02Data): Case02Data {
 
 export function freshCase02Engine(caseData: Case02Data): Case02State {
   return {
-    prefs: { language: 'VI', reduceEffects: false, case02Finished: false },
+    prefs: { language: 'EN', reduceEffects: false, case02Finished: false },
     nextRunId: 1001,
     caseData: frozenCase02Data(caseData),
     active: freshCase02Active('IDLE', 1000),

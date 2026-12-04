@@ -5,6 +5,17 @@
 export const UI_KEYS = {
   // START_MENU
   startButton: 'ui.start.button',
+  startGuidancePlayHeading: 'ui.start.guidance.playHeading',
+  startGuidanceMove: 'ui.start.guidance.move',
+  startGuidanceInteract: 'ui.start.guidance.interact',
+  startGuidanceKeyMouse: 'ui.start.guidance.keyMouse',
+  startGuidanceMissionLabel: 'ui.start.guidance.missionLabel',
+  startGuidanceMission: 'ui.start.guidance.mission',
+  startGuidanceKeyNotebook: 'ui.start.guidance.keyNotebook',
+  startGuidanceKeyBoard: 'ui.start.guidance.keyBoard',
+  startGuidanceKeyHints: 'ui.start.guidance.keyHints',
+  startGuidancePremiseHeading: 'ui.start.guidance.premiseHeading',
+  startGuidancePremise: 'ui.start.guidance.premise',
 
   // CASE_SELECT
   caseSelectHeading: 'ui.caseSelect.heading',
@@ -56,6 +67,16 @@ export const UI_KEYS = {
   // CASE_BRIEFING call labels
   briefingCallerLabel: 'ui.briefing.callerLabel',
   briefingWaveform: 'ui.briefing.waveform',
+  briefingStep1Tag: 'ui.briefing.step1Tag',
+  briefingStep2Tag: 'ui.briefing.step2Tag',
+  briefingGuideStep1Key: 'ui.briefing.guide.step1Key',
+  briefingGuideStep1Text: 'ui.briefing.guide.step1Text',
+  briefingGuideStep2Key: 'ui.briefing.guide.step2Key',
+  briefingGuideStep2Text: 'ui.briefing.guide.step2Text',
+  briefingGuideStep3Key: 'ui.briefing.guide.step3Key',
+  briefingGuideStep3Text: 'ui.briefing.guide.step3Text',
+  briefingGuideStep4Key: 'ui.briefing.guide.step4Key',
+  briefingGuideStep4Text: 'ui.briefing.guide.step4Text',
 
   // HUD bottom bar and Pause button (script section 3)
   hudBarNotebook: 'ui.hud.bar.notebook',
@@ -63,6 +84,17 @@ export const UI_KEYS = {
   hudBarHints: 'ui.hud.bar.hints',
   hudPause: 'ui.hud.pause',
   hudPauseLabel: 'ui.hud.pause.label',
+  hudMissionBadge: 'ui.hud.missionBadge',
+  hudStageTip: 'ui.hud.stageTip',
+  hudControlsMove: 'ui.hud.controls.move',
+  hudControlsLook: 'ui.hud.controls.look',
+  hudControlsInspect: 'ui.hud.controls.inspect',
+  hudControlsMouseKey: 'ui.hud.controls.mouseKey',
+  roomGuidanceHeading: 'ui.hud.roomGuidance.heading',
+  roomGuidanceMissionLabel: 'ui.hud.roomGuidance.missionLabel',
+  roomGuidanceNotebook: 'ui.hud.roomGuidance.notebook',
+  roomGuidanceBoard: 'ui.hud.roomGuidance.board',
+  roomGuidanceHints: 'ui.hud.roomGuidance.hints',
 
   // Pause_Menu and Restart_Confirmation
   pauseTitle: 'ui.pause.title',

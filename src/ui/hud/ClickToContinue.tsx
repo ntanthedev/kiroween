@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { getPhase, getRestartConfirmation, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import { inputGate, type InputMode } from '../../interaction/inputGate';
-import { t } from '../../locales/ui';
+import { t, type UiLanguage } from '../../locales/ui';
 import { useChannel, useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
 
@@ -22,19 +22,62 @@ export function useInputMode(store: EngineStore, channel: InteractionChannel): I
   return inputGate(phase, overlay, pauseOpen, restartConfirmation, transitionPlaying);
 }
 
-export function ClickToContinue({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
-  const language = useLanguage(store);
+export function ClickToContinue({
+  store,
+  channel,
+  objectiveText,
+  questionText,
+  language: languageOverride,
+}: {
+  store: EngineStore;
+  channel: InteractionChannel;
+  objectiveText?: string;
+  questionText?: string;
+  language?: UiLanguage;
+}) {
+  const storeLanguage = useLanguage(store);
+  const language = languageOverride ?? storeLanguage;
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
   if (mode !== 'room' || lock === 'locked') return null;
   return (
-    <button
-      type="button"
-      className="click-to-continue"
-      data-testid="click-to-continue"
-      onClick={() => channel.pointerLock.request()}
-    >
-      {t(language, UI_KEYS.clickToContinue)}
-    </button>
+    <div className="room-guidance-card" data-testid="room-guidance-card">
+      <div className="room-guidance-heading">{t(language, UI_KEYS.roomGuidanceHeading)}</div>
+      {objectiveText === undefined ? null : (
+        <div className="room-guidance-mission" data-testid="room-guidance-mission">
+          <span className="room-guidance-mission-badge">{t(language, UI_KEYS.roomGuidanceMissionLabel)}</span>
+          <div className="room-guidance-objective">{objectiveText}</div>
+          {questionText === undefined ? null : <div className="room-guidance-question">{questionText}</div>}
+        </div>
+      )}
+      <div className="room-guidance-controls" data-testid="room-guidance-controls">
+        <span>
+          <kbd>WASD</kbd> {t(language, UI_KEYS.hudControlsMove)}
+        </span>
+        <span>
+          <kbd>{t(language, UI_KEYS.hudControlsMouseKey)}</kbd> {t(language, UI_KEYS.hudControlsLook)}
+        </span>
+        <span>
+          <kbd>E</kbd> {t(language, UI_KEYS.hudControlsInspect)}
+        </span>
+        <span>
+          <kbd>Tab</kbd> {t(language, UI_KEYS.roomGuidanceNotebook)}
+        </span>
+        <span>
+          <kbd>Q</kbd> {t(language, UI_KEYS.roomGuidanceBoard)}
+        </span>
+        <span>
+          <kbd>H</kbd> {t(language, UI_KEYS.roomGuidanceHints)}
+        </span>
+      </div>
+      <button
+        type="button"
+        className="click-to-continue"
+        data-testid="click-to-continue"
+        onClick={() => channel.pointerLock.request()}
+      >
+        {t(language, UI_KEYS.clickToContinue)}
+      </button>
+    </div>
   );
 }

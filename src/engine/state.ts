@@ -231,7 +231,7 @@ function frozenCaseData(data: CaseData): CaseData {
  */
 export function freshEngine(caseData: CaseData): EngineState {
   return {
-    prefs: { language: 'VI', reduceEffects: false, case01Finished: false },
+    prefs: { language: 'EN', reduceEffects: false, case01Finished: false },
     nextRunOrdinal: 1,
     caseData: frozenCaseData(caseData),
     run: freshRun('START_MENU', 0),

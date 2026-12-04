@@ -48,32 +48,32 @@ describe('RuleCardButton', () => {
     render(<RuleCardButton store={store} ruleCardKeys={ruleCardKeys} exporter={exporter} />);
 
     const button = screen.getByTestId('debrief-download-rule-card');
-    expect(button.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefDownload]);
+    expect(button.textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefDownload]);
     expect(screen.queryByTestId('debrief-rule-card-error')).toBeNull();
 
     fireEvent.click(button, { detail: 1 });
     await waitFor(() => expect(exporter).toHaveBeenCalledTimes(1));
 
     expect(calls[0]).toEqual({
-      language: 'VI',
-      title: t('VI', FLASHBACK_UI_KEYS.debriefHeading),
-      rules: ruleCardKeys.map((key) => t('VI', key)),
+      language: 'EN',
+      title: t('EN', FLASHBACK_UI_KEYS.debriefHeading),
+      rules: ruleCardKeys.map((key) => t('EN', key)),
       family: RULE_CARD_FONT_FAMILY,
     });
     expect(dispatchSpy).not.toHaveBeenCalled();
 
-    // Switch Language to EN and download again.
-    act(() => store.dispatch(setLanguage('EN')));
-    expect(getPreferences(store.getState()).language).toBe('EN');
-    expect(button.textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefDownload]);
+    // Switch Language to VI and download again.
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(getPreferences(store.getState()).language).toBe('VI');
+    expect(button.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefDownload]);
 
     fireEvent.click(button, { detail: 1 });
     await waitFor(() => expect(exporter).toHaveBeenCalledTimes(2));
 
     expect(calls[1]).toEqual({
-      language: 'EN',
-      title: t('EN', FLASHBACK_UI_KEYS.debriefHeading),
-      rules: ruleCardKeys.map((key) => t('EN', key)),
+      language: 'VI',
+      title: t('VI', FLASHBACK_UI_KEYS.debriefHeading),
+      rules: ruleCardKeys.map((key) => t('VI', key)),
       family: RULE_CARD_FONT_FAMILY,
     });
   });
@@ -99,12 +99,12 @@ describe('RuleCardButton', () => {
     expect(exporter).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      gate.resolve({ status: 'downloaded', fileName: 'family-rule-card-vi.png' });
+      gate.resolve({ status: 'downloaded', fileName: 'family-rule-card-en.png' });
       await gate.promise;
     });
 
     // Once settled, Space triggers a new export.
-    exporter.mockResolvedValueOnce({ status: 'downloaded', fileName: 'family-rule-card-vi.png' });
+    exporter.mockResolvedValueOnce({ status: 'downloaded', fileName: 'family-rule-card-en.png' });
     fireEvent.keyDown(button, { key: ' ', repeat: false });
     await waitFor(() => expect(exporter).toHaveBeenCalledTimes(2));
   });
@@ -114,7 +114,7 @@ describe('RuleCardButton', () => {
     const exporter = vi
       .fn<(deps: ExportRuleCardDeps) => Promise<ExportRuleCardResult>>()
       .mockResolvedValueOnce({ status: 'error', reason: 'font' })
-      .mockResolvedValueOnce({ status: 'downloaded', fileName: 'family-rule-card-en.png' });
+      .mockResolvedValueOnce({ status: 'downloaded', fileName: 'family-rule-card-vi.png' });
 
     render(<RuleCardButton store={store} ruleCardKeys={ruleCardKeys} exporter={exporter} />);
     const button = screen.getByTestId('debrief-download-rule-card');
@@ -122,10 +122,10 @@ describe('RuleCardButton', () => {
     fireEvent.click(button, { detail: 1 });
     const alert = await screen.findByTestId('debrief-rule-card-error');
     expect(alert.getAttribute('role')).toBe('alert');
-    expect(alert.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefCardError]);
+    expect(alert.textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefCardError]);
 
-    act(() => store.dispatch(setLanguage('EN')));
-    expect(screen.getByTestId('debrief-rule-card-error').textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefCardError]);
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('debrief-rule-card-error').textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefCardError]);
 
     // Retry succeeds and clears the error.
     fireEvent.click(button, { detail: 1 });

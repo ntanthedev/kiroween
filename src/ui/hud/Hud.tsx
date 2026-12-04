@@ -7,9 +7,9 @@
 // Pointer Lock (R9.3).
 import '../theme/tokens.css';
 import '../theme/hud-pause.css';
-import { getClockLabel, getHudHeader, getStage, type EngineStore } from '../../engine';
+import { getClockLabel, getHudHeader, getPhase, getStage, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
-import { t } from '../../locales/ui';
+import { t, type UiLanguage } from '../../locales/ui';
 import { activateProps, useChannel, useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
 import { ClickToContinue, useInputMode } from './ClickToContinue';
@@ -30,17 +30,48 @@ function KeyHint({ text }: { text: string }) {
   );
 }
 
+/** Persistent compact movement/inspect hint at bottom-left of the HUD. */
+export function HudControlsHint({ language }: { language: UiLanguage }) {
+  return (
+    <div className="hud-controls-hint" data-testid="hud-controls-hint">
+      <span className="hud-key-item">
+        <kbd className="hud-keycap">WASD</kbd>
+        <span className="hud-key-label">{` ${t(language, UI_KEYS.hudControlsMove)}`}</span>
+      </span>
+      <span className="hud-key-sep" aria-hidden="true">
+        {' · '}
+      </span>
+      <span className="hud-key-item">
+        <kbd className="hud-keycap">{t(language, UI_KEYS.hudControlsMouseKey)}</kbd>
+        <span className="hud-key-label">{` ${t(language, UI_KEYS.hudControlsLook)}`}</span>
+      </span>
+      <span className="hud-key-sep" aria-hidden="true">
+        {' · '}
+      </span>
+      <span className="hud-key-item">
+        <kbd className="hud-keycap">E</kbd>
+        <span className="hud-key-label">{` ${t(language, UI_KEYS.hudControlsInspect)}`}</span>
+      </span>
+    </div>
+  );
+}
+
 export function Hud({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
   const language = useLanguage(store);
   const header = useSelector(store, getHudHeader);
   const stage = useSelector(store, getStage);
+  const phase = useSelector(store, getPhase);
   const clockKey = useSelector(store, getClockLabel);
+  const overlay = useChannel(channel.overlay);
   const mode = useInputMode(store, channel);
   const lock = useChannel(channel.pointerLock);
   if (header === null) return null;
+  const compact = overlay !== null || phase === 'ACT2';
+  const objectiveText = stage === null ? undefined : t(language, stage.objectiveKey);
+  const questionText = stage === null ? undefined : t(language, stage.questionKey);
   return (
     <div className="hud" data-testid="hud">
-      <div className="hud-top-left" data-testid="hud-top-left">
+      <div className="hud-top-left" data-testid="hud-top-left" data-compact={compact ? 'true' : 'false'}>
         <div className="hud-header-top">
           <div className="hud-identity">
             <div className="hud-case-title">{t(language, header.caseTitleKey)}</div>
@@ -52,11 +83,19 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
         </div>
         {stage === null ? null : (
           <div className="hud-stage" data-testid="hud-stage" data-stage={stage.stage}>
-            <div className="hud-objective" data-testid="hud-objective">
-              {t(language, stage.objectiveKey)}
+            <div className="hud-stage-row">
+              <span className="hud-mission-badge" data-testid="hud-mission-badge">
+                {t(language, UI_KEYS.hudMissionBadge)}
+              </span>
+              <div className="hud-objective" data-testid="hud-objective">
+                {objectiveText}
+              </div>
             </div>
             <div className="hud-question" data-testid="hud-question">
-              {t(language, stage.questionKey)}
+              {questionText}
+            </div>
+            <div className="hud-stage-tip" data-testid="hud-stage-tip">
+              {t(language, UI_KEYS.hudStageTip)}
             </div>
           </div>
         )}
@@ -77,6 +116,7 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
           {t(language, UI_KEYS.hudPause)}
         </button>
       </div>
+      <HudControlsHint language={language} />
       <div className="hud-bottom-bar" data-testid="hud-bottom-bar">
         {BOTTOM_BAR_KEYS.map((key, index) => (
           <span key={key} className="hud-key-group">
@@ -93,7 +133,12 @@ export function Hud({ store, channel }: { store: EngineStore; channel: Interacti
       <LabelBar store={store} channel={channel} />
       <ClueNotice store={store} channel={channel} />
       <HintPanel store={store} />
-      <ClickToContinue store={store} channel={channel} />
+      <ClickToContinue
+        store={store}
+        channel={channel}
+        objectiveText={objectiveText}
+        questionText={questionText}
+      />
     </div>
   );
 }

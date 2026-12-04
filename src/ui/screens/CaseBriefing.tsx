@@ -5,11 +5,40 @@
 // voice (R6.2, D-3).
 import { useEffect, useRef } from 'react';
 import { acceptCase, getPreferences, type EngineStore } from '../../engine';
-import { t } from '../../locales/ui';
+import { t, type UiLanguage } from '../../locales/ui';
 import { activateProps, useLanguage, useSelector } from '../hooks';
 import type { UiSound } from '../sound';
 import '../theme/phase-screens.css';
 import { UI_KEYS } from '../uiKeys';
+
+const BRIEFING_STEPS = [
+  { key: UI_KEYS.briefingGuideStep1Key, text: UI_KEYS.briefingGuideStep1Text },
+  { key: UI_KEYS.briefingGuideStep2Key, text: UI_KEYS.briefingGuideStep2Text },
+  { key: UI_KEYS.briefingGuideStep3Key, text: UI_KEYS.briefingGuideStep3Text },
+  { key: UI_KEYS.briefingGuideStep4Key, text: UI_KEYS.briefingGuideStep4Text },
+] as const;
+
+/** Step 1 pre-story gameplay guide rendered above the case story briefing panel. */
+export function BriefingGuidance({ language }: { language: UiLanguage }) {
+  return (
+    <aside className="briefing-guidance-card" data-testid="briefing-guidance">
+      <div className="briefing-guidance-top">
+        <span className="briefing-step-tag briefing-step-1">{t(language, UI_KEYS.briefingStep1Tag)}</span>
+      </div>
+      <div className="briefing-guidance-grid">
+        {BRIEFING_STEPS.map((step, index) => (
+          <div key={step.key} className="briefing-guide-item">
+            <span className="briefing-guide-num">{index + 1}</span>
+            <div className="briefing-guide-copy">
+              <strong className="briefing-guide-key">{t(language, step.key)}</strong>
+              <span className="briefing-guide-text">{t(language, step.text)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
 
 const WAVE_BARS: ReadonlyArray<{ delay: number; heightPct: number }> = [
   { delay: 0, heightPct: 52 },
@@ -59,7 +88,11 @@ export function CaseBriefing({ store, sound }: { store: EngineStore; sound?: UiS
     >
       <div className="briefing-rain-layer" aria-hidden="true" />
       <div className="briefing-shell">
+        <BriefingGuidance language={language} />
         <section className="briefing-panel" aria-label={t(language, UI_KEYS.briefingCaller)}>
+          <span className="briefing-step-tag briefing-step-2" data-testid="briefing-step-tag">
+            {t(language, UI_KEYS.briefingStep2Tag)}
+          </span>
           <header className="briefing-header-bar">
             <div className="briefing-title-group">
               <span className="briefing-live-dot" aria-hidden="true" />

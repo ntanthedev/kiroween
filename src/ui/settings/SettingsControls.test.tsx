@@ -25,19 +25,24 @@ describe('SettingsControls', () => {
   test('shows both languages and Reduce effects in the current Language, with the values from getPreferences', () => {
     const { store } = recordingStore();
     render(<SettingsControls store={store} />);
-    expect(getPreferences(store.getState())).toMatchObject({ language: 'VI', reduceEffects: false });
-    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('false');
+    expect(getPreferences(store.getState())).toMatchObject({ language: 'EN', reduceEffects: false });
+    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByTestId('settings-reduce-effects').getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiVi[UI_KEYS.settingsReduceEffects]);
-    expect(screen.getByRole('group', { name: uiVi[UI_KEYS.settingsLanguage] })).toBeTruthy();
+    expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiEn[UI_KEYS.settingsReduceEffects]);
+    expect(screen.getByRole('group', { name: uiEn[UI_KEYS.settingsLanguage] })).toBeTruthy();
   });
 
   test('a Language click dispatches setLanguage once with that Language and re-renders in it', () => {
     const { store, actions } = recordingStore();
     render(<SettingsControls store={store} />);
+    fireEvent.click(screen.getByTestId('settings-language-VI'));
+    expect(actions).toEqual([setLanguage('VI')]);
+    expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiVi[UI_KEYS.settingsReduceEffects]);
+    expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByTestId('settings-language-EN'));
-    expect(actions).toEqual([setLanguage('EN')]);
+    expect(actions).toEqual([setLanguage('VI'), setLanguage('EN')]);
     expect(screen.getByTestId('settings-reduce-effects').textContent).toBe(uiEn[UI_KEYS.settingsReduceEffects]);
     expect(screen.getByTestId('settings-language-EN').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByTestId('settings-language-VI').getAttribute('aria-pressed')).toBe('false');
@@ -60,6 +65,10 @@ describe('SettingsControls', () => {
   test('a change keeps focus on the changed control, which is not remounted', () => {
     const { store } = recordingStore();
     render(<SettingsControls store={store} />);
+    const vietnamese = screen.getByTestId('settings-language-VI');
+    fireEvent.click(vietnamese);
+    expect(screen.getByTestId('settings-language-VI')).toBe(vietnamese);
+    expect(document.activeElement).toBe(vietnamese);
     const english = screen.getByTestId('settings-language-EN');
     fireEvent.click(english);
     expect(screen.getByTestId('settings-language-EN')).toBe(english);

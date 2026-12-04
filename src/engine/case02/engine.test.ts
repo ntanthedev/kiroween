@@ -97,7 +97,7 @@ describe('Case #02 engine initialization & state structure', () => {
     expect(getCase02RunId(state)).toBe(1000);
     expect(state.nextRunId).toBe(1001);
     expect(getCase02Preferences(state)).toEqual({
-      language: 'VI',
+      language: 'EN',
       reduceEffects: false,
       case02Finished: false,
     });

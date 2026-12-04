@@ -103,7 +103,7 @@ describe('createEngine with an accepted Validation_Result (R3.1, R16.5)', () => 
 
   it('starts with the default Preferences and Case_01_Finished unset', () => {
     const { prefs } = loaded();
-    expect(prefs).toEqual({ language: 'VI', reduceEffects: false, case01Finished: false });
+    expect(prefs).toEqual({ language: 'EN', reduceEffects: false, case01Finished: false });
     expect(prefs.case01Finished).toBe(false);
   });
 

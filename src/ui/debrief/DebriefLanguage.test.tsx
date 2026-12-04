@@ -34,28 +34,28 @@ describe('DebriefLanguage', () => {
     const { store } = act4Store();
     render(<DebriefLanguage store={store} />);
     expect(getPhase(store.getState())).toBe('ACT4');
-    expect(getPreferences(store.getState()).language).toBe('VI');
-    expect(screen.getByTestId('debrief-language-VI').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('debrief-language-EN').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('group', { name: uiVi[FLASHBACK_UI_KEYS.debriefLanguage] })).toBeTruthy();
-    expect(screen.getByTestId('debrief-language-VI').textContent).toBe(uiVi[UI_KEYS.settingsLanguageVi]);
-    expect(screen.getByTestId('debrief-language-EN').textContent).toBe(uiVi[UI_KEYS.settingsLanguageEn]);
+    expect(getPreferences(store.getState()).language).toBe('EN');
+    expect(screen.getByTestId('debrief-language-EN').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('debrief-language-VI').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('group', { name: uiEn[FLASHBACK_UI_KEYS.debriefLanguage] })).toBeTruthy();
+    expect(screen.getByTestId('debrief-language-VI').textContent).toBe(uiEn[UI_KEYS.settingsLanguageVi]);
+    expect(screen.getByTestId('debrief-language-EN').textContent).toBe(uiEn[UI_KEYS.settingsLanguageEn]);
   });
 
   test('a click dispatches setLanguage once, changes the Language Preference and keeps focus on the button', () => {
     const { store, actions } = act4Store();
     render(<DebriefLanguage store={store} />);
-    const english = screen.getByTestId('debrief-language-EN');
-    fireEvent.click(english);
-    expect(actions).toEqual([setLanguage('EN')]);
-    expect(getPreferences(store.getState()).language).toBe('EN');
+    const vietnamese = screen.getByTestId('debrief-language-VI');
+    fireEvent.click(vietnamese);
+    expect(actions).toEqual([setLanguage('VI')]);
+    expect(getPreferences(store.getState()).language).toBe('VI');
     expect(getPhase(store.getState())).toBe('ACT4');
-    expect(screen.getByTestId('debrief-language-EN')).toBe(english);
-    expect(document.activeElement).toBe(english);
-    expect(english.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('debrief-language-VI').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('group', { name: uiEn[FLASHBACK_UI_KEYS.debriefLanguage] })).toBeTruthy();
-    expect(english.textContent).toBe(uiEn[UI_KEYS.settingsLanguageEn]);
+    expect(screen.getByTestId('debrief-language-VI')).toBe(vietnamese);
+    expect(document.activeElement).toBe(vietnamese);
+    expect(vietnamese.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('debrief-language-EN').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('group', { name: uiVi[FLASHBACK_UI_KEYS.debriefLanguage] })).toBeTruthy();
+    expect(vietnamese.textContent).toBe(uiVi[UI_KEYS.settingsLanguageVi]);
   });
 
   test('switching back keeps the same two buttons and focus', () => {
@@ -63,20 +63,20 @@ describe('DebriefLanguage', () => {
     render(<DebriefLanguage store={store} />);
     const english = screen.getByTestId('debrief-language-EN');
     const vietnamese = screen.getByTestId('debrief-language-VI');
-    fireEvent.click(english);
     fireEvent.click(vietnamese);
-    expect(getPreferences(store.getState()).language).toBe('VI');
-    expect(screen.getByTestId('debrief-language-VI')).toBe(vietnamese);
-    expect(document.activeElement).toBe(vietnamese);
-    expect(vietnamese.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(english);
+    expect(getPreferences(store.getState()).language).toBe('EN');
+    expect(screen.getByTestId('debrief-language-EN')).toBe(english);
+    expect(document.activeElement).toBe(english);
+    expect(english.getAttribute('aria-pressed')).toBe('true');
   });
 
   test('follows a Language change made elsewhere', () => {
     const { store } = act4Store();
     render(<DebriefLanguage store={store} />);
-    fireEvent.click(screen.getByTestId('debrief-language-EN'));
-    act(() => store.dispatch(setLanguage('VI')));
-    expect(screen.getByTestId('debrief-language-VI').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('debrief-language-EN').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByTestId('debrief-language-VI'));
+    act(() => store.dispatch(setLanguage('EN')));
+    expect(screen.getByTestId('debrief-language-EN').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('debrief-language-VI').getAttribute('aria-pressed')).toBe('false');
   });
 });
