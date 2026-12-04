@@ -217,6 +217,8 @@ const CORRIDOR_Z = 0.4;
 const LOOSE_TOL = 0.4;
 const TIGHT_TOL = 0.1;
 const FIRST_LEAD = 0.15;
+/** Walk-then-aim rounds `walkTo` makes before it gives up. */
+const WALK_ATTEMPTS = 6;
 const MAX_LEAD = 1.5;
 type Cursor = { x: number; y: number };
 /** The last mouse position a helper sent to each page. */
@@ -302,7 +304,8 @@ async function holdWalk(page: Page, code: string, stop: WalkStop): Promise<void>
 /**
  * Walk along one axis to within `tol` of `value`, turning to face the leg first unless the Player already faces
  * along it (then W or S does it without a turn). Returns the settled pose. With `desk`, nothing is allowed to
- * coast, because the Desk stops the Player.
+ * coast, because the Desk stops the Player. At most `attempts` walks are made: on a slow frame rate the Player
+ * coasts about as far as a correction is long, so a caller that can try the aim from where the walk ended passes 1.
  */
 async function goAxis(
   page: Page,
@@ -311,9 +314,10 @@ async function goAxis(
   from: CameraPose,
   tol: number,
   desk = false,
+  attempts = 3,
 ): Promise<CameraPose> {
   let pose = from;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const error = value - pose[axis];
     if (Math.abs(error) <= tol) return pose;
     const sign = error > 0 ? 1 : -1;
@@ -356,13 +360,15 @@ export async function walkTo(page: Page, objId: ObjId): Promise<void> {
   expect(await pointerLockHeld(page), 'walkTo needs the Pointer Lock: click Click_To_Continue first').toBe(true);
   await syncCursor(page);
   let pose = await waitForCameraStill(page);
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // One walk per leg, then the aim from wherever it ended: a pose a few decimeters off the listed one often hits
+  // already (the point's volume has a radius), and on a slow frame rate a correction overshoots as far as the miss.
+  for (let attempt = 0; attempt < WALK_ATTEMPTS; attempt++) {
     const tol = attempt === 0 ? LOOSE_TOL : TIGHT_TOL;
     if (Math.abs(pose.x - reach.x) > tol) {
-      if (pose.z < SAFE_Z) pose = await goAxis(page, 'z', CORRIDOR_Z, pose, tol);
-      pose = await goAxis(page, 'x', reach.x, pose, tol);
+      if (pose.z < SAFE_Z) pose = await goAxis(page, 'z', CORRIDOR_Z, pose, tol, false, 1);
+      pose = await goAxis(page, 'x', reach.x, pose, tol, false, 1);
     }
-    pose = await goAxis(page, 'z', reach.z, pose, tol, objId === 'OBJ_01');
+    pose = await goAxis(page, 'z', reach.z, pose, tol, objId === 'OBJ_01', 1);
     await aimAt(page, objId, pose);
     try {
       await page.waitForFunction(
