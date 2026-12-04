@@ -514,10 +514,12 @@ describe('useRoomKeys: Deduction_Board (ACT2) keys (R11.3, R11.5, R20.8, R27.4)'
       fc.property(fc.integer({ min: 1, max: 8 }), (count) => {
         const { store, channel } = setUp();
         const { unmount } = render(<Keys store={store} channel={channel} />);
-        for (let i = 0; i < count; i += 1) press('KeyQ');
-        const phase = getPhase(store.getState());
-        unmount();
-        return phase === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+        try {
+          for (let i = 0; i < count; i += 1) press('KeyQ');
+          return getPhase(store.getState()) === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 20 },
     );
@@ -733,10 +735,13 @@ describe('useRoomKeys: preservation of every key that is not the Q-on-board bug 
   function fireOn(e: Gen): boolean {
     const el = e.editable ? document.body.appendChild(document.createElement('input')) : null;
     let notPrevented = true;
-    act(() => {
-      notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
-    });
-    el?.remove();
+    try {
+      act(() => {
+        notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
+      });
+    } finally {
+      el?.remove();
+    }
     return !notPrevented;
   }
 
@@ -745,22 +750,25 @@ describe('useRoomKeys: preservation of every key that is not the Q-on-board bug 
       fc.property(keyEvent.filter((e) => !isBug(e)), (e) => {
         const { store, channel, port, actions } = setUp();
         const { unmount } = render(<Keys store={store} channel={channel} />);
-        act(() => store.dispatch(openDeductionBoard()));
-        actions.length = 0;
-        const prevented = fireOn(e);
-        const plain = Object.keys(e.mod).length === 0 && !e.repeat;
-        let expected: string[] = [];
-        if (plain && e.code === 'Escape') expected = ['CLOSE_DEDUCTION_BOARD'];
-        if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_HINT'];
-        const phase = getPhase(store.getState());
-        const ok =
-          JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
-          phase === (expected[0] === 'CLOSE_DEDUCTION_BOARD' ? 'ACT1' : 'ACT2') &&
-          !prevented &&
-          channel.overlay.get() === null &&
-          port.request.mock.calls.length === 0;
-        unmount();
-        return ok;
+        try {
+          act(() => store.dispatch(openDeductionBoard()));
+          actions.length = 0;
+          const prevented = fireOn(e);
+          const plain = Object.keys(e.mod).length === 0 && !e.repeat;
+          let expected: string[] = [];
+          if (plain && e.code === 'Escape') expected = ['CLOSE_DEDUCTION_BOARD'];
+          if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_HINT'];
+          const phase = getPhase(store.getState());
+          return (
+            JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
+            phase === (expected[0] === 'CLOSE_DEDUCTION_BOARD' ? 'ACT1' : 'ACT2') &&
+            !prevented &&
+            channel.overlay.get() === null &&
+            port.request.mock.calls.length === 0
+          );
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 60 },
     );
@@ -773,13 +781,16 @@ describe('useRoomKeys: preservation of every key that is not the Q-on-board bug 
         (e) => {
           const { store, channel, actions } = setUp();
           const { unmount } = render(<Keys store={store} channel={channel} />);
-          fireOn(e);
-          const expected = isBug(e) ? ['OPEN_DEDUCTION_BOARD'] : [];
-          const ok =
-            JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
-            getPhase(store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1');
-          unmount();
-          return ok;
+          try {
+            fireOn(e);
+            const expected = isBug(e) ? ['OPEN_DEDUCTION_BOARD'] : [];
+            return (
+              JSON.stringify(actions.map((a) => a.type)) === JSON.stringify(expected) &&
+              getPhase(store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1')
+            );
+          } finally {
+            unmount();
+          }
         },
       ),
       { numRuns: 40 },
@@ -792,18 +803,20 @@ describe('useRoomKeys: preservation of every key that is not the Q-on-board bug 
       fc.property(fc.constantFrom(...blockers), fc.boolean(), (blocker, repeat) => {
         const { store, channel, actions } = setUp();
         const { unmount } = render(<Keys store={store} channel={channel} />);
-        act(() => {
-          if (blocker === 'pause') channel.pause.open();
-          else if (blocker === 'restart') store.dispatch(requestRestart());
-          else if (blocker === 'transition') channel.transitionPlaying.set(true);
-          else channel.overlay.set(blocker);
-        });
-        actions.length = 0;
-        const before = store.getState();
-        press('KeyQ', { repeat });
-        const ok = actions.length === 0 && store.getState() === before && getPhase(store.getState()) === 'ACT1';
-        unmount();
-        return ok;
+        try {
+          act(() => {
+            if (blocker === 'pause') channel.pause.open();
+            else if (blocker === 'restart') store.dispatch(requestRestart());
+            else if (blocker === 'transition') channel.transitionPlaying.set(true);
+            else channel.overlay.set(blocker);
+          });
+          actions.length = 0;
+          const before = store.getState();
+          press('KeyQ', { repeat });
+          return actions.length === 0 && store.getState() === before && getPhase(store.getState()) === 'ACT1';
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 30 },
     );
@@ -814,10 +827,12 @@ describe('useRoomKeys: preservation of every key that is not the Q-on-board bug 
       fc.property(fc.constantFrom('ACT3', 'ACT4'), (label) => {
         const { store, channel, actions } = setUp(label === 'ACT3' ? reachAct3() : reachAct4());
         const { unmount } = render(<Keys store={store} channel={channel} />);
-        press('KeyQ');
-        const ok = actions.length === 0 && getPhase(store.getState()) === label;
-        unmount();
-        return ok;
+        try {
+          press('KeyQ');
+          return actions.length === 0 && getPhase(store.getState()) === label;
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 6 },
     );

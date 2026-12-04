@@ -163,10 +163,12 @@ describe('Case02 room keys: Q on the Evidence_Board', () => {
         const { unmount } = render(
           <RoomHarness case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />,
         );
-        for (let i = 0; i < count; i += 1) pressKey('KeyQ');
-        const phase = getCase02LifecyclePhase(case02Store.getState());
-        unmount();
-        return phase === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+        try {
+          for (let i = 0; i < count; i += 1) pressKey('KeyQ');
+          return getCase02LifecyclePhase(case02Store.getState()) === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 20 },
     );
@@ -201,10 +203,13 @@ describe('Case02 room keys: preservation of every key that is not the Q-on-board
   function fireOn(e: Gen): boolean {
     const el = e.editable ? document.body.appendChild(document.createElement('input')) : null;
     let notPrevented = true;
-    act(() => {
-      notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
-    });
-    el?.remove();
+    try {
+      act(() => {
+        notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
+      });
+    } finally {
+      el?.remove();
+    }
     return !notPrevented;
   }
 
@@ -214,22 +219,25 @@ describe('Case02 room keys: preservation of every key that is not the Q-on-board
         const { case02Store, bridgeStore, channel, port } = setupCase02({ phase: 'ACT1' });
         const { store, types } = spied(case02Store);
         const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
-        act(() => case02Store.dispatch(openCase02Board()));
-        expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
-        types.length = 0;
-        const prevented = fireOn(e);
-        const plain = Object.keys(e.mod).length === 0 && !e.repeat;
-        let expected: string[] = [];
-        if (plain && e.code === 'Escape') expected = ['CLOSE_CASE02_BOARD'];
-        if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_CASE02_HINT'];
-        const ok =
-          JSON.stringify(types) === JSON.stringify(expected) &&
-          getCase02LifecyclePhase(case02Store.getState()) === (expected[0] === 'CLOSE_CASE02_BOARD' ? 'ACT1' : 'ACT2') &&
-          !prevented &&
-          channel.overlay.get() === null &&
-          port.request.mock.calls.length === 0;
-        unmount();
-        return ok;
+        try {
+          act(() => case02Store.dispatch(openCase02Board()));
+          expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+          types.length = 0;
+          const prevented = fireOn(e);
+          const plain = Object.keys(e.mod).length === 0 && !e.repeat;
+          let expected: string[] = [];
+          if (plain && e.code === 'Escape') expected = ['CLOSE_CASE02_BOARD'];
+          if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_CASE02_HINT'];
+          return (
+            JSON.stringify(types) === JSON.stringify(expected) &&
+            getCase02LifecyclePhase(case02Store.getState()) === (expected[0] === 'CLOSE_CASE02_BOARD' ? 'ACT1' : 'ACT2') &&
+            !prevented &&
+            channel.overlay.get() === null &&
+            port.request.mock.calls.length === 0
+          );
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 60 },
     );
@@ -243,12 +251,15 @@ describe('Case02 room keys: preservation of every key that is not the Q-on-board
           const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
           const { store, types } = spied(case02Store);
           const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
-          fireOn(e);
-          const ok =
-            JSON.stringify(types) === JSON.stringify(isBug(e) ? ['OPEN_CASE02_BOARD'] : []) &&
-            getCase02LifecyclePhase(case02Store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1');
-          unmount();
-          return ok;
+          try {
+            fireOn(e);
+            return (
+              JSON.stringify(types) === JSON.stringify(isBug(e) ? ['OPEN_CASE02_BOARD'] : []) &&
+              getCase02LifecyclePhase(case02Store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1')
+            );
+          } finally {
+            unmount();
+          }
         },
       ),
       { numRuns: 40 },
@@ -262,17 +273,19 @@ describe('Case02 room keys: preservation of every key that is not the Q-on-board
         const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
         const { store, types } = spied(case02Store);
         const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
-        act(() => {
-          if (blocker === 'pause') channel.pause.open();
-          else if (blocker === 'restart') case02Store.dispatch(requestCase02Restart());
-          else if (blocker === 'transition') channel.transitionPlaying.set(true);
-          else channel.overlay.set(blocker);
-        });
-        types.length = 0;
-        pressKey('KeyQ', { repeat });
-        const ok = types.length === 0 && getCase02LifecyclePhase(case02Store.getState()) === 'ACT1';
-        unmount();
-        return ok;
+        try {
+          act(() => {
+            if (blocker === 'pause') channel.pause.open();
+            else if (blocker === 'restart') case02Store.dispatch(requestCase02Restart());
+            else if (blocker === 'transition') channel.transitionPlaying.set(true);
+            else channel.overlay.set(blocker);
+          });
+          types.length = 0;
+          pressKey('KeyQ', { repeat });
+          return types.length === 0 && getCase02LifecyclePhase(case02Store.getState()) === 'ACT1';
+        } finally {
+          unmount();
+        }
       }),
       { numRuns: 30 },
     );
