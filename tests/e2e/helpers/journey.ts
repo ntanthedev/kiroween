@@ -413,3 +413,217 @@ export async function openObject(page: Page, objId: ObjId): Promise<void> {
   await walkTo(page, objId);
   await page.keyboard.press('KeyE');
 }
+
+// ---------------------------------------------------------------------------
+// Full investigation and ACT3_Handoff (investigation-room/17.1, R1.6, R27.5;
+// rewind-and-debrief/7.1, RD-R22.1). Plays through real clicks and keys from
+// START_MENU (or from CASE_BRIEFING / CASE_SELECT on a second Run) to the
+// Reconstruct press, and returns at the handoff marker.
+// ---------------------------------------------------------------------------
+
+export type PlayToAct3Options = {
+  /** Choose VI or EN on START_MENU before Start; omitted leaves the current Session language (VI on fresh load). */
+  language?: 'VI' | 'EN';
+  /** Set the Reduce effects switch on START_MENU before Start; omitted leaves the current Session value (false on fresh load). */
+  reduceEffects?: boolean;
+  /** Press the TRAP_01 Transfer_Button once before closing the warning and using [Close / Verify]. */
+  pressTransferOnce?: boolean;
+};
+
+/** Centres of the Image_Magnifier hit rectangles (`EXPERT_AREAS` and `OFFICER_AREAS` in `src/ui/magnifier/hitAreas.ts`). */
+const EXPERT_CERT_POINT = { x: 219, y: 240 };
+const EXPERT_HAND_POINT = { x: 348, y: 266 };
+const OFFICER_INSIGNIA_POINT = { x: 132, y: 178 };
+
+const DEDUCTION_COMBINATIONS: ReadonlyArray<{
+  readonly ded: 'DED_01' | 'DED_02' | 'DED_03';
+  readonly clues: readonly string[];
+}> = [
+  { ded: 'DED_01', clues: ['CLUE_01', 'CLUE_05', 'CLUE_06'] },
+  { ded: 'DED_02', clues: ['CLUE_03', 'CLUE_04'] },
+  { ded: 'DED_03', clues: ['CLUE_02', 'CLUE_07'] },
+];
+
+/** Close an open Object_Screen by its X button and wait for Pointer Lock to return to Room_Mode. */
+async function closeObjectByX(page: Page, testId: string): Promise<void> {
+  const screen = page.getByTestId(testId);
+  await screen.locator('header > button.close').click();
+  await expect(screen).toHaveCount(0);
+  await expect.poll(() => pointerLockHeld(page)).toBe(true);
+  if (await page.getByTestId('click-to-continue').isVisible()) {
+    await page.getByTestId('click-to-continue').click();
+    await expect.poll(() => pointerLockHeld(page)).toBe(true);
+  }
+}
+
+/**
+ * Enter ACT1 Room_Mode with Pointer Lock held. If the page is already on
+ * CASE_BRIEFING or CASE_SELECT (for example after `restartToBriefing` or a
+ * debrief replay button), continue the current Session without reloading.
+ */
+async function enterRoomWithOptions(page: Page, opts: PlayToAct3Options): Promise<void> {
+  if (await page.getByTestId('case-briefing').isVisible()) {
+    await page.getByTestId('case-briefing').getByRole('button').click();
+  } else if (await page.getByTestId('case-select').isVisible()) {
+    await page.locator('[data-case-id="case_01_dem_xe_so"]').click();
+    await expect(page.getByTestId('case-briefing')).toBeVisible();
+    await page.getByTestId('case-briefing').getByRole('button').click();
+  } else {
+    await page.goto('/');
+    await expect(page.getByTestId('start-menu')).toBeVisible();
+    if (opts.language !== undefined) {
+      const langButton = page.getByTestId(`settings-language-${opts.language}`);
+      await langButton.click();
+      await expect(langButton).toHaveAttribute('aria-pressed', 'true');
+    }
+    if (opts.reduceEffects !== undefined) {
+      const reduceSwitch = page.getByTestId('settings-reduce-effects');
+      const expected = String(opts.reduceEffects);
+      if ((await reduceSwitch.getAttribute('aria-checked')) !== expected) {
+        await reduceSwitch.click();
+      }
+      await expect(reduceSwitch).toHaveAttribute('aria-checked', expected);
+    }
+    await page.getByTestId('start-menu').locator('button.primary').click();
+    await expect(page.getByTestId('case-select')).toBeVisible();
+    await page.locator('[data-case-id="case_01_dem_xe_so"]').click();
+    await expect(page.getByTestId('case-briefing')).toBeVisible();
+    await page.getByTestId('case-briefing').getByRole('button').click();
+  }
+  await expect(page.getByTestId('click-to-continue')).toBeVisible();
+  await page.getByTestId('click-to-continue').click();
+  await expect(page.getByTestId('crosshair')).toBeVisible();
+  await expect.poll(() => pointerLockHeld(page)).toBe(true);
+}
+
+/**
+ * Wait for and assert the ACT3_Handoff marker (IR-R1.6, IR-R27.5, RD-R22.1):
+ * Deduction_Board, Reconstruct_Action and the HUD bottom bar are absent from the
+ * DOM and no Pointer Lock is held. Works both before and after `rewind-and-debrief`
+ * mounts ACT3 screens.
+ */
+export async function expectAct3Handoff(page: Page): Promise<void> {
+  await expect(page.getByTestId('deduction-board')).toHaveCount(0);
+  await expect(page.getByTestId('reconstruct-button')).toHaveCount(0);
+  await expect(page.getByTestId('hud-bottom-bar')).toHaveCount(0);
+  await expect.poll(() => pointerLockHeld(page)).toBe(false);
+}
+
+/**
+ * Play the full investigation through real clicks and keys, collect all 7 clues,
+ * solve all 3 Conclusions on the Deduction_Board, press Reconstruct, and return
+ * at the ACT3_Handoff marker.
+ */
+export async function playToAct3Handoff(page: Page, opts: PlayToAct3Options = {}): Promise<void> {
+  await enterRoomWithOptions(page, opts);
+
+  // OBJ_01 -> CLUE_01 + read the 4-digit PIN from the sticky note.
+  await openObject(page, 'OBJ_01');
+  const obj01 = page.getByTestId('obj01-closeup');
+  await expect(obj01).toBeVisible();
+  const pinText = (await obj01.locator('[data-evidence="sticky-pin"]').textContent()) ?? '';
+  const pin = /\d{4}/.exec(pinText)?.[0];
+  expect(pin, 'OBJ_01 sticky note shows a 4-digit PIN').toBeDefined();
+  await closeObjectByX(page, 'obj01-closeup');
+
+  // OBJ_02 -> CLUE_02 (pick up the loan note).
+  await openObject(page, 'OBJ_02');
+  await expect(page.getByTestId('wastebasket')).toBeVisible();
+  await page.getByTestId('loan-note').locator('button').click();
+  await expect(page.locator('[data-evidence="loan-note-text"]')).toBeVisible();
+  await closeObjectByX(page, 'wastebasket');
+
+  // OBJ_04 -> CLUE_04 (Check Domain) and CLUE_05 (Tab 2 Magnifier on CERT_TEXT + SIX_FINGER).
+  await openObject(page, 'OBJ_04');
+  await expect(page.getByTestId('laptop')).toBeVisible();
+  await page.getByTestId('check-domain').click();
+  await expect(page.locator('[data-evidence="domain-result"]')).toBeVisible();
+  await page.getByTestId('laptop-tab-2').click();
+  await expect(page.getByTestId('laptop-tab2-panel')).toBeVisible();
+  await page.getByTestId('magnifier-button').click();
+  await expect(page.getByTestId('image-magnifier')).toHaveAttribute('data-active', 'true');
+  await page.getByTestId('magnifier-photo').click({ position: EXPERT_CERT_POINT });
+  await expect(page.locator('[data-evidence="anomaly-cert-text"]')).toBeVisible();
+  await page.getByTestId('magnifier-photo').click({ position: EXPERT_HAND_POINT });
+  await expect(page.locator('[data-evidence="anomaly-six-finger"]')).toBeVisible();
+  await closeObjectByX(page, 'laptop');
+
+  // OBJ_05 -> unlock with PIN, Thread 1 X-Ray (CLUE_06), Thread 2 TRAP_01 + Magnifier (CLUE_07).
+  await openObject(page, 'OBJ_05');
+  const phone = page.getByTestId('phone');
+  await expect(phone).toHaveAttribute('data-locked', 'true');
+  await page.keyboard.type(pin ?? '');
+  await expect(phone).toHaveAttribute('data-locked', 'false');
+
+  await page.locator('.thread-row[data-thread="1"]').click();
+  await expect(page.getByTestId('phone-thread1')).toBeVisible();
+  await page.getByTestId('xray-button').click();
+  await expect(page.getByTestId('xray-result')).toBeVisible();
+  await page.getByTestId('phone-messages').locator('button.back').click();
+
+  await page.locator('.thread-row[data-thread="2"]').click();
+  await expect(page.getByTestId('flood')).toBeVisible();
+  if (opts.pressTransferOnce === true) {
+    await page.getByTestId('transfer-button').click();
+    await expect(page.getByTestId('trap-warning')).toBeVisible();
+    await page.getByTestId('close-warning').click();
+    await expect(page.getByTestId('trap-warning')).toHaveCount(0);
+  }
+  await page.getByTestId('close-verify').click();
+  await expect(page.getByTestId('officer-messages')).toBeVisible();
+  await page.getByTestId('magnifier-button').click();
+  await expect(page.getByTestId('image-magnifier')).toHaveAttribute('data-active', 'true');
+  await page.getByTestId('magnifier-photo').click({ position: OFFICER_INSIGNIA_POINT });
+  await expect(page.getByTestId('officer-finding-INSIGNIA')).toBeVisible();
+  await closeObjectByX(page, 'phone');
+
+  // OBJ_03 -> CLUE_03 (collected on E).
+  await openObject(page, 'OBJ_03');
+  await expect(page.getByTestId('cabinet')).toBeVisible();
+  await closeObjectByX(page, 'cabinet');
+
+  await expect.poll(() => clueCounter(page)).toContain('7/7');
+
+  // Open Deduction_Board (Q), solve all 3 Conclusions, press Reconstruct.
+  await page.keyboard.press('KeyQ');
+  await expect(page.getByTestId('deduction-board')).toBeVisible();
+  for (const { ded, clues } of DEDUCTION_COMBINATIONS) {
+    for (const clueId of clues) {
+      await page.getByTestId(`clue-card-${clueId}`).click();
+    }
+    await page.getByTestId('combine-button').click();
+    await expect(page.getByTestId(`conclusion-card-${ded}`)).toBeVisible();
+  }
+  const reconstruct = page.getByTestId('reconstruct-button');
+  await expect(reconstruct).toBeVisible();
+  await reconstruct.click();
+  await expectAct3Handoff(page);
+}
+
+/**
+ * Restart the current Run without reloading the page: open the Pause_Menu
+ * (via the Pause button, releasing Pointer Lock first if held in Room_Mode,
+ * or Esc where no Pause button is shown), click "Play this case again" /
+ * "Chơi lại vụ án này", confirm restart, and wait for CASE_BRIEFING.
+ */
+export async function restartToBriefing(page: Page): Promise<void> {
+  const pauseMenu = page.getByTestId('pause-menu');
+  if (!(await pauseMenu.isVisible())) {
+    if (await pointerLockHeld(page)) {
+      // Tab opens the Notebook and releases Pointer Lock cleanly through the normal UI path.
+      await page.keyboard.press('Tab');
+      await expect.poll(() => pointerLockHeld(page)).toBe(false);
+    }
+    const hudPause = page.getByTestId('hud-pause');
+    if (await hudPause.isVisible()) {
+      await hudPause.click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(pauseMenu).toBeVisible();
+  }
+  await page.getByTestId('pause-restart').click();
+  await expect(page.getByTestId('restart-confirmation')).toBeVisible();
+  await page.getByTestId('restart-confirm').click();
+  await expect(page.getByTestId('case-briefing')).toBeVisible();
+}
