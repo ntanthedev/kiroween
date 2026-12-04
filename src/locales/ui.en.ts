@@ -1,7 +1,7 @@
 // UI_Text_Keys, EN. Wording from the EN script (docs/story/case-01-dem-xe-so.md)
-// where it gives one (section 3 HUD, section 4 briefing with the C-8 change, section 6 OBJ_01 to OBJ_05);
+// where it gives one (section 3 HUD, section 4 briefing with the C-8 change, section 6 OBJ_01 to OBJ_06, section 7 Deduction Board);
 // the rest is the author's own wording (R25.7). Key ids are mirrored in
-// src/ui/uiKeys.ts; src/ui/locale.test.ts keeps the three in step.
+// src/ui/uiKeys.ts and src/ui/flashback/uiKeys.ts; src/ui/locale.test.ts keeps the key sets in step.
 // USD amounts use the rate recorded in `enMeta` (src/locales/index.ts).
 export const uiEn: Record<string, string> = {
   'ui.start.button': 'Start',
@@ -155,6 +155,27 @@ export const uiEn: Record<string, string> = {
   'ui.phone.flood.msg2': 'Transfer now or you lose all 300 million!',
   'ui.phone.transfer.button': '[TRANSFER 20,000,000 VND NOW]',
   'ui.phone.closeVerify.button': '[Close / Verify]',
+
+  'ui.label.OBJ_06.name': 'Pinboard',
+  'ui.label.OBJ_06.action': 'Open the Deduction Board',
+
+  'ui.hint.heading': 'Assistant hint',
+
+  'ui.board.title': 'Deduction Board',
+  'ui.board.close': 'Close',
+  'ui.board.instructions': 'Select clue cards to link with red string, then press Combine.',
+  'ui.board.selectedCount': 'Selected: {count}',
+  'ui.board.clues.heading': 'Clue cards',
+  'ui.board.clues.empty': 'No clue cards yet. Search the room to collect clues before combining them.',
+  'ui.board.redString': 'Red string connecting selected cards',
+  'ui.board.combine': 'Combine',
+  'ui.board.assistant': 'Assistant',
+  'ui.board.feedback.noConclusion': 'These cards form no conclusion.',
+  'ui.board.feedback.nothingFormed': 'Nothing was formed.',
+  'ui.board.conclusions.heading': 'Conclusions',
+  'ui.board.conclusions.empty': 'No conclusions yet. Select clue cards and press Combine.',
+  'ui.board.chain.heading': 'Conclusion chain',
+  'ui.board.reconstruct': 'Reconstruct the case',
 
   // rewind-and-debrief: ACT3 flashback and ACT4 debrief (script sections 9 and 10).
   // Script wording where it gives one; the rest is the author's own wording.

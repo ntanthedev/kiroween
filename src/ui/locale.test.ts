@@ -10,6 +10,7 @@ import { UI_KEYS } from './uiKeys';
 // takes no placeholder. Each wave that adds a placeholder key adds its row.
 const VARS: Record<string, string[]> = {
   [UI_KEYS.clueNotice]: ['title'],
+  [UI_KEYS.boardSelectedCount]: ['count'],
 };
 
 const idsInUiKeys: string[] = [...Object.values(UI_KEYS), ...Object.values(FLASHBACK_UI_KEYS)].sort();
@@ -93,6 +94,49 @@ describe('IR-M2 UI text (R25.4 script wording, R25.8 zone terms)', () => {
     expect(uiEn[UI_KEYS.magnifierKey]).toBe('M');
     expect(uiVi[UI_KEYS.magnifierKey]).toBe('M');
     expect(uiEn[UI_KEYS.magnifierButton]).toBe('[Image Magnifier]');
+  });
+});
+
+describe('IR-M3 UI text (R20, R21, R25.4 script wording)', () => {
+  test.each([
+    [UI_KEYS.boardTitle, 'Deduction Board', 'Bảng Suy Luận'],
+    [UI_KEYS.boardClose, 'Close', 'Đóng'],
+    [UI_KEYS.boardCombine, 'Combine', 'Ghép'],
+    [UI_KEYS.boardAssistant, 'Assistant', 'Trợ lý'],
+    [UI_KEYS.boardReconstruct, 'Reconstruct the case', 'Tái dựng vụ án'],
+    [UI_KEYS.labelObj06Name, 'Pinboard', 'Bảng ghim'],
+    [UI_KEYS.labelObj06Action, 'Open the Deduction Board', 'Mở bảng suy luận'],
+  ])('%s carries the script wording', (key, en, vi) => {
+    expect(uiEn[key]).toBe(en);
+    expect(uiVi[key]).toBe(vi);
+  });
+
+  test('the Reconstruct_Action label matches the engine reconstruct hint in both Languages', () => {
+    expect(locales.en['hint.reconstruct']).toContain(uiEn[UI_KEYS.boardReconstruct] ?? '');
+    expect(locales.vi['hint.reconstruct']).toContain(uiVi[UI_KEYS.boardReconstruct] ?? '');
+  });
+
+  test('the two R20.5 neutral combination messages exist and are distinct in each Language', () => {
+    const enNoConclusion = t('EN', UI_KEYS.boardNoConclusion);
+    const enNothingFormed = t('EN', UI_KEYS.boardNothingFormed);
+    const viNoConclusion = t('VI', UI_KEYS.boardNoConclusion);
+    const viNothingFormed = t('VI', UI_KEYS.boardNothingFormed);
+
+    expect(enNoConclusion).not.toBe(enNothingFormed);
+    expect(viNoConclusion).not.toBe(viNothingFormed);
+    expect(enNoConclusion.toLowerCase()).toContain('no conclusion');
+    expect(enNothingFormed.toLowerCase()).toContain('nothing was formed');
+  });
+
+  test('the hint panel heading is distinct from the Deduction_Board Assistant button', () => {
+    expect(t('EN', UI_KEYS.hintHeading)).not.toBe(t('EN', UI_KEYS.boardAssistant));
+    expect(t('VI', UI_KEYS.hintHeading)).not.toBe(t('VI', UI_KEYS.boardAssistant));
+  });
+
+  test('the Deduction_Board selected count fills {count} and throws when omitted', () => {
+    expect(t('EN', UI_KEYS.boardSelectedCount, { count: 2 })).toBe('Selected: 2');
+    expect(t('VI', UI_KEYS.boardSelectedCount, { count: 2 })).toBe('Đang chọn: 2');
+    expect(() => t('EN', UI_KEYS.boardSelectedCount)).toThrow(/count/);
   });
 });
 

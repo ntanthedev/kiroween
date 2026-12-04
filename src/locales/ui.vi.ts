@@ -1,7 +1,7 @@
 // UI_Text_Keys, VI. Lời lấy từ kịch bản VI (docs/story/case-01-dem-xe-so.vi.md)
-// ở những chỗ kịch bản có viết (mục 3 HUD, mục 4 nhận vụ với thay đổi C-8, mục 6 OBJ_01 đến OBJ_05);
-// phần còn lại do tác giả viết (R25.7). Id của key nằm ở src/ui/uiKeys.ts;
-// src/ui/locale.test.ts giữ ba nơi này khớp nhau.
+// ở những chỗ kịch bản có viết (mục 3 HUD, mục 4 nhận vụ với thay đổi C-8, mục 6 OBJ_01 đến OBJ_06, mục 7 Bảng Suy Luận);
+// phần còn lại do tác giả viết (R25.7). Id của key nằm ở src/ui/uiKeys.ts và src/ui/flashback/uiKeys.ts;
+// src/ui/locale.test.ts giữ các tập key khớp nhau.
 export const uiVi: Record<string, string> = {
   'ui.start.button': 'Bắt đầu',
 
@@ -152,6 +152,27 @@ export const uiVi: Record<string, string> = {
   'ui.phone.flood.msg2': 'Không chuyển ngay là mất trắng 300 triệu đấy!',
   'ui.phone.transfer.button': '[CHUYỂN NGAY 20.000.000Đ]',
   'ui.phone.closeVerify.button': '[Đóng / Kiểm chứng]',
+
+  'ui.label.OBJ_06.name': 'Bảng ghim',
+  'ui.label.OBJ_06.action': 'Mở bảng suy luận',
+
+  'ui.hint.heading': 'Gợi ý từ Trợ lý',
+
+  'ui.board.title': 'Bảng Suy Luận',
+  'ui.board.close': 'Đóng',
+  'ui.board.instructions': 'Chọn các thẻ manh mối để nối dây đỏ, rồi bấm Ghép.',
+  'ui.board.selectedCount': 'Đang chọn: {count}',
+  'ui.board.clues.heading': 'Thẻ manh mối',
+  'ui.board.clues.empty': 'Chưa có thẻ manh mối nào. Hãy lục soát căn phòng để thu thập manh mối trước khi ghép.',
+  'ui.board.redString': 'Dây đỏ nối các thẻ đang chọn',
+  'ui.board.combine': 'Ghép',
+  'ui.board.assistant': 'Trợ lý',
+  'ui.board.feedback.noConclusion': 'Những thẻ này không tạo thành kết luận nào.',
+  'ui.board.feedback.nothingFormed': 'Chưa có gì được hình thành.',
+  'ui.board.conclusions.heading': 'Kết luận',
+  'ui.board.conclusions.empty': 'Chưa có kết luận nào. Hãy chọn các thẻ manh mối rồi bấm Ghép.',
+  'ui.board.chain.heading': 'Chuỗi kết luận',
+  'ui.board.reconstruct': 'Tái dựng vụ án',
 
   // rewind-and-debrief: nhịp hồi ức ACT3 và màn tổng kết ACT4 (kịch bản mục 9 và 10).
   // Lời lấy từ kịch bản VI ở những chỗ kịch bản có viết; phần còn lại do tác giả viết.
