@@ -5,7 +5,8 @@
 // nameplate (`aria-hidden="true"`) sits inside OFFICER_AREAS.NAMEPLATE, and
 // the localized receiving account line stays real DOM text at OFFICER_AREAS.ACCOUNT.
 // Uses a local static Vite `.webp` import (zero network calls, zero CSS
-// `background-image: url(...)`, zero DOM `id` / `data-evidence`).
+// `background-image: url(...)`, zero DOM `id` / `data-testid` / `data-evidence`,
+// R6.5: ImageMagnifier renders the photo twice — main + 2.5x lens).
 import type { OfficerFinding } from '../../../engine';
 import {
   OFFICER_AREAS,
@@ -106,9 +107,8 @@ export function OfficerPhotoArt({
         HÙNỮ TRƯỞÑG
       </div>
 
-      {/* Personal receiving account strip inside OFFICER_AREAS.ACCOUNT (48, 292, 384x44) */}
+      {/* Personal receiving account strip inside OFFICER_AREAS.ACCOUNT (48, 292, 384x44); no id/data-testid/data-evidence (R6.5) */}
       <div
-        data-testid="officer-account-line"
         style={{
           ...box(account),
           background: '#10161c',
