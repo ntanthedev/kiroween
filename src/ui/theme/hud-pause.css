@@ -1,0 +1,672 @@
+/* Baker-221B HUD, Pause Menu, Settings & Atmospheric Effects styles.
+   Selectors carry >= 0,2,0 specificity where needed so they remain deterministic
+   regardless of stylesheet import order against app.css.
+   Pure CSS colors and gradients only (R26.3, readability invariant). */
+
+/* ============================================================================
+   HUD — Top-Left Identity, Counter & Stage (compact <= 7.2rem height for R11.9)
+   ============================================================================ */
+.hud .hud-top-left,
+.act3-hud .hud-top-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(31rem, calc(100vw - 11.5rem));
+  box-sizing: border-box;
+  padding: 0.55rem 2.25rem 0.6rem 0.9rem;
+  background: var(--bg-scrim-edge);
+  border-left: 3px solid var(--brass);
+  color: var(--text-ivory);
+  line-height: 1.28;
+}
+
+.hud .hud-header-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+}
+
+.hud .hud-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.hud .hud-case-title {
+  font-family: var(--font-text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+  line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.hud .hud-location {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+  opacity: 1;
+  line-height: 1.2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.hud .hud-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  background: rgba(23, 33, 31, 0.94);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-sm);
+  color: var(--brass-bright);
+  font-family: var(--font-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.hud .hud-stage,
+.act3-hud .hud-stage {
+  margin-top: 0.3rem;
+  padding-top: 0.26rem;
+  border-top: 1px solid var(--border-brass-soft);
+  max-width: 28rem;
+}
+
+.act3-hud .hud-stage {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.hud .hud-objective,
+.act3-hud .hud-objective {
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+  line-height: 1.24;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.hud .hud-question,
+.act3-hud .hud-question {
+  margin-top: 0.1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--paper-cream);
+  line-height: 1.24;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+/* ============================================================================
+   HUD — Top-Right Clock Badge & Pause Button
+   ============================================================================ */
+.hud .hud-top-right,
+.act3-hud .hud-top-right {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud .hud-clock,
+.act3-hud .hud-clock {
+  padding: 0.3rem 0.72rem;
+  background: var(--bg-pill);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-sm);
+  color: var(--text-ivory);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  box-shadow: var(--shadow-pill);
+}
+
+.hud .hud-pause,
+.act3-hud .hud-pause {
+  min-width: 2.35rem;
+  height: 2.05rem;
+  padding: 0 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-panel);
+  color: var(--brass-bright);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  box-shadow: var(--shadow-pill);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.hud .hud-pause:hover,
+.act3-hud .hud-pause:hover {
+  background: #22302D;
+  border-color: var(--brass-bright);
+  color: var(--text-ivory);
+}
+
+.hud .hud-pause:focus-visible,
+.act3-hud .hud-pause:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   HUD — Bottom Shortcut Bar
+   ============================================================================ */
+.hud .hud-bottom-bar {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.95rem;
+  background: var(--bg-bar);
+  border: 1px solid var(--border-brass-soft);
+  border-radius: var(--radius-md);
+  color: var(--paper-cream);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: var(--shadow-pill);
+}
+
+.hud .hud-key-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.hud .hud-keycap {
+  display: inline-block;
+  padding: 0.05rem 0.38rem;
+  margin-right: 0.1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--brass);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--brass-bright);
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hud .hud-key-label {
+  color: var(--text-ivory);
+}
+
+.hud .hud-key-sep {
+  color: var(--brass);
+  opacity: 0.65;
+  padding: 0 0.28rem;
+}
+
+/* ============================================================================
+   HUD — Crosshair, LabelBar, ClueNotice & ClickToContinue
+   ============================================================================ */
+.hud .crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid var(--text-ivory);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: radial-gradient(circle, var(--brass-bright) 0 1.25px, transparent 1.6px);
+  box-shadow:
+    0 0 0 1px rgba(7, 11, 12, 0.85),
+    inset 0 0 0 1px rgba(7, 11, 12, 0.55);
+}
+
+.hud .label-bar {
+  position: absolute;
+  top: calc(50% + 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.9rem;
+  background: var(--bg-pill);
+  border: 1px solid var(--brass);
+  border-left: 3px solid var(--brass-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-ivory);
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-pill);
+}
+
+.hud .label-bar-bracket {
+  color: var(--brass);
+  opacity: 0.72;
+}
+
+.hud .label-bar-name {
+  color: var(--text-ivory);
+  font-weight: 600;
+}
+
+.hud .label-bar-sep {
+  color: var(--brass);
+}
+
+.hud .label-bar-key {
+  color: var(--brass-bright);
+  font-weight: 700;
+}
+
+.hud .label-bar-action {
+  color: var(--paper-cream);
+}
+
+.hud .clue-notice {
+  position: absolute;
+  bottom: 3.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(36rem, calc(100vw - 3rem));
+  padding: 0.6rem 1.15rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--brass-bright);
+  border-left: 4px solid var(--brass-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-ivory);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-panel);
+}
+
+.hud .click-to-continue {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.8rem 1.75rem;
+  background: var(--bg-panel);
+  color: var(--brass-bright);
+  border: 1.5px solid var(--brass-bright);
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-panel);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.hud .click-to-continue:hover {
+  background: #21302D;
+  color: var(--text-ivory);
+  border-color: var(--brass-bright);
+}
+
+.hud .click-to-continue:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ============================================================================
+   Pause Menu & Restart Confirmation (3D room visible through blurred scrim)
+   ============================================================================ */
+.pause-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-backdrop-pause);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.restart-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-backdrop-restart);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.pause-backdrop .object-screen.pause-menu,
+.restart-backdrop .object-screen.restart-confirmation {
+  width: min(27rem, calc(100% - 3rem));
+  padding: 1.35rem 1.5rem 1.5rem;
+  background: var(--bg-panel);
+  color: var(--text-ivory);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.restart-backdrop .object-screen.restart-confirmation {
+  width: min(26rem, calc(100% - 3rem));
+  border-top: 3px solid var(--red-ox);
+}
+
+.object-screen.pause-menu header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border-brass-soft);
+}
+
+.object-screen.pause-menu h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-ivory);
+}
+
+.object-screen.pause-menu .close {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-panel-deep);
+  color: var(--paper-cream);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.object-screen.pause-menu .close:hover {
+  background: var(--red-ox);
+  border-color: var(--brass-bright);
+  color: var(--text-ivory);
+}
+
+.object-screen.pause-menu .close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pause-menu .pause-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-brass-soft);
+}
+
+.pause-menu .pause-actions button {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0.65rem 1rem;
+  background: var(--bg-panel-deep);
+  color: var(--paper-cream);
+  border: 1px solid var(--border-brass-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pause-menu .pause-actions button:hover {
+  background: #251C1B;
+  border-color: var(--red-ox);
+  color: var(--text-ivory);
+}
+
+.pause-menu .pause-actions button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pause-menu .pause-actions button.primary {
+  background: var(--brass-bright);
+  color: var(--bg-panel-deep);
+  border: 1px solid var(--brass-bright);
+  font-weight: 700;
+}
+
+.pause-menu .pause-actions button.primary:hover {
+  background: #E2C693;
+  border-color: #E2C693;
+  color: var(--bg-panel-deep);
+}
+
+.pause-menu .pause-actions button.primary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.restart-confirmation .restart-heading {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--brass-bright);
+}
+
+.restart-confirmation .restart-text {
+  margin: 0;
+  color: var(--text-ivory);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.restart-confirmation .restart-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.restart-confirmation .restart-actions button {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.restart-confirmation .restart-actions button.primary {
+  background: var(--bg-panel-deep);
+  color: var(--brass-bright);
+  border: 1px solid var(--brass);
+}
+
+.restart-confirmation .restart-actions button.primary:hover {
+  background: #21302D;
+  border-color: var(--brass-bright);
+  color: var(--text-ivory);
+}
+
+.restart-confirmation .restart-actions button.restart-confirm-btn {
+  background: #7E3830;
+  color: var(--text-ivory);
+  border: 1px solid #B56459;
+}
+
+.restart-confirmation .restart-actions button.restart-confirm-btn:hover {
+  background: var(--red-ox);
+  border-color: var(--brass-bright);
+  color: var(--text-ivory);
+}
+
+.restart-confirmation .restart-actions button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   Settings Controls (shared by Pause Menu & Start Menu)
+   ============================================================================ */
+.settings-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.phase-screen .settings-controls {
+  max-width: 24rem;
+  padding: 0.95rem 1.1rem;
+  background: rgba(23, 33, 31, 0.92);
+  border: 1px solid var(--border-brass-soft);
+  border-radius: var(--radius-md);
+}
+
+.settings-controls .settings-language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.settings-controls .settings-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--paper-cream);
+  letter-spacing: 0.02em;
+}
+
+.settings-controls .settings-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg-panel-deep);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-sm);
+}
+
+.settings-controls .settings-lang-btn,
+.phase-screen .settings-controls .settings-lang-btn {
+  min-width: 5.5rem;
+  padding: 0.4rem 0.8rem;
+  background: transparent;
+  color: var(--paper-cream);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.settings-controls .settings-lang-btn:hover,
+.phase-screen .settings-controls .settings-lang-btn:hover {
+  background: rgba(166, 139, 96, 0.2);
+  color: var(--text-ivory);
+  outline: none;
+}
+
+.settings-controls .settings-lang-btn[aria-pressed='true'],
+.phase-screen .settings-controls .settings-lang-btn[aria-pressed='true'] {
+  background: var(--brass-bright);
+  color: var(--bg-panel-deep);
+  border-color: var(--brass-bright);
+  font-weight: 700;
+}
+
+.settings-controls .settings-lang-btn:focus-visible,
+.phase-screen .settings-controls .settings-lang-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.settings-controls button.settings-reduce-effects,
+.phase-screen .settings-controls button.settings-reduce-effects {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-panel-deep);
+  color: var(--text-ivory);
+  border: 1px solid var(--border-brass-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.settings-controls button.settings-reduce-effects:hover,
+.phase-screen .settings-controls button.settings-reduce-effects:hover {
+  background: #141E1C;
+  border-color: var(--brass);
+  outline: none;
+}
+
+.settings-controls button.settings-reduce-effects:focus-visible,
+.phase-screen .settings-controls button.settings-reduce-effects:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.settings-controls .settings-switch-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 1.35rem;
+  background: #24322F;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.settings-controls .settings-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.35rem - 6px);
+  height: calc(1.35rem - 6px);
+  background: var(--paper-cream);
+  border-radius: 50%;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.settings-controls button.settings-reduce-effects[aria-checked='true'] .settings-switch-track {
+  background: var(--brass-bright);
+  border-color: var(--brass-bright);
+}
+
+.settings-controls button.settings-reduce-effects[aria-checked='true'] .settings-switch-thumb {
+  transform: translateX(1.15rem);
+  background: var(--bg-panel-deep);
+}

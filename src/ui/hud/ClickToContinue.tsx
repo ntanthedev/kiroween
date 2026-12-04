@@ -1,6 +1,8 @@
 // Click_To_Continue (script section 3, R9.1, R9.2, R9.6, R9.7): shown while the
 // Game is in Room_Mode and the Pointer Lock is not held. A click asks the
 // channel for the lock; a refused lock shows no error text (R9.6).
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import { useSyncExternalStore } from 'react';
 import { getPhase, getRestartConfirmation, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';

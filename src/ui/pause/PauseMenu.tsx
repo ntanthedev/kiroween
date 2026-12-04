@@ -4,6 +4,8 @@
 // screens in ACT3 call `channel.pause.open()`. It does not touch the Overlay
 // below it: opening it clears nothing, and closing it returns to that Overlay
 // with the keyboard focus the Player had before (R11.4).
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import { useEffect, useRef } from 'react';
 import { getPhase, getRestartConfirmation, requestRestart, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
@@ -60,26 +62,13 @@ export function PauseMenu({ store, channel }: { store: EngineStore; channel: Int
   };
 
   return (
-    <div
-      className="pause-backdrop"
-      data-testid="pause-backdrop"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(0, 0, 0, 0.6)',
-        pointerEvents: 'auto',
-      }}
-    >
+    <div className="pause-backdrop" data-testid="pause-backdrop">
       <section
         className="object-screen pause-menu"
         data-testid="pause-menu"
         role="dialog"
         aria-modal="true"
         aria-label={t(language, UI_KEYS.pauseTitle)}
-        style={{ width: 'min(26rem, calc(100% - 4rem))' }}
       >
         <header>
           <h2>{t(language, UI_KEYS.pauseTitle)}</h2>
@@ -94,9 +83,10 @@ export function PauseMenu({ store, channel }: { store: EngineStore; channel: Int
           </button>
         </header>
         <SettingsControls store={store} />
-        <div className="pause-actions" style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
+        <div className="pause-actions">
           <button
             type="button"
+            className="pause-restart-btn"
             data-testid="pause-restart"
             onClick={() => store.dispatch(requestRestart())}
           >

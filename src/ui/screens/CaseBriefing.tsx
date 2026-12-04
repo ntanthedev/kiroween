@@ -1,26 +1,47 @@
-// CASE_BRIEFING (script section 4, R6.1, R6.3): a dark overlay with a pulsing
-// call waveform, Minh as the caller and his dialogue as DOM text. While it is
-// shown the call ring with rain plays through the UiSound port and stops when
-// the screen unmounts; there is no recorded voice (R6.2, D-3).
+// CASE_BRIEFING (script section 4, R6.1, R6.3): a dark rain-streaked call
+// overlay with a pulsing 9-bar emergency waveform, Minh as the caller and his
+// dialogue as DOM text. While it is shown the call ring with rain plays through
+// the UiSound port and stops when the screen unmounts; there is no recorded
+// voice (R6.2, D-3).
 import { useEffect, useRef } from 'react';
-import { acceptCase, type EngineStore } from '../../engine';
+import { acceptCase, getPreferences, type EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
-import { activateProps, useLanguage } from '../hooks';
+import { activateProps, useLanguage, useSelector } from '../hooks';
 import type { UiSound } from '../sound';
+import '../theme/phase-screens.css';
 import { UI_KEYS } from '../uiKeys';
 
-// Local so the screen carries its own animation; the shared stylesheet is owned by the wiring task.
-const WAVEFORM_CSS = `
-@keyframes briefing-pulse { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-.briefing-wave { display: flex; gap: 4px; height: 32px; align-items: center; }
-.briefing-wave span { width: 4px; height: 100%; background: #e8e8e8; border-radius: 2px; animation: briefing-pulse 1s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .briefing-wave span { animation: none; } }
-`;
-const WAVE_BARS = [0, 0.15, 0.3, 0.1, 0.4, 0.25, 0.05, 0.35, 0.2];
+const WAVE_BARS: ReadonlyArray<{ delay: number; heightPct: number }> = [
+  { delay: 0, heightPct: 52 },
+  { delay: 0.14, heightPct: 82 },
+  { delay: 0.28, heightPct: 68 },
+  { delay: 0.08, heightPct: 100 },
+  { delay: 0.36, heightPct: 76 },
+  { delay: 0.22, heightPct: 94 },
+  { delay: 0.04, heightPct: 64 },
+  { delay: 0.32, heightPct: 86 },
+  { delay: 0.18, heightPct: 54 },
+];
+
+/** Decorative incoming call handset glyph. */
+function CallSignalIcon() {
+  return (
+    <svg className="briefing-caller-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M6.6 3.8L9.2 3.2C9.8 3.1 10.4 3.4 10.6 4L11.7 6.8C11.9 7.3 11.7 7.9 11.3 8.2L9.6 9.5C10.5 11.6 12.2 13.3 14.3 14.2L15.6 12.5C15.9 12.1 16.5 11.9 17 12.1L19.8 13.2C20.4 13.4 20.7 14 20.6 14.6L20 17.2C19.8 18 19.1 18.6 18.2 18.6C10.9 18.6 5.2 12.9 5.2 5.6C5.2 4.7 5.8 4 6.6 3.8Z"
+        stroke="#e6a64c"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M14.5 5.2C16.8 5.6 18.4 7.2 18.8 9.5" stroke="#d6453a" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 // sound is optional until the composition root passes the port (investigation-room/11.1).
 export function CaseBriefing({ store, sound }: { store: EngineStore; sound?: UiSound }) {
   const language = useLanguage(store);
+  const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
   const accept = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     accept.current?.focus();
@@ -31,28 +52,52 @@ export function CaseBriefing({ store, sound }: { store: EngineStore; sound?: UiS
     return () => sound.stopAll();
   }, [sound]);
   return (
-    <main className="phase-screen case-briefing" data-testid="case-briefing" style={{ background: '#05060a', color: '#eee' }}>
-      <style>{WAVEFORM_CSS}</style>
-      <h1>{t(language, UI_KEYS.briefingHeading)}</h1>
-      <section aria-label={t(language, UI_KEYS.briefingCaller)}>
-        <div className="briefing-wave" aria-hidden="true">
-          {WAVE_BARS.map((delay, index) => (
-            <span key={index} style={{ animationDelay: `${delay}s` }} />
-          ))}
-        </div>
-        <p className="briefing-caller">
-          <strong>{t(language, UI_KEYS.briefingCaller)}</strong> <span>{t(language, UI_KEYS.briefingCallerRole)}</span>
-        </p>
-        <blockquote data-evidence="briefing-dialogue">{t(language, UI_KEYS.briefingDialogue)}</blockquote>
-      </section>
-      <button
-        ref={accept}
-        type="button"
-        className="primary"
-        {...activateProps(() => store.dispatch(acceptCase()))}
-      >
-        {t(language, UI_KEYS.briefingAccept)}
-      </button>
+    <main
+      className="phase-screen case-briefing"
+      data-testid="case-briefing"
+      data-reduce-effects={reduceEffects ? 'true' : undefined}
+    >
+      <div className="briefing-rain-layer" aria-hidden="true" />
+      <div className="briefing-shell">
+        <section className="briefing-panel" aria-label={t(language, UI_KEYS.briefingCaller)}>
+          <header className="briefing-header-bar">
+            <div className="briefing-title-group">
+              <span className="briefing-live-dot" aria-hidden="true" />
+              <h1>{t(language, UI_KEYS.briefingHeading)}</h1>
+            </div>
+            <div className="briefing-wave" aria-hidden="true">
+              {WAVE_BARS.map(({ delay, heightPct }, index) => (
+                <span
+                  key={index}
+                  style={{
+                    animationDelay: `${delay}s`,
+                    height: `${heightPct}%`,
+                  }}
+                />
+              ))}
+            </div>
+          </header>
+          <div className="briefing-caller-row">
+            <CallSignalIcon />
+            <span className="briefing-caller-label">{t(language, UI_KEYS.briefingCallerLabel)}</span>
+            <p className="briefing-caller">
+              <strong>{t(language, UI_KEYS.briefingCaller)}</strong>
+              <span className="briefing-role-pill">{t(language, UI_KEYS.briefingCallerRole)}</span>
+            </p>
+          </div>
+          <div className="briefing-transcript">
+            <blockquote data-evidence="briefing-dialogue">{t(language, UI_KEYS.briefingDialogue)}</blockquote>
+          </div>
+        </section>
+        <button
+          ref={accept}
+          type="button"
+          className="primary"
+          {...activateProps(() => store.dispatch(acceptCase()))}
+        >
+          {t(language, UI_KEYS.briefingAccept)}
+        </button>
+      </div>
     </main>
   );
 }
