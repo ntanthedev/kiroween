@@ -18,7 +18,7 @@ import { expectSameOrigin, recordNetwork } from './helpers/network';
 
 test('the first playable path: walk to the notebook, read it, close it by Esc and by X, walk on', async ({ page, baseURL }) => {
   // Margin, not a fix: CI renders WebGL in software, so each Playwright call takes 500-800 ms there.
-  test.slow();
+  test.setTimeout(240_000);
   const network = recordNetwork(page);
   await playToRoom(page);
   expect(await pointerLockHeld(page)).toBe(true);

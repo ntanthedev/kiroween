@@ -18,7 +18,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     viewport: { width: 1280, height: 720 },
-    trace: 'retain-on-failure',
+    // Recorded only on the retry, so a passing first attempt costs no trace; a failure still has one on CI.
+    trace: 'on-first-retry',
   },
   webServer: {
     command: 'npm run preview',

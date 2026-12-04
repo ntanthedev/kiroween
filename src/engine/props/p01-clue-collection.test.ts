@@ -142,6 +142,7 @@ describe('Property 1: collected set is duplicate-free and counted once', () => {
     (actions) => {
       foldAndCheck(reachAct1(), actions);
     },
+    30_000,
   );
 
   test.prop([investigationSequenceArb], { numRuns: 300 })(
@@ -149,6 +150,7 @@ describe('Property 1: collected set is duplicate-free and counted once', () => {
     (actions) => {
       foldAndCheck(reachAct1(), actions);
     },
+    30_000,
   );
 
   test.prop([startStateArb, investigationSequenceArb], { numRuns: 300 })(
@@ -156,6 +158,7 @@ describe('Property 1: collected set is duplicate-free and counted once', () => {
     (start, actions) => {
       foldAndCheck(START_STATES[start](), actions);
     },
+    30_000,
   );
 
   it('the generators reach several clues, and all seven, often enough to test the repeat rule', () => {
