@@ -5,6 +5,10 @@ on:
   pull_request:
   push:
     branches: [main]
+    # Only on pushes: a pull request always runs every check, so no required check goes missing.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -35,14 +39,19 @@ jobs:
         run: npm run build
 
   e2e:
-    name: e2e (${{ matrix.shard }}/3)
-    needs: check
+    # Builds on its own, so it runs alongside `check` instead of after it.
+    name: e2e (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
+    # The Playwright image ships Chromium and its OS libraries, so no apt-get runs here (an apt mirror once
+    # took 10 min for 35 MB). The tag must match the @playwright/test version in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,10 +59,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: E2E (chromium-headless)
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+        # One test per shard slot instead of one file, so the long journeys of one file spread over shards.
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/5 --fully-parallel --workers=1
       - name: Upload Playwright report and traces
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
