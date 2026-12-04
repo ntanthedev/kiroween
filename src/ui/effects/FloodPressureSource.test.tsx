@@ -90,8 +90,12 @@ describe('FloodPressureSource through the phone', () => {
     const { store, channel, recording } = context;
     act(() => channel.overlay.set('PHONE'));
     const view = render(<Phone store={store} channel={channel} pressureWriter={recording} />);
-    const row = (key: 'phoneThread1Name' | 'phoneThread2Name') =>
+    const row = (key: 'phoneThread1Name' | 'phoneThread2Name') => {
+      if (screen.queryByTestId('phone-home') !== null) {
+        fireEvent.click(screen.getByTestId('phone-app-messages'));
+      }
       fireEvent.click(screen.getByRole('button', { name: uiEn[UI_KEYS[key]] }));
+    };
     return { ...context, view, row };
   };
   test('pressure is off in the message list and in thread 1', () => {

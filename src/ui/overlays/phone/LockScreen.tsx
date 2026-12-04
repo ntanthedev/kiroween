@@ -120,6 +120,27 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
         outlineOffset: '4px',
       }}
     >
+      <div className="phone-lock-clock-block">
+        <span className="phone-lock-padlock" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3.2" y="7.2" width="9.6" height="6.8" rx="1.6" />
+            <path d="M5.4 7.2 V5.2 C5.4 3.7 6.5 2.5 8 2.5 C9.5 2.5 10.6 3.7 10.6 5.2 V7.2" />
+          </svg>
+        </span>
+        <p className="phone-lock-clock" data-testid="phone-lock-clock">
+          {t(language, UI_KEYS.phoneStatusTime)}
+        </p>
+        <p className="phone-lock-date">{t(language, UI_KEYS.phoneStatusDate)}</p>
+      </div>
       <div className="phone-missed-banner">
         <span className="phone-missed-icon" aria-hidden="true">
           <svg
@@ -164,7 +185,7 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
           {t(language, wrongKey)}
         </p>
       )}
-      <div className="pin-pad">
+      <div className="pin-pad" role="group" aria-label={t(language, UI_KEYS.phoneLockSubtitle)}>
         {PAD_ROWS.map((row, index) => (
           <div key={index} className="pin-row">
             {row.map(digitButton)}

@@ -1,13 +1,13 @@
-// The OBJ_04 laptop screen (script section 6, R17, R28). Tab 1 is the fake
-// exchange: a simulated candlestick chart, the red "SYSTEM ERROR" dialog and the
-// address, with `[Check Domain]` in the toolbar. Tab 2 is the "Master Quang"
-// photo, inspected with the Image_Magnifier. What is "found" is read from the
-// Engine on every render (`getCollectedClues` for CLUE_04 and `getEvidenceMarks`
-// for the tab 2 anomalies, D-13), so closing and reopening the screen shows it
-// again. Only the tab number lives in this component. Everything the Player has
-// to read is DOM text (R24.1); the photo and chart are drawn shapes. X closes by
-// click (and asks for the Pointer Lock back); Esc closes it through the key router.
-import { useEffect, useRef, useState } from 'react';
+// The OBJ_04 laptop screen (script section 6, R17, R28). Opening the laptop lands
+// on Ms. Lan's OS desktop (`DesktopWorkspace`) with a persistent bottom taskbar and
+// an urgent Web Browser alert card. Opening Web Browser shows Tab 1 (the fake
+// exchange: candlestick chart, red "SYSTEM ERROR" dialog, address bar and
+// `[Check Domain]`) and Tab 2 (the "Master Quang" photo inspected with the
+// Image_Magnifier). What is "found" is read from the Engine on every render
+// (`getCollectedClues` for CLUE_04 and `getEvidenceMarks` for tab 2 anomalies, D-13),
+// so closing and reopening shows it again. X closes by click (and asks for the
+// Pointer Lock back); Esc closes it through the key router.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   checkDomain,
   getCollectedClues,
@@ -19,13 +19,20 @@ import {
 import type { InteractionChannel } from '../../interaction/channel';
 import { t } from '../../locales/ui';
 import { Glitch, GLITCH_TEXT_Z_INDEX } from '../effects/Glitch';
-import { useLanguage, useSelector } from '../hooks';
+import { activateProps, useLanguage, useSelector } from '../hooks';
 import { hitAt, type Tab2Anomaly } from '../magnifier/hitAreas';
 import { ImageMagnifier, useMagnifier } from '../magnifier/ImageMagnifier';
 import type { UiSound } from '../sound';
 import '../theme/devices.css';
 import { UI_KEYS } from '../uiKeys';
 import { closeOverlay } from './closeOverlay';
+import {
+  DesktopWorkspace,
+  LaptopSecondaryWindow,
+  LaptopTaskbar,
+  type LaptopAppId,
+  type LaptopView,
+} from './laptop/DesktopWorkspace';
 import { ExpertPhotoArt } from './photos/ExpertPhotoArt';
 
 type Tab = 1 | 2;
@@ -150,14 +157,40 @@ export function Laptop({
   sound: UiSound;
 }) {
   const language = useLanguage(store);
+  const [view, setView] = useState<LaptopView>('desktop');
+  const [returnFocusApp, setReturnFocusApp] = useState<LaptopAppId | null>(null);
   const [tab, setTab] = useState<Tab>(1);
-  const magnifier = useMagnifier(tab);
+  const magnifier = useMagnifier(view === 'browser' ? tab : 'desktop');
   const closeButton = useRef<HTMLButtonElement>(null);
+  const showDesktopButton = useRef<HTMLButtonElement>(null);
+  const viewRef = useRef<LaptopView>('desktop');
   const domainChecked = useSelector(store, selectDomainChecked);
   const found = useSelector(store, selectFound);
 
+  // Initial open focus stays on header > button.close (`X`, R11.6).
   useEffect(() => {
     closeButton.current?.focus();
+  }, []);
+
+  // When opening any app window from Desktop, move focus to the window's minimize
+  // button so focus never drops to `document.body` when the desktop tile unmounts.
+  useEffect(() => {
+    if (view !== 'desktop') {
+      showDesktopButton.current?.focus();
+    }
+  }, [view]);
+
+  const openApp = useCallback((app: LaptopAppId) => {
+    viewRef.current = app;
+    setReturnFocusApp(null);
+    setView(app);
+  }, []);
+
+  const showDesktop = useCallback(() => {
+    const previous = viewRef.current;
+    viewRef.current = 'desktop';
+    setReturnFocusApp(previous === 'desktop' ? null : previous);
+    setView('desktop');
   }, []);
 
   const checkDomainButton = (
@@ -190,6 +223,7 @@ export function Laptop({
     <section
       className="object-screen laptop"
       data-testid="laptop"
+      data-view={view}
       role="dialog"
       aria-label={t(language, UI_KEYS.laptopHeading)}
       style={{
@@ -223,6 +257,17 @@ export function Laptop({
             <h2>{t(language, UI_KEYS.laptopHeading)}</h2>
           </div>
           <span className="laptop-camera-dot" aria-hidden="true" />
+          {view !== 'desktop' ? (
+            <button
+              ref={showDesktopButton}
+              type="button"
+              className="laptop-show-desktop"
+              data-testid="laptop-show-desktop"
+              {...activateProps(showDesktop)}
+            >
+              {t(language, UI_KEYS.laptopShowDesktop)}
+            </button>
+          ) : null}
           <button
             ref={closeButton}
             type="button"
@@ -233,137 +278,150 @@ export function Laptop({
             X
           </button>
         </header>
-        <div role="tablist" className="browser-tabs">
-          {TABS.map(({ tab: value, label }) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              id={`laptop-tab-${value}`}
-              aria-selected={tab === value}
-              aria-controls="laptop-panel"
-              data-testid={`laptop-tab-${value}`}
-              onClick={() => setTab(value)}
-            >
-              <span
-                aria-hidden="true"
-                className={`browser-tab-dot ${value === 1 ? 'tab-alert' : 'tab-profile'}`}
-              />
-              {t(language, label)}
-            </button>
-          ))}
-        </div>
-        <div
-          role="tabpanel"
-          id="laptop-panel"
-          className="laptop-tabpanel"
-          aria-labelledby={`laptop-tab-${tab}`}
-          style={{ overflow: 'auto', minHeight: 0 }}
-        >
-          {tab === 1 ? (
-            <div className="tab-fake-exchange" data-testid="laptop-tab1-panel">
-              <div className="laptop-browser-bar">
-                <div className="laptop-url-shell">
-                  <span className="laptop-url-icon" aria-hidden="true">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M8 2 L14.2 13 H1.8 Z" />
-                      <line x1="8" y1="6.2" x2="8" y2="9.4" />
-                      <circle cx="8" cy="11.4" r="0.7" fill="currentColor" stroke="none" />
-                    </svg>
-                  </span>
-                  <p className="address-bar" data-evidence="address">
-                    {t(language, UI_KEYS.laptopAddress)}
-                  </p>
-                </div>
-                <div className="toolbar">{checkDomainButton}</div>
-              </div>
-              <div className="laptop-exchange-card">
-                <figure className="laptop-chart-figure">
-                  <Candlesticks label={t(language, UI_KEYS.laptopChart)} />
-                  <figcaption>{t(language, UI_KEYS.laptopChart)}</figcaption>
-                </figure>
-                <div className="laptop-error-modal">
-                  <span className="laptop-error-icon" aria-hidden="true">
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="10" cy="10" r="8" />
-                      <line x1="10" y1="6" x2="10" y2="10.8" />
-                      <circle cx="10" cy="13.8" r="1" fill="currentColor" stroke="none" />
-                    </svg>
-                  </span>
-                  <div className="system-error" data-evidence="system-error">
-                    {t(language, UI_KEYS.laptopSystemError)}
-                  </div>
-                </div>
-              </div>
-              {domainChecked ? (
-                <div className="laptop-domain-card">
-                  <span className="laptop-domain-icon" aria-hidden="true">
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="10" cy="10" r="7.5" />
-                      <line x1="2.5" y1="10" x2="17.5" y2="10" />
-                      <path d="M10 2.5 C12.4 5 12.4 15 10 17.5 C7.6 15 7.6 5 10 2.5 Z" />
-                    </svg>
-                  </span>
-                  <p className="domain-result" data-evidence="domain-result">
-                    {t(language, UI_KEYS.laptopDomainResult)}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <div className="tab-expert" data-testid="laptop-tab2-panel">
-              <ImageMagnifier
-                store={store}
-                magnifier={magnifier}
-                toolbarStart={checkDomainButton}
-                onPhotoClick={(point) => {
-                  const anomaly = hitAt('EXPERT', point.x, point.y);
-                  if (anomaly !== null) store.dispatch(markTab2Anomaly(anomaly));
-                }}
-              >
-                <ExpertPhotoArt label={t(language, UI_KEYS.laptopExpertPhoto)} found={found} />
-              </ImageMagnifier>
-              <div className="laptop-expert-meta">
-                <h3 data-evidence="expert-name">{t(language, UI_KEYS.laptopExpertName)}</h3>
-                <p data-evidence="expert-ad">{t(language, UI_KEYS.laptopExpertAd)}</p>
-              </div>
-              <ul className="anomalies" data-testid="laptop-anomalies">
-                {ANOMALIES.filter(({ anomaly }) => found.includes(anomaly)).map(({ anomaly, evidence, text }) => (
-                  <li key={anomaly} data-evidence={evidence}>
-                    {t(language, text)}
-                  </li>
+
+        <div className="laptop-workspace-shell">
+          {view === 'desktop' ? (
+            <DesktopWorkspace store={store} onOpenApp={openApp} focusApp={returnFocusApp} />
+          ) : view === 'browser' ? (
+            <>
+              <div role="tablist" className="browser-tabs">
+                {TABS.map(({ tab: value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    id={`laptop-tab-${value}`}
+                    aria-selected={tab === value}
+                    aria-controls="laptop-panel"
+                    data-testid={`laptop-tab-${value}`}
+                    onClick={() => setTab(value)}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`browser-tab-dot ${value === 1 ? 'tab-alert' : 'tab-profile'}`}
+                    />
+                    {t(language, label)}
+                  </button>
                 ))}
-              </ul>
-            </div>
+              </div>
+              <div
+                role="tabpanel"
+                id="laptop-panel"
+                className="laptop-tabpanel"
+                aria-labelledby={`laptop-tab-${tab}`}
+                style={{ overflow: 'auto', minHeight: 0, flex: 1 }}
+              >
+                {tab === 1 ? (
+                  <div className="tab-fake-exchange" data-testid="laptop-tab1-panel">
+                    <div className="laptop-browser-bar">
+                      <div className="laptop-url-shell">
+                        <span className="laptop-url-icon" aria-hidden="true">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M8 2 L14.2 13 H1.8 Z" />
+                            <line x1="8" y1="6.2" x2="8" y2="9.4" />
+                            <circle cx="8" cy="11.4" r="0.7" fill="currentColor" stroke="none" />
+                          </svg>
+                        </span>
+                        <p className="address-bar" data-evidence="address">
+                          {t(language, UI_KEYS.laptopAddress)}
+                        </p>
+                      </div>
+                      <div className="toolbar">{checkDomainButton}</div>
+                    </div>
+                    <div className="laptop-exchange-card">
+                      <figure className="laptop-chart-figure">
+                        <Candlesticks label={t(language, UI_KEYS.laptopChart)} />
+                        <figcaption>{t(language, UI_KEYS.laptopChart)}</figcaption>
+                      </figure>
+                      <div className="laptop-error-modal">
+                        <span className="laptop-error-icon" aria-hidden="true">
+                          <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <circle cx="10" cy="10" r="8" />
+                            <line x1="10" y1="6" x2="10" y2="10.8" />
+                            <circle cx="10" cy="13.8" r="1" fill="currentColor" stroke="none" />
+                          </svg>
+                        </span>
+                        <div className="system-error" data-evidence="system-error">
+                          {t(language, UI_KEYS.laptopSystemError)}
+                        </div>
+                      </div>
+                    </div>
+                    {domainChecked ? (
+                      <div className="laptop-domain-card">
+                        <span className="laptop-domain-icon" aria-hidden="true">
+                          <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <circle cx="10" cy="10" r="7.5" />
+                            <line x1="2.5" y1="10" x2="17.5" y2="10" />
+                            <path d="M10 2.5 C12.4 5 12.4 15 10 17.5 C7.6 15 7.6 5 10 2.5 Z" />
+                          </svg>
+                        </span>
+                        <p className="domain-result" data-evidence="domain-result">
+                          {t(language, UI_KEYS.laptopDomainResult)}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="tab-expert" data-testid="laptop-tab2-panel">
+                    <ImageMagnifier
+                      store={store}
+                      magnifier={magnifier}
+                      toolbarStart={checkDomainButton}
+                      onPhotoClick={(point) => {
+                        const anomaly = hitAt('EXPERT', point.x, point.y);
+                        if (anomaly !== null) store.dispatch(markTab2Anomaly(anomaly));
+                      }}
+                    >
+                      <ExpertPhotoArt label={t(language, UI_KEYS.laptopExpertPhoto)} found={found} />
+                    </ImageMagnifier>
+                    <div className="laptop-expert-meta">
+                      <h3 data-evidence="expert-name">{t(language, UI_KEYS.laptopExpertName)}</h3>
+                      <p data-evidence="expert-ad">{t(language, UI_KEYS.laptopExpertAd)}</p>
+                    </div>
+                    <ul className="anomalies" data-testid="laptop-anomalies">
+                      {ANOMALIES.filter(({ anomaly }) => found.includes(anomaly)).map(({ anomaly, evidence, text }) => (
+                        <li key={anomaly} data-evidence={evidence}>
+                          {t(language, text)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <LaptopSecondaryWindow store={store} app={view} onOpenBrowser={() => openApp('browser')} />
           )}
         </div>
+
+        <LaptopTaskbar store={store} activeView={view} onOpenApp={openApp} />
       </div>
       <Glitch store={store} channel={channel} sound={sound} />
     </section>

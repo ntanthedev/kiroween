@@ -394,6 +394,8 @@ test.describe('case-01-environment-art opt-in same-angle capture journey (1.1)',
           if (want('S-14')) {
             await page.keyboard.press('KeyE');
             await expect(page.getByTestId('laptop')).toBeVisible();
+            await expect(page.getByTestId('laptop-desktop')).toBeVisible();
+            await page.getByTestId('laptop-app-browser').click();
             await page.getByTestId('laptop-tab-2').click();
             await expect(page.getByTestId('laptop-tab2-panel')).toBeVisible();
             await page.getByTestId('magnifier-button').click();
@@ -434,6 +436,10 @@ test.describe('case-01-environment-art opt-in same-angle capture journey (1.1)',
           if ((await phone.getAttribute('data-locked')) === 'true') {
             await page.keyboard.type(pin);
             await expect(phone).toHaveAttribute('data-locked', 'false');
+          }
+          if (await page.getByTestId('phone-home').isVisible()) {
+            await page.getByTestId('phone-app-messages').click();
+            await expect(page.getByTestId('phone-messages')).toBeVisible();
           }
           await page.locator('.thread-row[data-thread="2"]').click();
           await expect(page.getByTestId('flood')).toBeVisible();
