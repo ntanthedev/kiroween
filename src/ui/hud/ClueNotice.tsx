@@ -2,6 +2,8 @@
 // event, played at most once per `${runId}:${seq}`. An event whose runId is not
 // the current Run is ignored (R3.9). The played set and the timer are cleared
 // on unmount and, through `channel.onRunReset`, on a Run change.
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import { useEffect, useState } from 'react';
 import { getRunIdentity, type ClueId, type EngineStore } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';

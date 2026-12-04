@@ -63,7 +63,7 @@ export function PhoneActionButtons() {
           if (event.key === ' ') event.preventDefault();
         };
         return (
-          <div key={phoneAction} className="phone-action-entry">
+          <div key={phoneAction} className={`phone-action-entry phone-action-entry--${phoneAction.toLowerCase()}`}>
             <button
               type="button"
               className="phone-action"

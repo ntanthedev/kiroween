@@ -4,6 +4,8 @@
 // keyboard focus on the control that changed (R22.7): the controls are never
 // remounted by a change, and the clicked control is focused explicitly because
 // some browsers do not focus a button on click.
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import { getPreferences, setLanguage, setReduceEffects, type EngineStore } from '../../engine';
 import { t, type UiLanguage } from '../../locales/ui';
 import { useLanguage, useSelector } from '../hooks';
@@ -21,20 +23,23 @@ export function SettingsControls({ store }: { store: EngineStore }) {
     <div className="settings-controls" data-testid="settings-controls">
       <div className="settings-language" role="group" aria-label={t(uiLanguage, UI_KEYS.settingsLanguage)}>
         <span className="settings-label">{t(uiLanguage, UI_KEYS.settingsLanguage)}</span>
-        {LANGUAGES.map(({ language, label }) => (
-          <button
-            key={language}
-            type="button"
-            data-testid={`settings-language-${language}`}
-            aria-pressed={preferences.language === language}
-            onClick={(event) => {
-              event.currentTarget.focus();
-              store.dispatch(setLanguage(language));
-            }}
-          >
-            {t(uiLanguage, label)}
-          </button>
-        ))}
+        <div className="settings-segmented">
+          {LANGUAGES.map(({ language, label }) => (
+            <button
+              key={language}
+              type="button"
+              className="settings-lang-btn"
+              data-testid={`settings-language-${language}`}
+              aria-pressed={preferences.language === language}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                store.dispatch(setLanguage(language));
+              }}
+            >
+              {t(uiLanguage, label)}
+            </button>
+          ))}
+        </div>
       </div>
       <button
         type="button"
@@ -47,7 +52,10 @@ export function SettingsControls({ store }: { store: EngineStore }) {
           store.dispatch(setReduceEffects(!getPreferences(store.getState()).reduceEffects));
         }}
       >
-        {t(uiLanguage, UI_KEYS.settingsReduceEffects)}
+        <span className="settings-switch-label">{t(uiLanguage, UI_KEYS.settingsReduceEffects)}</span>
+        <span className="settings-switch-track" aria-hidden="true">
+          <span className="settings-switch-thumb" />
+        </span>
       </button>
     </div>
   );

@@ -208,14 +208,14 @@ const papers: Block[] = [
     position: [passbookAt.x - 0.09, DESK_TOP + 0.005, passbookAt.z + 0.02],
     size: [0.14, 0.01, 0.1],
     rotation: [0, toRadians(12), 0],
-    color: '#a33b3b',
+    color: '#7d1e26',
   },
   {
     id: 'passbook-right',
     position: [passbookAt.x + 0.07, DESK_TOP + 0.005, passbookAt.z - 0.03],
     size: [0.14, 0.01, 0.1],
     rotation: [0, toRadians(-25), 0],
-    color: '#a33b3b',
+    color: '#7d1e26',
   },
   {
     id: 'notebook',
@@ -282,9 +282,9 @@ const laptop: Block[] = [
     position: laptopScreenCentre,
     size: LAPTOP_SCREEN,
     rotation: [LAPTOP_TILT, 0, 0],
-    color: '#4a0f14',
-    emissive: '#c42a35',
-    emissiveIntensity: 0.9,
+    color: '#3c0c11',
+    emissive: '#b82530',
+    emissiveIntensity: 0.62,
   },
   ...LAPTOP_LINES.map(
     ([v, width], index): Block => ({
@@ -298,25 +298,25 @@ const laptop: Block[] = [
       rotation: [LAPTOP_TILT, 0, 0],
       color: '#ff6a72',
       emissive: '#ff4d57',
-      emissiveIntensity: 1.6,
+      emissiveIntensity: 1.15,
     }),
   ),
 ];
 
 // The phone lies face down on the side shelf at OBJ_05; a thin lit plate under it
-// shows as light around its edges (OQ-4, R7.2).
+// shows as light around its edges (OQ-4, R7.2), masked on 3 sides by PresentArtProps.
 const phoneAt = OBJ_ANCHORS.OBJ_05;
 const shelfTop = SHELF_PARTS[0]!.box.maxY;
 const phoneYaw = toRadians(20);
 const phone: Block[] = [
   {
     id: 'phone-glow',
-    position: [phoneAt.x, shelfTop + 0.002, phoneAt.z],
-    size: [0.097, 0.004, 0.172],
+    position: [phoneAt.x, shelfTop + 0.001, phoneAt.z],
+    size: [0.078, 0.002, 0.153],
     rotation: [0, phoneYaw, 0],
     color: '#8fb0ff',
     emissive: '#8fb0ff',
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 1.55,
   },
   {
     id: 'phone-body',

@@ -8,20 +8,24 @@ import { openThread, type EngineStore } from '../../../engine';
 import type { PressureWriter } from '../../../interaction/presentationContract';
 import { t } from '../../../locales/ui';
 import { activateProps, useLanguage } from '../../hooks';
+import '../../theme/devices.css';
 import { UI_KEYS, type UiKey } from '../../uiKeys';
 import { Thread1 } from './Thread1';
 import { Thread2 } from './Thread2';
+
 export type ThreadNumber = 1 | 2;
 const THREADS: ReadonlyArray<{ thread: ThreadNumber; name: UiKey }> = [
   { thread: 1, name: UI_KEYS.phoneThread1Name },
   { thread: 2, name: UI_KEYS.phoneThread2Name },
 ];
+
 export function Messages({ store, pressureWriter }: { store: EngineStore; pressureWriter: PressureWriter }) {
   const language = useLanguage(store);
   const [shown, setShown] = useState<ThreadNumber | null>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const threadButtons = useRef<Partial<Record<ThreadNumber, HTMLButtonElement | null>>>({});
   const lastShown = useRef<ThreadNumber | null>(null);
+
   // The button that was pressed leaves the screen with the list, so focus moves on
   // to the Back button, and back to the thread's row when the list returns.
   useEffect(() => {
@@ -32,17 +36,32 @@ export function Messages({ store, pressureWriter }: { store: EngineStore; pressu
       threadButtons.current[lastShown.current]?.focus();
     }
   }, [shown]);
+
   const restFocus = useCallback(() => backButton.current?.focus(), []);
   const open = (thread: ThreadNumber) => {
     store.dispatch(openThread(thread));
     setShown(thread);
   };
+
   if (shown !== null) {
     const name = THREADS.find((entry) => entry.thread === shown)?.name ?? UI_KEYS.phoneThread1Name;
     return (
       <section className="phone-messages" data-testid="phone-messages" data-shown-thread={shown}>
         <header>
           <button ref={backButton} type="button" className="back" {...activateProps(() => setShown(null))}>
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9,2.5 4.5,7 9,11.5" />
+            </svg>
             {t(language, UI_KEYS.phoneBack)}
           </button>
           <h3 data-testid="phone-thread-name">{t(language, name)}</h3>
@@ -57,6 +76,7 @@ export function Messages({ store, pressureWriter }: { store: EngineStore; pressu
       </section>
     );
   }
+
   return (
     <section className="phone-messages" data-testid="phone-messages" data-shown-thread="none">
       <h3>{t(language, UI_KEYS.phoneMessagesHeading)}</h3>
@@ -72,7 +92,56 @@ export function Messages({ store, pressureWriter }: { store: EngineStore; pressu
               data-thread={thread}
               {...activateProps(() => open(thread))}
             >
-              {t(language, name)}
+              <span
+                aria-hidden="true"
+                className={`phone-thread-avatar ${thread === 1 ? 'avatar-group' : 'avatar-officer'}`}
+              >
+                {thread === 1 ? (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="6.8" cy="6.4" r="2.4" />
+                    <path d="M2.5 14 C2.5 11.6 4.4 10.2 6.8 10.2 C9.2 10.2 11.1 11.6 11.1 14" />
+                    <circle cx="12.2" cy="7" r="1.9" />
+                    <path d="M11.6 10.4 C13.5 10.5 15.3 11.8 15.3 13.8" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M9 2.2 L14.5 4.4 V8.4 C14.5 12 12.2 14.5 9 15.6 C5.8 14.5 3.5 12 3.5 8.4 V4.4 Z" />
+                    <polygon points="9,5.8 9.9,7.7 12,8 10.5,9.4 10.9,11.5 9,10.5 7.1,11.5 7.5,9.4 6,8 8.1,7.7" fill="currentColor" stroke="none" />
+                  </svg>
+                )}
+              </span>
+              <span className="phone-thread-label">{t(language, name)}</span>
+              <span className="phone-thread-chevron" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="5,2.5 9.5,7 5,11.5" />
+                </svg>
+              </span>
             </button>
           </li>
         ))}

@@ -1,0 +1,620 @@
+/* Tactile Paper Evidence Overlays (Baker-221B dossier aesthetic):
+   OBJ_01 Torn Passbook, OBJ_02 Wastebasket, OBJ_03 Cabinet, Tab Notebook.
+   Readability invariants (R11.9, R24.1, R24.5, R24.6):
+   - Every [data-evidence] is real DOM text at >= 16px (1rem) with no scale(<1).
+   - No background-image: url(...); only solid opaque colors or opaque linear gradients.
+   - Every background stop under [data-evidence] keeps >= 7:1 contrast with ink text.
+   - No decorative SVG or pseudo-element covers any [data-evidence] text box.
+   - Overlays sit at top: 7.5rem with max-height keeping bottom <= 620px at 1280x720
+     so Clue_Notice (y=629..670px) and bottom shortcut bar remain 100% uncovered. */
+
+.object-screen.paper-overlay {
+  --paper-tray: #17211f;
+  --paper-tray-inset: #1f2d2a;
+  --paper-ivory: #f0e8d7;
+  --paper-brass: #a68b60;
+  --paper-brass-bright: #d4b47c;
+  --paper-red: #934a40;
+  --paper-passbook-cover: #5c1d24;
+  --paper-passbook-cover-dark: #3c1016;
+  --paper-passbook-sheet: #e6dcc4;
+  --paper-aged: #dfd3b6;
+  --paper-aged-rule: #c9bc9d;
+  --paper-newsprint: #e4dfd2;
+  --paper-loan: #d8caa8;
+  --paper-sticky: #ebdc83;
+  --paper-sticky-top: #d6c35c;
+  --paper-ink: #1b1f1b;
+  --paper-ink-notebook: #1d211d;
+  --paper-ink-sticky: #1d1908;
+  --paper-ink-red: #6e2018;
+  --paper-font-serif: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+
+  width: min(47rem, calc(100% - 4rem));
+  max-height: calc(100% - 13.75rem);
+  padding: 1rem 1.3rem 1.1rem;
+  color: var(--paper-ivory);
+  background: var(--paper-tray);
+  border: 2px solid var(--paper-brass);
+  border-radius: 6px;
+  box-shadow:
+    0 18px 42px rgba(5, 9, 8, 0.72),
+    inset 0 0 0 1px rgba(212, 180, 124, 0.24);
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
+}
+
+.paper-overlay [data-evidence] {
+  font-family: var(--font-text);
+  font-size: max(1rem, 16px);
+  line-height: 1.55;
+  transform: none;
+}
+
+/* Shared dossier header */
+.paper-overlay > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--paper-brass);
+}
+
+.paper-overlay > header h2 {
+  margin: 0;
+  font-family: var(--paper-font-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--paper-ivory);
+  line-height: 1.25;
+}
+
+.paper-overlay-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.paper-overlay-crest {
+  flex-shrink: 0;
+  display: block;
+}
+
+.object-screen.paper-overlay .close {
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--paper-ivory);
+  background: #2b1d20;
+  border: 1px solid var(--paper-brass);
+  border-radius: 4px;
+  font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.object-screen.paper-overlay .close:hover {
+  background: #47252b;
+  border-color: var(--paper-brass-bright);
+}
+
+.object-screen.paper-overlay .close:focus-visible {
+  background: #47252b;
+  border-color: var(--paper-brass-bright);
+  outline: 2px solid var(--paper-brass-bright);
+  outline-offset: 2px;
+}
+
+/* Shared action button on paper cards */
+.paper-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  padding: 0.55rem 1.15rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--paper-ivory);
+  background: var(--paper-tray);
+  border: 1px solid var(--paper-brass);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.paper-action-btn:hover {
+  background: #243531;
+  border-color: var(--paper-brass-bright);
+}
+
+.paper-action-btn:focus-visible {
+  background: #243531;
+  border-color: var(--paper-brass-bright);
+  outline: 2px solid var(--paper-brass-bright);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   OBJ_01: Torn Passbook, Lined Notebook & Yellow PIN Sticky Note
+   ========================================================================== */
+
+.obj01-spread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.obj01-closeup article.passbook {
+  background: var(--paper-passbook-cover);
+  border: 2px solid var(--paper-passbook-cover-dark);
+  border-radius: 5px;
+  padding: 0.75rem 0.9rem 0.9rem;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px var(--paper-brass);
+  display: flex;
+  flex-direction: column;
+}
+
+.passbook-cover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.15rem 0.55rem;
+}
+
+.obj01-closeup article.passbook h3 {
+  margin: 0;
+  font-family: var(--paper-font-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--paper-ivory);
+}
+
+.passbook-seal {
+  flex-shrink: 0;
+  display: block;
+}
+
+.passbook-tear-edge {
+  display: block;
+  width: 100%;
+  height: 15px;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.passbook-tear-edge svg {
+  display: block;
+  width: 100%;
+  height: 15px;
+}
+
+.passbook-sheet {
+  background: var(--paper-passbook-sheet);
+  color: var(--paper-ink);
+  padding: 0.85rem 1.15rem 0.95rem;
+  border-left: 4px solid var(--paper-red);
+  border-right: 1px solid #c5b89a;
+  border-bottom: 1px solid #c5b89a;
+  border-radius: 0 0 3px 3px;
+}
+
+.obj01-closeup [data-evidence='passbook-settlement'] {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink);
+  padding-bottom: 0.35rem;
+  border-bottom: 3px double var(--paper-red);
+}
+
+.obj01-desk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12.75rem, 14.75rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.obj01-closeup article.notebook {
+  background-color: var(--paper-aged);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(223, 211, 182) 0px,
+    rgb(223, 211, 182) 29px,
+    rgb(201, 188, 157) 29px,
+    rgb(201, 188, 157) 30px
+  );
+  color: var(--paper-ink-notebook);
+  border: 1px solid var(--paper-brass);
+  border-left: 5px solid #5e442b;
+  border-radius: 3px;
+  padding: 0.85rem 1.05rem 1rem 1.1rem;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.32);
+}
+
+.obj01-closeup article.notebook h3 {
+  margin: 0 0 0.65rem;
+  padding-bottom: 0.35rem;
+  font-family: var(--paper-font-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--paper-ink-notebook);
+  border-bottom: 2px solid var(--paper-red);
+}
+
+.obj01-closeup article.notebook ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.8rem;
+  border-left: 2px solid var(--paper-red);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.obj01-closeup article.notebook li {
+  color: var(--paper-ink-notebook);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.obj01-closeup article.notebook li strong {
+  color: #541814;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.3rem;
+}
+
+.object-screen.paper-overlay .sticky-note {
+  display: block;
+  margin-top: 0;
+  padding: 0.85rem 1rem 0.95rem;
+  color: var(--paper-ink-sticky);
+  background: var(--paper-sticky);
+  border: 1px solid #baa44a;
+  border-top: 6px solid var(--paper-sticky-top);
+  border-radius: 2px 2px 10px 2px / 2px 2px 3px 2px;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.36),
+    0 2px 0 rgba(186, 164, 74, 0.45);
+  transform: none;
+}
+
+.object-screen.paper-overlay .sticky-note p {
+  margin: 0;
+  color: var(--paper-ink-sticky);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.obj01-closeup [data-evidence='sticky-pin'] {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px dashed #6b5a14;
+}
+
+/* ==========================================================================
+   OBJ_02: Wastebasket (Ward Police Leaflet & Crumpled 20M Loan Note)
+   ========================================================================== */
+
+.wastebasket-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wastebasket article.leaflet {
+  background: var(--paper-newsprint);
+  color: var(--paper-ink);
+  border: 1px solid #b5ad98;
+  border-top: 5px solid var(--paper-red);
+  border-radius: 3px;
+  padding: 0.9rem 1.15rem 1rem;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+}
+
+.wastebasket article.leaflet[data-unfolded='false'] {
+  border-right: 4px solid #c4bca6;
+  border-bottom: 3px solid #c4bca6;
+}
+
+.leaflet-heading-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid #bfb6a0;
+}
+
+.leaflet-emblem {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  display: block;
+}
+
+.wastebasket [data-evidence='leaflet-title'] {
+  margin: 0;
+  font-family: var(--paper-font-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--paper-ink-red);
+  line-height: 1.4;
+}
+
+.leaflet-crease-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-bottom: 0.45rem;
+  line-height: 0;
+}
+
+.leaflet-crease-bar svg {
+  display: block;
+  width: 100%;
+  height: 10px;
+}
+
+.wastebasket [data-evidence='leaflet-text'],
+.wastebasket [data-evidence='leaflet-crumpled'] {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.wastebasket article.loan-note {
+  background: var(--paper-loan);
+  color: var(--paper-ink);
+  border: 1px solid #a69570;
+  border-left: 4px solid var(--paper-red);
+  border-radius: 3px;
+  padding: 0 1.15rem 1rem;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.loan-note-tear {
+  display: block;
+  width: calc(100% + 2.3rem);
+  margin: 0 -1.15rem 0.65rem;
+  height: 12px;
+  line-height: 0;
+}
+
+.loan-note-tear svg {
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+.wastebasket [data-evidence='loan-note-title'] {
+  margin: 0 0 0.4rem;
+  font-family: var(--paper-font-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--paper-ink);
+}
+
+.wastebasket [data-evidence='loan-note-text'] {
+  margin: 0.4rem 0 0;
+  padding: 0.45rem 0.65rem;
+  color: var(--paper-ink);
+  background: var(--paper-loan);
+  border-left: 3px solid var(--paper-ink-red);
+  border-bottom: 2px dashed var(--paper-ink-red);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* ==========================================================================
+   OBJ_03: Wooden Cabinet (Family Portrait, Roof Notice, Bills & Secrecy Note)
+   ========================================================================== */
+
+.cabinet-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cabinet ul.cabinet-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(12.5rem, 15rem) minmax(0, 1fr);
+  gap: 0.9rem 1.1rem;
+  align-items: start;
+}
+
+.cabinet-photo-card {
+  grid-row: 1 / span 2;
+  background: var(--paper-aged);
+  color: var(--paper-ink);
+  border: 4px solid #593b25;
+  border-radius: 4px;
+  padding: 0.6rem 0.65rem 0.75rem;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-brass),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.cabinet-portrait-frame {
+  background: #2b2119;
+  padding: 0.35rem;
+  border: 1px solid var(--paper-brass);
+  border-radius: 2px;
+  line-height: 0;
+}
+
+.cabinet-portrait-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cabinet-caption {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.cabinet-paper-card {
+  background: var(--paper-aged);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-brass);
+  border-left: 4px solid #6b5638;
+  border-radius: 3px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.cabinet-paper-card.cabinet-roof {
+  border-left-color: var(--paper-red);
+}
+
+.cabinet-doc-icon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  display: block;
+}
+
+.cabinet-doc-text {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.object-screen.paper-overlay.cabinet .sticky-note.cabinet-secrecy-note {
+  transform: none;
+}
+
+.cabinet [data-evidence='cabinet-note-label'] {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.cabinet [data-evidence='cabinet-note'] {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--paper-red);
+}
+
+/* ==========================================================================
+   Tab Notebook: Baker-221B Detective Casebook
+   ========================================================================== */
+
+.object-screen.notebook-screen.paper-overlay {
+  border-left: 8px solid #3c2b1e;
+  box-shadow:
+    inset 2px 0 0 var(--paper-brass),
+    0 18px 42px rgba(5, 9, 8, 0.74);
+}
+
+.casebook-empty-sheet {
+  background: var(--paper-aged);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-brass);
+  border-left: 4px solid var(--paper-brass);
+  border-radius: 4px;
+  padding: 1rem 1.15rem;
+}
+
+.casebook-empty-sheet p {
+  margin: 0;
+  color: var(--paper-ink);
+}
+
+.notebook-screen ul.notebook-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.casebook-card {
+  display: grid;
+  grid-template-columns: 2.85rem minmax(0, 1fr);
+  align-items: stretch;
+  background: var(--paper-aged);
+  border: 1px solid var(--paper-brass);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.casebook-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-tray-inset);
+  color: var(--paper-ivory);
+  border-right: 2px solid var(--paper-brass);
+  font-family: var(--paper-font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.casebook-card-body {
+  padding: 0.7rem 1rem 0.75rem;
+  background: var(--paper-aged);
+  color: var(--paper-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.casebook-card-title {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--paper-ink);
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid #bfa982;
+}
+
+.casebook-card-summary {
+  display: block;
+  color: var(--paper-ink);
+}
+
+@media (max-width: 720px) {
+  .obj01-desk-row,
+  .cabinet ul.cabinet-items {
+    grid-template-columns: 1fr;
+  }
+
+  .cabinet-photo-card {
+    grid-row: auto;
+  }
+}

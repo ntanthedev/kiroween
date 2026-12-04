@@ -25,7 +25,9 @@ import type { InteractionChannel } from '../../../interaction/channel';
 import { inputGate } from '../../../interaction/inputGate';
 import { t } from '../../../locales/ui';
 import { activateProps, useLanguage, useSelector } from '../../hooks';
+import '../../theme/devices.css';
 import { UI_KEYS } from '../../uiKeys';
+
 export const PIN_LENGTH = 4;
 const DIGIT_CODE = /^(?:Digit|Numpad)([0-9])$/;
 const SHAKE_ANIMATIONS = ['ir-phone-lock-shake-a', 'ir-phone-lock-shake-b'] as const;
@@ -39,6 +41,7 @@ const PAD_ROWS: ReadonlyArray<readonly string[]> = [
   ['4', '5', '6'],
   ['7', '8', '9'],
 ];
+
 export function LockScreen({ store, channel }: { store: EngineStore; channel: InteractionChannel }) {
   const language = useLanguage(store);
   const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
@@ -48,6 +51,7 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
   const [wrongCount, setWrongCount] = useState(0);
   // The entry is also kept in a ref so two key presses before a re-render still add up.
   const entry = useRef('');
+
   const pressDigit = useCallback(
     (digit: string) => {
       const next = entry.current + digit;
@@ -63,10 +67,12 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
     },
     [store],
   );
+
   const erase = useCallback(() => {
     entry.current = entry.current.slice(0, -1);
     setDigits(entry.current);
   }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -91,6 +97,7 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [store, channel, pressDigit, erase]);
+
   const effect = wrongCount === 0 ? 'none' : reduceEffects ? (digits === '' ? 'highlight' : 'none') : 'shake';
   const shakeName = SHAKE_ANIMATIONS[wrongCount % 2];
   const digitButton = (digit: string) => (
@@ -98,6 +105,7 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
       {digit}
     </button>
   );
+
   return (
     <div
       className="phone-lock"
@@ -112,9 +120,27 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
         outlineOffset: '4px',
       }}
     >
-      <p className="missed-calls" data-testid="phone-missed-calls">
-        {t(language, UI_KEYS.phoneMissedCalls)}
-      </p>
+      <div className="phone-missed-banner">
+        <span className="phone-missed-icon" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 13.5 C6.2 10.5 11.8 10.5 15 13.5" />
+            <path d="M5.5 5 L9 8.5 L14 3.5" />
+            <polyline points="10.5,3.5 14,3.5 14,7" />
+          </svg>
+        </span>
+        <p className="missed-calls" data-testid="phone-missed-calls">
+          {t(language, UI_KEYS.phoneMissedCalls)}
+        </p>
+      </div>
       {findKey === null ? null : (
         <p className="find-passcode" data-testid="phone-find-passcode">
           {t(language, findKey)}
@@ -127,7 +153,11 @@ export function LockScreen({ store, channel }: { store: EngineStore; channel: In
         role="img"
         aria-label={`${t(language, UI_KEYS.phonePinLabel)}: ${digits.length}/${PIN_LENGTH}`}
       >
-        {Array.from({ length: PIN_LENGTH }, (_unused, index) => (index < digits.length ? '\u25CF' : '\u25CB')).join(' ')}
+        {Array.from({ length: PIN_LENGTH }, (_unused, index) => (
+          <span key={index} className="pin-dot" data-active={index < digits.length ? 'true' : 'false'}>
+            {index < digits.length ? '\u25CF' : '\u25CB'}
+          </span>
+        ))}
       </div>
       {wrongKey === null ? null : (
         <p className="wrong-passcode" data-testid="phone-wrong-passcode" role="alert">

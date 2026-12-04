@@ -9,6 +9,7 @@ import type { EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
 import { useLanguage } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
+import '../theme/devices.css';
 import { PHOTO_HEIGHT, PHOTO_WIDTH, toPhotoPoint, type PhotoPoint } from './hitAreas';
 
 /** The diameter of the round lens and how much it enlarges, in CSS pixels and times. */
@@ -87,6 +88,19 @@ export function ImageMagnifier({
           aria-keyshortcuts="M"
           onClick={toggle}
         >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          >
+            <circle cx="7" cy="7" r="4.5" />
+            <line x1="10.4" y1="10.4" x2="14" y2="14" />
+          </svg>
           {t(language, UI_KEYS.magnifierButton)}{' '}
           <span className="key">{t(language, UI_KEYS.magnifierKey)}</span>
         </button>
@@ -94,59 +108,60 @@ export function ImageMagnifier({
       <p className="magnifier-hint" data-testid="magnifier-hint">
         {t(language, active ? UI_KEYS.magnifierClickPrompt : UI_KEYS.magnifierTurnOn)}
       </p>
-      <div
-        className="magnifier-photo"
-        data-testid="magnifier-photo"
-        style={{
-          position: 'relative',
-          width: PHOTO_WIDTH,
-          height: PHOTO_HEIGHT,
-          overflow: 'hidden',
-          cursor: active ? 'none' : 'auto',
-        }}
-        onPointerMove={(event) => setPointer(pointOf(event))}
-        onPointerLeave={() => setPointer(null)}
-        onClick={(event) => {
-          if (!active || onPhotoClick === undefined) return;
-          const point = pointOf(event);
-          if (point !== null) onPhotoClick(point);
-        }}
-      >
-        {children}
-        {active && pointer !== null ? (
-          <div
-            className="magnifier-lens"
-            data-testid="magnifier-lens"
-            role="img"
-            aria-label={t(language, UI_KEYS.magnifierLens)}
-            style={{
-              position: 'absolute',
-              left: pointer.x - LENS_DIAMETER / 2,
-              top: pointer.y - LENS_DIAMETER / 2,
-              width: LENS_DIAMETER,
-              height: LENS_DIAMETER,
-              borderRadius: '50%',
-              overflow: 'hidden',
-              pointerEvents: 'none',
-              boxShadow: '0 0 0 2px currentColor',
-            }}
-          >
+      <div className="magnifier-frame">
+        <div
+          className="magnifier-photo"
+          data-testid="magnifier-photo"
+          style={{
+            position: 'relative',
+            width: PHOTO_WIDTH,
+            height: PHOTO_HEIGHT,
+            overflow: 'hidden',
+            cursor: active ? 'none' : 'auto',
+          }}
+          onPointerMove={(event) => setPointer(pointOf(event))}
+          onPointerLeave={() => setPointer(null)}
+          onClick={(event) => {
+            if (!active || onPhotoClick === undefined) return;
+            const point = pointOf(event);
+            if (point !== null) onPhotoClick(point);
+          }}
+        >
+          {children}
+          {active && pointer !== null ? (
             <div
-              aria-hidden="true"
+              className="magnifier-lens"
+              data-testid="magnifier-lens"
+              role="img"
+              aria-label={t(language, UI_KEYS.magnifierLens)}
               style={{
                 position: 'absolute',
-                left: 0,
-                top: 0,
-                width: PHOTO_WIDTH,
-                height: PHOTO_HEIGHT,
-                transformOrigin: '0 0',
-                transform: `translate(${LENS_DIAMETER / 2 - pointer.x * LENS_ZOOM}px, ${LENS_DIAMETER / 2 - pointer.y * LENS_ZOOM}px) scale(${LENS_ZOOM})`,
+                left: pointer.x - LENS_DIAMETER / 2,
+                top: pointer.y - LENS_DIAMETER / 2,
+                width: LENS_DIAMETER,
+                height: LENS_DIAMETER,
+                borderRadius: '50%',
+                overflow: 'hidden',
+                pointerEvents: 'none',
               }}
             >
-              {children}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  width: PHOTO_WIDTH,
+                  height: PHOTO_HEIGHT,
+                  transformOrigin: '0 0',
+                  transform: `translate(${LENS_DIAMETER / 2 - pointer.x * LENS_ZOOM}px, ${LENS_DIAMETER / 2 - pointer.y * LENS_ZOOM}px) scale(${LENS_ZOOM})`,
+                }}
+              >
+                {children}
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </div>
   );

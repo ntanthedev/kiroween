@@ -1,0 +1,1174 @@
+/* Baker-221B device overlays: Laptop (OBJ_04), Phone + TRAP_01 (OBJ_05),
+   and Image Magnifier. Strictly scoped; zero external URLs or background-image
+   url(...). All [data-evidence] elements stay real DOM text at >= 16px with
+   >= 4.5:1 contrast on solid high-contrast surfaces. */
+
+/* ============================================================================
+   Shared device variables (fallbacks match tokens.css)
+   ============================================================================ */
+.object-screen.laptop,
+.object-screen.phone,
+.image-magnifier {
+  --dev-panel: var(--bg-panel, #17211f);
+  --dev-panel-deep: var(--bg-panel-deep, #0f1716);
+  --dev-ivory: var(--text-ivory, #f0e8d7);
+  --dev-cream: var(--paper-cream, #d7c9a9);
+  --dev-ink: var(--ink-dark, #232723);
+  --dev-brass: var(--brass, #a68b60);
+  --dev-brass-bright: var(--brass-bright, #d4b47c);
+  --dev-red-ox: var(--red-ox, #934a40);
+  --dev-serif: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  --dev-sans: var(
+    --font-text,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'DejaVu Sans',
+    'Helvetica Neue',
+    Arial,
+    sans-serif
+  );
+  --dev-mono: ui-monospace, 'Cascadia Code', 'Consolas', 'Liberation Mono', monospace;
+}
+
+/* ============================================================================
+   Shared focus ring & close button inside devices
+   ============================================================================ */
+.object-screen.laptop button:focus-visible,
+.object-screen.phone button:focus-visible,
+.image-magnifier button:focus-visible {
+  outline: 2px solid var(--dev-brass-bright);
+  outline-offset: 2px;
+}
+
+.object-screen.laptop .close,
+.object-screen.phone .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.1rem;
+  padding: 0 0.65rem;
+  color: var(--dev-ivory);
+  background: #2b1d20;
+  border: 1px solid #8a4b4f;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.object-screen.laptop .close:hover,
+.object-screen.phone .close:hover {
+  background: #472327;
+  border-color: #d67a7a;
+}
+
+/* ============================================================================
+   LAPTOP (OBJ_04) — Dark aluminum bezel & investigative browser chrome
+   ============================================================================ */
+.object-screen.laptop {
+  width: min(54rem, calc(100% - 3rem));
+  max-height: calc(100% - 13.75rem);
+  padding: 0;
+  color: var(--dev-ivory);
+  background: #101618;
+  border: 2px solid #39474c;
+  border-radius: 14px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(166, 139, 96, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-family: var(--dev-sans);
+}
+
+.object-screen.laptop .laptop-content {
+  padding: 0;
+  background: transparent;
+}
+
+.laptop-bezel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem 0.45rem;
+  background: linear-gradient(180deg, #1b2427 0%, #131b1d 100%);
+  border-bottom: 1px solid #2b383c;
+  border-radius: 12px 12px 0 0;
+}
+
+.laptop-bezel-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.laptop-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+
+.laptop-window-dots span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+
+.laptop-window-dots .dot-red {
+  background: #9c3b3b;
+}
+
+.laptop-window-dots .dot-amber {
+  background: #a68b60;
+}
+
+.laptop-window-dots .dot-green {
+  background: #3d6b57;
+}
+
+.laptop-camera-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #0a0f11;
+  border: 1px solid #35474d;
+  box-shadow: inset 0 0 2px #4c707d;
+  flex-shrink: 0;
+}
+
+.object-screen.laptop header h2 {
+  margin: 0;
+  font-family: var(--dev-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--dev-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Browser tab strip */
+.object-screen.laptop .browser-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.9rem 0;
+  background: #0c1214;
+  border-bottom: 1px solid #2b393d;
+}
+
+.object-screen.laptop .browser-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  color: #c8c3b6;
+  background: #141d20;
+  border: 1px solid #263337;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.object-screen.laptop .browser-tabs [role='tab']:hover {
+  background: #1b272a;
+  color: var(--dev-ivory);
+}
+
+.object-screen.laptop .browser-tabs [role='tab'][aria-selected='true'] {
+  color: var(--dev-ivory);
+  background: #182325;
+  border-color: var(--dev-brass);
+  box-shadow: inset 0 2px 0 var(--dev-brass-bright);
+  font-weight: 700;
+}
+
+.object-screen.laptop .browser-tab-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.object-screen.laptop .browser-tab-dot.tab-alert {
+  background: #d94c4c;
+}
+
+.object-screen.laptop .browser-tab-dot.tab-profile {
+  background: var(--dev-brass-bright);
+}
+
+/* Browser panel viewport */
+.laptop-tabpanel {
+  padding: 0.75rem 1.1rem 1rem;
+  background: transparent;
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
+}
+
+/* Browser address & investigative toolbar bar */
+.laptop-browser-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  padding: 0.5rem 0.65rem;
+  background: #131c1f;
+  border: 1px solid #2b3a3e;
+  border-radius: 8px;
+}
+
+.laptop-url-shell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding: 0.38rem 0.7rem;
+  background: #0e1518;
+  border: 1px solid #35474c;
+  border-radius: 6px;
+}
+
+.laptop-url-icon {
+  flex-shrink: 0;
+  color: #e09f56;
+  display: inline-flex;
+  align-items: center;
+}
+
+.object-screen.laptop .address-bar {
+  margin: 0;
+  padding: 0;
+  color: #f0e8d7;
+  background: #0e1518;
+  font-family: var(--dev-mono);
+  font-size: max(1rem, 16px);
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.object-screen.laptop .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/* Investigative action button: [Check Domain] */
+.object-screen.laptop .check-domain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  color: var(--dev-ivory);
+  background: #1b2c27;
+  border: 1px solid var(--dev-brass);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.object-screen.laptop .check-domain:hover:not(:disabled) {
+  background: #253d36;
+  border-color: var(--dev-brass-bright);
+  color: #ffffff;
+}
+
+.object-screen.laptop .check-domain:disabled {
+  color: #9ba5a1;
+  background: #141c1d;
+  border-color: #313d40;
+  cursor: not-allowed;
+}
+
+/* Tab 1: Fake exchange terminal */
+.laptop-exchange-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  background: #121a1d;
+  border: 1px solid #2b3a3f;
+  border-radius: 10px;
+}
+
+.laptop-chart-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.laptop-chart-svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  background: #091014;
+  border: 1px solid #2c4047;
+  border-radius: 8px;
+}
+
+.laptop-chart-figure figcaption {
+  font-size: 0.92rem;
+  color: #c9c3b4;
+  letter-spacing: 0.01em;
+}
+
+/* Urgent crimson SYSTEM ERROR modal */
+.laptop-error-modal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  background: #7a1018;
+  border: 2px solid #ff6b6b;
+  border-left: 6px solid #ff9999;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.laptop-error-icon {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: #ffffff;
+  display: inline-flex;
+}
+
+.object-screen.laptop .system-error {
+  margin: 0;
+  padding: 0;
+  color: #ffffff;
+  background: #7a1018;
+  border: none;
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* WHOIS / Domain diagnostic result card */
+.laptop-domain-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: #14211e;
+  border: 1px solid var(--dev-brass);
+  border-left: 4px solid var(--dev-brass-bright);
+  border-radius: 8px;
+}
+
+.laptop-domain-icon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--dev-brass-bright);
+  display: inline-flex;
+}
+
+.object-screen.laptop .domain-result {
+  margin: 0;
+  color: #f0e8d7;
+  background: #14211e;
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+}
+
+/* Tab 2: Expert profile & anomalies */
+.tab-expert {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.laptop-expert-meta {
+  padding: 0.75rem 0.95rem;
+  background: #141f1e;
+  border: 1px solid #2f403d;
+  border-left: 3px solid var(--dev-brass);
+  border-radius: 8px;
+}
+
+.laptop-expert-meta h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--dev-serif);
+  font-size: 1.2rem;
+  color: #f0e8d7;
+  background: #141f1e;
+}
+
+.laptop-expert-meta p {
+  margin: 0;
+  color: #f0e8d7;
+  background: #141f1e;
+  font-size: max(1rem, 16px);
+  line-height: 1.45;
+}
+
+.object-screen.laptop .anomalies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.object-screen.laptop .anomalies li {
+  padding: 0.6rem 0.85rem;
+  color: #f0e8d7;
+  background: #162420;
+  border: 1px solid var(--dev-brass);
+  border-left: 4px solid var(--dev-brass-bright);
+  border-radius: 6px;
+  font-size: max(1rem, 16px);
+  line-height: 1.45;
+}
+
+/* ============================================================================
+   IMAGE MAGNIFIER — Brass-rimmed detective lens & tool bar
+   ============================================================================ */
+.image-magnifier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.image-magnifier .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.image-magnifier .magnifier-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  color: var(--dev-ivory);
+  background: #182523;
+  border: 1px solid var(--dev-brass);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.image-magnifier .magnifier-button:hover {
+  background: #223531;
+  border-color: var(--dev-brass-bright);
+}
+
+.image-magnifier .magnifier-button[aria-pressed='true'] {
+  color: #16140d;
+  background: #d4b47c;
+  border-color: #f0d7a3;
+  box-shadow: 0 0 0 2px rgba(212, 180, 124, 0.35);
+}
+
+.image-magnifier .magnifier-button .key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  font-family: var(--dev-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f0e8d7;
+  background: #0e1615;
+  border: 1px solid #6e5c3f;
+}
+
+.image-magnifier .magnifier-button[aria-pressed='true'] .key {
+  color: #f0e8d7;
+  background: #231e14;
+  border-color: #4d3e24;
+}
+
+.image-magnifier .magnifier-hint {
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  color: #dfd7c5;
+  background: #121b1a;
+  border: 1px solid #2b3b38;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.image-magnifier[data-active='true'] .magnifier-hint {
+  color: #f4e6c6;
+  background: #1b2823;
+  border-color: var(--dev-brass);
+}
+
+/* Outer decorative frame wraps .magnifier-photo without altering its exact 480x360 box */
+.magnifier-frame {
+  display: inline-block;
+  padding: 5px;
+  background: #0c1213;
+  border: 2px solid #354547;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.image-magnifier[data-active='true'] .magnifier-frame {
+  border-color: var(--dev-brass-bright);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(212, 180, 124, 0.45);
+}
+
+.image-magnifier .magnifier-photo {
+  border-radius: 5px;
+  user-select: none;
+}
+
+/* Brass-rimmed detective lens ring */
+.image-magnifier .magnifier-lens {
+  box-shadow:
+    0 0 0 3px #d4b47c,
+    0 0 0 6px #574325,
+    0 0 0 7px rgba(212, 180, 124, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.75);
+}
+
+.image-magnifier .magnifier-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 250, 232, 0.18) 0%, rgba(255, 250, 232, 0) 42%),
+    radial-gradient(circle at 50% 50%, rgba(212, 180, 124, 0) 64%, rgba(15, 23, 22, 0.34) 100%);
+  box-shadow: inset 0 0 0 1px rgba(240, 232, 215, 0.4);
+}
+
+/* ============================================================================
+   PHONE (OBJ_05) — Dark smartphone chassis & notch
+   ============================================================================ */
+.object-screen.phone {
+  width: min(36.5rem, calc(100% - 3rem));
+  max-height: calc(100% - 13.75rem);
+  overflow-y: auto;
+  padding: 0.45rem 0.9rem 0.85rem;
+  color: var(--dev-ivory);
+  background: #101617;
+  border: 2px solid #354447;
+  border-radius: 26px;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(166, 139, 96, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  font-family: var(--dev-sans);
+  scrollbar-color: #a68b60 #0f1716;
+  scrollbar-width: thin;
+}
+
+.phone-notch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.6rem 0.4rem;
+}
+
+.phone-speaker-notch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 auto;
+  padding: 0.22rem 0.85rem;
+  background: #080c0d;
+  border: 1px solid #263235;
+  border-radius: 999px;
+}
+
+.phone-speaker-slot {
+  width: 2.75rem;
+  height: 0.26rem;
+  border-radius: 999px;
+  background: #263336;
+}
+
+.phone-front-cam {
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: #102026;
+  border: 1px solid #385058;
+}
+
+.phone-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #a4b2b0;
+}
+
+.object-screen.phone > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem 0.5rem;
+  margin-bottom: 0.5rem;
+  background: #151e20;
+  border: 1px solid #293639;
+  border-radius: 12px;
+}
+
+.object-screen.phone > header h2 {
+  margin: 0;
+  font-family: var(--dev-serif);
+  font-size: 1.15rem;
+  color: var(--dev-ivory);
+}
+
+.phone-screen-body {
+  background: #121a1b;
+  border: 1px solid #263437;
+  border-radius: 16px;
+  padding: 0.75rem;
+}
+
+/* ============================================================================
+   PHONE LOCK SCREEN — Dark glass, missed calls badge, PIN dots, tactile keypad
+   ============================================================================ */
+.phone-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.4rem 0.35rem;
+  background: #121a1b;
+  border-radius: 12px;
+}
+
+.phone-missed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.9rem;
+  background: #3a1418;
+  border: 1px solid #c25555;
+  border-radius: 10px;
+}
+
+.phone-missed-icon {
+  flex-shrink: 0;
+  color: #ff9c9c;
+  display: inline-flex;
+}
+
+.phone-lock .missed-calls {
+  margin: 0;
+  color: #ffffff;
+  background: #3a1418;
+  font-weight: 700;
+  font-size: max(1rem, 16px);
+  line-height: 1.35;
+}
+
+.phone-lock .find-passcode {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.85rem;
+  color: #f0e8d7;
+  background: #192421;
+  border: 1px solid var(--dev-brass);
+  border-left: 4px solid var(--dev-brass-bright);
+  border-radius: 8px;
+  font-size: max(1rem, 16px);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.phone-lock .pin-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.55rem 1.35rem;
+  background: #0d1415;
+  border: 1px solid #2e4043;
+  border-radius: 999px;
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  color: var(--dev-brass-bright);
+}
+
+.phone-lock .pin-dot[data-active='false'] {
+  color: #6f8082;
+}
+
+.phone-lock .pin-dot[data-active='true'] {
+  color: var(--dev-brass-bright);
+}
+
+.phone-lock .wrong-passcode {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  color: #ffffff;
+  background: #6b111a;
+  border: 1px solid #ff7a7a;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: max(1rem, 16px);
+}
+
+.phone-lock .pin-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.phone-lock .pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.phone-lock .pin-key {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  color: var(--dev-ivory);
+  background: #1a2527;
+  border: 1px solid #3c5054;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 1.3rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.phone-lock .pin-key:hover {
+  background: #243437;
+  border-color: var(--dev-brass-bright);
+}
+
+.phone-lock .pin-key:active {
+  transform: scale(0.95);
+  background: #2c3e42;
+}
+
+.phone-lock .pin-erase {
+  min-width: 5.1rem;
+  height: 3.2rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  color: var(--dev-ivory);
+  background: #1e2526;
+  border: 1px solid #4c595b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.phone-lock .pin-erase:hover {
+  background: #2c3537;
+  border-color: var(--dev-brass);
+}
+
+/* ============================================================================
+   PHONE MESSAGES — Inbox list & thread navigation header
+   ============================================================================ */
+.phone-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.phone-messages > h3 {
+  margin: 0;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #2b3a3c;
+  font-family: var(--dev-serif);
+  font-size: 1.12rem;
+  color: var(--dev-brass-bright);
+}
+
+.phone-messages .thread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.phone-messages .thread-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  color: var(--dev-ivory);
+  background: #182325;
+  border: 1px solid #304245;
+  border-radius: 12px;
+  font-size: max(1rem, 16px);
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.phone-messages .thread-row:hover {
+  background: #203032;
+  border-color: var(--dev-brass-bright);
+}
+
+.phone-thread-avatar {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.phone-thread-avatar.avatar-group {
+  background: #223833;
+  color: var(--dev-brass-bright);
+}
+
+.phone-thread-avatar.avatar-officer {
+  background: #3a1b1f;
+  color: #f0b3a8;
+}
+
+.phone-thread-label {
+  flex: 1 1 auto;
+}
+
+.phone-thread-chevron {
+  flex-shrink: 0;
+  color: var(--dev-brass);
+  display: inline-flex;
+}
+
+/* Open thread header */
+.phone-messages > header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #2b3b3d;
+}
+
+.phone-messages .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.32rem 0.7rem;
+  color: var(--dev-ivory);
+  background: #192627;
+  border: 1px solid var(--dev-brass);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.phone-messages .back:hover {
+  background: #233536;
+  border-color: var(--dev-brass-bright);
+}
+
+.phone-messages > header h3 {
+  margin: 0;
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-family: var(--dev-serif);
+  font-size: 1.02rem;
+  color: var(--dev-ivory);
+  line-height: 1.3;
+}
+
+/* ============================================================================
+   PHONE THREAD 1 — VIP group chat bubbles & X-Ray diagnostic card
+   ============================================================================ */
+.thread1 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.thread1 .group-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.thread1 .group-messages li {
+  padding: 0.7rem 0.9rem;
+  color: #f0e8d7;
+  background: #1b2826;
+  border: 1px solid #2f4541;
+  border-left: 3px solid var(--dev-brass);
+  border-radius: 4px 12px 12px 12px;
+  font-size: max(1rem, 16px);
+  line-height: 1.48;
+}
+
+.thread1 .group-messages li strong {
+  color: #e6cc98;
+}
+
+.thread1-attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.85rem;
+  background: #162220;
+  border: 1px dashed #4a635d;
+  border-radius: 10px;
+}
+
+.thread1-attachment-icon {
+  flex-shrink: 0;
+  color: #6fd08c;
+  display: inline-flex;
+}
+
+.thread1 .screenshot {
+  margin: 0;
+  color: #d9e6dd;
+  background: #162220;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.thread1 .xray-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  color: var(--dev-ivory);
+  background: #1a2d27;
+  border: 1px solid var(--dev-brass);
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.thread1 .xray-button:hover:not(:disabled) {
+  background: #243f37;
+  border-color: var(--dev-brass-bright);
+}
+
+.thread1 .xray-button:disabled {
+  color: #9ba5a1;
+  background: #141c1d;
+  border-color: #323e40;
+  cursor: not-allowed;
+}
+
+.thread1-xray-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.8rem 0.95rem;
+  background: #14211e;
+  border: 1px solid var(--dev-brass);
+  border-left: 4px solid var(--dev-brass-bright);
+  border-radius: 8px;
+}
+
+.thread1-xray-icon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--dev-brass-bright);
+  display: inline-flex;
+}
+
+.thread1 .xray-result {
+  margin: 0;
+  color: #f0e8d7;
+  background: #14211e;
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   PHONE THREAD 2 — Lt. Col. Hung & TRAP_01 flood
+   ============================================================================ */
+.thread2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.thread2 .trap-warning {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  background: #3d1216;
+  border: 2px solid #e06c6c;
+  border-radius: 10px;
+}
+
+.thread2 .trap-warning p {
+  margin: 0;
+  color: #ffffff;
+  background: #3d1216;
+  font-size: max(1rem, 16px);
+  line-height: 1.48;
+}
+
+.thread2 .close-warning {
+  flex-shrink: 0;
+  min-width: 2.2rem;
+  height: 2.1rem;
+  padding: 0 0.55rem;
+  color: #ffffff;
+  background: #5c1920;
+  border: 1px solid #f29b9b;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.thread2 .close-warning:hover {
+  background: #78212a;
+}
+
+/* Prominent, calm detective [Close / Verify] control BEFORE [Transfer] */
+.thread2 .close-verify {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.52rem 1rem;
+  color: #f0e8d7;
+  background: #172e26;
+  border: 2px solid #d4b47c;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.thread2 .close-verify:hover {
+  background: #204035;
+  border-color: #f0d7a3;
+  color: #ffffff;
+}
+
+.thread2 .thread2-stage {
+  border-radius: 10px;
+}
+
+.thread2 .officer-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.thread2 .officer-messages > p {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  color: #f0e8d7;
+  background: #1b2826;
+  border: 1px solid #304542;
+  border-left: 3px solid var(--dev-red-ox);
+  border-radius: 4px 12px 12px 12px;
+  font-size: max(1rem, 16px);
+  line-height: 1.48;
+}
+
+.thread2 .officer-findings {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.thread2 .officer-findings li {
+  padding: 0.6rem 0.85rem;
+  color: #f0e8d7;
+  background: #14211e;
+  border: 1px solid var(--dev-brass);
+  border-left: 4px solid var(--dev-brass-bright);
+  border-radius: 6px;
+  font-size: max(1rem, 16px);
+  line-height: 1.45;
+}
+
+.thread2 .flood {
+  border-radius: 10px;
+  border: 1px solid #962630;
+}
+
+.thread2 .flood-message {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  font-size: max(1rem, 16px);
+  line-height: 1.4;
+}
+
+.thread2 .transfer-button {
+  align-self: stretch;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  transition: background-color 140ms ease;
+}
+
+.thread2 .transfer-button:hover {
+  background: #cc0c28 !important;
+}

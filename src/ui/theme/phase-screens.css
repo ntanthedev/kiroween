@@ -1,0 +1,840 @@
+/* Lau Chu Hoa-inspired Vietnamese noir styling for the three Phase_Screens:
+   START_MENU, CASE_SELECT, and CASE_BRIEFING.
+   Zero external URLs (R26.3 / R26.4), zero background-image: url(...),
+   >= 16px on [data-evidence] (>= 18px on briefing dialogue), >= 4.5:1 contrast. */
+
+:root {
+  --phase-bg: #070c0f;
+  --phase-bg-deep: #05080b;
+  --phase-dossier: #17211f;
+  --phase-dossier-sealed: #111918;
+  --phase-transcript: #141d1c;
+  --phase-brass: #a68b60;
+  --phase-brass-bright: #cfa968;
+  --phase-brass-glow: #e4c687;
+  --phase-crimson: #7d1e26;
+  --phase-crimson-bright: #a62b35;
+  --phase-amber: #e6a64c;
+  --phase-alert: #d6453a;
+  --phase-ink-light: #f0e8d7;
+  --phase-ink-muted: #bcc7c1;
+  --phase-font-serif: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+}
+
+/* Shared nocturnal archival base */
+.phase-screen.start-menu,
+.phase-screen.case-select,
+.phase-screen.case-briefing {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--phase-bg);
+  color: var(--phase-ink-light);
+  padding: 2rem clamp(1.25rem, 4vw, 3rem);
+  gap: 1.5rem;
+}
+
+/* Subtle corner vignette over every phase screen; stays behind interactive content */
+.phase-screen.start-menu::before,
+.phase-screen.case-select::before,
+.phase-screen.case-briefing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(2, 5, 7, 0.78) 100%);
+}
+
+/* Keep foreground layout above atmospheric backdrops */
+.start-menu-stage,
+.case-select-board,
+.briefing-shell {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================================
+   1. START MENU — Lau Chu Hoa nocturnal threshold
+   ============================================================================ */
+
+.phase-screen.start-menu {
+  background-color: #070c0f;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 50% 34%, rgba(125, 30, 38, 0.22) 0%, rgba(125, 30, 38, 0.05) 48%, transparent 76%),
+    radial-gradient(ellipse 46% 62% at 86% 24%, rgba(132, 168, 184, 0.14) 0%, rgba(84, 118, 134, 0.04) 55%, transparent 78%),
+    linear-gradient(160deg, #070c0f 0%, #0a1216 52%, #060a0d 100%);
+}
+
+/* Decorative corner SVG vignette: ajar doorway cold light shaft + torn burgundy passbook */
+.start-menu-vignette {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 52vw);
+  height: min(440px, 68vh);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.start-menu-stage {
+  width: min(46rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 1.5rem 1rem;
+}
+
+.start-menu-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 42rem;
+}
+
+.start-menu-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(22rem, 78%);
+}
+
+.start-menu-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(207, 169, 104, 0.78), transparent);
+}
+
+.start-menu-ornament-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--phase-crimson-bright);
+  border: 1px solid var(--phase-brass-bright);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(166, 43, 53, 0.65);
+}
+
+.start-menu-title {
+  margin: 0;
+  font-family: var(--phase-font-serif);
+  font-size: clamp(2rem, 4.3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.025em;
+  color: #f5ede0;
+  text-shadow:
+    0 2px 14px rgba(125, 30, 38, 0.65),
+    0 0 36px rgba(166, 139, 96, 0.24),
+    0 4px 20px rgba(0, 0, 0, 0.85);
+}
+
+.start-menu-rule {
+  width: min(14rem, 55%);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--phase-brass) 25%, var(--phase-crimson-bright) 50%, var(--phase-brass) 75%, transparent);
+}
+
+/* Shared parent for Start button & SettingsControls (preserves StartMenu.test.tsx sibling invariant) */
+.start-menu-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(30rem, 100%);
+}
+
+.phase-screen.start-menu button.primary {
+  position: relative;
+  min-width: 17.5rem;
+  padding: 0.95rem 2.25rem;
+  font-family: var(--phase-font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f7f0e2;
+  background: linear-gradient(180deg, #1f2d2a 0%, #141e1c 100%);
+  border: 1.5px solid var(--phase-brass-bright);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(228, 198, 135, 0.16),
+    inset 0 1px 0 rgba(240, 232, 215, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(125, 30, 38, 0.22);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.phase-screen.start-menu button.primary:hover,
+.phase-screen.start-menu button.primary:focus-visible {
+  background: linear-gradient(180deg, #2a3d39 0%, #1a2724 100%);
+  border-color: var(--phase-brass-glow);
+  box-shadow:
+    inset 0 0 0 1px rgba(228, 198, 135, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(207, 169, 104, 0.28);
+  transform: translateY(-1px);
+  outline: 2px solid #ffd36b;
+  outline-offset: 3px;
+}
+
+.phase-screen.start-menu button.primary:active {
+  transform: translateY(0);
+}
+
+/* Clean SettingsControls archival card below Start button.
+   Scoped so it looks sharp standalone AND yields cleanly to hud-pause.css
+   when SettingsControls is upgraded with .settings-lang-btn / .settings-switch-track. */
+.start-menu .settings-controls {
+  width: 100%;
+  max-width: 26rem;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem;
+  background: rgba(23, 33, 31, 0.92);
+  border: 1px solid rgba(166, 139, 96, 0.48);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(228, 198, 135, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.start-menu .settings-language {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.start-menu .settings-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #d6c5a3;
+  margin-right: 0.25rem;
+}
+
+.start-menu .settings-controls button:not(.settings-lang-btn) {
+  min-width: auto;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--phase-ink-light);
+  background: #101817;
+  border: 1px solid rgba(166, 139, 96, 0.52);
+  border-radius: 4px;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.start-menu .settings-controls button:not(.settings-lang-btn):hover,
+.start-menu .settings-controls button:not(.settings-lang-btn):focus-visible {
+  background: #1f2e2b;
+  border-color: var(--phase-brass-glow);
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+
+.start-menu .settings-controls button:not(.settings-lang-btn)[aria-pressed='true'] {
+  background: var(--phase-brass-bright);
+  color: #0b1011;
+  border-color: var(--phase-brass-glow);
+  font-weight: 700;
+}
+
+.start-menu .settings-controls button.settings-reduce-effects[aria-checked='true'] {
+  background: #24332f;
+  border-color: var(--phase-brass-glow);
+  color: #f7f0e2;
+}
+
+/* ============================================================================
+   2. CASE SELECT — Detective Archive Board
+   ============================================================================ */
+
+.phase-screen.case-select {
+  background-color: #070c0f;
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% 18%, rgba(166, 139, 96, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 42% at 22% 80%, rgba(125, 30, 38, 0.1) 0%, transparent 72%),
+    linear-gradient(180deg, #091014 0%, #070c0f 58%, #05090b 100%);
+}
+
+.case-select-board {
+  width: min(44rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem);
+  background: rgba(12, 18, 20, 0.84);
+  border: 1px solid rgba(166, 139, 96, 0.36);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(228, 198, 135, 0.1),
+    0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.case-select-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.case-select-board h1 {
+  margin: 0;
+  font-family: var(--phase-font-serif);
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f4ecdc;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.case-select-rule {
+  width: min(16rem, 64%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--phase-brass-bright), transparent);
+}
+
+.phase-screen.case-select ul.case-dossier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-top: 0.4rem;
+}
+
+.case-dossier-item {
+  position: relative;
+  padding-top: 0.7rem;
+}
+
+.phase-screen.case-select button[data-case-id] {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  background: var(--phase-dossier);
+  color: var(--phase-ink-light);
+  border: 1px solid rgba(166, 139, 96, 0.45);
+  border-radius: 0 6px 6px 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Folder tab silhouette atop each dossier */
+.phase-screen.case-select button[data-case-id]::before {
+  content: '';
+  position: absolute;
+  top: -0.72rem;
+  left: -1px;
+  width: 6.2rem;
+  height: 0.72rem;
+  background: inherit;
+  border: 1px solid rgba(166, 139, 96, 0.45);
+  border-bottom: none;
+  border-radius: 5px 8px 0 0;
+  box-sizing: border-box;
+}
+
+.case-dossier-main {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.case-dossier-icon {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.case-select .case-title {
+  font-family: var(--phase-font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f4ecdc;
+}
+
+.case-select .case-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+/* UNLOCKED — Open active Case #01 file with wine-red passbook accent & bright brass border */
+.phase-screen.case-select button[data-status='UNLOCKED'] {
+  background: linear-gradient(135deg, #1b2825 0%, #17211f 62%, #1d1b1b 100%);
+  border: 1.5px solid var(--phase-brass-bright);
+  border-left: 5px solid var(--phase-crimson-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(228, 198, 135, 0.16),
+    inset 3px 0 14px rgba(125, 30, 38, 0.25),
+    0 12px 28px rgba(0, 0, 0, 0.58);
+}
+
+.phase-screen.case-select button[data-status='UNLOCKED']::before {
+  left: -5px;
+  width: 7.5rem;
+  background: #1b2825;
+  border: 1.5px solid var(--phase-brass-bright);
+  border-left: 5px solid var(--phase-crimson-bright);
+  border-bottom: none;
+}
+
+.phase-screen.case-select button[data-status='UNLOCKED']:hover,
+.phase-screen.case-select button[data-status='UNLOCKED']:focus-visible {
+  background: linear-gradient(135deg, #233430 0%, #1c2926 62%, #281d1e 100%);
+  border-color: var(--phase-brass-glow);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 232, 215, 0.22),
+    0 16px 34px rgba(0, 0, 0, 0.68),
+    0 0 22px rgba(207, 169, 104, 0.22);
+  outline: 2px solid #ffd36b;
+  outline-offset: 3px;
+}
+
+.phase-screen.case-select button[data-status='UNLOCKED'] .case-status {
+  background: #4e151b;
+  color: #f7ecda;
+  border: 1px solid var(--phase-brass-bright);
+}
+
+/* LOCKED & COMING_SOON — Sealed classified archival folders */
+.phase-screen.case-select button[data-status='LOCKED'],
+.phase-screen.case-select button[data-status='COMING_SOON'] {
+  background-color: var(--phase-dossier-sealed);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(166, 139, 96, 0.03) 0px,
+    rgba(166, 139, 96, 0.03) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  border: 1px solid rgba(166, 139, 96, 0.34);
+  border-left: 4px solid rgba(166, 139, 96, 0.42);
+}
+
+.phase-screen.case-select button[data-status='LOCKED']::before,
+.phase-screen.case-select button[data-status='COMING_SOON']::before {
+  left: -4px;
+  background: #131c1b;
+  border: 1px solid rgba(166, 139, 96, 0.34);
+  border-left: 4px solid rgba(166, 139, 96, 0.42);
+  border-bottom: none;
+}
+
+.phase-screen.case-select button[data-status='LOCKED'] .case-title,
+.phase-screen.case-select button[data-status='COMING_SOON'] .case-title {
+  color: #d4dcd8;
+  font-weight: 600;
+}
+
+.phase-screen.case-select button[data-status='LOCKED'] .case-status {
+  background: #172120;
+  color: var(--phase-ink-muted);
+  border: 1px solid rgba(188, 199, 193, 0.32);
+}
+
+.phase-screen.case-select button[data-status='COMING_SOON'] {
+  border-color: rgba(207, 169, 104, 0.5);
+  border-left-color: var(--phase-brass);
+}
+
+.phase-screen.case-select button[data-status='COMING_SOON'] .case-status {
+  background: #202924;
+  color: #e4cfa2;
+  border: 1px solid rgba(207, 169, 104, 0.52);
+}
+
+.phase-screen.case-select button[data-status='LOCKED']:hover,
+.phase-screen.case-select button[data-status='LOCKED']:focus-visible,
+.phase-screen.case-select button[data-status='COMING_SOON']:hover,
+.phase-screen.case-select button[data-status='COMING_SOON']:focus-visible {
+  background-color: #182321;
+  border-color: var(--phase-brass-bright);
+  outline: 2px solid #ffd36b;
+  outline-offset: 3px;
+}
+
+/* ComingSoonNotice modal: ink-green brass-bordered archival modal */
+.coming-soon-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(4, 7, 9, 0.82);
+}
+
+.coming-soon-notice {
+  width: min(30rem, 100%);
+  box-sizing: border-box;
+  padding: 1.75rem 1.75rem 1.5rem;
+  background: var(--phase-dossier);
+  color: var(--phase-ink-light);
+  border: 1.5px solid var(--phase-brass-bright);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(228, 198, 135, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.coming-soon-notice p {
+  margin: 0;
+  font-size: max(1rem, 16px);
+  line-height: 1.6;
+  color: var(--phase-ink-light);
+}
+
+.phase-screen.case-select .coming-soon-notice button {
+  min-width: 10rem;
+  padding: 0.65rem 1.5rem;
+  background: #22302d;
+  color: #f7f0e2;
+  border: 1px solid var(--phase-brass-bright);
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.phase-screen.case-select .coming-soon-notice button:hover,
+.phase-screen.case-select .coming-soon-notice button:focus-visible {
+  background: #2e403c;
+  border-color: var(--phase-brass-glow);
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   3. CASE BRIEFING — Rain-streaked midnight emergency call overlay
+   ============================================================================ */
+
+@keyframes briefing-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes briefing-rain-drift {
+  0% {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  100% {
+    background-position: 28px 180px, -18px 240px, 0 0;
+  }
+}
+
+@keyframes briefing-beacon {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(214, 69, 58, 0.65);
+  }
+  50% {
+    opacity: 0.68;
+    box-shadow: 0 0 0 7px rgba(214, 69, 58, 0);
+  }
+}
+
+.phase-screen.case-briefing {
+  background-color: #070c0f;
+  background-image:
+    radial-gradient(ellipse 64% 46% at 50% 24%, rgba(168, 52, 44, 0.16) 0%, rgba(125, 30, 38, 0.04) 55%, transparent 78%),
+    radial-gradient(ellipse 56% 52% at 18% 76%, rgba(92, 134, 152, 0.11) 0%, transparent 72%),
+    linear-gradient(180deg, #060a0d 0%, #0b1216 55%, #06090c 100%);
+}
+
+/* Pure CSS rain-streaked glass overlay (zero url() images!) */
+.briefing-rain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    repeating-linear-gradient(
+      104deg,
+      transparent 0px,
+      transparent 28px,
+      rgba(166, 206, 224, 0.055) 28px,
+      rgba(166, 206, 224, 0.055) 29.5px
+    ),
+    repeating-linear-gradient(
+      108deg,
+      transparent 0px,
+      transparent 54px,
+      rgba(205, 226, 238, 0.04) 54px,
+      rgba(205, 226, 238, 0.04) 55px
+    ),
+    linear-gradient(180deg, rgba(7, 12, 15, 0.35) 0%, transparent 28%, transparent 72%, rgba(4, 7, 9, 0.65) 100%);
+  background-size: 160px 180px, 220px 240px, 100% 100%;
+  animation: briefing-rain-drift 2.8s linear infinite;
+}
+
+.briefing-shell {
+  width: min(46rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.briefing-panel {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.6rem clamp(1.25rem, 3vw, 2rem);
+  background: rgba(13, 20, 21, 0.94);
+  border: 1px solid rgba(166, 139, 96, 0.45);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(228, 198, 135, 0.1),
+    0 20px 52px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.briefing-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(166, 139, 96, 0.28);
+}
+
+.briefing-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.briefing-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--phase-alert);
+  flex-shrink: 0;
+  animation: briefing-beacon 1.6s ease-in-out infinite;
+}
+
+.case-briefing h1 {
+  margin: 0;
+  font-family: var(--phase-font-serif);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f5ede0;
+  text-align: left;
+}
+
+/* Upgraded 9-bar amber/red emergency waveform */
+.briefing-wave {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0.3rem 0.7rem;
+  background: rgba(8, 13, 15, 0.85);
+  border: 1px solid rgba(214, 69, 58, 0.35);
+  border-radius: 4px;
+}
+
+.briefing-wave span {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--phase-amber) 0%, #df7240 52%, var(--phase-alert) 100%);
+  box-shadow: 0 0 8px rgba(230, 166, 76, 0.35);
+  transform-origin: center;
+  animation: briefing-pulse 0.95s ease-in-out infinite;
+}
+
+/* Caller header: Minh + role pill */
+.briefing-caller-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+}
+
+.briefing-caller-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+.briefing-caller-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #d6c5a3;
+  letter-spacing: 0.02em;
+}
+
+.briefing-caller {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.briefing-caller strong {
+  font-family: var(--phase-font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f7f0e2;
+}
+
+.briefing-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #f2e4c9;
+  background: #222e2c;
+  border: 1px solid rgba(166, 139, 96, 0.55);
+  border-radius: 999px;
+}
+
+/* Solid high-contrast dossier transcript container */
+.briefing-transcript {
+  background: #141d1c;
+  color: #f0e8d7;
+  border: 1px solid rgba(166, 139, 96, 0.32);
+  border-left: 3px solid #a68b60;
+  border-radius: 2px 6px 6px 2px;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(240, 232, 215, 0.05);
+}
+
+.case-briefing blockquote[data-evidence='briefing-dialogue'] {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  font-size: max(1.15rem, 18.5px);
+  line-height: 1.7;
+  color: #f0e8d7;
+  text-align: left;
+}
+
+/* Clear primary Accept button */
+.phase-screen.case-briefing button.primary {
+  min-width: 19rem;
+  padding: 0.95rem 2rem;
+  font-family: var(--phase-font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f8f1e3;
+  background: linear-gradient(180deg, #742028 0%, #52151b 100%);
+  border: 1.5px solid var(--phase-brass-bright);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 241, 227, 0.16),
+    0 10px 28px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(125, 30, 38, 0.32);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.phase-screen.case-briefing button.primary:hover,
+.phase-screen.case-briefing button.primary:focus-visible {
+  background: linear-gradient(180deg, #8c2730 0%, #641a21 100%);
+  border-color: var(--phase-brass-glow);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 241, 227, 0.24),
+    0 14px 32px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(207, 169, 104, 0.26);
+  outline: 2px solid #ffd36b;
+  outline-offset: 3px;
+}
+
+.phase-screen.case-briefing button.primary:active {
+  transform: translateY(0);
+}
+
+/* Reduced motion & in-game Reduce Effects compliance */
+@media (prefers-reduced-motion: reduce) {
+  .briefing-wave span,
+  .briefing-rain-layer,
+  .briefing-live-dot {
+    animation: none;
+  }
+  .phase-screen.start-menu button.primary,
+  .phase-screen.case-select button[data-case-id],
+  .phase-screen.case-briefing button.primary {
+    transition: none;
+  }
+}
+
+[data-reduce-effects='true'] .briefing-wave span,
+[data-reduce-effects='true'] .briefing-rain-layer,
+[data-reduce-effects='true'] .briefing-live-dot {
+  animation: none;
+}
+
+@media (max-width: 640px) {
+  .phase-screen.case-select button[data-case-id] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .briefing-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .phase-screen.case-briefing button.primary,
+  .phase-screen.start-menu button.primary {
+    min-width: 100%;
+  }
+}
