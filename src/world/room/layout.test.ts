@@ -1,12 +1,23 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { forwardVector, pickTarget, type Box3, type Point3, type PointId } from '../../interaction/targetGeometry';
 import { resolveMove } from '../collision';
 import { walkDisplacement } from '../movement';
+import {
+  applyRigKeyDown,
+  applyRigKeyUp,
+  applyRigMouseMove,
+  canReadRigInput,
+  createRigState,
+  stepPlayerRig,
+  type CameraLike,
+} from '../PlayerRig';
+import { ENTRY_MOVE_MS, ENTRY_START } from '../scriptedMove';
 import {
   ASPECT_16_9,
   COLLISION_SET,
   DESK,
   DESK_ANCHOR,
+  EYE_HEIGHT,
   FOV_VERTICAL_DEG,
   INTERACTION_RADIUS,
   INTERACTION_RANGE,
@@ -19,8 +30,9 @@ import {
   SHELF_PARTS,
   SPAWN_POINT,
   WALK_SPEED,
+  WALL_PHOTO,
 } from './layout';
-import { PRESENT_BLOCKS } from './roomBlocks';
+import { PRESENT_BLOCKS, ROOM_BLOCKS } from './roomBlocks';
 
 // The design's pose table ("Collision_Set vs Occluder_Set"). Every pose is
 // reached by walking the legs from SPAWN_POINT through walkDisplacement and
@@ -87,7 +99,7 @@ const pick = (pos: { x: number; z: number }, aim: Row['aim'], occluders: readonl
   pickTarget(
     { x: pos.x, y: SPAWN_POINT.y, z: pos.z, ...aim },
     OBJ_ANCHORS,
-    POINT_IDS,
+    PLACED_POINTS,
     occluders,
     INTERACTION_RANGE,
     INTERACTION_RADIUS,
@@ -144,8 +156,61 @@ describe('Room layout and the six reachable poses', () => {
     expect(ROOM_BOUNDS.maxZ - ROOM_BOUNDS.minZ).toBe(6);
   });
 
-  test('the placed points are OBJ_01 to OBJ_05 (OBJ_06 joins in task 15.4)', () => {
-    expect([...PLACED_POINTS]).toEqual(['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05']);
+  test('the placed points include all six interaction points OBJ_01 to OBJ_06', () => {
+    expect([...PLACED_POINTS]).toEqual(['OBJ_01', 'OBJ_02', 'OBJ_03', 'OBJ_04', 'OBJ_05', 'OBJ_06']);
+    expect([...PLACED_POINTS]).toEqual([...POINT_IDS]);
+  });
+
+  test('OBJ_06 renders at WALL_PHOTO (-2.5, 1.5, -1.0) and resolves from the R10.6 stop against full PLACED_POINTS', () => {
+    expect(WALL_PHOTO).toEqual({ x: -2.5, y: 1.5, z: -1.0 });
+    const frame = ROOM_BLOCKS.find((b) => b.id === 'wall-photo-frame');
+    const photo = ROOM_BLOCKS.find((b) => b.id === 'wall-photo');
+    expect(frame).toBeDefined();
+    expect(photo).toBeDefined();
+    // Frame sits flush against the -X wall at WALL_PHOTO.x and is centered on WALL_PHOTO.y/z.
+    expect(frame!.position[0] - frame!.size[0] / 2).toBeCloseTo(WALL_PHOTO.x, 9);
+    expect(frame!.position[1]).toBeCloseTo(WALL_PHOTO.y, 9);
+    expect(frame!.position[2]).toBeCloseTo(WALL_PHOTO.z, 9);
+    expect(photo!.position[1]).toBeCloseTo(WALL_PHOTO.y, 9);
+    expect(photo!.position[2]).toBeCloseTo(WALL_PHOTO.z, 9);
+
+    const stop = walk([{ yawDeg: 180 }]);
+    expect(stop.x).toBeCloseTo(-1.1, 6);
+    expect(stop.z).toBeCloseTo(-0.25, 6);
+    expect(
+      pickTarget(
+        { x: stop.x, y: SPAWN_POINT.y, z: stop.z, yawDeg: 241.5, pitchDeg: -3.6 },
+        OBJ_ANCHORS,
+        PLACED_POINTS,
+        OCCLUDERS,
+        INTERACTION_RANGE,
+        INTERACTION_RADIUS,
+      ),
+    ).toBe('OBJ_06');
+  });
+
+  test('R10.6: straight spawn walk against full PLACED_POINTS (with OBJ_06) hits only null, OBJ_02 or OBJ_01 and ends on OBJ_01', () => {
+    let pos = { x: SPAWN_POINT.x, z: SPAWN_POINT.z };
+    let lastTarget: PointId | null = null;
+    for (let i = 0; i < 10_000; i++) {
+      const next = resolveMove(pos, walkDisplacement(['KeyW'], SPAWN_POINT.yawDeg, FRAME), COLLISION_SET);
+      const target = pickTarget(
+        { ...SPAWN_POINT, x: next.x, z: next.z },
+        OBJ_ANCHORS,
+        PLACED_POINTS,
+        OCCLUDERS,
+        INTERACTION_RANGE,
+        INTERACTION_RADIUS,
+      );
+      expect([null, 'OBJ_02', 'OBJ_01']).toContain(target);
+      lastTarget = target;
+      const stopped = next.x === pos.x && next.z === pos.z;
+      pos = next;
+      if (stopped) break;
+    }
+    expect(pos.x).toBeCloseTo(-1.1, 6);
+    expect(pos.z).toBeCloseTo(-0.25, 6);
+    expect(lastTarget).toBe('OBJ_01');
   });
   test('OBJ_05 lies at the Desk end, farther than the hit radius from the x = -1.1 walk line', () => {
     const phone = OBJ_ANCHORS.OBJ_05;
@@ -196,4 +261,189 @@ describe('Room layout and the six reachable poses', () => {
     expect(DESK.notebookZone.maxX).toBe(DESK.laptopZone.minX);
     expect(DESK.laptopZone.maxX).toBe(DESK.box.maxX);
   });
+});
+
+function createFakeCamera() {
+  const pos = { x: 0, y: 0, z: 0 };
+  const rot = { x: 0, y: 0, z: 0, order: 'XYZ' };
+  const setPos = vi.fn((x: number, y: number, z: number) => {
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+  });
+  const setRot = vi.fn((x: number, y: number, z: number) => {
+    rot.x = x;
+    rot.y = y;
+    rot.z = z;
+  });
+  const camera: CameraLike = {
+    position: { set: setPos },
+    rotation: {
+      get order() {
+        return rot.order;
+      },
+      set order(value: string) {
+        rot.order = value;
+      },
+      set: setRot,
+    },
+  };
+  return { camera, pos, rot, setPos, setRot };
+}
+
+describe('PlayerRig camera ownership and ACT1 <-> ACT2 pose preservation (R1.2, R7.6)', () => {
+  test('R7.6: Camera position and rotation stay completely untouched across ACT1 -> ACT2 -> ACT1', () => {
+    const rig = createRigState();
+    rig.x = ENTRY_START.x;
+    rig.z = ENTRY_START.z;
+    rig.yawDeg = ENTRY_START.yawDeg;
+    rig.pitchDeg = ENTRY_START.pitchDeg;
+    rig.entry = 'moving';
+    rig.entryElapsedMs = 0;
+
+    const { camera, pos, rot, setPos, setRot } = createFakeCamera();
+    let transitionPlaying = true;
+    const setTransitionPlaying = (playing: boolean) => {
+      transitionPlaying = playing;
+    };
+
+    // Finish the ACT1 entry move to SPAWN_POINT.
+    for (let i = 0; i < Math.ceil(ENTRY_MOVE_MS / 100) + 2; i++) {
+      stepPlayerRig(rig, {
+        phase: 'ACT1',
+        pointerLock: 'unlocked',
+        inputMode: 'none',
+        deltaSec: 0.1,
+        elapsedSec: i * 0.1,
+        camera,
+        setTransitionPlaying,
+      });
+    }
+    expect(rig.entry).toBe('done');
+    expect(transitionPlaying).toBe(false);
+    expect(pos).toEqual({ x: SPAWN_POINT.x, y: EYE_HEIGHT, z: SPAWN_POINT.z });
+
+    // Walk and turn in ACT1 to a non-spawn pose.
+    applyRigKeyDown(rig, 'KeyW', 'ACT1', 'locked', 'room');
+    applyRigMouseMove(rig, 120, -40, 'ACT1', 'locked', 'room');
+    stepPlayerRig(rig, {
+      phase: 'ACT1',
+      pointerLock: 'locked',
+      inputMode: 'room',
+      deltaSec: 0.1,
+      elapsedSec: 2.0,
+      camera,
+      setTransitionPlaying,
+    });
+    applyRigKeyUp(rig, 'KeyW', 'ACT1');
+
+    const savedPos = { ...pos };
+    const savedRot = { ...rot };
+    expect(savedPos.z).not.toBeCloseTo(SPAWN_POINT.z, 3);
+    expect(savedRot.y).not.toBeCloseTo(0, 3);
+
+    setPos.mockClear();
+    setRot.mockClear();
+
+    // Open Deduction_Board (ACT1 -> ACT2): key/mouse input is ignored and Camera is untouched.
+    applyRigKeyDown(rig, 'KeyW', 'ACT2', 'locked', 'board');
+    applyRigMouseMove(rig, 200, 100, 'ACT2', 'locked', 'board');
+    expect(rig.held.size).toBe(0);
+    expect(rig.lookX).toBe(0);
+    expect(rig.lookY).toBe(0);
+
+    for (let i = 0; i < 5; i++) {
+      stepPlayerRig(rig, {
+        phase: 'ACT2',
+        pointerLock: 'unlocked',
+        inputMode: 'board',
+        deltaSec: 1 / 60,
+        elapsedSec: 2.2 + i * (1 / 60),
+        camera,
+        setTransitionPlaying,
+      });
+    }
+    expect(setPos).not.toHaveBeenCalled();
+    expect(setRot).not.toHaveBeenCalled();
+    expect(pos).toEqual(savedPos);
+    expect(rot).toEqual(savedRot);
+
+    // Close Deduction_Board (ACT2 -> ACT1): pose stays identical before and right after lock returns.
+    stepPlayerRig(rig, {
+      phase: 'ACT1',
+      pointerLock: 'unlocked',
+      inputMode: 'room',
+      deltaSec: 1 / 60,
+      elapsedSec: 2.5,
+      camera,
+      setTransitionPlaying,
+    });
+    stepPlayerRig(rig, {
+      phase: 'ACT1',
+      pointerLock: 'locked',
+      inputMode: 'room',
+      deltaSec: 1 / 60,
+      elapsedSec: 2.6,
+      camera,
+      setTransitionPlaying,
+    });
+    expect(setPos).not.toHaveBeenCalled();
+    expect(setRot).not.toHaveBeenCalled();
+    expect(pos).toEqual(savedPos);
+    expect(rot).toEqual(savedRot);
+  });
+
+  test.each(['ACT3', 'ACT4'] as const)(
+    'R1.2: in %s (cameraOwner !== player), PlayerRig reads no input and writes nothing to Camera',
+    (phase) => {
+      const rig = createRigState();
+      // Even if a key or mouse delta was buffered prior to the phase change, it is cleared and ignored.
+      rig.held.add('KeyW');
+      rig.lookX = 80;
+      rig.lookY = -30;
+
+      const { camera, pos, rot, setPos, setRot } = createFakeCamera();
+      // Simulate FlashbackDirector / CameraRig owning the camera at Seat_View.
+      pos.x = -1.1;
+      pos.y = 1.22;
+      pos.z = -0.35;
+      rot.x = -0.25;
+      rot.y = 0.15;
+      rot.z = 0;
+      rot.order = 'XYZ';
+      const flashbackPos = { ...pos };
+      const flashbackRot = { ...rot };
+
+      const onPose = vi.fn();
+      const setTransitionPlaying = vi.fn();
+
+      expect(canReadRigInput(phase, 'locked', 'room')).toBe(false);
+      applyRigKeyDown(rig, 'KeyD', phase, 'locked', 'room');
+      applyRigMouseMove(rig, 50, 25, phase, 'locked', 'room');
+      expect(rig.held.has('KeyD')).toBe(false);
+      expect(rig.lookX).toBe(80);
+      expect(rig.lookY).toBe(-30);
+
+      stepPlayerRig(rig, {
+        phase,
+        pointerLock: 'locked',
+        inputMode: 'room',
+        deltaSec: 0.05,
+        elapsedSec: 5.0,
+        camera,
+        setTransitionPlaying,
+        onPose,
+      });
+
+      expect(rig.held.size).toBe(0);
+      expect(rig.lookX).toBe(0);
+      expect(rig.lookY).toBe(0);
+      expect(setPos).not.toHaveBeenCalled();
+      expect(setRot).not.toHaveBeenCalled();
+      expect(setTransitionPlaying).not.toHaveBeenCalled();
+      expect(onPose).not.toHaveBeenCalled();
+      expect(pos).toEqual(flashbackPos);
+      expect(rot).toEqual(flashbackRot);
+    },
+  );
 });
