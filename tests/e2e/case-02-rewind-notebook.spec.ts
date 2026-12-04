@@ -1,11 +1,13 @@
 // Headless Playwright E2E acceptance journeys for `case-02-rewind-and-notebook`
 // (tasks 11.1 & 11.2; R1, R3-R10, R12-R22).
+// Split into 6 atomic single-journey `test(...)` blocks so `--fully-parallel --shard=X/5`
+// distributes them evenly across CI shards (`<= 2.2m` each on CPU SwiftShader).
 // Runs strictly in `chromium-headless` using `installVirtualPointerLock(page)` BEFORE
 // `page.goto('/')` and Playwright `page.clock` (`fastForward` / `runFor` — zero fixed sleeps,
 // zero OS cursor lock).
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { playCase02ToAct3Handoff } from './helpers/case02Journey';
+import { playCase02ToAct3Handoff, playCase02ToStudy } from './helpers/case02Journey';
 import { expectSameOrigin, recordNetwork } from './helpers/network';
 import { installVirtualPointerLock } from './helpers/virtualPointerLock';
 import { readPngHeader } from './rewind-and-debrief/pngHeader';
@@ -13,6 +15,8 @@ import { readPngHeader } from './rewind-and-debrief/pngHeader';
 const FTC_HTTPS_URL =
   'https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams';
 const MIN_RULE_CARD_BYTES = 10 * 1024;
+
+test.describe.configure({ mode: 'parallel' });
 
 const clockInstalled = new WeakSet<Page>();
 const clockPaused = new WeakSet<Page>();
@@ -66,16 +70,15 @@ async function stepRewindToDecisionStart(page: Page): Promise<void> {
   await expect(act3).toHaveAttribute('data-step', 'DECISION');
 }
 
-test('11.1: Rewind 20:45 -> 19:12, all 3 POV outcomes (CALL_EMILY, CALL_POPUP, BOOKMARKED_SUPPORT), The Notebook, 4-Pillar Review, inline 19:14 simulator, and FTC link', async ({
+test('11.1a: Rewind 20:45 -> 19:12, CALL_EMILY outcome, ACT4 The Notebook, 4-Pillar Review, inline 19:14 simulator, and FTC link', async ({
   page,
   baseURL,
 }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(300_000);
   await installVirtualPointerLock(page);
   await ensureClock(page);
   const network = recordNetwork(page);
 
-  // --- Branch 1: `CALL_EMILY` -> `eased` -> `ACT4` The Notebook ---
   await playCase02ToAct3Handoff(page, {
     language: 'EN',
     reduceEffects: false,
@@ -164,9 +167,11 @@ test('11.1: Rewind 20:45 -> 19:12, all 3 POV outcomes (CALL_EMILY, CALL_POPUP, B
     'BOOKMARKED_SUPPORT',
   );
   await expect(
-    debrief.locator(
-      '[data-testid="case02-debrief-primary-choice"], [data-testid="case02-debrief-primary-label"]',
-    ).first(),
+    debrief
+      .locator(
+        '[data-testid="case02-debrief-primary-choice"], [data-testid="case02-debrief-primary-label"]',
+      )
+      .first(),
   ).toContainText('Emily');
 
   const ftcLink = debrief.getByTestId('case02-ftc-link');
@@ -179,52 +184,11 @@ test('11.1: Rewind 20:45 -> 19:12, all 3 POV outcomes (CALL_EMILY, CALL_POPUP, B
   );
   expect(hasHorizontalOverflow).toBe(false);
 
-  // --- Branch 2: `Play Case #02 Again` -> `CALL_POPUP` (`attention="active"`) ---
-  await resumeClock(page);
-  await debrief.getByTestId('case02-play-again').click();
-  await expect(page.getByTestId('case02-briefing')).toBeVisible();
-  await playCase02ToAct3Handoff(page, {
-    beforeReconstruct: () => pauseClock(page),
-  });
-  await stepRewindToDecisionStart(page);
-  await page.clock.fastForward(500);
-  await page.getByTestId('case02-pov-CALL_POPUP').click();
-  await expect(act3).toHaveAttribute('data-step', 'OUTCOME');
-  await expect(act3).toHaveAttribute('data-attention', 'active');
-  await expect(page.getByTestId('case02-outcome-enactment')).toHaveAttribute(
-    'data-choice',
-    'CALL_POPUP',
-  );
-  await page.clock.fastForward(1_600);
-  await page.getByTestId('case02-act3-proceed').click();
-  await expect(debrief).toBeVisible();
-  await expect(debrief.getByTestId('case02-pillar-originVerification')).toHaveAttribute(
-    'data-tier',
-    'NEEDS_ATTENTION',
-  );
-
-  // --- Branch 3: `Play Case #02 Again` -> `BOOKMARKED_SUPPORT` (`attention="eased"`) ---
-  await resumeClock(page);
-  await debrief.getByTestId('case02-play-again').click();
-  await expect(page.getByTestId('case02-briefing')).toBeVisible();
-  await playCase02ToAct3Handoff(page, {
-    beforeReconstruct: () => pauseClock(page),
-  });
-  await stepRewindToDecisionStart(page);
-  await page.clock.fastForward(500);
-  await page.getByTestId('case02-pov-BOOKMARKED_SUPPORT').click();
-  await expect(act3).toHaveAttribute('data-step', 'OUTCOME');
-  await expect(act3).toHaveAttribute('data-attention', 'eased');
-  await expect(page.getByTestId('case02-outcome-enactment')).toHaveAttribute(
-    'data-choice',
-    'BOOKMARKED_SUPPORT',
-  );
-
   await resumeClock(page);
   expectSameOrigin(network, baseURL);
 });
 
-test('11.2a: Pause-freeze & mid-rewind restart cancellation + 450ms choices_ready carryover and choice-once guard', async ({
+test('11.1b: CALL_POPUP pre-share halt outcome, NEEDS_ATTENTION pillar tier, and Play Again fresh run reset', async ({
   page,
   baseURL,
 }) => {
@@ -239,31 +203,83 @@ test('11.2a: Pause-freeze & mid-rewind restart cancellation + 450ms choices_read
     beforeReconstruct: () => pauseClock(page),
   });
 
-  // 1. Pause freezes `SpinClock` with 0 drift; confirming restart mid-rewind cancels stale timers
-  await page.clock.fastForward(1_200);
-  await page.clock.runFor(32);
-  const spinClock = page.getByTestId('case02-spin-clock');
-  const heldClockText = (await spinClock.textContent()) ?? '';
+  await stepRewindToDecisionStart(page);
+  const act3 = page.getByTestId('case02-act3');
+  await page.clock.fastForward(500);
+  await page.getByTestId('case02-pov-CALL_POPUP').click();
+  await expect(act3).toHaveAttribute('data-step', 'OUTCOME');
+  await expect(act3).toHaveAttribute('data-attention', 'active');
+  await expect(page.getByTestId('case02-outcome-enactment')).toHaveAttribute(
+    'data-choice',
+    'CALL_POPUP',
+  );
 
-  await page.keyboard.press('Escape');
-  const pauseMenu = page.getByTestId('pause-menu');
-  await expect(pauseMenu).toBeVisible();
-  await page.clock.runFor(2_000);
-  await expect(spinClock).toHaveText(heldClockText);
+  await page.clock.fastForward(1_600);
+  await page.getByTestId('case02-act3-proceed').click();
 
-  await pauseMenu.getByTestId('pause-restart').click();
-  await expect(page.getByTestId('restart-confirmation')).toBeVisible();
-  await page.getByTestId('restart-confirm').click();
-  await expect(page.getByTestId('case02-briefing')).toBeVisible();
+  const debrief = page.getByTestId('case02-debrief');
+  await expect(debrief).toBeVisible();
+  await expect(debrief.getByTestId('case02-pillar-originVerification')).toHaveAttribute(
+    'data-tier',
+    'NEEDS_ATTENTION',
+  );
 
-  await page.clock.fastForward(5_000);
-  await expect(page.getByTestId('case02-briefing')).toBeVisible();
-  await expect(page.getByTestId('case02-act3')).toHaveCount(0);
-  await expect(page.getByTestId('case02-rewind-screen')).toHaveCount(0);
-
-  // 2. Fresh run -> `DECISION`: pre-450ms carryover guard, neutral heading focus, and choice-once lock
+  // `Play Case #02 Again` returns to `CASE_BRIEFING` and starts a clean fresh `ACT1` run (`0/6`)
   await resumeClock(page);
+  await debrief.getByTestId('case02-play-again').click();
+  await expect(page.getByTestId('case02-briefing')).toBeVisible();
+  await playCase02ToStudy(page);
+  await expect(page.getByTestId('clue-counter')).toContainText('0/6');
+
+  expectSameOrigin(network, baseURL);
+});
+
+test('11.1c: BOOKMARKED_SUPPORT eased outcome and ACT4 debrief handoff', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(300_000);
+  await installVirtualPointerLock(page);
+  await ensureClock(page);
+  const network = recordNetwork(page);
+
   await playCase02ToAct3Handoff(page, {
+    language: 'EN',
+    reduceEffects: false,
+    beforeReconstruct: () => pauseClock(page),
+  });
+
+  await stepRewindToDecisionStart(page);
+  const act3 = page.getByTestId('case02-act3');
+  await page.clock.fastForward(500);
+  await page.getByTestId('case02-pov-BOOKMARKED_SUPPORT').click();
+  await expect(act3).toHaveAttribute('data-step', 'OUTCOME');
+  await expect(act3).toHaveAttribute('data-attention', 'eased');
+  await expect(page.getByTestId('case02-outcome-enactment')).toHaveAttribute(
+    'data-choice',
+    'BOOKMARKED_SUPPORT',
+  );
+
+  await page.clock.fastForward(1_600);
+  await page.getByTestId('case02-act3-proceed').click();
+  await expect(page.getByTestId('case02-debrief')).toBeVisible();
+
+  await resumeClock(page);
+  expectSameOrigin(network, baseURL);
+});
+
+test('11.2a: 450ms choices_ready carryover guard, neutral focus, and choice-once lock', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(300_000);
+  await installVirtualPointerLock(page);
+  await ensureClock(page);
+  const network = recordNetwork(page);
+
+  await playCase02ToAct3Handoff(page, {
+    language: 'EN',
+    reduceEffects: false,
     beforeReconstruct: () => pauseClock(page),
   });
   await stepRewindToDecisionStart(page);
@@ -295,7 +311,48 @@ test('11.2a: Pause-freeze & mid-rewind restart cancellation + 450ms choices_read
   expectSameOrigin(network, baseURL);
 });
 
-test('11.2b: Live EN <-> VI switching, reduceEffects, 1080x1920 Walnut-and-Brass PNG Rule Cards (EN & VI), and case_03 COMING_SOON', async (
+test('11.2b: Pause-freeze zero SpinClock drift and mid-rewind restart cancellation', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(300_000);
+  await installVirtualPointerLock(page);
+  await ensureClock(page);
+  const network = recordNetwork(page);
+
+  await playCase02ToAct3Handoff(page, {
+    language: 'EN',
+    reduceEffects: false,
+    beforeReconstruct: () => pauseClock(page),
+  });
+
+  // Pause freezes `SpinClock` with 0 drift; confirming restart mid-rewind cancels stale timers
+  await page.clock.fastForward(1_200);
+  await page.clock.runFor(32);
+  const spinClock = page.getByTestId('case02-spin-clock');
+  const heldClockText = (await spinClock.textContent()) ?? '';
+
+  await page.keyboard.press('Escape');
+  const pauseMenu = page.getByTestId('pause-menu');
+  await expect(pauseMenu).toBeVisible();
+  await page.clock.runFor(2_000);
+  await expect(spinClock).toHaveText(heldClockText);
+
+  await pauseMenu.getByTestId('pause-restart').click();
+  await expect(page.getByTestId('restart-confirmation')).toBeVisible();
+  await page.getByTestId('restart-confirm').click();
+  await expect(page.getByTestId('case02-briefing')).toBeVisible();
+
+  await page.clock.fastForward(5_000);
+  await expect(page.getByTestId('case02-briefing')).toBeVisible();
+  await expect(page.getByTestId('case02-act3')).toHaveCount(0);
+  await expect(page.getByTestId('case02-rewind-screen')).toHaveCount(0);
+
+  await resumeClock(page);
+  expectSameOrigin(network, baseURL);
+});
+
+test('11.2c: Live EN <-> VI switching, reduceEffects, 1080x1920 Walnut-and-Brass PNG Rule Cards (EN & VI), and case_03 COMING_SOON', async (
   { page, baseURL },
   testInfo,
 ) => {
@@ -351,9 +408,9 @@ test('11.2b: Live EN <-> VI switching, reduceEffects, 1080x1920 Walnut-and-Brass
   await expect(debrief.getByTestId('case02-rule-card-error')).toHaveCount(0);
 
   // Switch `VI -> EN` live on `ACT4` and download `case-02-rule-card-en.png`
-  const debriefEnBtn = debrief.locator(
-    '[data-testid="case02-debrief-lang-EN"], [data-testid="settings-language-EN"]',
-  ).first();
+  const debriefEnBtn = debrief
+    .locator('[data-testid="case02-debrief-lang-EN"], [data-testid="settings-language-EN"]')
+    .first();
   await debriefEnBtn.click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(debrief.getByTestId('case02-debrief-notebook-note')).toContainText(
