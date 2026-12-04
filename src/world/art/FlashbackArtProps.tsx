@@ -2,11 +2,18 @@
 // Keeps flashbackBlocks.ts untouched for flashbackBlocks.test.ts and Seat_View clearance.
 // Every mesh sets raycast={noRaycast} so pointer raycasting skips decorative geometry.
 import '@react-three/fiber';
-import { DESK, DESK_ANCHOR } from '../room/layout';
-import { FLASHBACK_CHAIR, LAPTOP_SCREENS, PHONE_AT } from '../flashback/flashbackBlocks';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Object3D, type InstancedMesh } from 'three';
+import { getPreferences, type EngineState } from '../../engine';
+import { DESK, DESK_ANCHOR, ROOM_BOUNDS, WINDOW } from '../room/layout';
+import { FLASHBACK_CHAIR, PHONE_AT } from '../flashback/flashbackBlocks';
 import type { RoomLook } from '../flashback/roomLook';
+import { useEngineSelector, useWorld } from '../hooks';
+import { LaptopScreenFace } from './LaptopScreenFace';
+import { contactCoreTexture } from './lightPools';
 import { HalfDrunkTeaCup } from './PresentArtProps';
-import { contactShadowTexture, woodVeneerTexture } from './proceduralTextures';
+import { contactShadowTexture, createPrng, woodVeneerTexture } from './proceduralTextures';
 
 const noRaycast = (): void => undefined;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;
@@ -17,22 +24,140 @@ const LAPTOP_BASE_Z = -1.01;
 const SCREEN_TILT = -0.26;
 const PASSBOOK_AT = { x: DESK_ANCHOR.x + 0.17, z: -1.0 };
 
+// 23:15 heavy rain inside the north window rain slot (minZ + 0.029), behind the glass
+// layer (minZ + 0.034, renderOrder=2) and inside [winLeft, winRight], leaving flashbackBlocks.ts untouched.
+const WIN_LEFT = WINDOW.x - WINDOW.width / 2;
+const WIN_RIGHT = WINDOW.x + WINDOW.width / 2;
+const WIN_BOTTOM = WINDOW.y - WINDOW.height / 2;
+const WIN_TOP = WINDOW.y + WINDOW.height / 2;
+const HEAVY_WINDOW_RAIN_Z = ROOM_BOUNDS.minZ + 0.029;
+const HEAVY_WINDOW_RAIN_COUNT = 140;
+const HEAVY_WINDOW_RAIN_SPEED = 5.4; // m/s, visibly heavier & faster than 23:40 Present rain
+const HEAVY_WINDOW_RAIN_MARGIN_X = 0.035;
+const HEAVY_WINDOW_RAIN_MARGIN_Y = 0.095;
+const HEAVY_WINDOW_RAIN_RANGE = WINDOW.height - 2 * HEAVY_WINDOW_RAIN_MARGIN_Y;
+
+const HEAVY_WINDOW_RAIN_SEEDS = (() => {
+  const rand = createPrng(0x2315a140);
+  const minX = WIN_LEFT + HEAVY_WINDOW_RAIN_MARGIN_X;
+  const spanX = WIN_RIGHT - WIN_LEFT - 2 * HEAVY_WINDOW_RAIN_MARGIN_X;
+  return Array.from({ length: HEAVY_WINDOW_RAIN_COUNT }, () => ({
+    x: minX + rand() * spanX,
+    phase: rand(),
+    scaleY: 0.8 + rand() * 0.45,
+  }));
+})();
+
+const selectReduceEffects = (state: EngineState) => getPreferences(state).reduceEffects;
+
+function FlashbackWindowRain({ lights }: { lights: RoomLook['lights'] }) {
+  const { store, channel } = useWorld();
+  const reduceEffects = useEngineSelector(store, selectReduceEffects);
+  const meshRef = useRef<InstancedMesh>(null);
+  const elapsedRef = useRef(0);
+  const dummy = useMemo(() => new Object3D(), []);
+
+  const place = (elapsedS: number) => {
+    const instanced = meshRef.current;
+    if (instanced === null) return;
+    const topY = WIN_TOP - HEAVY_WINDOW_RAIN_MARGIN_Y;
+    const clampedMinY = WIN_BOTTOM + HEAVY_WINDOW_RAIN_MARGIN_Y;
+    for (let i = 0; i < HEAVY_WINDOW_RAIN_SEEDS.length; i += 1) {
+      const seed = HEAVY_WINDOW_RAIN_SEEDS[i]!;
+      const travelled = seed.phase * HEAVY_WINDOW_RAIN_RANGE + elapsedS * HEAVY_WINDOW_RAIN_SPEED;
+      const fall = travelled % HEAVY_WINDOW_RAIN_RANGE;
+      const y = Math.max(clampedMinY, topY - fall);
+      dummy.position.set(seed.x, y, HEAVY_WINDOW_RAIN_Z);
+      dummy.rotation.set(0, 0, toRad(-5));
+      dummy.scale.set(1, seed.scaleY, 1);
+      dummy.updateMatrix();
+      instanced.setMatrixAt(i, dummy.matrix);
+    }
+    instanced.instanceMatrix.needsUpdate = true;
+  };
+
+  useEffect(() => {
+    place(elapsedRef.current);
+  });
+
+  useFrame((_, delta) => {
+    // Under Reduce effects or while paused, keep the decorative streaks still (R5.6).
+    if (reduceEffects || channel.presentationContract.getPauseOpen()) return;
+    elapsedRef.current += Math.min(delta, 0.1);
+    place(elapsedRef.current);
+  });
+
+  const opacity = lights === 'dark' ? 0 : 0.62;
+  const color = lights === 'coldRed' ? '#b89ea8' : '#a8bede';
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      name="art-fb-window-rain"
+      args={[undefined, undefined, HEAVY_WINDOW_RAIN_COUNT]}
+      frustumCulled={false}
+      raycast={noRaycast}
+    >
+      <boxGeometry args={[0.0055, 0.18, 0.003]} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
+    </instancedMesh>
+  );
+}
+
+/**
+ * The Phone_Cluster of the 23:15 phone (protective rim, earpiece notch, and
+ * notification bars), without its Contact_Shadow, in Desk coordinates (A-8, J-3).
+ * Mount inside `PhoneVibration` alongside the phone blocks so all pieces vibrate
+ * as one while the Contact_Shadow stays still in `FlashbackArtProps`.
+ */
+export function FlashbackArtPhone({ look }: { look: RoomLook }) {
+  const phoneOff = look.phone === 'screenOff';
+  return (
+    <group name="art-fb-phone" position={[PHONE_AT.x, DESK_TOP, PHONE_AT.z]}>
+      {/* Protective chassis rim & top earpiece notch */}
+      <mesh position={[0, 0.0108, -0.068]} raycast={noRaycast}>
+        <boxGeometry args={[0.024, 0.002, 0.004]} />
+        <meshLambertMaterial color="#0b0c10" />
+      </mesh>
+      <mesh position={[-0.0385, 0.0056, 0]} raycast={noRaycast}>
+        <boxGeometry args={[0.0025, 0.0112, 0.152]} />
+        <meshLambertMaterial color="#14161d" />
+      </mesh>
+      <mesh position={[0.0385, 0.0056, 0]} raycast={noRaycast}>
+        <boxGeometry args={[0.0025, 0.0112, 0.152]} />
+        <meshLambertMaterial color="#14161d" />
+      </mesh>
+      {/* Lit notification card bars when phone screen is active (off in neutral Consequence, R4.5) */}
+      {phoneOff ? null : (
+        <>
+          <mesh position={[0, 0.0124, -0.022]} raycast={noRaycast}>
+            <boxGeometry args={[0.052, 0.001, 0.024]} />
+            <meshLambertMaterial color="#a8d2ff" emissive="#6ab5ff" emissiveIntensity={0.85} />
+          </mesh>
+          <mesh position={[0, 0.0124, 0.014]} raycast={noRaycast}>
+            <boxGeometry args={[0.048, 0.001, 0.02]} />
+            <meshLambertMaterial color="#8bc0ff" emissive="#4aa3ff" emissiveIntensity={0.75} />
+          </mesh>
+        </>
+      )}
+    </group>
+  );
+}
+
 export type FlashbackArtPropsProps = {
   look: RoomLook;
+  /** 'inline' (default) renders the phone art here, as today; 'external' leaves it to the caller (J-3). */
+  phone?: 'inline' | 'external';
 };
 
-export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
+export function FlashbackArtProps({ look, phone = 'inline' }: FlashbackArtPropsProps) {
   const shadowTex = contactShadowTexture();
+  const contactCoreTex = contactCoreTexture();
   const woodTex = woodVeneerTexture();
 
   const laptopBaseTop = DESK_TOP + 0.02;
   const laptopBackEdgeZ = LAPTOP_BASE_Z - 0.11;
   const screenUpY = Math.cos(SCREEN_TILT);
-  const screenUpZ = Math.sin(SCREEN_TILT);
-  const screenTheme = LAPTOP_SCREENS[look.laptop];
-  const lineAccent =
-    look.laptop === 'greenProfit' ? '#67f5a4' : look.laptop === 'redFrozen' ? '#ff6b78' : '#f05a67';
-  const phoneOff = look.phone === 'screenOff';
 
   return (
     <group name="flashback-art-props">
@@ -46,6 +171,24 @@ export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
           <planeGeometry args={[0.62, 0.62]} />
           <meshBasicMaterial map={shadowTex} transparent opacity={0.62} depthWrite={false} />
         </mesh>
+        {(
+          [
+            [-0.205, -0.205],
+            [0.205, -0.205],
+            [-0.205, 0.205],
+            [0.205, 0.205],
+          ] as const
+        ).map(([lx, lz], idx) => (
+          <mesh
+            key={idx}
+            position={[FLASHBACK_CHAIR.x + lx, 0.0029, FLASHBACK_CHAIR.z + lz]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            raycast={noRaycast}
+          >
+            <planeGeometry args={[0.095, 0.095]} />
+            <meshBasicMaterial map={contactCoreTex} transparent opacity={0.82} depthWrite={false} />
+          </mesh>
+        ))}
         {/* Wood-veneered upright seat top */}
         <mesh
           position={[FLASHBACK_CHAIR.x, 0.4512, FLASHBACK_CHAIR.z]}
@@ -85,30 +228,39 @@ export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
         ))}
       </group>
 
-      {/* 2. Intact Wine-Red / Burgundy Savings Passbook + Capped Pen beside keyboard */}
+      {/* 2. Intact Wine-Red / Burgundy Savings Passbook matching 23:40 cover & emblem (A-9, R4.2) */}
       <group name="art-fb-intact-passbook" position={[PASSBOOK_AT.x, DESK_TOP, PASSBOOK_AT.z]}>
         <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
           <planeGeometry args={[0.18, 0.14]} />
           <meshBasicMaterial map={shadowTex} transparent opacity={0.62} depthWrite={false} />
         </mesh>
-        {/* Cream inner ledger sheet stack */}
-        <mesh position={[0.002, 0.006, 0]} raycast={noRaycast}>
-          <boxGeometry args={[0.136, 0.009, 0.096]} />
-          <meshLambertMaterial color="#e6dec8" />
+        <mesh position={[0, 0.0024, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+          <planeGeometry args={[0.15, 0.108]} />
+          <meshBasicMaterial map={contactCoreTex} transparent opacity={0.72} depthWrite={false} />
         </mesh>
-        {/* Intact burgundy top & bottom covers (#7d1e26) + spine fold */}
-        <mesh position={[0, 0.0126, 0]} raycast={noRaycast}>
-          <boxGeometry args={[0.142, 0.0028, 0.102]} />
-          <meshLambertMaterial color="#7d1e26" />
+        {/* Bottom burgundy cover lip wrapping the blockout */}
+        <mesh position={[0, 0.0014, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.144, 0.0024, 0.104]} />
+          <meshLambertMaterial color="#731b23" />
         </mesh>
-        <mesh position={[-0.07, 0.0065, 0]} raycast={noRaycast}>
-          <boxGeometry args={[0.005, 0.013, 0.102]} />
-          <meshLambertMaterial color="#5c151b" />
+        {/* Cream inner ledger sheet stack (whole, no tear) */}
+        <mesh position={[0.002, 0.0068, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.138, 0.009, 0.098]} />
+          <meshLambertMaterial color="#e8e0cc" />
         </mesh>
-        {/* Gold-foil emblem border bar on intact passbook cover (no text) */}
-        <mesh position={[0.004, 0.0142, -0.02]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
-          <planeGeometry args={[0.09, 0.005]} />
-          <meshLambertMaterial color="#b89658" emissive="#221a0d" emissiveIntensity={0.16} />
+        {/* Intact burgundy top cover (#8a222b, matching 23:40 halves) + spine fold */}
+        <mesh position={[0, 0.0128, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.144, 0.003, 0.104]} />
+          <meshLambertMaterial color="#8a222b" />
+        </mesh>
+        <mesh position={[-0.071, 0.007, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.005, 0.0138, 0.104]} />
+          <meshLambertMaterial color="#63161d" />
+        </mesh>
+        {/* Gold-foil emblem border bar on intact passbook cover (pure Lambert, matches 23:40) */}
+        <mesh position={[0.004, 0.0146, -0.018]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+          <planeGeometry args={[0.088, 0.005]} />
+          <meshLambertMaterial color="#c4a262" />
         </mesh>
       </group>
 
@@ -127,7 +279,7 @@ export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
       {/* 3. Shared Half-Drunk Tea Cup on the same desk cup ring */}
       <HalfDrunkTeaCup />
 
-      {/* 4. Detailed Flashback Laptop (thin bezel, hinge, recessed keyboard + key grid, chart/alert bars, power cord) */}
+      {/* 4. Detailed Flashback Laptop (thin bezel, hinge, keyboard, Screen_Graphic A-6, power cord) */}
       <group name="art-fb-laptop">
         <mesh
           position={[LAPTOP_X, DESK_TOP + 0.002, LAPTOP_BASE_Z]}
@@ -163,38 +315,35 @@ export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
           <cylinderGeometry args={[0.007, 0.007, 0.23, 10]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        {/* Screen bezel + non-text geometric terminal bars matching look.laptop */}
+        {/* Screen bezel aligned with fb-laptop-screen center ([LAPTOP_X, baseTop + 0.12*cos(tilt), backEdgeZ]) */}
         <group
-          position={[
-            LAPTOP_X,
-            laptopBaseTop + 0.12 * screenUpY,
-            laptopBackEdgeZ + 0.12 * screenUpZ,
-          ]}
+          position={[LAPTOP_X, laptopBaseTop + 0.12 * screenUpY, laptopBackEdgeZ]}
           rotation={[SCREEN_TILT, 0, 0]}
         >
-          <mesh position={[0, 0.118, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.01, 0.004]} />
+          <mesh position={[0, 0.118, 0.007]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.01, 0.006]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0, -0.118, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.012, 0.004]} />
+          <mesh position={[0, -0.118, 0.007]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.012, 0.006]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[-0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.246, 0.004]} />
+          <mesh position={[-0.158, 0, 0.007]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.246, 0.006]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.246, 0.004]} />
+          <mesh position={[0.158, 0, 0.007]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.246, 0.006]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          {/* Geometric chart/modal bars on screen face (no text, R2.5) */}
-          {([-0.06, -0.02, 0.02, 0.06] as const).map((vy, idx) => (
-            <mesh key={idx} position={[(idx - 1.5) * 0.048, vy * 0.5, 0.0075]} raycast={noRaycast}>
-              <boxGeometry args={[0.028, 0.04 + idx * 0.018, 0.002]} />
-              <meshLambertMaterial color={lineAccent} emissive={screenTheme.emissive} emissiveIntensity={1.25} />
-            </mesh>
-          ))}
+          {/* 2 mm in front of fb-laptop-screen front face (+0.006), keyed by look.laptop (A-6) */}
+          <LaptopScreenFace
+            kind={look.laptop}
+            width={0.3}
+            height={0.225}
+            followBlock="fb-laptop-screen"
+            position={[0, 0, 0.008]}
+          />
         </group>
         {/* Trailing power cord */}
         <mesh
@@ -207,31 +356,20 @@ export function FlashbackArtProps({ look }: FlashbackArtPropsProps) {
         </mesh>
       </group>
 
-      {/* 5. Detailed Face-Up Phone beside Ms. Lan's hand on Desk (Beat 4 focus) */}
-      <group name="art-fb-phone" position={[PHONE_AT.x, DESK_TOP, PHONE_AT.z]}>
-        <mesh position={[0, 0.0018, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
-          <planeGeometry args={[0.11, 0.19]} />
-          <meshBasicMaterial map={shadowTex} transparent opacity={0.58} depthWrite={false} />
-        </mesh>
-        {/* Protective chassis rim & top earpiece notch */}
-        <mesh position={[0, 0.0108, -0.068]} raycast={noRaycast}>
-          <boxGeometry args={[0.024, 0.002, 0.004]} />
-          <meshLambertMaterial color="#0b0c10" />
-        </mesh>
-        {/* Lit notification card bars when phone screen is active */}
-        {phoneOff ? null : (
-          <>
-            <mesh position={[0, 0.0124, -0.022]} raycast={noRaycast}>
-              <boxGeometry args={[0.052, 0.001, 0.024]} />
-              <meshLambertMaterial color="#a8d2ff" emissive="#6ab5ff" emissiveIntensity={0.85} />
-            </mesh>
-            <mesh position={[0, 0.0124, 0.014]} raycast={noRaycast}>
-              <boxGeometry args={[0.048, 0.001, 0.02]} />
-              <meshLambertMaterial color="#8bc0ff" emissive="#4aa3ff" emissiveIntensity={0.75} />
-            </mesh>
-          </>
-        )}
-      </group>
+      {/* 5. Face-Up Phone Contact_Shadow stays still here; Phone_Cluster renders inline or externally via J-3 */}
+      <mesh
+        name="art-fb-phone-shadow"
+        position={[PHONE_AT.x, DESK_TOP + 0.0018, PHONE_AT.z]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[0.11, 0.19]} />
+        <meshBasicMaterial map={shadowTex} transparent opacity={0.58} depthWrite={false} />
+      </mesh>
+      {phone === 'inline' ? <FlashbackArtPhone look={look} /> : null}
+
+      {/* 6. Decorative 23:15 heavy rain inside window pane rain slot (minZ + 0.029, behind glass at +0.034) */}
+      {look.rain === 'heavy' ? <FlashbackWindowRain lights={look.lights} /> : null}
     </group>
   );
 }

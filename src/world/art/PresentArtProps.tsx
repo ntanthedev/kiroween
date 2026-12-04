@@ -7,6 +7,7 @@ import { useRef } from 'react';
 import { DoubleSide, Mesh, type MeshBasicMaterial, type Object3D } from 'three';
 import { CHAIR, DESK, OBJ_ANCHORS, SHELF_PARTS, TUBE_LIGHT } from '../room/layout';
 import { PRESENT_BLOCKS } from '../room/roomBlocks';
+import { LaptopScreenFace } from './LaptopScreenFace';
 import { screenFollowFactor } from './laptopScreens';
 import {
   coldPoolShadeTexture,
@@ -504,7 +505,7 @@ export function PresentArtProps() {
           <cylinderGeometry args={[0.007, 0.007, 0.23, 10]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        {/* Thin outer screen bezel trim (top, left, right, bottom) */}
+        {/* Thin outer screen bezel trim (top, left, right, bottom) + frozen Screen_Graphic (A-5) */}
         <group
           position={[
             laptopAt.x,
@@ -513,22 +514,30 @@ export function PresentArtProps() {
           ]}
           rotation={[laptopTilt, 0, 0]}
         >
-          <mesh position={[0, 0.108, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.01, 0.004]} />
+          <mesh position={[0, 0.108, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.01, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0, -0.108, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.326, 0.012, 0.004]} />
+          <mesh position={[0, -0.108, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.012, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[-0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.226, 0.004]} />
+          <mesh position={[-0.158, 0, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
-          <mesh position={[0.158, 0, 0.0065]} raycast={noRaycast}>
-            <boxGeometry args={[0.01, 0.226, 0.004]} />
+          <mesh position={[0.158, 0, 0.0095]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.008]} />
             <meshLambertMaterial color="#171920" />
           </mesh>
+          {/* 2 mm in front of the laptop-line-* front face (+0.010), following laptop-screen brightness */}
+          <LaptopScreenFace
+            kind="redText"
+            width={0.3}
+            height={0.2}
+            followBlock="laptop-screen"
+            position={[0, 0, 0.012]}
+          />
         </group>
         {/* Power cord trailing from left side of laptop off the back of the Desk */}
         <mesh position={[laptopAt.x - 0.168, DESK_TOP + 0.01, laptopAt.z - 0.05]} raycast={noRaycast}>
