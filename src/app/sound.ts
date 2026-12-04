@@ -122,6 +122,7 @@ export function addTone(
 }
 
 const noiseBuffers = new WeakMap<AudioContext, AudioBuffer>();
+const rainBuffers = new WeakMap<AudioContext, AudioBuffer>();
 
 /** One second of white noise, made once per context. */
 function noiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -129,8 +130,83 @@ function noiseBuffer(ctx: AudioContext): AudioBuffer {
   if (buffer === undefined) {
     buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    const len = data.length;
+    for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
     noiseBuffers.set(ctx, buffer);
+  }
+  return buffer;
+}
+
+/** Four seconds of Paul Kellet pink-noise rain with brownian warmth and sparse droplet patter. */
+function rainBuffer(ctx: AudioContext): AudioBuffer {
+  let buffer = rainBuffers.get(ctx);
+  if (buffer === undefined) {
+    buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    const len = data.length;
+    const sr = Math.max(1, ctx.sampleRate);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    let b3 = 0;
+    let b4 = 0;
+    let b5 = 0;
+    let b6 = 0;
+    let brown = 0;
+    let dropEnv = 0;
+    let dropDecay = 0.95;
+    let dropPhase = 0;
+    let dropStep = 0;
+
+    const nextSample = () => {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+      b6 = white * 0.115926;
+
+      brown = (brown + 0.02 * white) / 1.02;
+
+      if (Math.random() < 18 / sr) {
+        const dropSamples = ((2 + Math.random() * 4) / 1000) * sr;
+        dropDecay = Math.exp(-3 / Math.max(1, dropSamples));
+        dropEnv = 0.35 + Math.random() * 0.55;
+        dropStep = (2 * Math.PI * (1200 + Math.random() * 1800)) / sr;
+        dropPhase = 0;
+      }
+      const droplet = dropEnv * (0.65 * Math.cos(dropPhase) + 0.35 * white);
+      dropPhase += dropStep;
+      dropEnv *= dropDecay;
+
+      return pink * 0.78 + brown * 1.4 + droplet * 0.45;
+    };
+
+    for (let i = 0; i < len; i += 1) {
+      data[i] = nextSample();
+    }
+
+    // Crossfade the loop head with the natural continuation of the tail so wrapping has no click.
+    const fade = Math.min(512, Math.floor(len / 8));
+    for (let i = 0; i < fade; i += 1) {
+      const t = i / fade;
+      data[i] = nextSample() * (1 - t) + data[i] * t;
+    }
+
+    let maxAbs = 0;
+    for (let i = 0; i < len; i += 1) {
+      const abs = Math.abs(data[i]);
+      if (abs > maxAbs) maxAbs = abs;
+    }
+    if (maxAbs > 0) {
+      const norm = 0.7 / maxAbs;
+      for (let i = 0; i < len; i += 1) data[i] *= norm;
+    }
+
+    rainBuffers.set(ctx, buffer);
   }
   return buffer;
 }
@@ -140,6 +216,7 @@ export function addNoise(
   ctx: AudioContext,
   built: Built,
   spec: {
+    buffer?: AudioBuffer;
     filter: BiquadFilterType;
     hz: number;
     q?: number;
@@ -153,7 +230,7 @@ export function addNoise(
   const source = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
-  source.buffer = noiseBuffer(ctx);
+  source.buffer = spec.buffer ?? noiseBuffer(ctx);
   source.loop = spec.loop === true;
   filter.type = spec.filter;
   filter.frequency.value = spec.hz;
@@ -175,10 +252,54 @@ export function addNoise(
 type Builder = (ctx: AudioContext, at: number) => Built;
 
 const RING_CYCLE_S = 3;
+const RAIN_THUNDER_CYCLE_S = 11;
+
+/** Distant rolling thunder: two lowpass swells plus a downward sub-bass boom. */
+export function distantThunder(ctx: AudioContext, at: number, built: Built = emptyBuilt(), scale = 1): Built {
+  addNoise(ctx, built, {
+    buffer: rainBuffer(ctx),
+    filter: 'lowpass',
+    hz: 220,
+    q: 0.85,
+    at,
+    durationS: 3.2,
+    peak: 0.2 * scale,
+    fadeInS: 0.28,
+  });
+  addNoise(ctx, built, {
+    filter: 'lowpass',
+    hz: 115,
+    q: 0.9,
+    at: at + 0.75,
+    durationS: 3.65,
+    peak: 0.24 * scale,
+    fadeInS: 0.45,
+  });
+
+  const boomAt = at + 0.08;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(58, boomAt);
+  osc.frequency.exponentialRampToValueAtTime(28, at + 3.4);
+  gain.gain.setValueAtTime(0, boomAt);
+  gain.gain.linearRampToValueAtTime(0.14 * scale, boomAt + 0.25);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 3.5);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(boomAt);
+  osc.stop(at + 3.5 + 0.02);
+  built.sources.push(osc);
+  built.nodes.push(osc, gain);
+  return built;
+}
 
 function rain(ctx: AudioContext, at: number, built: Built = emptyBuilt()): Built {
-  addNoise(ctx, built, { filter: 'bandpass', hz: 5500, q: 0.4, at, durationS: 0, peak: 0.05, loop: true, fadeInS: 1.5 });
-  addNoise(ctx, built, { filter: 'lowpass', hz: 700, q: 0.7, at, durationS: 0, peak: 0.04, loop: true, fadeInS: 1.5 });
+  const buffer = rainBuffer(ctx);
+  addNoise(ctx, built, { buffer, filter: 'lowpass', hz: 1100, q: 0.55, at, durationS: 0, peak: 0.09, loop: true, fadeInS: 1.4 });
+  addNoise(ctx, built, { buffer, filter: 'bandpass', hz: 420, q: 0.65, at, durationS: 0, peak: 0.055, loop: true, fadeInS: 1.6 });
+  addNoise(ctx, built, { buffer, filter: 'bandpass', hz: 1850, q: 0.8, at, durationS: 0, peak: 0.022, loop: true, fadeInS: 1.8 });
+  distantThunder(ctx, at + 1.5, built, 0.85);
   return built;
 }
 
@@ -194,13 +315,28 @@ function ringCycle(ctx: AudioContext, at: number, built: Built = emptyBuilt()): 
 /** Cues that go on until stopAll(): the port schedules the next cycle again every few seconds. */
 type Repeat = { everyS: number; build: Builder };
 
+let callRingCycle = 0;
+
 const UI_REPEATS: Partial<Record<UiSoundCue, Repeat>> = {
-  callRingWithRain: { everyS: RING_CYCLE_S, build: (ctx, at) => ringCycle(ctx, at) },
+  callRingWithRain: {
+    everyS: RING_CYCLE_S,
+    build(ctx, at) {
+      callRingCycle += 1;
+      const built = ringCycle(ctx, at);
+      if (callRingCycle % 4 === 0) distantThunder(ctx, at + 0.4, built, 0.75);
+      return built;
+    },
+  },
+  rain: {
+    everyS: RAIN_THUNDER_CYCLE_S,
+    build: (ctx, at) => distantThunder(ctx, at, emptyBuilt(), 0.85),
+  },
 };
 
 const UI_BUILDERS: Record<UiSoundCue, Builder> = {
   callRingWithRain(ctx, at) {
     // The rain and the first ring cycle; the port schedules the later cycles (UI_REPEATS).
+    callRingCycle = 0;
     return ringCycle(ctx, at, rain(ctx, at));
   },
   doorLockClick(ctx, at) {
@@ -236,12 +372,7 @@ const WORLD_BUILDERS: Record<WorldSoundCue, Builder> = {
     }
     return built;
   },
-  lowThunder(ctx, at) {
-    const built = emptyBuilt();
-    addNoise(ctx, built, { filter: 'lowpass', hz: 140, q: 0.8, at, durationS: 2.8, peak: 0.8, fadeInS: 0.15 });
-    addTone(ctx, built, { type: 'sine', hz: 45, at, durationS: 2.4, peak: 0.3 });
-    return built;
-  },
+  lowThunder: (ctx, at) => distantThunder(ctx, at, emptyBuilt(), 1.35),
   windowRattle(ctx, at) {
     const built = emptyBuilt();
     for (let rattle = 0; rattle < 8; rattle += 1) {

@@ -13,9 +13,17 @@ type FakeSource = {
   loop: boolean;
 };
 
+type FakeFilter = {
+  type: string;
+  frequency: { value: number };
+  Q: { value: number };
+};
+
 /** A recording stand-in for the AudioContext members the ports use. */
 function fakeAudioContext() {
   const sources: FakeSource[] = [];
+  const filters: FakeFilter[] = [];
+  const buffers: Float32Array[] = [];
   const param = () => ({
     value: 0,
     setValueAtTime: vi.fn(),
@@ -37,13 +45,21 @@ function fakeAudioContext() {
     createOscillator: source,
     createBufferSource: source,
     createGain: () => ({ ...node(), gain: param() }),
-    createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
-    createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
+    createBiquadFilter: () => {
+      const made = { ...node(), type: '', frequency: param(), Q: param() };
+      filters.push(made);
+      return made;
+    },
+    createBuffer: () => {
+      const data = new Float32Array(8000);
+      buffers.push(data);
+      return { getChannelData: () => data };
+    },
   };
   const factory = vi.fn(() => ctx as unknown as AudioContext);
   /** The `stop()` calls with no argument are the ports' own stop; scheduled stops pass a time. */
   const portStops = (s: FakeSource) => s.stop.mock.calls.filter((call) => call.length === 0).length;
-  return { factory, sources, portStops };
+  return { factory, sources, filters, buffers, portStops };
 }
 
 const UI_CUES: UiSoundCue[] = ['callRingWithRain', 'doorLockClick', 'rain', 'staticBurst'];
@@ -183,6 +199,55 @@ describe('UiSound and WorldSound', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  test('rain uses warm filter bands (<= 2500 Hz) and fills a normalized non-zero rain buffer', () => {
+    const { factory, filters, buffers } = fakeAudioContext();
+    const gate = createAudioGate(factory);
+    gate.unlock();
+    createUiSound(gate).play('rain');
+
+    expect(filters.length).toBeGreaterThan(0);
+    for (const filter of filters) {
+      expect(filter.frequency.value).toBeLessThanOrEqual(2500);
+    }
+
+    expect(buffers.length).toBeGreaterThan(0);
+    const rainData = buffers[0];
+    let maxAbs = 0;
+    let nonZero = 0;
+    for (let i = 0; i < rainData.length; i += 1) {
+      const abs = Math.abs(rainData[i]);
+      if (abs > 0) nonZero += 1;
+      if (abs > maxAbs) maxAbs = abs;
+    }
+    expect(nonZero).toBeGreaterThan(rainData.length / 2);
+    expect(maxAbs).toBeGreaterThan(0.5);
+    expect(maxAbs).toBeLessThanOrEqual(0.71);
+  });
+
+  test('rain schedules recurring distant thunder over time and stops cleanly on stopAll', () => {
+    vi.useFakeTimers();
+    const { factory, sources, portStops } = fakeAudioContext();
+    const gate = createAudioGate(factory);
+    gate.unlock();
+    const ui = createUiSound(gate);
+    ui.play('rain');
+
+    const initialCount = sources.length;
+    vi.advanceTimersByTime(11_000);
+    const afterFirstThunder = sources.length;
+    expect(afterFirstThunder).toBeGreaterThan(initialCount);
+
+    vi.advanceTimersByTime(11_000);
+    expect(sources.length).toBeGreaterThan(afterFirstThunder);
+
+    ui.stopAll();
+    const afterStop = sources.length;
+    for (const source of sources) expect(portStops(source)).toBe(1);
+
+    vi.advanceTimersByTime(30_000);
+    expect(sources).toHaveLength(afterStop);
   });
 });
 
