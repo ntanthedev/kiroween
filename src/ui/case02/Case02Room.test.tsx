@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import fc from 'fast-check';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { case02, validateCase02Data } from '../../cases';
 import {
@@ -17,6 +18,7 @@ import {
   getCase02CollectedEvidence,
   getCase02CurrentHint,
   getCase02LifecyclePhase,
+  openCase02Board,
   requestCase02Restart,
   selectCase02,
   acceptCase02,
@@ -95,6 +97,222 @@ const pressKey = (code: string, init: KeyboardEventInit = {}) =>
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+// Bug condition exploration (investigation-board-q-toggle-fix, task 1). Fails on unfixed code.
+describe('Case02 room keys: Q on the Evidence_Board', () => {
+  test('Q closes the board back to the room with no Pointer Lock request (Validates: Requirements 1.2, 2.2)', () => {
+    const { case02Store, bridgeStore, channel, port } = setupCase02({ phase: 'ACT1' });
+    const types: string[] = [];
+    const spyStore: Case02Store = {
+      ...case02Store,
+      dispatch: (action) => {
+        types.push(action.type);
+        case02Store.dispatch(action);
+      },
+    };
+    render(<RoomHarness case02Store={spyStore} bridgeStore={bridgeStore} channel={channel} />);
+    pressKey('KeyQ');
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+    types.length = 0;
+    pressKey('KeyQ');
+    expect(types).toEqual(['CLOSE_CASE02_BOARD']);
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT1');
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('an already-prevented Q does not close the board (Validates: Requirements 2.2, 3.2)', () => {
+    const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+    const types: string[] = [];
+    const spyStore: Case02Store = {
+      ...case02Store,
+      dispatch: (action) => {
+        types.push(action.type);
+        case02Store.dispatch(action);
+      },
+    };
+    render(<RoomHarness case02Store={spyStore} bridgeStore={bridgeStore} channel={channel} />);
+    pressKey('KeyQ');
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+    types.length = 0;
+    act(() => {
+      const ev = new KeyboardEvent('keydown', { code: 'KeyQ', cancelable: true });
+      ev.preventDefault();
+      window.dispatchEvent(ev);
+    });
+    expect(types).toEqual([]);
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+  });
+
+  test('Q with repeat, with Ctrl/Alt/Meta, or from an <input> does nothing on the board (Validates: Requirements 2.3, 3.6, 3.7)', () => {
+    const { case02Store, bridgeStore, channel, port } = setupCase02({ phase: 'ACT1' });
+    const types: string[] = [];
+    const spyStore: Case02Store = {
+      ...case02Store,
+      dispatch: (action) => {
+        types.push(action.type);
+        case02Store.dispatch(action);
+      },
+    };
+    render(<RoomHarness case02Store={spyStore} bridgeStore={bridgeStore} channel={channel} />);
+    pressKey('KeyQ');
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+    types.length = 0;
+    pressKey('KeyQ', { repeat: true });
+    for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) pressKey('KeyQ', mod);
+    const input = document.body.appendChild(document.createElement('input'));
+    act(() => {
+      fireEvent.keyDown(input, { code: 'KeyQ' });
+    });
+    input.remove();
+    expect(types).toEqual([]);
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+    expect(port.request).not.toHaveBeenCalled();
+  });
+
+  test('a held Q from the room (keydown then repeat keydown) leaves the board open (Validates: Requirements 2.3)', () => {
+    const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+    render(<RoomHarness case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />);
+    pressKey('KeyQ');
+    pressKey('KeyQ', { repeat: true });
+    pressKey('KeyQ', { repeat: true });
+    expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+  });
+
+  test('property: odd Q presses leave the board open, even closed (Validates: Requirements 2.2, 3.1)', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 8 }), (count) => {
+        const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+        const { unmount } = render(
+          <RoomHarness case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />,
+        );
+        try {
+          for (let i = 0; i < count; i += 1) pressKey('KeyQ');
+          return getCase02LifecyclePhase(case02Store.getState()) === (count % 2 === 1 ? 'ACT2' : 'ACT1');
+        } finally {
+          unmount();
+        }
+      }),
+      { numRuns: 20 },
+    );
+  }, 30_000);
+});
+
+// Preservation (investigation-board-q-toggle-fix, task 2). Passes on unfixed and fixed code.
+describe('Case02 room keys: preservation of every key that is not the Q-on-board bug condition', () => {
+  const codes = ['Escape', 'KeyH', 'KeyE', 'Tab', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ'] as const;
+  const mods = [{}, { ctrlKey: true }, { altKey: true }, { metaKey: true }] as const;
+  const keyEvent = fc.record({
+    code: fc.constantFrom(...codes),
+    repeat: fc.boolean(),
+    mod: fc.constantFrom(...mods),
+    editable: fc.boolean(),
+  });
+  type Gen = { code: (typeof codes)[number]; repeat: boolean; mod: (typeof mods)[number]; editable: boolean };
+  const isBug = (e: Gen) => e.code === 'KeyQ' && !e.repeat && Object.keys(e.mod).length === 0 && !e.editable;
+
+  function spied(case02Store: Case02Store) {
+    const types: string[] = [];
+    const store: Case02Store = {
+      ...case02Store,
+      dispatch: (action) => {
+        types.push(action.type);
+        case02Store.dispatch(action);
+      },
+    };
+    return { store, types };
+  }
+
+  function fireOn(e: Gen): boolean {
+    const el = e.editable ? document.body.appendChild(document.createElement('input')) : null;
+    let notPrevented = true;
+    try {
+      act(() => {
+        notPrevented = fireEvent.keyDown(el ?? window, { code: e.code, repeat: e.repeat, cancelable: true, ...e.mod });
+      });
+    } finally {
+      el?.remove();
+    }
+    return !notPrevented;
+  }
+
+  test('property: on the Evidence_Board every non-bug key event matches the unfixed routing table (Validates: Requirements 3.2, 3.3, 3.6, 3.7)', () => {
+    fc.assert(
+      fc.property(keyEvent.filter((e) => !isBug(e)), (e) => {
+        const { case02Store, bridgeStore, channel, port } = setupCase02({ phase: 'ACT1' });
+        const { store, types } = spied(case02Store);
+        const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
+        try {
+          act(() => case02Store.dispatch(openCase02Board()));
+          expect(getCase02LifecyclePhase(case02Store.getState())).toBe('ACT2');
+          types.length = 0;
+          const prevented = fireOn(e);
+          const plain = Object.keys(e.mod).length === 0 && !e.repeat;
+          let expected: string[] = [];
+          if (plain && e.code === 'Escape') expected = ['CLOSE_CASE02_BOARD'];
+          if (plain && e.code === 'KeyH' && !e.editable) expected = ['REQUEST_CASE02_HINT'];
+          return (
+            JSON.stringify(types) === JSON.stringify(expected) &&
+            getCase02LifecyclePhase(case02Store.getState()) === (expected[0] === 'CLOSE_CASE02_BOARD' ? 'ACT1' : 'ACT2') &&
+            !prevented &&
+            channel.overlay.get() === null &&
+            port.request.mock.calls.length === 0
+          );
+        } finally {
+          unmount();
+        }
+      }),
+      { numRuns: 60 },
+    );
+  }, 30_000);
+
+  test('property: in Room_Mode Q opens the board only when plain, non-repeat and non-editable (Validates: Requirements 3.1, 3.7)', () => {
+    fc.assert(
+      fc.property(
+        keyEvent.filter((e) => e.code === 'KeyQ'),
+        (e) => {
+          const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+          const { store, types } = spied(case02Store);
+          const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
+          try {
+            fireOn(e);
+            return (
+              JSON.stringify(types) === JSON.stringify(isBug(e) ? ['OPEN_CASE02_BOARD'] : []) &&
+              getCase02LifecyclePhase(case02Store.getState()) === (isBug(e) ? 'ACT2' : 'ACT1')
+            );
+          } finally {
+            unmount();
+          }
+        },
+      ),
+      { numRuns: 40 },
+    );
+  }, 30_000);
+
+  test('property: Q dispatches nothing under any Overlay, Pause_Menu, Restart_Confirmation or transition (Validates: Requirements 3.4, 3.5)', () => {
+    const blockers = ['OBJ_01', 'WASTEBASKET', 'CABINET', 'LAPTOP', 'PHONE', 'NOTEBOOK', 'pause', 'restart', 'transition'] as const;
+    fc.assert(
+      fc.property(fc.constantFrom(...blockers), fc.boolean(), (blocker, repeat) => {
+        const { case02Store, bridgeStore, channel } = setupCase02({ phase: 'ACT1' });
+        const { store, types } = spied(case02Store);
+        const { unmount } = render(<RoomHarness case02Store={store} bridgeStore={bridgeStore} channel={channel} />);
+        try {
+          act(() => {
+            if (blocker === 'pause') channel.pause.open();
+            else if (blocker === 'restart') case02Store.dispatch(requestCase02Restart());
+            else if (blocker === 'transition') channel.transitionPlaying.set(true);
+            else channel.overlay.set(blocker);
+          });
+          types.length = 0;
+          pressKey('KeyQ', { repeat });
+          return types.length === 0 && getCase02LifecyclePhase(case02Store.getState()) === 'ACT1';
+        } finally {
+          unmount();
+        }
+      }),
+      { numRuns: 30 },
+    );
+  }, 30_000);
 });
 
 describe('Case02Briefing', () => {
