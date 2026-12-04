@@ -44,10 +44,10 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
 
 ### `C2N-M1` — Plain-TS Presentation Core & Procedural WebAudio Synth
 
-- [ ] 1. Build the plain-TypeScript presentation core in `src/presentation/case02/` and `src/interaction/`
+- [x] 1. Build the plain-TypeScript presentation core in `src/presentation/case02/` and `src/interaction/`
   - Parallel: `1.1` and `1.2` run first (`1.2` depends on `1.1` types or runs right after `1.1`). Then `1.3`, `1.4`, `1.5`, and `1.6` own disjoint files and run in parallel. `1.7` integrates them into `Case02PresentationController`, followed by `1.8` (`case02Boundary.test.ts`).
 
-  - [ ] 1.1 Define ports, structural contract types, `CASE02_SEQUENCES` (`atMs` schedule), and test fakes
+  - [x] 1.1 Define ports, structural contract types, `CASE02_SEQUENCES` (`atMs` schedule), and test fakes
     - ID: case-02-rewind-and-notebook/1.1
     - Covers: R2.1, R3.1, R6.3, R7.2, R8.1, R9.1, R10.1, R12.2; design §2.1–§2.3, DD-1, DD-2
     - Depends on: case-02-the-other-end/1.7 (`src/engine/case02` types, actions, and selectors)
@@ -67,7 +67,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.1: add case02 presentation ports, contract types, sequences and fakes`.
     - _Requirements: R2.1, R3.1, R6.3, R7.2, R8.1, R9.1, R10.1, R12.2_
 
-  - [ ] 1.2 Implement `createCase02PresentationContract(backing?)` in `src/interaction/case02PresentationContract.ts`
+  - [x] 1.2 Implement `createCase02PresentationContract(backing?)` in `src/interaction/case02PresentationContract.ts`
     - ID: case-02-rewind-and-notebook/1.2
     - Covers: R2.3, R17.3; design §2.2, DD-2
     - Depends on: 1.1
@@ -80,7 +80,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.2: add channel-bridged case02 presentation contract`.
     - _Requirements: R2.3, R17.3_
 
-  - [ ] 1.3 Build `Case02Sequencer` (`src/presentation/case02/sequencer.ts`)
+  - [x] 1.3 Build `Case02Sequencer` (`src/presentation/case02/sequencer.ts`)
     - ID: case-02-rewind-and-notebook/1.3
     - Covers: R3.1, R5.3, R6.3, R17.3, R17.4; design §2.7, Error Handling
     - Depends on: 1.1
@@ -96,7 +96,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.3: implement pause-safe case02 sequencer`.
     - _Requirements: R3.1, R5.3, R6.3, R17.3, R17.4_
 
-  - [ ] 1.4 Build `rewindClock.ts` (`20:45 → 19:12` & clock angles) and `effects.ts` (`CASE02_EFFECT_CATALOG`)
+  - [x] 1.4 Build `rewindClock.ts` (`20:45 → 19:12` & clock angles) and `effects.ts` (`CASE02_EFFECT_CATALOG`)
     - ID: case-02-rewind-and-notebook/1.4
     - Covers: R3.2, R3.3, R3.6, R18.1, R18.2; design §2.4, §2.7
     - Depends on: 1.1
@@ -109,7 +109,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.4: add 20:45-to-19:12 rewind clock math and effects catalog`.
     - _Requirements: R3.2, R3.3, R3.6, R18.1, R18.2_
 
-  - [ ] 1.5 Build `Case02ScreenRouter` and step progress helpers (`router.ts`, `progress.ts`)
+  - [x] 1.5 Build `Case02ScreenRouter` and step progress helpers (`router.ts`, `progress.ts`)
     - ID: case-02-rewind-and-notebook/1.5
     - Covers: R1.5, R2.2, R3.6, R3.7, R9.2; design §2.6
     - Depends on: 1.1
@@ -123,7 +123,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.5: implement case02 screen router and progress helpers`.
     - _Requirements: R1.5, R2.2, R3.6, R3.7, R9.2_
 
-  - [ ] 1.6 Build staged `Case02ChoiceGate` (`src/presentation/case02/choiceGate.ts`)
+  - [x] 1.6 Build staged `Case02ChoiceGate` (`src/presentation/case02/choiceGate.ts`)
     - ID: case-02-rewind-and-notebook/1.6
     - Covers: R2.4, R6.2, R9.2, R9.3, R9.4; design §2.5, DD-4
     - Depends on: 1.1
@@ -136,7 +136,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.6: implement staged case02 choice gate`.
     - _Requirements: R2.4, R6.2, R9.2, R9.3, R9.4_
 
-  - [ ] 1.7 Build `Case02PresentationController` and presentation test harness (`controller.ts`, `harness.ts`)
+  - [x] 1.7 Build `Case02PresentationController` and presentation test harness (`controller.ts`, `harness.ts`)
     - ID: case-02-rewind-and-notebook/1.7
     - Covers: R1.2, R1.5, R2.3, R3.1, R3.8, R5.3, R10.2–R10.4, R12.2, R17.3, R17.4, R18.1; design §2.6
     - Depends on: 1.2, 1.3, 1.5, 1.6
@@ -154,7 +154,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.7: implement case02 presentation controller and test harness`.
     - _Requirements: R1.2, R1.5, R2.3, R3.1, R3.8, R5.3, R10.2, R10.3, R10.4, R12.2, R17.3, R17.4, R18.1_
 
-  - [ ] 1.8 Write `case02Boundary.test.ts` (`Property 12` AST & import guard)
+  - [x] 1.8 Write `case02Boundary.test.ts` (`Property 12` AST & import guard)
     - ID: case-02-rewind-and-notebook/1.8
     - Covers: R2.1, R2.4, R2.5; design Property 12
     - Depends on: 1.7
@@ -165,8 +165,8 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/1.8: add case02 presentation boundary test`.
     - _Requirements: R2.1, R2.4, R2.5_
 
-- [ ] 2. Build the procedural WebAudio synthesizer in `src/app/case02Sound.ts`
-  - [ ] 2.1 Implement all 11 `Case02CueId` WebAudio synthesis recipes, `createCase02SoundPort`, and `createCase02WorldSound`
+- [x] 2. Build the procedural WebAudio synthesizer in `src/app/case02Sound.ts`
+  - [x] 2.1 Implement all 11 `Case02CueId` WebAudio synthesis recipes, `createCase02SoundPort`, and `createCase02WorldSound`
     - ID: case-02-rewind-and-notebook/2.1
     - Covers: R7.3, R11.1, R11.2, R11.3, R11.4, R18.2, R21.1; design §5, DD-6
     - Depends on: 1.1
@@ -179,10 +179,10 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/2.1: synthesize 11 procedural case02 webaudio cues and world sound adapter`.
     - _Requirements: R7.3, R11.1, R11.2, R11.3, R11.4, R18.2, R21.1_
 
-- [ ] 3. Write `@fast-check/vitest` Property Tests `P1`–`P9` (one file per task for zero-conflict parallel execution)
+- [x] 3. Write `@fast-check/vitest` Property Tests `P1`–`P9` (one file per task for zero-conflict parallel execution)
   - Parallel: `3.1`–`3.9` each own a single `src/presentation/case02/props/p0N-*.test.ts` file and run in parallel (`3.2` only needs `1.3`; `3.4` only needs `2.1`; `3.7` only needs `1.4`).
 
-  - [ ] 3.1 Write Property 1: `Case02Sequencer` monotonic step ordering and zero step replay
+  - [x] 3.1 Write Property 1: `Case02Sequencer` monotonic step ordering and zero step replay
     - ID: case-02-rewind-and-notebook/3.1
     - Covers: R3.1, R3.8, R5.3, R6.3; design Property 1
     - Depends on: 1.7
@@ -192,7 +192,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.1: property 1 no step replay`.
     - _Requirements: R3.1, R3.8, R5.3, R6.3_
 
-  - [ ] 3.2 Write Property 2: Pause-freeze timing equivalence (`0 ms` drift)
+  - [x] 3.2 Write Property 2: Pause-freeze timing equivalence (`0 ms` drift)
     - ID: case-02-rewind-and-notebook/3.2
     - Covers: R5.3; design Property 2
     - Depends on: 1.3
@@ -202,7 +202,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.2: property 2 pause-freeze equivalence`.
     - _Requirements: R5.3_
 
-  - [ ] 3.3 Write Property 3: Synchronous stale-run cancellation across `ACT3`, `ACT4`, and held pauses
+  - [x] 3.3 Write Property 3: Synchronous stale-run cancellation across `ACT3`, `ACT4`, and held pauses
     - ID: case-02-rewind-and-notebook/3.3
     - Covers: R17.1–R17.4; design Property 3
     - Depends on: 1.7
@@ -212,7 +212,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.3: property 3 stale-run cancellation`.
     - _Requirements: R17.1, R17.2, R17.3, R17.4_
 
-  - [ ] 3.4 Write Property 4: `Case02SoundPort` pre-gesture gate & `positionMs` pause/resume fidelity
+  - [x] 3.4 Write Property 4: `Case02SoundPort` pre-gesture gate & `positionMs` pause/resume fidelity
     - ID: case-02-rewind-and-notebook/3.4
     - Covers: R5.3, R11.1–R11.4; design Property 4
     - Depends on: 2.1
@@ -222,7 +222,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.4: property 4 case02 sound port`.
     - _Requirements: R5.3, R11.1, R11.2, R11.3, R11.4_
 
-  - [ ] 3.5 Write Property 5: Staged `Case02ChoiceGate` readiness, refusal completeness, and single recorded choice
+  - [x] 3.5 Write Property 5: Staged `Case02ChoiceGate` readiness, refusal completeness, and single recorded choice
     - ID: case-02-rewind-and-notebook/3.5
     - Covers: R6.2, R9.1–R9.4; design Property 5
     - Depends on: 1.7
@@ -232,7 +232,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.5: property 5 staged choice gate`.
     - _Requirements: R6.2, R9.1, R9.2, R9.3, R9.4_
 
-  - [ ] 3.6 Write Property 6: History-independent `Case02ScreenRouter` and remount/adoption idempotency
+  - [x] 3.6 Write Property 6: History-independent `Case02ScreenRouter` and remount/adoption idempotency
     - ID: case-02-rewind-and-notebook/3.6
     - Covers: R1.5, R3.6, R3.7, R9.2; design Property 6
     - Depends on: 1.7
@@ -242,7 +242,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.6: property 6 screen router and adoption`.
     - _Requirements: R1.5, R3.6, R3.7, R9.2_
 
-  - [ ] 3.7 Write Property 7: `SpinClock` (`20:45 → 19:12`) monotonicity and `<= 3 Hz` `reduceEffects` rate bound
+  - [x] 3.7 Write Property 7: `SpinClock` (`20:45 → 19:12`) monotonicity and `<= 3 Hz` `reduceEffects` rate bound
     - ID: case-02-rewind-and-notebook/3.7
     - Covers: R3.2, R3.3, R3.6, R18.2; design Property 7
     - Depends on: 1.4
@@ -252,7 +252,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.7: property 7 spin clock monotonicity`.
     - _Requirements: R3.2, R3.3, R3.6, R18.2_
 
-  - [ ] 3.8 Write Property 8: Live `Language` and `reduceEffects` invariance over sequence progress and choice locks
+  - [x] 3.8 Write Property 8: Live `Language` and `reduceEffects` invariance over sequence progress and choice locks
     - ID: case-02-rewind-and-notebook/3.8
     - Covers: R7.3, R18.1–R18.3, R20.2; design Property 8
     - Depends on: 1.4, 1.7
@@ -262,7 +262,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.8: property 8 preferences invariance`.
     - _Requirements: R7.3, R18.1, R18.2, R18.3, R20.2_
 
-  - [ ] 3.9 Write Property 9: Tagged `Case02PresentationContract` isolation and `ACT3`-scoped `pressure`
+  - [x] 3.9 Write Property 9: Tagged `Case02PresentationContract` isolation and `ACT3`-scoped `pressure`
     - ID: case-02-rewind-and-notebook/3.9
     - Covers: R2.3, R10.2–R10.4, R17.3; design Property 9
     - Depends on: 1.7
@@ -272,7 +272,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/3.9: property 9 tagged contract isolation`.
     - _Requirements: R2.3, R10.2, R10.3, R10.4, R17.3_
 
-- [ ] 4. Checkpoint `C2N-M1` — Plain-TS Presentation Core & Audio Synth Verified
+- [x] 4. Checkpoint `C2N-M1` — Plain-TS Presentation Core & Audio Synth Verified
   - ID: case-02-rewind-and-notebook/4 · Depends on: 1.1–1.8, 2.1, 3.1–3.9 · Owns: no files.
   - Exit check: `npm run typecheck`, `npx vitest --run src/interaction/case02PresentationContract.test.ts src/presentation/case02 src/app/case02Sound.test.ts src/presentation/boundary.test.ts src/app/boundaries.test.ts` (scoped if run before `C2I/9.1`–`9.2` and `C2N/9.1` migrate legacy v1 tests; full `npm run test` once `9.1` lands), `npm run lint`, and `npm run build` all exit `0`.
 
@@ -280,10 +280,10 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
 
 ### `C2N-M2` — `C2_SCARE_06` 3D Rewind, Seat Rig, & 4-Beat `ACT3` Margaret POV UI
 
-- [ ] 5. Build `CASE02_SEAT_FRAMINGS`, pre-call study look, and `Case02FlashbackScene` in `src/world/case02/`
+- [x] 5. Build `CASE02_SEAT_FRAMINGS`, pre-call study look, and `Case02FlashbackScene` in `src/world/case02/`
   - Parallel: `5.1` and `5.2` run in parallel after `C2N-M1`; `5.3` integrates them with `<MargaretStudyRoom />` and `C2A` study props/textures.
 
-  - [ ] 5.1 Build `case02SeatFraming.ts` and Property 10 (`16:9` frustum & room-bounds proof)
+  - [x] 5.1 Build `case02SeatFraming.ts` and Property 10 (`16:9` frustum & room-bounds proof)
     - ID: case-02-rewind-and-notebook/5.1
     - Covers: R4.2, R4.3, R4.5, R5.3; design §3.1, Property 10
     - Depends on: 4, case-02-investigation-study/1.1 (`case02Layout.ts` room bounds & desk AABBs)
@@ -295,7 +295,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/5.1: add frustum-verified case02 seat framings and property 10`.
     - _Requirements: R4.2, R4.3, R4.5, R5.3_
 
-  - [ ] 5.2 Build `case02FlashbackLook.ts` and Property 11 (receipt disappearance & monotonic `alertMix` ease)
+  - [x] 5.2 Build `case02FlashbackLook.ts` and Property 11 (receipt disappearance & monotonic `alertMix` ease)
     - ID: case-02-rewind-and-notebook/5.2
     - Covers: R3.2, R3.4, R3.5, R4.2, R4.4, R10.2–R10.4, R18.2; design §3.2, §3.3, Property 11
     - Depends on: 4
@@ -307,7 +307,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/5.2: add pre-call study look, lighting interpolation and property 11`.
     - _Requirements: R3.2, R3.4, R3.5, R4.2, R4.4, R10.2, R10.3, R10.4, R18.2_
 
-  - [ ] 5.3 Implement `Case02FlashbackScene.tsx` (and `Case02FlashbackDirector` alias) inside `<MargaretStudyRoom />`
+  - [x] 5.3 Implement `Case02FlashbackScene.tsx` (and `Case02FlashbackDirector` alias) inside `<MargaretStudyRoom />`
     - ID: case-02-rewind-and-notebook/5.3
     - Covers: R1.1, R1.5, R3.2–R3.5, R4.1–R4.5, R5.3, R18.2; design §3.1–§3.3, DD-3
     - Depends on: 5.1, 5.2, case-02-environment-art/2.4 (`case02Textures.ts`, `GrandfatherClock3D`, `AllInOneMonitor3D`, `SpiralPlanner3D`)
@@ -320,10 +320,10 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/5.3: upgrade Case02FlashbackScene for ACT3 rewind and ACT4 debrief`.
     - _Requirements: R1.1, R1.5, R3.2, R3.3, R3.4, R3.5, R4.1, R4.2, R4.3, R4.4, R4.5, R5.3, R18.2_
 
-- [ ] 6. Build the `ACT3` Rewind & 4-Beat Margaret POV UI in `src/ui/case02/act3/`
+- [x] 6. Build the `ACT3` Rewind & 4-Beat Margaret POV UI in `src/ui/case02/act3/`
   - Parallel: `6.1`, `6.2`, and `6.3` own disjoint files and run in parallel; `6.4` composes `Case02Act3Screens.tsx` and runs the full jsdom `ACT3` suite.
 
-  - [ ] 6.1 Build `Case02Act3Hud`, `Case02SpinClock`, `Case02RewindScreen`, `useCase02Act3Keys`, and `useCase02FocusRestore`
+  - [x] 6.1 Build `Case02Act3Hud`, `Case02SpinClock`, `Case02RewindScreen`, `useCase02Act3Keys`, and `useCase02FocusRestore`
     - ID: case-02-rewind-and-notebook/6.1
     - Covers: R1.3, R1.4, R3.6, R3.7, R5.1–R5.5, R18.2; design §4, §6.3
     - Depends on: 4
@@ -335,7 +335,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/6.1: add ACT3 HUD, spin clock, rewind screen and pause hooks`.
     - _Requirements: R1.3, R1.4, R3.6, R3.7, R5.1, R5.2, R5.3, R5.4, R5.5, R18.2_
 
-  - [ ] 6.2 Build `Case02Beat1HijackPanel` (`19:12`) and `Case02Beat2AnchorsPanel` (`19:13`)
+  - [x] 6.2 Build `Case02Beat1HijackPanel` (`19:12`) and `Case02Beat2AnchorsPanel` (`19:13`)
     - ID: case-02-rewind-and-notebook/6.2
     - Covers: R6.1–R6.3, R7.1–R7.4, R8.1–R8.3, R19.1–R19.3, R20.1; design §4, §6.3
     - Depends on: 6.1, case-02-environment-art/1.6 (`OhioDigestPhotoArt.tsx`)
@@ -348,7 +348,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/6.2: implement BEAT_1 hijack and BEAT_2 quiet anchor panels`.
     - _Requirements: R6.1, R6.2, R6.3, R7.1, R7.2, R7.3, R7.4, R8.1, R8.2, R8.3, R19.1, R19.2, R19.3, R20.1_
 
-  - [ ] 6.3 Build `Case02DecisionPanel` (`19:14`) and `Case02OutcomePanel` (3 interactive enactments)
+  - [x] 6.3 Build `Case02DecisionPanel` (`19:14`) and `Case02OutcomePanel` (3 interactive enactments)
     - ID: case-02-rewind-and-notebook/6.3
     - Covers: R9.1–R9.4, R10.1–R10.6, R18.2, R19.1–R19.3; design §4, §6.3, DD-4, DD-5
     - Depends on: 6.1
@@ -360,7 +360,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/6.3: implement staged 19:14 decision panel and 3 outcome enactments`.
     - _Requirements: R9.1, R9.2, R9.3, R9.4, R10.1, R10.2, R10.3, R10.4, R10.5, R10.6, R18.2, R19.1, R19.2, R19.3_
 
-  - [ ] 6.4 Assemble `Case02Act3Screens.tsx` and jsdom fake-clock/fake-audio component tests
+  - [x] 6.4 Assemble `Case02Act3Screens.tsx` and jsdom fake-clock/fake-audio component tests
     - ID: case-02-rewind-and-notebook/6.4
     - Covers: R1.1–R1.5, R3.6, R3.7, R5.1–R5.5, R6–R10, R18.1–R18.3, R20.2; design §4, Testing Strategy §3
     - Depends on: 6.1, 6.2, 6.3
@@ -372,7 +372,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/6.4: assemble Case02Act3Screens and fake-clock component tests`.
     - _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5, R3.6, R3.7, R5.1, R5.2, R5.3, R5.4, R5.5, R6.1, R7.1, R8.1, R9.1, R10.1, R18.1, R18.2, R18.3, R20.2_
 
-- [ ] 7. Checkpoint `C2N-M2` — `C2_SCARE_06` Rewind & 4-Beat Margaret POV Complete
+- [x] 7. Checkpoint `C2N-M2` — `C2_SCARE_06` Rewind & 4-Beat Margaret POV Complete
   - ID: case-02-rewind-and-notebook/7 · Depends on: 4, 5.1–5.3, 6.1–6.4 · Owns: no files.
   - Exit check: `npm run typecheck`, `npx vitest --run src/interaction/case02PresentationContract.test.ts src/presentation/case02 src/app/case02Sound.test.ts src/world/case02 src/ui/case02/act3 src/presentation/boundary.test.ts src/ui/selectors-only.test.ts src/interaction/pointerLock.clickSites.test.ts` (scoped if run before `C2I/9.1`–`9.2` and `C2N/9.1` migrate legacy v1 tests; full `npm run test` once `9.1` lands), `npm run lint`, and `npm run build` all exit `0`.
 
@@ -380,10 +380,10 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
 
 ### `C2N-M3` — `ACT4` *The Notebook*, 4-Pillar Review, Simulator, Walnut-Brass PNG Card, & App Wiring
 
-- [ ] 8. Build `ACT4` *The Notebook* debrief, 4-Pillar Epistemic Review, Inline `19:14` Simulator, & `1080 × 1920` Rule Card
+- [x] 8. Build `ACT4` *The Notebook* debrief, 4-Pillar Epistemic Review, Inline `19:14` Simulator, & `1080 × 1920` Rule Card
   - Parallel: `8.1`, `8.2`, and `8.3` own disjoint files and run in parallel; `8.4` integrates them into `Case02NotebookDebrief.tsx` / `Case02Debrief.tsx`.
 
-  - [ ] 8.1 Build `FountainPenInscription`, `Case02EpistemicReview`, and Property 13
+  - [x] 8.1 Build `FountainPenInscription`, `Case02EpistemicReview`, and Property 13
     - ID: case-02-rewind-and-notebook/8.1
     - Covers: R12.2, R13.1, R13.2, R17.5, R18.2; design §6.1, Property 13
     - Depends on: 7, case-02-the-other-end/2.4 (`pillarReviews` on `getCase02DebriefView` + `case02.{en,vi}.ts` locales)
@@ -396,7 +396,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/8.1: add fountain-pen inscription, 4-pillar epistemic review and property 13`.
     - _Requirements: R12.2, R13.1, R13.2, R17.5, R18.2_
 
-  - [ ] 8.2 Build `Case02Inline1914Simulator`, `Case02FtcResource`, and Property 14
+  - [x] 8.2 Build `Case02Inline1914Simulator`, `Case02FtcResource`, and Property 14
     - ID: case-02-rewind-and-notebook/8.2
     - Covers: R14.1–R14.3, R16.1, R16.2; design §6.1, Property 14
     - Depends on: 7
@@ -409,7 +409,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/8.2: add inline 19:14 simulator, FTC resource card and property 14`.
     - _Requirements: R14.1, R14.2, R14.3, R16.1, R16.2_
 
-  - [ ] 8.3 Build `1080 × 1920` Walnut-and-Brass PNG Rule Card (`exportCase02RuleCard`) and Property 15
+  - [x] 8.3 Build `1080 × 1920` Walnut-and-Brass PNG Rule Card (`exportCase02RuleCard`) and Property 15
     - ID: case-02-rewind-and-notebook/8.3
     - Covers: R15.1–R15.5, R17.3, R20.1, R21.1; design §6.2, Property 15, DD-7
     - Depends on: 7
@@ -422,7 +422,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/8.3: implement 1080x1920 walnut-and-brass PNG rule card and property 15`.
     - _Requirements: R15.1, R15.2, R15.3, R15.4, R15.5, R17.3, R20.1, R21.1_
 
-  - [ ] 8.4 Assemble `Case02NotebookDebrief` (`src/ui/case02/Case02Debrief.tsx`) and component tests
+  - [x] 8.4 Assemble `Case02NotebookDebrief` (`src/ui/case02/Case02Debrief.tsx`) and component tests
     - ID: case-02-rewind-and-notebook/8.4
     - Covers: R12.1–R12.5, R13–R17, R19.1, R20.1, R20.2; design §6.1, §6.3
     - Depends on: 8.1, 8.2, 8.3, case-02-environment-art/1.6 (`MargaretEmilyPortraitArt.tsx`)
@@ -434,8 +434,8 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/8.4: assemble ACT4 The Notebook debrief screen`.
     - _Requirements: R12.1, R12.2, R12.3, R12.4, R12.5, R13.1, R14.1, R15.1, R16.1, R17.1, R17.2, R19.1, R20.1, R20.2_
 
-- [ ] 9. Wire Dual-Case Presentation & Audio in `src/app/` and Clean Up Legacy v1 `ACT3` Files (Integration)
-  - [ ] 9.1 Wire `case02Presentation.ts`, `compose.ts`, `App.tsx`, clean up v1 `Case02Act3.tsx`, and update integration tests
+- [x] 9. Wire Dual-Case Presentation & Audio in `src/app/` and Clean Up Legacy v1 `ACT3` Files (Integration)
+  - [x] 9.1 Wire `case02Presentation.ts`, `compose.ts`, `App.tsx`, clean up v1 `Case02Act3.tsx`, and update integration tests
     - ID: case-02-rewind-and-notebook/9.1
     - Covers: R1.1–R1.5, R2.3, R2.5, R4.1, R11.2, R17.1–R17.5, R20.2, R21.1; design §7, H-4
     - Depends on: 5.3, 6.4, 8.4, case-02-the-other-end/3.1 (`case02.pressureWriter`), case-02-investigation-study/9.2 (`Case02GameLayers` with `<MargaretStudyRoom />`)
@@ -449,7 +449,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/9.1: wire case02 presentation, channel-backed contract, worldSound, flashback scene and notebook debrief`.
     - _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5, R2.3, R2.5, R4.1, R11.2, R17.1, R17.2, R17.3, R17.4, R17.5, R20.2, R21.1_
 
-- [ ] 10. Checkpoint `C2N-M3` — Full Playable Case #02 Rewind & *The Notebook* Static Build
+- [x] 10. Checkpoint `C2N-M3` — Full Playable Case #02 Rewind & *The Notebook* Static Build
   - ID: case-02-rewind-and-notebook/10 · Depends on: 7, 8.1–8.4, 9.1 · Owns: no files.
   - Exit check: `npm run typecheck`, `npm run test`, `npm run lint`, and `npm run build` all exit `0` (`dist/index.html` emitted cleanly).
 
@@ -457,8 +457,8 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
 
 ### `C2N-M4` — Strictly Headless Playwright E2E Journeys & Full Regression
 
-- [ ] 11. Build the headless Playwright acceptance suite in `tests/e2e/case-02-rewind-notebook.spec.ts`
-  - [ ] 11.1 Author full 3-branch POV (`CALL_POPUP`, `BOOKMARKED_SUPPORT`, `CALL_EMILY`), *The Notebook*, simulator, and FTC E2E journeys
+- [x] 11. Build the headless Playwright acceptance suite in `tests/e2e/case-02-rewind-notebook.spec.ts`
+  - [x] 11.1 Author full 3-branch POV (`CALL_POPUP`, `BOOKMARKED_SUPPORT`, `CALL_EMILY`), *The Notebook*, simulator, and FTC E2E journeys
     - ID: case-02-rewind-and-notebook/11.1
     - Covers: R1, R3, R4, R6–R10, R12–R14, R16, R19, R21, R22.1–R22.3; design Testing Strategy §4
     - Depends on: 10, case-02-investigation-study/12.1 (`tests/e2e/helpers/virtualPointerLock.ts` & `playCase02ToAct3Handoff` in `tests/e2e/helpers/case02Journey.ts`)
@@ -470,7 +470,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/11.1: add headless e2e journeys for rewind, 3 pov outcomes and notebook debrief`.
     - _Requirements: R1.1, R3.6, R3.7, R6.1, R7.1, R8.1, R9.1, R10.1, R12.1, R13.1, R14.1, R16.1, R19.1, R21.1, R22.1, R22.2, R22.3_
 
-  - [ ] 11.2 Extend `case-02-rewind-notebook.spec.ts` with choice-once, pause/restart cancellation, `EN ↔ VI`, `reduceEffects`, and `1080 × 1920` Rule Card PNG checks
+  - [x] 11.2 Extend `case-02-rewind-notebook.spec.ts` with choice-once, pause/restart cancellation, `EN ↔ VI`, `reduceEffects`, and `1080 × 1920` Rule Card PNG checks
     - ID: case-02-rewind-and-notebook/11.2
     - Covers: R5.2–R5.4, R9.2–R9.4, R15.1–R15.4, R17.1–R17.4, R18.1–R18.3, R20.1, R20.2, R22.1–R22.3; design Testing Strategy §4
     - Depends on: 11.1
@@ -484,7 +484,7 @@ Work is organized into four incremental milestones (`C2N-M1` through `C2N-M4`), 
     - Handoff evidence: commit `case-02-rewind-and-notebook/11.2: add choice-once, pause-restart, locale, reduce-effects and PNG rule card e2e checks`.
     - _Requirements: R5.2, R5.3, R5.4, R9.2, R9.3, R9.4, R15.1, R15.2, R15.3, R15.4, R17.1, R17.2, R17.3, R17.4, R18.1, R18.2, R18.3, R20.1, R20.2, R22.1, R22.2, R22.3_
 
-- [ ] 12. Final Checkpoint `C2N-M4` — Complete Case #02 Rewind & *The Notebook* Sign-Off
+- [x] 12. Final Checkpoint `C2N-M4` — Complete Case #02 Rewind & *The Notebook* Sign-Off
   - ID: case-02-rewind-and-notebook/12 · Depends on: 10, 11.1, 11.2 · Owns: no files.
   - Exit check:
     - `npm run typecheck` → exit `0`

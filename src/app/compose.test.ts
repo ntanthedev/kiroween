@@ -1,19 +1,30 @@
-// Composition_Root (case-engine task 3.8, R1.6, R18.11; investigation-room 4.1, R2.1, R2.2, R2.7).
+// Composition_Root (case-engine task 3.8, R1.6, R18.11; investigation-room 4.1, R2.1, R2.2, R2.7; case-02-the-other-end 3.2, R15.1-R15.3).
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { case01 } from '../cases';
+import { case01, case02 } from '../cases';
 import {
   acceptCase,
   confirmRestart,
   createStore,
+  getPreferences,
   getRunIdentity,
   pressReconstruct,
   requestRestart,
   selectCase,
+  setLanguage,
+  setReduceEffects,
   startGame,
   type EngineState,
   type EngineStore,
 } from '../engine';
 import { reachAllSolved } from '../engine/__fixtures__/reach';
+import {
+  acceptCase02,
+  getCase02Preferences,
+  getCase02RunId,
+  selectCase02,
+  setCase02Language,
+  setCase02ReduceEffects,
+} from '../engine/case02';
 import { composeApp } from './compose';
 import { createPointerLockPort } from './pointerLockPort';
 
@@ -29,7 +40,7 @@ function countingFactory() {
 
 function composeOk(deps: Parameters<typeof composeApp>[0] = {}) {
   const result = composeApp(deps);
-  if (!result.ok) throw new Error(`case01 was rejected: ${JSON.stringify(result.issues)}`);
+  if (!result.ok) throw new Error(`composeApp failed: ${JSON.stringify(result.issues)}`);
   return result;
 }
 
@@ -43,10 +54,13 @@ describe('composeApp', () => {
     expect(result.ui.store).toBe(result.store);
   });
 
-  test('the store holds the initial Engine state: START_MENU, Run_Identity 0', () => {
-    const { run } = composeOk().store.getState();
+  test('the store holds the initial Engine state: START_MENU, Run_Identity 0, and EN default', () => {
+    const composed = composeOk();
+    const { run } = composed.store.getState();
     expect(run.phase).toBe('START_MENU');
     expect(run.runId).toBe(0);
+    expect(getPreferences(composed.store.getState()).language).toBe('EN');
+    expect(getCase02Preferences(composed.case02.store.getState()).language).toBe('EN');
   });
 
   test('rejected Case_Data returns its issues and creates no store (R1.6)', () => {
@@ -58,11 +72,69 @@ describe('composeApp', () => {
     expect(created).toHaveLength(0);
   });
 
+  test('rejected Case #02 data returns its issues and creates no store or channel (R15.1)', () => {
+    const { factory, created } = countingFactory();
+    const result = composeApp({
+      createStore: factory,
+      case02Data: { ...case02, lossAmountUsd: 100 },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error('invalid case02 was accepted');
+    expect(result.issues.some((issue) => issue.path[0] === 'lossAmountUsd')).toBe(true);
+    expect(created).toHaveLength(0);
+    expect('channel' in result).toBe(false);
+    expect('case02' in result).toBe(false);
+  });
+
   test('rejected Case_Data creates no channel and no port (R1.6)', () => {
     const result = composeApp({ caseData: { ...case01, phonePin: '20O9' } });
     expect(result.ok).toBe(false);
     expect('channel' in result).toBe(false);
     expect('port' in result).toBe(false);
+  });
+
+  test('exposes case02.pressureWriter backed by case02.channel and syncs language/reduceEffects in 1 hop (R15.2)', () => {
+    const result = composeOk();
+    const { store, case02: c2 } = result;
+    const case01RunSnapshot = store.getState().run;
+
+    expect(typeof c2.pressureWriter.set).toBe('function');
+    const c2RunId = getCase02RunId(c2.store.getState());
+    c2.pressureWriter.set(c2RunId, { on: true, periodMs: 620 });
+    expect(c2.channel.presentationContract.getPressure(c2RunId)).toEqual({
+      on: true,
+      periodMs: 620,
+    });
+
+    // Bidirectional sync without infinite recursion
+    let c1Notifications = 0;
+    let c2Notifications = 0;
+    store.subscribe(() => {
+      c1Notifications += 1;
+    });
+    c2.store.subscribe(() => {
+      c2Notifications += 1;
+    });
+
+    c2.store.dispatch(setCase02Language('VI'));
+    expect(getPreferences(store.getState()).language).toBe('VI');
+    expect(c1Notifications).toBe(1);
+    expect(c2Notifications).toBe(1);
+
+    store.dispatch(setReduceEffects(true));
+    expect(getCase02Preferences(c2.store.getState()).reduceEffects).toBe(true);
+
+    store.dispatch(setLanguage('EN'));
+    c2.store.dispatch(setCase02ReduceEffects(false));
+    expect(getCase02Preferences(c2.store.getState())).toEqual({
+      language: 'EN',
+      reduceEffects: false,
+      case02Finished: false,
+    });
+
+    c2.store.dispatch(selectCase02());
+    c2.store.dispatch(acceptCase02());
+    expect(store.getState().run).toBe(case01RunSnapshot);
   });
 });
 
@@ -79,7 +151,13 @@ describe('the Interaction_Channel in the result (R2.1, R2.2)', () => {
     const seen = new Set<unknown>();
     const keys: string[] = [];
     const visit = (value: unknown) => {
-      if ((typeof value !== 'object' && typeof value !== 'function') || value === null || seen.has(value)) return;
+      if (
+        (typeof value !== 'object' && typeof value !== 'function') ||
+        value === null ||
+        seen.has(value)
+      ) {
+        return;
+      }
       seen.add(value);
       for (const key of Object.keys(value)) {
         keys.push(key);
@@ -104,7 +182,6 @@ describe('the Interaction_Channel in the result (R2.1, R2.2)', () => {
     const port = createPointerLockPort();
     const result = composeOk({ port });
     expect(result.port).toBe(port);
-    // No Canvas yet: a request has no target and does nothing, with no DOM in this node test.
     expect(() => result.channel.pointerLock.request()).not.toThrow();
   });
 });
@@ -114,13 +191,26 @@ describe('the sound ports (R4.6, R3.10, R26.3)', () => {
     vi.useRealTimers();
   });
 
-  /** A recording stand-in for the AudioContext members the ports use. */
   function fakeAudio() {
     const sources: { stop: ReturnType<typeof vi.fn> }[] = [];
-    const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+    const param = () => ({
+      value: 0,
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+    });
     const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
     const source = () => {
-      const made = { ...node(), start: vi.fn(), stop: vi.fn(), onended: null, loop: false, type: '', buffer: null, frequency: param() };
+      const made = {
+        ...node(),
+        start: vi.fn(),
+        stop: vi.fn(),
+        onended: null,
+        loop: false,
+        type: '',
+        buffer: null,
+        frequency: param(),
+      };
       sources.push(made);
       return made;
     };
@@ -137,7 +227,8 @@ describe('the sound ports (R4.6, R3.10, R26.3)', () => {
       createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
     };
     const factory = vi.fn(() => ctx as unknown as AudioContext);
-    const portStops = (s: { stop: ReturnType<typeof vi.fn> }) => s.stop.mock.calls.filter((call) => call.length === 0).length;
+    const portStops = (s: { stop: ReturnType<typeof vi.fn> }) =>
+      s.stop.mock.calls.filter((call) => call.length === 0).length;
     return { factory, sources, portStops };
   }
 
@@ -174,7 +265,6 @@ describe('the sound ports (R4.6, R3.10, R26.3)', () => {
     store.dispatch(requestRestart());
     store.dispatch(confirmRestart());
     expect(getRunIdentity(store.getState())).not.toBe(run);
-    // Checked straight after the dispatch: no timer or render has run in between.
     for (const source of sources) expect(portStops(source)).toBe(1);
     vi.advanceTimersByTime(5000);
     expect(sources).toHaveLength(started);

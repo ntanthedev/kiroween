@@ -16,21 +16,26 @@ import {
 } from '../engine';
 import {
   createCase02Engine,
-  createCase02Store,
+  createCase02Store as createDefaultCase02Store,
   getCase02Preferences,
   setCase02Language,
   setCase02ReduceEffects,
+  type Case02State,
   type Case02Store,
 } from '../engine/case02';
 import { case01, case02, case02Locales, validateCase02Data, validateCaseData } from '../cases';
+import type { Case02PresentationContract } from '../interaction/case02PresentationContract';
 import { createInteractionChannel, type InteractionChannel } from '../interaction/channel';
 import type { PressureWriter } from '../interaction/presentationContract';
 import { locales as productionLocales, type Locales } from '../locales';
+import type { Case02PresentationController } from '../presentation/case02';
 import type { PresentationController } from '../presentation/controller';
 import type { HeartbeatAudio } from '../ui/effects/HeartbeatPlayer';
 import type { UiSound } from '../ui/sound';
 import type { WorldSound } from '../world/sound';
 import { createCase02BridgeStore } from './case02Bridge';
+import { createCase02Presentation } from './case02Presentation';
+import type { Case02SoundPort, Case02WorldSound } from './case02Sound';
 import { createHeartbeatAudio } from './heartbeatAudio';
 import { createPointerLockPort, type AppPointerLockPort } from './pointerLockPort';
 import { createPresentation } from './presentation';
@@ -39,6 +44,8 @@ import { createAudioGate, createUiSound, createWorldSound, type AudioContextFact
 export type ComposeDeps = {
   /** Store factory. Default: the Engine's `createStore`. A test injects a counting wrapper. */
   createStore?: (initial: EngineState) => EngineStore;
+  /** Case #02 store factory. Default: `createCase02Store`. */
+  createCase02Store?: (initial: Case02State) => Case02Store;
   /** Candidate Case_Data. Default: `case01`. */
   caseData?: unknown;
   /** Locale_Text handed to validation. Default: the production locales. */
@@ -74,6 +81,11 @@ export type ComposeResult =
         store: Case02Store;
         bridgeStore: EngineStore;
         channel: InteractionChannel;
+        pressureWriter: PressureWriter;
+        contract: Case02PresentationContract;
+        presentation: Case02PresentationController;
+        sound: Case02SoundPort;
+        worldSound: Case02WorldSound;
       };
     }
   | { ok: false; issues: ValidationIssue[] };
@@ -102,16 +114,26 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
   if (!case02Engine.ok) return { ok: false, issues: case02Engine.error.issues };
 
   const store = createStore(engine.state);
-  const case02Store = createCase02Store(case02Engine.state);
+  const createCase02 = deps.createCase02Store ?? createDefaultCase02Store;
+  const case02Store = createCase02(case02Engine.state);
   const case02BridgeStore = createCase02BridgeStore(store, case02Store);
   const port = deps.port ?? createPointerLockPort();
   const { channel, writers } = createInteractionChannel(store, port);
-  const { channel: case02Channel } = createInteractionChannel(case02BridgeStore, port);
+  const { channel: case02Channel, writers: case02Writers } = createInteractionChannel(
+    case02BridgeStore,
+    port,
+  );
   const presentation = createPresentation({ store, channel, writers });
   const gate = createAudioGate(deps.audioContext);
   const uiSound = createUiSound(gate);
   const worldSound = createWorldSound(gate);
   const heartbeat = createHeartbeatAudio(gate);
+  const case02PresentationBundle = createCase02Presentation({
+    store: case02Store,
+    channel: case02Channel,
+    pressureWriter: case02Writers.pressure,
+    gate,
+  });
 
   // The composition root lives as long as the page, so these subscriptions are never removed.
   const stopAllAudio = () => {
@@ -171,6 +193,11 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
       store: case02Store,
       bridgeStore: case02BridgeStore,
       channel: case02Channel,
+      pressureWriter: case02Writers.pressure,
+      contract: case02PresentationBundle.contract,
+      presentation: case02PresentationBundle.presentation,
+      sound: case02PresentationBundle.sound,
+      worldSound: case02PresentationBundle.worldSound,
     },
   };
 }

@@ -44,9 +44,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
 
 ### `C2I-M1` — 3D Study Blockout, Brass Penlight, & Scare Core
 
-- [ ] 1. Build pure 3-Zone Study layout, penlight channel/math, and scare keyframe engine
+- [x] 1. Build pure 3-Zone Study layout, penlight channel/math, and scare keyframe engine
   - Parallel: `1.1`, `1.2`, and `1.3` own completely disjoint files and run in parallel in Wave 0.
-  - [ ] 1.1 Implement `case02Layout.ts`, `case02StudyBlocks.ts`, and Node geometry/walk/frustum tests
+  - [x] 1.1 Implement `case02Layout.ts`, `case02StudyBlocks.ts`, and Node geometry/walk/frustum tests
     - ID: `case-02-investigation-study/1.1`
     - Covers: `R5.1`–`R5.7`, `R6.3`, `R6.4`, `R7.6`, `R7.8`; design §1 "Canonical 3-Zone Room Layout", `DD-2`, `DD-3`
     - Depends on: `case-02-the-other-end/1.1`
@@ -59,7 +59,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/1.1: canonical 7.6x8.4m study layout and walked pose tests`. Try it: perturb `STUDY_DESK_BOX.maxZ` locally and confirm `case02SpawnWalk.test.ts` fails, then revert. Open: none expected.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 6.3, 6.4, 7.6, 7.8_
 
-  - [ ] 1.2 Implement `case02PenlightState.ts` and `case02PenlightMath.ts` with unit tests
+  - [x] 1.2 Implement `case02PenlightState.ts` and `case02PenlightMath.ts` with unit tests
     - ID: `case-02-investigation-study/1.2`
     - Covers: `R2.5`, `R8.1`, `R8.3`, `R8.4`, `R8.6`; design §2 "Investigator Brass Penlight", `DD-4`, `DD-5`
     - Depends on: none
@@ -72,7 +72,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/1.2: isolated Case 02 penlight store and aiming math`. Try it: run both Vitest files. Open: none expected.
     - _Requirements: 2.5, 8.1, 8.3, 8.4, 8.6_
 
-  - [ ] 1.3 Implement `case02ScarePlayback.ts` and `src/world/case02/sound.ts` with unit tests
+  - [x] 1.3 Implement `case02ScarePlayback.ts` and `src/world/case02/sound.ts` with unit tests
     - ID: `case-02-investigation-study/1.3`
     - Covers: `R1.4`, `R3.4`–`R3.6`, `R9.1`–`R9.9`; design §3 "Five Psychological Cyber-Intrusion Scares", `DD-6`, `DD-7`
     - Depends on: `case-02-the-other-end/1.2` (`Case02Event` with `C2_SCARE_01`–`06`)
@@ -85,9 +85,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/1.3: pure cyber-intrusion scare playback and sound port`. Try it: run `case02ScarePlayback.test.ts`. Open: none expected.
     - _Requirements: 1.4, 3.4, 3.5, 3.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
 
-- [ ] 2. Build R3F 3D Study Room, Constant 6-Light Scene, Rig, Penlight, & Scare Components
+- [x] 2. Build R3F 3D Study Room, Constant 6-Light Scene, Rig, Penlight, & Scare Components
   - Parallel: `2.1` and `2.2` run in parallel in Wave 1 alongside Property tasks `3.1`–`3.8`; `2.3` updates the barrel in Wave 2.
-  - [ ] 2.1 Build `MargaretStudyRoom.tsx`, `Case02PresentScene.tsx`, and `Case02InteractionMarkers.tsx`
+  - [x] 2.1 Build `MargaretStudyRoom.tsx`, `Case02PresentScene.tsx`, and `Case02InteractionMarkers.tsx`
     - ID: `case-02-investigation-study/2.1`
     - Covers: `R1.6`, `R2.3`, `R5.8`, `R7.7`, `R8.5`; design §2 "Constant 6-Light WebGL Shader Budget", §4, `DD-1`, `DD-16`
     - Depends on: `1.1`, `1.3`
@@ -101,7 +101,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/2.1: MargaretStudyRoom, 5-room-light Case02PresentScene and markers`. Try it: run `Case02LightBudget.test.ts`. Open: `case-02-environment-art` binds PBR textures and parametric props into these exact mounts.
     - _Requirements: 1.6, 2.3, 5.8, 7.7, 8.5_
 
-  - [ ] 2.2 Build `Case02PlayerRig.tsx`, `Case02Targeting.tsx`, `InvestigatorPenlightRig.tsx`, and `Case02Scares.tsx`
+  - [x] 2.2 Build `Case02PlayerRig.tsx`, `Case02Targeting.tsx`, `InvestigatorPenlightRig.tsx`, and `Case02Scares.tsx`
     - ID: `case-02-investigation-study/2.2`
     - Covers: `R1.5`, `R1.6`, `R3.2`, `R3.6`, `R6.1`–`R6.8`, `R7.6`, `R8.2`–`R8.6`, `R9.1`–`R9.11`; design §2–§4
     - Depends on: `1.1`, `1.2`, `1.3`
@@ -115,7 +115,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/2.2: Case02PlayerRig, Case02Targeting, InvestigatorPenlightRig and Case02Scares`. Try it: run `Case02PlayerRig.test.ts`. Open: none expected.
     - _Requirements: 1.5, 1.6, 3.2, 3.6, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.6, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.5, 9.9, 9.10, 9.11_
 
-  - [ ] 2.3 Update `src/world/case02/index.ts` barrel while preserving temporary `Case02PresentProps` compatibility
+  - [x] 2.3 Update `src/world/case02/index.ts` barrel while preserving temporary `Case02PresentProps` compatibility
     - ID: `case-02-investigation-study/2.3`
     - Covers: intermediate build compatibility until `9.2` swaps `App.tsx`
     - Depends on: `2.1`, `2.2`
@@ -125,9 +125,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/2.3: export Case 02 3D study modules from barrel`. Try it: `npm.cmd run build`. Open: `Case02PresentProps` deleted in `9.2`.
     - _Requirements: 1.6, 2.3_
 
-- [ ] 3. Author Atomic Property Tests `Property 1`–`Property 8` for Study Geometry, Penlight, & Scares
+- [x] 3. Author Atomic Property Tests `Property 1`–`Property 8` for Study Geometry, Penlight, & Scares
   - Parallel: `3.1`–`3.8` each own one dedicated `.test.ts` file under `src/world/case02/props/` and run in parallel in Wave 1.
-  - [ ] 3.1 Write property test `p1-study-walk-bounds.test.ts`
+  - [x] 3.1 Write property test `p1-study-walk-bounds.test.ts`
     - ID: `case-02-investigation-study/3.1`
     - **Property 1: Movement never leaves the `7.6 m × 8.4 m` Study-Parlor or enters any of the 10 Furniture Colliders**
     - **Validates: Requirements 5.1, 5.3, 6.3, 6.4**
@@ -138,7 +138,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.1: property P1 study walk bounds`.
     - _Requirements: 5.1, 5.3, 6.3, 6.4_
 
-  - [ ] 3.2 Write property test `p2-study-diagonal-speed.test.ts`
+  - [x] 3.2 Write property test `p2-study-diagonal-speed.test.ts`
     - ID: `case-02-investigation-study/3.2`
     - **Property 2: Frame-rate-independent and normalized diagonal walking speed in Margaret's study**
     - **Validates: Requirements 6.3, 6.4**
@@ -149,7 +149,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.2: property P2 normalized diagonal speed`.
     - _Requirements: 6.3, 6.4_
 
-  - [ ] 3.3 Write property test `p3-study-walked-sightlines.test.ts`
+  - [x] 3.3 Write property test `p3-study-walked-sightlines.test.ts`
     - ID: `case-02-investigation-study/3.3`
     - **Property 3: All 10 `CASE02_COLLISION_SET` AABBs are pairwise disjoint with `>= 1.25 m` inter-zone walkways, and all 6 anchors have unobstructed walked sightlines**
     - **Validates: Requirements 5.3, 5.4, 5.6, 7.6, 7.8**
@@ -160,7 +160,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.3: property P3 walked sightlines across frame rates`.
     - _Requirements: 5.3, 5.4, 5.6, 7.6, 7.8_
 
-  - [ ] 3.4 Write property test `p4-penlight-isolation.test.ts`
+  - [x] 3.4 Write property test `p4-penlight-isolation.test.ts`
     - ID: `case-02-investigation-study/3.4`
     - **Property 4: Investigator Penlight channel isolation from Case #01 `flashlightState`**
     - **Validates: Requirements 1.6, 8.1, 8.2**
@@ -171,7 +171,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.4: property P4 penlight channel isolation`.
     - _Requirements: 1.6, 8.1, 8.2_
 
-  - [ ] 3.5 Write property test `p5-penlight-pose-sway.test.ts`
+  - [x] 3.5 Write property test `p5-penlight-pose-sway.test.ts`
     - ID: `case-02-investigation-study/3.5`
     - **Property 5: Penlight world-pose offset bound and zero-sway under `reduceEffects` or `pauseOpen`**
     - **Validates: Requirements 8.3, 8.4, 8.6**
@@ -182,7 +182,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.5: property P5 penlight pose and sway bounds`.
     - _Requirements: 8.3, 8.4, 8.6_
 
-  - [ ] 3.6 Write property test `p6-scare-once-stale-guard.test.ts`
+  - [x] 3.6 Write property test `p6-scare-once-stale-guard.test.ts`
     - ID: `case-02-investigation-study/3.6`
     - **Property 6: Once-per-`EventId` scare playback and stale-`runId` discard (`C2_SCARE_01`–`C2_SCARE_05`)**
     - **Validates: Requirements 1.4, 3.4, 3.5, 3.6, 9.1**
@@ -193,7 +193,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.6: property P6 once-per-event scare playback`.
     - _Requirements: 1.4, 3.4, 3.5, 3.6, 9.1_
 
-  - [ ] 3.7 Write property test `p7-scare-flash-ceiling.test.ts`
+  - [x] 3.7 Write property test `p7-scare-flash-ceiling.test.ts`
     - ID: `case-02-investigation-study/3.7`
     - **Property 7: Scare flash-rate ceiling (`<= 3` flashes/sec) and `reduceEffects` smooth-ramp guarantee (`>= 500 ms`)**
     - **Validates: Requirements 9.7, 9.8**
@@ -204,7 +204,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.7: property P7 flash ceiling and reduced ramps`.
     - _Requirements: 9.7, 9.8_
 
-  - [ ] 3.8 Write property test `p8-scare-pause-freeze.test.ts`
+  - [x] 3.8 Write property test `p8-scare-pause-freeze.test.ts`
     - ID: `case-02-investigation-study/3.8`
     - **Property 8: `pauseOpen` freezes `advanceScareClock` with zero drift on resume**
     - **Validates: Requirements 9.9, 15.2**
@@ -215,7 +215,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/3.8: property P8 pauseOpen scare clock freeze`.
     - _Requirements: 9.9, 15.2_
 
-- [ ] 4. Checkpoint `C2I-M1` — 3D Study Blockout, Penlight, & Scare Core Verified
+- [x] 4. Checkpoint `C2I-M1` — 3D Study Blockout, Penlight, & Scare Core Verified
   - ID: `case-02-investigation-study/4` · Depends on: `1.1`–`1.3`, `2.1`–`2.3`, `3.1`–`3.8` · Owns: no files
   - Exit check: `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test -- --maxWorkers=2 --exclude src/ui/case02/Case02Room.test.tsx --exclude src/ui/case02/Case02BoardDebrief.test.tsx --exclude src/app/case02.integration.test.tsx` *(legacy v1 suites migrated in `7.6`, `9.1`, and `9.2`)*, `npm.cmd run build` -> all exit 0.
 
@@ -223,9 +223,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
 
 ### `C2I-M2` — Briefing, Compact Mission HUD, & Physical Props (`OBJ_01`–`OBJ_03`)
 
-- [ ] 5. Build Upgraded `Case02Briefing`, `Case02Hud` (`data-compact` + Penlight Pill), Key Router, & Physical Prop Overlays
+- [x] 5. Build Upgraded `Case02Briefing`, `Case02Hud` (`data-compact` + Penlight Pill), Key Router, & Physical Prop Overlays
   - Parallel: `5.1`, `5.2`, `5.3`, and `5.4` own disjoint files and run in parallel in Wave 4 (`5.5` wires `Case02OverlayLayer` in Wave 5).
-  - [ ] 5.1 Verify dual-case `CaseSelect.tsx` and upgrade `Case02Briefing.tsx` (`20:45` intake + Back to Board)
+  - [x] 5.1 Verify dual-case `CaseSelect.tsx` and upgrade `Case02Briefing.tsx` (`20:45` intake + Back to Board)
     - ID: `case-02-investigation-study/5.1`
     - Covers: `R4.1`–`R4.6`, `R15.5`, `R16.1`, `R16.2`; design §6.1
     - Depends on: `4`, `case-02-the-other-end/2.2`
@@ -237,7 +237,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/5.1: dual-case CaseSelect and Case02Briefing back-to-board`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 15.5, 16.1, 16.2_
 
-  - [ ] 5.2 Upgrade `Case02Hud.tsx` (`data-compact`, `case02-hud-penlight`), `Case02LabelBar.tsx`, `Case02ClueNotice.tsx`, `Case02HintPanel.tsx`, and `useCase02RoomKeys.ts`
+  - [x] 5.2 Upgrade `Case02Hud.tsx` (`data-compact`, `case02-hud-penlight`), `Case02LabelBar.tsx`, `Case02ClueNotice.tsx`, `Case02HintPanel.tsx`, and `useCase02RoomKeys.ts`
     - ID: `case-02-investigation-study/5.2`
     - Covers: `R7.1`–`R7.5`, `R7.7`, `R7.9`, `R8.7`, `R10.1`–`R10.8`; design §6.1, `DD-11`, `DD-13`
     - Depends on: `4`, `case-02-the-other-end/2.2`
@@ -249,7 +249,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/5.2: compact Case02Hud with penlight pill and room key routing`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.9, 8.7, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-  - [ ] 5.3 Build `NotebookCloseup.tsx` (`OBJ_01`), `MantelKeepsakeOverlay.tsx` (`OBJ_03`), and `Case02Journal.tsx` (`Tab`)
+  - [x] 5.3 Build `NotebookCloseup.tsx` (`OBJ_01`), `MantelKeepsakeOverlay.tsx` (`OBJ_03`), and `Case02Journal.tsx` (`Tab`)
     - ID: `case-02-investigation-study/5.3`
     - Covers: `R10.6`, `R11.1`, `R11.2`, `R11.5`, `R15.1`–`R15.5`; design §6.4, `DD-6`
     - Depends on: `4`, `case-02-the-other-end/2.2`
@@ -262,7 +262,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/5.3: OBJ_01 planner, non-gating OBJ_03 mantel and Tab journal`.
     - _Requirements: 10.6, 11.1, 11.2, 11.5, 15.1, 15.2, 15.3, 15.4, 15.5_
 
-  - [ ] 5.4 Build `DocumentForensicsLighttable.tsx` and `InvoicesOverlay.tsx` (`OBJ_02` `$48,500` Wires -> `E5`)
+  - [x] 5.4 Build `DocumentForensicsLighttable.tsx` and `InvoicesOverlay.tsx` (`OBJ_02` `$48,500` Wires -> `E5`)
     - ID: `case-02-investigation-study/5.4`
     - Covers: `R11.3`, `R11.4`, `R15.1`–`R15.5`, `R16.3`; design §6.4, `DD-11`
     - Depends on: `4`, `case-02-the-other-end/2.2`
@@ -274,7 +274,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/5.4: DocumentForensicsLighttable and OBJ_02 E5 verification`.
     - _Requirements: 11.3, 11.4, 15.1, 15.3, 15.4, 15.5, 16.3_
 
-  - [ ] 5.5 Update `Case02OverlayLayer.tsx` to mount `MantelKeepsakeOverlay` in `'CABINET'` and delete legacy `SessionLogShelf.tsx`
+  - [x] 5.5 Update `Case02OverlayLayer.tsx` to mount `MantelKeepsakeOverlay` in `'CABINET'` and delete legacy `SessionLogShelf.tsx`
     - ID: `case-02-investigation-study/5.5`
     - Covers: `R7.9`, `R11.5`, `R15.2`; `DD-8`
     - Depends on: `5.3`, `5.4`
@@ -284,7 +284,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/5.5: route OBJ_03 to MantelKeepsakeOverlay and remove legacy SessionLogShelf`.
     - _Requirements: 7.9, 11.5, 15.2_
 
-- [ ] 6. Checkpoint `C2I-M2` — Briefing, Compact HUD, & Physical Props Verified
+- [x] 6. Checkpoint `C2I-M2` — Briefing, Compact HUD, & Physical Props Verified
   - ID: `case-02-investigation-study/6` · Depends on: `5.1`–`5.5` · Owns: no files
   - Exit check: `npm.cmd run typecheck`, `npm.cmd run lint` -> exit 0 (`Case02Room.test.tsx` updates in `7.6` once `OBJ_04`/`OBJ_05` land).
 
@@ -292,9 +292,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
 
 ### `C2I-M3` — Digital Forensics Suite (`OBJ_04` Windows 11 PC & `OBJ_05` Portrait Phone)
 
-- [ ] 7. Build Modular Digital Forensic Tools (`E1`, `E2`, `E3`, `E4`, `E6`), `MargaretComputer`, & `MargaretPhone`
+- [x] 7. Build Modular Digital Forensic Tools (`E1`, `E2`, `E3`, `E4`, `E6`), `MargaretComputer`, & `MargaretPhone`
   - Parallel: `7.1`, `7.2`, `7.3`, and `7.5` own disjoint files and run in parallel in Wave 7; `7.4` composes `MargaretComputer.tsx` in Wave 8; `7.6` updates `Case02Room.test.tsx` in Wave 9.
-  - [ ] 7.1 Build `BrowserDevToolsInspector.tsx` (`E1` + Official Support Guide Tab)
+  - [x] 7.1 Build `BrowserDevToolsInspector.tsx` (`E1` + Official Support Guide Tab)
     - ID: `case-02-investigation-study/7.1`
     - Covers: `R12.2`, `R12.3`, `R12.4` (Guide half), `R12.7`, `R15.5`, `R16.3`; design §6.2
     - Depends on: `6`
@@ -306,7 +306,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.1: BrowserDevToolsInspector for E1 DOM anomalies and official guide`.
     - _Requirements: 12.2, 12.3, 12.4, 12.7, 15.5, 16.3_
 
-  - [ ] 7.2 Build `TimelineSyncComparator.tsx` (`E2` OS Security Log + `E4` `19:22:08` Session Audit & `C2_SCARE_02` Privacy Curtain Replay)
+  - [x] 7.2 Build `TimelineSyncComparator.tsx` (`E2` OS Security Log + `E4` `19:22:08` Session Audit & `C2_SCARE_02` Privacy Curtain Replay)
     - ID: `case-02-investigation-study/7.2`
     - Covers: `R9.3`, `R12.2`, `R12.4`, `R12.5`, `R12.7`, `R15.5`, `R15.6`, `R16.3`; design §6.2
     - Depends on: `6`
@@ -319,7 +319,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.2: TimelineSyncComparator and C2_SCARE_02 Privacy Curtain replay`.
     - _Requirements: 9.3, 12.2, 12.4, 12.5, 12.7, 15.5, 15.6, 16.3_
 
-  - [ ] 7.3 Build `SourceDiffTracer.tsx` (`E6` Shared Press-Release Clause + Dissolved Same-Name Registry)
+  - [x] 7.3 Build `SourceDiffTracer.tsx` (`E6` Shared Press-Release Clause + Dissolved Same-Name Registry)
     - ID: `case-02-investigation-study/7.3`
     - Covers: `R12.2`, `R12.6`, `R12.7`, `R15.5`, `R16.3`, `R16.4`; design §6.2
     - Depends on: `6`
@@ -331,7 +331,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.3: SourceDiffTracer and unlinked business registry for E6`.
     - _Requirements: 12.2, 12.6, 12.7, 15.5, 16.3, 16.4_
 
-  - [ ] 7.4 Compose `MargaretComputer.tsx` (`OBJ_04` Windows 11 Shell, Context Apps, & `C2_SCARE_01` Phantom Cursor)
+  - [x] 7.4 Compose `MargaretComputer.tsx` (`OBJ_04` Windows 11 Shell, Context Apps, & `C2_SCARE_01` Phantom Cursor)
     - ID: `case-02-investigation-study/7.4`
     - Covers: `R9.2`, `R12.1`–`R12.7`, `R15.1`–`R15.5`; design §6.2, `DD-9`
     - Depends on: `7.1`, `7.2`, `7.3`
@@ -342,7 +342,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.4: Windows 11 MargaretComputer shell, context apps and phantom cursor`.
     - _Requirements: 9.2, 12.1, 12.7, 15.1, 15.3, 15.4, 15.5_
 
-  - [ ] 7.5 Build `CrossMatchWidget.tsx` and `MargaretPhone.tsx` (`OBJ_05` Unlocked 5-App Portrait Phone -> `E3`)
+  - [x] 7.5 Build `CrossMatchWidget.tsx` and `MargaretPhone.tsx` (`OBJ_05` Unlocked 5-App Portrait Phone -> `E3`)
     - ID: `case-02-investigation-study/7.5`
     - Covers: `R13.1`–`R13.4`, `R15.1`–`R15.5`, `R16.4`; design §6.3, `DD-8`, `DD-10`
     - Depends on: `6`
@@ -354,7 +354,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.5: unlocked 5-app MargaretPhone and E3 CrossMatchWidget`.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 15.1, 15.3, 15.4, 15.5, 16.4_
 
-  - [ ] 7.6 Migrate `src/ui/case02/Case02Room.test.tsx` to cover full `ACT1` 5-tool workflow, `EN`/`VI` live toggle, and keyboard safety
+  - [x] 7.6 Migrate `src/ui/case02/Case02Room.test.tsx` to cover full `ACT1` 5-tool workflow, `EN`/`VI` live toggle, and keyboard safety
     - ID: `case-02-investigation-study/7.6`
     - Covers: `R10.1`–`R10.8`, `R11`–`R13`, `R15.1`–`R15.4`, `R16.1`–`R16.4`
     - Depends on: `5.5`, `7.4`, `7.5`
@@ -364,7 +364,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/7.6: full ACT1 5-tool integration suite in Case02Room.test.tsx`.
     - _Requirements: 10.1, 10.2, 11.2, 11.4, 11.5, 12.3, 12.4, 12.5, 12.6, 12.7, 13.3, 15.1, 15.4, 16.2_
 
-- [ ] 8. Checkpoint `C2I-M3` — Digital Forensics Suite (`OBJ_04` & `OBJ_05`) Verified
+- [x] 8. Checkpoint `C2I-M3` — Digital Forensics Suite (`OBJ_04` & `OBJ_05`) Verified
   - ID: `case-02-investigation-study/8` · Depends on: `7.1`–`7.6` · Owns: no files
   - Exit check: `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test -- --maxWorkers=2 --exclude src/ui/case02/Case02BoardDebrief.test.tsx --exclude src/app/case02.integration.test.tsx` *(legacy v1 suites migrated in `9.1` and `9.2`)*, `npm.cmd run build` -> all exit 0.
 
@@ -372,9 +372,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
 
 ### `C2I-M4` — `ACT2` 3-Verdict Corkboard, `App.tsx` Isolation Wiring, & Properties `P9`–`P16`
 
-- [ ] 9. Upgrade `Case02Board.tsx` (`ACT2` SVG-Yarn Corkboard) and Wire Isolated Study into `src/app/App.tsx`
+- [x] 9. Upgrade `Case02Board.tsx` (`ACT2` SVG-Yarn Corkboard) and Wire Isolated Study into `src/app/App.tsx`
   - Parallel: `9.1` runs in Wave 10; `9.2` (Integration) wires `App.tsx` and deletes superseded v1 world files in Wave 11.
-  - [ ] 9.1 Upgrade `Case02Board.tsx` (SVG catenary yarn, `H2` chronology, `H3` single-source highlight + `C2_SCARE_05` yarn snap, 5-step timeline, `Reconstruct`)
+  - [x] 9.1 Upgrade `Case02Board.tsx` (SVG catenary yarn, `H2` chronology, `H3` single-source highlight + `C2_SCARE_05` yarn snap, 5-step timeline, `Reconstruct`)
     - ID: `case-02-investigation-study/9.1`
     - Covers: `R1.1`, `R9.6`, `R10.8`, `R14.1`–`R14.8`, `R15.1`–`R15.5`; design §6.4, `DD-12`
     - Depends on: `8`, `case-02-the-other-end/3.1`
@@ -386,7 +386,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/9.1: SVG-yarn Case02Board with H3 callout and C2_SCARE_05`.
     - _Requirements: 1.1, 9.6, 10.8, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 15.1, 15.3_
 
-  - [ ] 9.2 Wire `<MargaretStudyRoom />`, `<Case02PresentScene />`, `<Case02PlayerRig />`, `<Case02Targeting />`, `<InvestigatorPenlightRig />`, `<Case02Scares />`, and synchronous `ACT3_Handoff` in `src/app/App.tsx`, deleting superseded v1 world files (Integration)
+  - [x] 9.2 Wire `<MargaretStudyRoom />`, `<Case02PresentScene />`, `<Case02PlayerRig />`, `<Case02Targeting />`, `<InvestigatorPenlightRig />`, `<Case02Scares />`, and synchronous `ACT3_Handoff` in `src/app/App.tsx`, deleting superseded v1 world files (Integration)
     - ID: `case-02-investigation-study/9.2`
     - Covers: `R1.2`–`R1.6`, `R2.1`–`R2.8`, `R3.6`; design §7 "`Composition_Root` Isolation Wiring", `DD-1`, `DD-14`
     - Depends on: `2.3`, `7.6`, `9.1`, `case-02-the-other-end/5` (`case02.pressureWriter` exposed in `case-02-the-other-end/3.1`; `worldSound` falls back to `NOOP_CASE02_WORLD_SOUND` until `case-02-rewind-and-notebook/9.1` wires `case02Sound`)
@@ -401,9 +401,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/9.2: wire isolated MargaretStudyRoom and synchronous ACT3 handoff in App.tsx`.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7, 2.8, 3.6_
 
-- [ ] 10. Author Atomic Property Tests `Property 9`–`Property 16`
+- [x] 10. Author Atomic Property Tests `Property 9`–`Property 16`
   - Parallel: `10.1`–`10.8` each own one dedicated `.test.ts(x)` file and run in parallel in Wave 12.
-  - [ ] 10.1 Write property test `p9-input-gate-blocks-rig.test.ts`
+  - [x] 10.1 Write property test `p9-input-gate-blocks-rig.test.ts`
     - ID: `case-02-investigation-study/10.1`
     - **Property 9: Input gating blocks movement, look, and penlight outside `Controls_Active`**
     - **Validates: Requirements 1.5, 6.2, 6.6, 7.1, 8.2, 15.4**
@@ -413,7 +413,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.1: property P9 input gate blocks rig and penlight`.
     - _Requirements: 1.5, 6.2, 6.6, 7.1, 8.2, 15.4_
 
-  - [ ] 10.2 Write property test `p10-board-pose-keep.test.ts`
+  - [x] 10.2 Write property test `p10-board-pose-keep.test.ts`
     - ID: `case-02-investigation-study/10.2`
     - **Property 10: `ACT1 <-> ACT2` Corkboard round-trip preserves exact camera pose**
     - **Validates: Requirements 6.7, 14.1**
@@ -423,7 +423,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.2: property P10 ACT1-ACT2 pose preservation`.
     - _Requirements: 6.7, 14.1_
 
-  - [ ] 10.3 Write property test `p11-late-grant-rejection.test.ts`
+  - [x] 10.3 Write property test `p11-late-grant-rejection.test.ts`
     - ID: `case-02-investigation-study/10.3`
     - **Property 11: Pointer Lock late-grant rejection and click-site boundary invariant**
     - **Validates: Requirements 2.8, 7.3, 7.4, 7.5, 14.8**
@@ -433,7 +433,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.3: property P11 late Pointer Lock grant rejection`.
     - _Requirements: 2.8, 7.3, 7.4, 7.5, 14.8_
 
-  - [ ] 10.4 Write property test `p12-inspection-marks-reopen.test.tsx`
+  - [x] 10.4 Write property test `p12-inspection-marks-reopen.test.tsx`
     - ID: `case-02-investigation-study/10.4`
     - **Property 12: Multi-tool sub-inspection persistence across overlay close/reopen (`getCase02InspectionMarks`)**
     - **Validates: Requirements 3.1, 11.2, 11.4, 12.3–12.7, 13.3, 13.4**
@@ -443,7 +443,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.4: property P12 inspection marks persistence across reopen`.
     - _Requirements: 3.1, 11.2, 11.4, 12.7, 13.4_
 
-  - [ ] 10.5 Write property test `p13-non-gating-props.test.tsx`
+  - [x] 10.5 Write property test `p13-non-gating-props.test.tsx`
     - ID: `case-02-investigation-study/10.5`
     - **Property 13: Non-gating `OBJ_03` Mantel and context-app state invariance**
     - **Validates: Requirements 11.5, 12.1**
@@ -453,7 +453,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.5: property P13 non-gating OBJ_03 and context apps`.
     - _Requirements: 11.5, 12.1_
 
-  - [ ] 10.6 Write property test `p14-h3-callout-preservation.test.tsx`
+  - [x] 10.6 Write property test `p14-h3-callout-preservation.test.tsx`
     - ID: `case-02-investigation-study/10.6`
     - **Property 14: `Case02Board` `H3 + SUPPORTED` non-punitive preservation**
     - **Validates: Requirements 9.6, 14.4, 14.5**
@@ -463,7 +463,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.6: property P14 H3 single-source non-punitive preservation`.
     - _Requirements: 9.6, 14.4, 14.5_
 
-  - [ ] 10.7 Write property test `p15-preferences-keep-study-state.test.ts`
+  - [x] 10.7 Write property test `p15-preferences-keep-study-state.test.ts`
     - ID: `case-02-investigation-study/10.7`
     - **Property 15: Live `Language` and `Reduce_Effects` toggles preserve Case #02 run state, open overlay, and camera pose**
     - **Validates: Requirements 9.10, 15.2, 16.1, 16.2**
@@ -473,7 +473,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.7: property P15 preference toggles preserve study state`.
     - _Requirements: 9.10, 15.2, 16.1, 16.2_
 
-  - [ ] 10.8 Write property test `p16-act3-handoff.test.ts`
+  - [x] 10.8 Write property test `p16-act3-handoff.test.ts`
     - ID: `case-02-investigation-study/10.8`
     - **Property 16: Synchronous `ACT3_Handoff` cleanup invariant**
     - **Validates: Requirements 1.1, 1.2, 1.3**
@@ -483,7 +483,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/10.8: property P16 synchronous ACT3 handoff cleanup`.
     - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 11. Checkpoint `C2I-M4` — Corkboard, Isolation Wiring, & All 16 Properties Verified
+- [x] 11. Checkpoint `C2I-M4` — Corkboard, Isolation Wiring, & All 16 Properties Verified
   - ID: `case-02-investigation-study/11` · Depends on: `9.1`, `9.2`, `10.1`–`10.8` · Owns: no files
   - Exit check: `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test -- --maxWorkers=2`, `npm.cmd run build` -> all exit 0; zero Case #01 files modified.
 
@@ -491,9 +491,9 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
 
 ### `C2I-M5` — Headless `virtualPointerLock.ts` & Full Playwright Acceptance Suite
 
-- [ ] 12. Implement Zero-OS-Mouse-Lock Harness (`virtualPointerLock.ts`) and Headless Playwright Suites
+- [x] 12. Implement Zero-OS-Mouse-Lock Harness (`virtualPointerLock.ts`) and Headless Playwright Suites
   - Parallel: `12.1` builds the shared virtual lock helper in Wave 14; `12.2`, `12.3`, and `12.4` own disjoint spec files and run in Wave 15.
-  - [ ] 12.1 Implement `tests/e2e/helpers/virtualPointerLock.ts` and `tests/e2e/helpers/case02Journey.ts` (Zero OS Mouse Lock!)
+  - [x] 12.1 Implement `tests/e2e/helpers/virtualPointerLock.ts` and `tests/e2e/helpers/case02Journey.ts` (Zero OS Mouse Lock!)
     - ID: `case-02-investigation-study/12.1`
     - Covers: `R17.1`–`R17.3`; design §8 "Mandatory Headless Zero-OS-Mouse-Lock Harness", `DD-15`
     - Depends on: `11`
@@ -505,7 +505,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/12.1: headless virtualPointerLock shim and Case 02 journey helpers`.
     - _Requirements: 17.1, 17.2, 17.3_
 
-  - [ ] 12.2 Author `tests/e2e/case-02-study-m1-penlight.spec.ts` (Entry Glide, Penlight `KeyF`, Spawn-Walk `OBJ_01`, & `Escape`/`X` Lock Matrix)
+  - [x] 12.2 Author `tests/e2e/case-02-study-m1-penlight.spec.ts` (Entry Glide, Penlight `KeyF`, Spawn-Walk `OBJ_01`, & `Escape`/`X` Lock Matrix)
     - ID: `case-02-investigation-study/12.2`
     - Covers: `R16.5`, `R17.1`, `R17.4`
     - Depends on: `12.1`
@@ -515,7 +515,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/12.2: headless E2E for entry, penlight, OBJ_01 walk and lock matrix`.
     - _Requirements: 16.5, 17.1, 17.4_
 
-  - [ ] 12.3 Author `tests/e2e/case-02-study-investigation.spec.ts` (Full 5-Tool `E1`–`E6`, Scares `C2_SCARE_01`–`05`, `H3` Callout, & `ACT3_Handoff`)
+  - [x] 12.3 Author `tests/e2e/case-02-study-investigation.spec.ts` (Full 5-Tool `E1`–`E6`, Scares `C2_SCARE_01`–`05`, `H3` Callout, & `ACT3_Handoff`)
     - ID: `case-02-investigation-study/12.3`
     - Covers: `R16.5`, `R17.1`, `R17.5`
     - Depends on: `12.1`
@@ -525,7 +525,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/12.3: full 6-evidence and 3-verdict corkboard headless E2E journey`.
     - _Requirements: 16.5, 17.1, 17.5_
 
-  - [ ] 12.4 Author `tests/e2e/case-02-study-readability.spec.ts` (`EN`/`VI` Parity, `Reduce_Effects` Scare Check, `data-compact` HUD, & WCAG `1280×720` / `1920×1080`)
+  - [x] 12.4 Author `tests/e2e/case-02-study-readability.spec.ts` (`EN`/`VI` Parity, `Reduce_Effects` Scare Check, `data-compact` HUD, & WCAG `1280×720` / `1920×1080`)
     - ID: `case-02-investigation-study/12.4`
     - Covers: `R15.5`, `R15.6`, `R16.1`–`R16.5`, `R17.1`, `R17.6`
     - Depends on: `12.1`
@@ -535,7 +535,7 @@ Work is organized into **five playable milestones** (`C2I-M1` through `C2I-M5`),
     - Handoff evidence: commit `case-02-investigation-study/12.4: headless bilingual, reduceEffects and WCAG readability E2E`.
     - _Requirements: 15.5, 15.6, 16.1, 16.2, 16.3, 16.5, 17.1, 17.6_
 
-- [ ] 13. Checkpoint `C2I-M5` — Complete Case #02 Study Investigation & `ACT3_Handoff` Ready
+- [x] 13. Checkpoint `C2I-M5` — Complete Case #02 Study Investigation & `ACT3_Handoff` Ready
   - ID: `case-02-investigation-study/13` · Depends on: `11`, `12.1`–`12.4` · Owns: no files
   - Exit check: `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test -- --maxWorkers=2`, `npm.cmd run build`, and `npx.cmd playwright test tests/e2e/case-02-study-*.spec.ts --project=chromium-headless` -> all exit 0 with zero host mouse-cursor lock and zero Case #01 file modifications.
 

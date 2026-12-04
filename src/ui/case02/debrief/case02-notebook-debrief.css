@@ -1,0 +1,261 @@
+/* Dark-Archival Walnut-and-Brass styles for Case #02 ACT4 *The Notebook* (1280x720 safe). */
+.case02-debrief {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 20%, rgba(30, 22, 18, 0.94), rgba(14, 10, 8, 0.98));
+  color: #f7efe0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  pointer-events: auto;
+}
+
+.case02-debrief-content {
+  max-width: 58rem;
+  margin: 0 auto;
+  background: #1b1410;
+  border: 1px solid #b08a52;
+  border-top: 6px solid #d9b574;
+  border-radius: 0.65rem;
+  padding: 1.5rem 1.75rem;
+  box-sizing: border-box;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+}
+
+.case02-debrief-stamp {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d9b574;
+  margin-bottom: 0.35rem;
+}
+
+.case02-debrief-notebook {
+  margin: 1rem 0;
+  padding: 1rem 1.2rem;
+  border-radius: 0.5rem;
+  background: #f3ead8;
+  border-left: 5px solid #8a6436;
+  color: #241914;
+}
+
+.case02-debrief-notebook-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #2d1f18;
+}
+
+.case02-debrief-notebook-note {
+  margin: 0.45rem 0 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #1c2d5a;
+  transition: clip-path 900ms ease-out;
+}
+
+.case02-debrief-notebook-note[data-ink-state='stroking'] {
+  clip-path: inset(0 35% 0 0);
+}
+
+.case02-debrief-notebook-note[data-ink-state='settled'] {
+  clip-path: none;
+}
+
+.case02-debrief-dialogue-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.5rem;
+  background: #241b15;
+  border: 1px solid rgba(176, 138, 82, 0.55);
+}
+
+@media (max-width: 720px) {
+  .case02-debrief-dialogue-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case02-debrief-summary {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+
+.case02-debrief-summary-row {
+  padding: 0.8rem 1rem;
+  border-radius: 0.45rem;
+  background: #241b15;
+  border: 1px solid rgba(176, 138, 82, 0.48);
+  line-height: 1.5;
+}
+
+.case02-epistemic-review {
+  margin: 1.25rem 0;
+}
+
+.case02-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.case02-pillar-card {
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  background: #241b15;
+  border: 1px solid #b08a52;
+}
+
+.case02-pillar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.case02-pillar-title {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #f7efe0;
+}
+
+.case02-pillar-tier {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #d9b574;
+  color: #120d0a;
+}
+
+.case02-pillar-summary {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #f5ecdc;
+}
+
+.case02-archival-divider {
+  margin: 1.35rem 0 0.9rem;
+  padding: 0.75rem 1rem;
+  border-top: 3px double #d9b574;
+  border-bottom: 3px double #d9b574;
+  background: rgba(36, 27, 21, 0.85);
+}
+
+.case02-debrief-disclaimer {
+  margin: 0;
+  color: #e6d7be;
+  line-height: 1.45;
+}
+
+.case02-debrief-alt-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.65rem 0;
+}
+
+.case02-debrief-alt-btn {
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.45rem;
+  border: 1px solid #d9b574;
+  background: #241b15;
+  color: #f7efe0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-debrief-alt-btn[aria-pressed='true'] {
+  background: #d9b574;
+  color: #120d0a;
+}
+
+.case02-debrief-preview {
+  margin-top: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  background: #1f282a;
+  border: 1px dashed #d9b574;
+}
+
+.case02-preview-badge-row {
+  margin-bottom: 0.45rem;
+}
+
+.case02-debrief-rule-card-section {
+  margin: 1.25rem 0;
+  padding: 1rem 1.15rem;
+  border-radius: 0.5rem;
+  background: #241b15;
+  border: 1px solid #b08a52;
+}
+
+.case02-debrief-ftc {
+  margin: 1rem 0 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  background: #1d2629;
+  border: 1px solid #6ec4b8;
+}
+
+.case02-debrief-ftc a {
+  color: #8ee0d4;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.case02-debrief-fiction-note {
+  font-size: 0.92rem;
+  color: #e6d7be;
+  line-height: 1.45;
+  margin: 0.6rem 0 1rem;
+}
+
+.case02-debrief-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1rem 0;
+}
+
+.case02-debrief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.case02-btn-primary {
+  padding: 0.65rem 1.15rem;
+  border-radius: 0.45rem;
+  border: 1px solid #d9b574;
+  background: #d9b574;
+  color: #120d0a;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-btn-secondary {
+  padding: 0.6rem 1rem;
+  border-radius: 0.45rem;
+  border: 1px solid #b08a52;
+  background: #241b15;
+  color: #f7efe0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+}

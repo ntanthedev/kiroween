@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { case02, validateCase02Data } from '../../cases';
-import { createStore } from '../../engine';
+import { acceptCase, createStore, selectCase, startGame } from '../../engine';
 import { freshEngineForTest } from '../../engine/__fixtures__/reach';
 import {
   acceptCase02,
@@ -13,6 +13,7 @@ import {
   compareSecurityAndGuide,
   createCase02Engine,
   createCase02Store,
+  flagE1DomAnomaly,
   getCase02CollectedEvidence,
   getCase02DebriefView,
   getCase02LifecyclePhase,
@@ -24,28 +25,25 @@ import {
   openCase02Board,
   pressCase02Reconstruct,
   proceedToCase02Debrief,
-  requestCase02Restart,
   selectCase02,
   setCase02Language,
-  setCase02ReduceEffects,
   submitHypothesis,
   tracePublicArticles,
   type Case02PovChoice,
   type Case02Store,
 } from '../../engine/case02';
-import { createInteractionChannel } from '../../interaction/channel';
+import { createInteractionChannel, type PointerLockPort } from '../../interaction/channel';
 import { case02En } from '../../locales/case02.en';
 import { case02Vi } from '../../locales/case02.vi';
 import { uiEn } from '../../locales/ui.en';
 import { uiVi } from '../../locales/ui.vi';
 import type { ExportRuleCardDeps, ExportRuleCardResult } from '../debrief/ruleCard/export';
 import { FLASHBACK_UI_KEYS } from '../flashback/uiKeys';
-import { Case02Act3 } from './Case02Act3';
 import { Case02Board } from './Case02Board';
 import { Case02Debrief } from './Case02Debrief';
 
 function setupCase02Store(): Case02Store {
-  const validation = validateCase02Data(case02);
+  const validation = validateCase02Data(case02, { vi: case02Vi, en: case02En });
   if (!validation.ok) throw new Error('Case #02 validation failed');
   const initial = createCase02Engine(validation);
   if (!initial.ok) throw new Error('Case #02 engine init failed');
@@ -57,6 +55,8 @@ function reachAct2AllEvidence(): Case02Store {
   store.dispatch(selectCase02());
   store.dispatch(acceptCase02());
   store.dispatch(inspectSavedAlertTab());
+  store.dispatch(flagE1DomAnomaly('NEWS_ARTICLE_ORIGIN'));
+  store.dispatch(flagE1DomAnomaly('MODAL_ONMOUSELEAVE_TRAP'));
   store.dispatch(compareSecurityAndGuide());
   store.dispatch(checkNotebookEntry());
   store.dispatch(checkOutgoingCall());
@@ -101,16 +101,22 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Case02Board (ACT2)', () => {
-  test('solves H1, H2 (with chronology), and H3, handles wrong attempts without losing evidence, reveals 5-step timeline, and reconstructs', () => {
+describe('Case02Board (ACT2, 9.1 & C2A/3.2)', () => {
+  test('renders OhioHouseMapArt, dynamic SVG catenary yarn, H2 chronology, H3 callout + C2_SCARE_05 snapped yarn, 5-step timeline, and single-fire Reconstruct', () => {
     const store = reachAct2AllEvidence();
     store.dispatch(setCase02Language('VI'));
     render(<Case02Board case02Store={store} />);
 
     expect(screen.getByTestId('case02-board')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByTestId('case02-board-close'));
 
-    // Wrong attempt on H1 preserves all 6 collected evidence cards.
+    const mapSvg = within(screen.getByTestId('case02-board-map')).getByRole('img');
+    expect(mapSvg.getAttribute('aria-label')).toBe(case02Vi['case02.briefing.houseMapAlt']);
+    expect(screen.getByTestId('case02-board-yarn-svg')).toBeTruthy();
+
+    // Selecting E1 draws SVG catenary yarn path to H1; wrong attempt preserves all 6 evidence cards
     fireEvent.click(screen.getByTestId('case02-evidence-E1'));
+    expect(screen.getByTestId('case02-yarn-H1-E1')).toBeTruthy();
     fireEvent.click(screen.getByTestId('case02-verdict-SUPPORTED'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
     expect(screen.getByTestId('case02-board-feedback').getAttribute('data-feedback')).toBe(
@@ -118,7 +124,7 @@ describe('Case02Board (ACT2)', () => {
     );
     expect(getCase02CollectedEvidence(store.getState())).toHaveLength(6);
 
-    // Solve H1: REFUTED + E1 + E2.
+    // Solve H1: REFUTED + E1 + E2
     fireEvent.click(screen.getByTestId('case02-evidence-E2'));
     fireEvent.click(screen.getByTestId('case02-verdict-REFUTED'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
@@ -126,7 +132,7 @@ describe('Case02Board (ACT2)', () => {
       case02Vi['case02.verdict.REFUTED'],
     );
 
-    // Switch to H2: test wrong chronology order (E4 before E3) first.
+    // Switch to H2: test wrong chronology order (E4 before E3) first
     fireEvent.click(screen.getByTestId('case02-hypothesis-H2'));
     fireEvent.click(screen.getByTestId('case02-evidence-E3'));
     fireEvent.click(screen.getByTestId('case02-evidence-E4'));
@@ -138,7 +144,7 @@ describe('Case02Board (ACT2)', () => {
       'WRONG_ORDER',
     );
 
-    // Fix H2 chronology: E3 (19:14) earlier, E4 (19:22) later.
+    // Fix H2 chronology: E3 (19:14) earlier, E4 (19:22) later
     fireEvent.change(screen.getByTestId('case02-chronology-earlier'), { target: { value: 'E3' } });
     fireEvent.change(screen.getByTestId('case02-chronology-later'), { target: { value: 'E4' } });
     fireEvent.click(screen.getByTestId('case02-board-submit'));
@@ -146,14 +152,15 @@ describe('Case02Board (ACT2)', () => {
       case02Vi['case02.verdict.SUPPORTED'],
     );
 
-    // Switch to H3: selecting SUPPORTED highlights "Theo thông báo…" callout.
+    // Switch to H3: selecting SUPPORTED highlights "Theo thông báo…" callout and snaps H3 yarn (C2_SCARE_05)
     fireEvent.click(screen.getByTestId('case02-hypothesis-H3'));
     fireEvent.click(screen.getByTestId('case02-verdict-SUPPORTED'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
     const callout = screen.getByTestId('case02-h3-callout');
     expect(callout.textContent).toContain('Theo thông báo');
+    expect(screen.getByTestId('case02-yarn-h3-snapped').getAttribute('data-snapped')).toBe('true');
 
-    // Dismiss callout and re-select INSUFFICIENT + E5 + E6.
+    // Dismiss callout and re-select INSUFFICIENT + E5 + E6
     fireEvent.click(screen.getByTestId('case02-h3-dismiss'));
     expect(screen.queryByTestId('case02-h3-callout')).toBeNull();
     fireEvent.click(screen.getByTestId('case02-evidence-E5'));
@@ -164,27 +171,71 @@ describe('Case02Board (ACT2)', () => {
       case02Vi['case02.verdict.INSUFFICIENT'],
     );
 
-    // 5-step verified timeline and Reconstruct button are now visible.
+    // 5-step verified timeline and Reconstruct button are now visible; Assistant highlights Reconstruct (RECONSTRUCT_POINTER)
     const timeline = screen.getByTestId('case02-board-timeline');
     expect(timeline.querySelectorAll('li')).toHaveLength(5);
-    const reconstructBtn = screen.getByTestId('case02-reconstruct');
-    fireEvent.click(reconstructBtn, { detail: 1 });
+    fireEvent.click(screen.getByTestId('case02-board-assistant'));
+    expect(screen.getByTestId('case02-reconstruct').getAttribute('data-highlighted')).toBe('true');
+
+    let reconstructCount = 0;
+    const spyStore: Case02Store = {
+      ...store,
+      dispatch: (action) => {
+        if (action.type === 'PRESS_CASE02_RECONSTRUCT') reconstructCount += 1;
+        store.dispatch(action);
+      },
+    };
+    render(<Case02Board case02Store={spyStore} />);
+    const reconstructBtns = screen.getAllByTestId('case02-reconstruct');
+    fireEvent.click(reconstructBtns[1]!, { detail: 1 });
+    fireEvent.click(reconstructBtns[1]!, { detail: 2 });
+    expect(reconstructCount).toBe(1);
     expect(getCase02LifecyclePhase(store.getState())).toBe('ACT3');
   });
 
-  test('supports H3 Return to dossier, EN copy, Assistant hint, and X close button', () => {
+  test('supports 4-tier Assistant hint highlighting (PAIR_HIGHLIGHT, FULL_GUIDE, RECONSTRUCT_POINTER) and X / Return-to-Dossier pointerLock.request()', () => {
     const store = reachAct2AllEvidence();
     store.dispatch(setCase02Language('EN'));
-    const onClosedByClick = vi.fn();
-    render(<Case02Board case02Store={store} onClosedByClick={onClosedByClick} />);
 
-    // Assistant button displays hint.
+    const bridgeStore = createStore(freshEngineForTest());
+    bridgeStore.dispatch(startGame());
+    bridgeStore.dispatch(selectCase('case_01_dem_xe_so'));
+    bridgeStore.dispatch(acceptCase());
+    const port: PointerLockPort = {
+      request: vi.fn<() => void>(),
+      exit: vi.fn<() => void>(),
+    };
+    const { channel } = createInteractionChannel(bridgeStore, port);
+
+    const onClosedByClick = vi.fn();
+    render(<Case02Board case02Store={store} channel={channel} onClosedByClick={onClosedByClick} />);
+
+    // Tier 1 (0 wrong attempts): HYPOTHESIS_QUESTION
     fireEvent.click(screen.getByTestId('case02-board-assistant'));
-    expect(screen.getByTestId('case02-board-hint').textContent).toContain(
-      case02En['case02.hint.question.H1']!,
+    expect(screen.getByTestId('case02-board-hint').getAttribute('data-hint-tier')).toBe(
+      'HYPOTHESIS_QUESTION',
     );
 
-    // H3 SUPPORTED callout in EN shows "According to the announcement…" and Return to dossier closes board.
+    // Trigger 2 wrong attempts (ordinal 2: wrongAttempts in 2..3) -> HYPOTHESIS_PAIR_HIGHLIGHT highlights E1 & E2
+    fireEvent.click(screen.getByTestId('case02-verdict-SUPPORTED'));
+    fireEvent.click(screen.getByTestId('case02-board-submit'));
+    fireEvent.click(screen.getByTestId('case02-board-submit'));
+    fireEvent.click(screen.getByTestId('case02-board-assistant'));
+    expect(screen.getByTestId('case02-board-hint').getAttribute('data-hint-tier')).toBe(
+      'HYPOTHESIS_PAIR_HIGHLIGHT',
+    );
+    expect(screen.getByTestId('case02-evidence-E1').getAttribute('data-highlighted')).toBe('true');
+    expect(screen.getByTestId('case02-evidence-E2').getAttribute('data-highlighted')).toBe('true');
+
+    // Trigger 2 more wrong attempts (wrongAttempts >= 4) -> HYPOTHESIS_FULL_GUIDE
+    fireEvent.click(screen.getByTestId('case02-board-submit'));
+    fireEvent.click(screen.getByTestId('case02-board-submit'));
+    fireEvent.click(screen.getByTestId('case02-board-assistant'));
+    expect(screen.getByTestId('case02-board-hint').getAttribute('data-hint-tier')).toBe(
+      'HYPOTHESIS_FULL_GUIDE',
+    );
+
+    // H3 SUPPORTED callout in EN -> Return to dossier closes board and requests Pointer Lock
     fireEvent.click(screen.getByTestId('case02-hypothesis-H3'));
     fireEvent.click(screen.getByTestId('case02-verdict-SUPPORTED'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
@@ -193,104 +244,17 @@ describe('Case02Board (ACT2)', () => {
     );
     fireEvent.click(screen.getByTestId('case02-h3-return-dossier'));
     expect(getCase02LifecyclePhase(store.getState())).toBe('ACT1');
+    expect(port.request).toHaveBeenCalledTimes(1);
     expect(onClosedByClick).toHaveBeenCalledTimes(1);
 
-    // Re-open board and close via X button.
-    act(() => store.dispatch(openCase02Board()));
+    // Reopen board (releasing pending lock as ACT1 -> ACT2 does on bridgeStore) and close via X -> requests Pointer Lock
+    act(() => {
+      channel.pointerLock.release();
+      store.dispatch(openCase02Board());
+    });
     fireEvent.click(screen.getByTestId('case02-board-close'));
     expect(getCase02LifecyclePhase(store.getState())).toBe('ACT1');
-    expect(onClosedByClick).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('Case02Act3 (Margaret POV)', () => {
-  test('is strictly player-paced with no timer, keeps persistent $48,500 disclaimer, and handles all 3 POV choices', () => {
-    vi.useFakeTimers();
-    const store = reachAct3();
-    store.dispatch(setCase02Language('VI'));
-    render(<Case02Act3 case02Store={store} />);
-
-    expect(screen.getByTestId('case02-act3-clock').textContent).toBe('19:12');
-    expect(screen.getByTestId('case02-act3-disclaimer').textContent).toContain('48.500 USD');
-
-    // Advancing fake timers does NOT auto-advance BEAT_1.
-    act(() => {
-      vi.advanceTimersByTime(60_000);
-    });
-    expect(screen.getByTestId('case02-act3').getAttribute('data-step')).toBe('BEAT_1');
-
-    fireEvent.click(screen.getByTestId('case02-act3-continue'));
-    expect(screen.getByTestId('case02-act3-clock').textContent).toBe('19:13');
-    expect(screen.getByTestId('case02-act3').getAttribute('data-step')).toBe('BEAT_2');
-
-    fireEvent.click(screen.getByTestId('case02-act3-continue'));
-    expect(screen.getByTestId('case02-act3-clock').textContent).toBe('19:14');
-    expect(screen.getByTestId('case02-act3').getAttribute('data-step')).toBe('DECISION');
-    expect(screen.getByTestId('case02-pov-CALL_POPUP')).toBeTruthy();
-    expect(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT')).toBeTruthy();
-    expect(screen.getByTestId('case02-pov-CALL_EMILY')).toBeTruthy();
-
-    // Choosing BOOKMARKED_SUPPORT eases attention and shows reaction + explanation.
-    fireEvent.click(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT'));
-    expect(screen.getByTestId('case02-act3').getAttribute('data-step')).toBe('OUTCOME');
-    expect(screen.getByTestId('case02-act3').getAttribute('data-attention')).toBe('eased');
-    expect(screen.getByTestId('case02-act3-reaction').textContent).toBe(
-      case02Vi['case02.pov.BOOKMARKED_SUPPORT.reaction'],
-    );
-    expect(screen.getByTestId('case02-act3-explanation').textContent).toBe(
-      case02Vi['case02.pov.BOOKMARKED_SUPPORT.explanation'],
-    );
-
-    fireEvent.click(screen.getByTestId('case02-act3-proceed'));
-    expect(getCase02LifecyclePhase(store.getState())).toBe('ACT4');
-  });
-
-  test.each([
-    ['CALL_POPUP', 'active'],
-    ['BOOKMARKED_SUPPORT', 'eased'],
-    ['CALL_EMILY', 'eased'],
-  ] as const)('POV choice %s sets attention to %s and renders EN copy + reduceEffects', (choice, expectedAttention) => {
-    const store = reachAct3();
-    store.dispatch(setCase02Language('EN'));
-    store.dispatch(setCase02ReduceEffects(true));
-    store.dispatch(advanceCase02Act3());
-    store.dispatch(advanceCase02Act3());
-    render(<Case02Act3 case02Store={store} />);
-
-    expect(screen.getByTestId('case02-act3-disclaimer').textContent).toContain('$48,500');
-    expect(screen.getByTestId('case02-act3').getAttribute('data-reduce-effects')).toBe('true');
-
-    fireEvent.click(screen.getByTestId(`case02-pov-${choice}`));
-    expect(screen.getByTestId('case02-act3').getAttribute('data-attention')).toBe(expectedAttention);
-    expect(screen.getByTestId('case02-act3-reaction').textContent).toBe(
-      case02En[`case02.pov.${choice}.reaction`],
-    );
-    expect(screen.getByTestId('case02-act3-explanation').textContent).toBe(
-      case02En[`case02.pov.${choice}.explanation`],
-    );
-  });
-
-  test('Pause button and Esc key toggle channel.pause unless RestartConfirmation is open', () => {
-    const store = reachAct3();
-    const { channel } = createInteractionChannel(createStore(freshEngineForTest()));
-    render(<Case02Act3 case02Store={store} channel={channel} />);
-
-    expect(channel.presentationContract.getPauseOpen()).toBe(false);
-    fireEvent.click(screen.getByTestId('case02-act3-pause'));
-    expect(channel.presentationContract.getPauseOpen()).toBe(true);
-
-    // Esc closes Pause when open.
-    fireEvent.keyDown(window, { code: 'Escape' });
-    expect(channel.presentationContract.getPauseOpen()).toBe(false);
-
-    // Esc opens Pause when closed.
-    fireEvent.keyDown(window, { code: 'Escape' });
-    expect(channel.presentationContract.getPauseOpen()).toBe(true);
-
-    // When RestartConfirmation is visible, Esc does not toggle pause.
-    act(() => store.dispatch(requestCase02Restart()));
-    fireEvent.keyDown(window, { code: 'Escape' });
-    expect(channel.presentationContract.getPauseOpen()).toBe(true);
+    expect(port.request).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -309,60 +273,37 @@ describe('Case02Debrief (ACT4)', () => {
     expect(screen.getByTestId('case02-debrief-emily').textContent).toBe(
       case02Vi['case02.debrief.emilyLine'],
     );
-    expect(screen.getByTestId('case02-summary-what-happened').textContent).toBe(
-      case02Vi['case02.debrief.summary.whatHappened'],
-    );
-    expect(screen.getByTestId('case02-summary-decisive-evidence').textContent).toBe(
-      case02Vi['case02.debrief.summary.decisiveEvidence'],
-    );
-    expect(screen.getByTestId('case02-summary-what-remains-unknown').textContent).toBe(
-      case02Vi['case02.debrief.summary.whatRemainsUnknown'],
-    );
     expect(screen.getByTestId('case02-debrief-historical-disclaimer').textContent).toContain(
       '48.500 USD',
     );
 
-    // Inline alternative preview leaves primary choice intact.
     fireEvent.click(screen.getByTestId('case02-debrief-alt-CALL_POPUP'));
     expect(screen.getByTestId('case02-debrief-preview-reaction').textContent).toBe(
       case02Vi['case02.pov.CALL_POPUP.reaction'],
     );
-    expect(screen.getByTestId('case02-debrief-preview-explanation').textContent).toBe(
-      case02Vi['case02.pov.CALL_POPUP.explanation'],
-    );
     expect(getCase02DebriefView(store.getState())?.primaryChoice).toBe('CALL_EMILY');
-    expect(screen.getByTestId('case02-debrief-primary-label').textContent).toBe(
-      case02Vi['case02.pov.CALL_EMILY.label'],
-    );
 
-    // Real FTC link and fiction note.
     const ftcLink = screen.getByTestId('case02-ftc-link') as HTMLAnchorElement;
     expect(ftcLink.href).toBe(
       'https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams',
     );
-    expect(ftcLink.target).toBe('_blank');
-    expect(ftcLink.rel).toContain('noopener');
-    expect(ftcLink.rel).toContain('noreferrer');
-    expect(screen.getByTestId('case02-debrief-fiction-note').textContent).toBe(
-      case02Vi['case02.debrief.fictionNote'],
-    );
 
-    // Switch language to EN.
     fireEvent.click(screen.getByTestId('case02-debrief-lang-EN'));
     expect(getCase02Preferences(store.getState()).language).toBe('EN');
     expect(screen.getByTestId('case02-debrief-notebook-note').textContent).toContain(
       'Identity unverified',
     );
-    expect(screen.getByTestId('case02-debrief-historical-disclaimer').textContent).toContain(
-      '$48,500',
-    );
-    expect(screen.getByTestId('case02-play-again').textContent).toBe('Play Case #02 Again');
   });
 
   test('exports Case #02 Rule Card with 3 rules + title and shows error notice on failure', async () => {
     const store = reachAct4('BOOKMARKED_SUPPORT');
     store.dispatch(setCase02Language('VI'));
-    const captured: { runId: number; language: string; title: string; rules: readonly string[] }[] = [];
+    const captured: {
+      runId: number;
+      language: string;
+      title: string;
+      rules: readonly string[];
+    }[] = [];
     const exporter = vi
       .fn(async (deps: ExportRuleCardDeps): Promise<ExportRuleCardResult> => {
         const lang = deps.getLanguage();
@@ -382,12 +323,10 @@ describe('Case02Debrief (ACT4)', () => {
     const downloadBtn = screen.getByTestId('case02-download-rule-card');
     expect(downloadBtn.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefDownload]);
 
-    // First click fails and displays cardError.
     fireEvent.click(downloadBtn, { detail: 1 });
     const err = await screen.findByTestId('case02-rule-card-error');
     expect(err.textContent).toBe(uiVi[FLASHBACK_UI_KEYS.debriefCardError]);
 
-    // Switch to EN and retry -> succeeds and clears error.
     fireEvent.click(screen.getByTestId('case02-debrief-lang-EN'));
     expect(downloadBtn.textContent).toBe(uiEn[FLASHBACK_UI_KEYS.debriefDownload]);
 

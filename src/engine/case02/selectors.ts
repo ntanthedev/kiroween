@@ -1,11 +1,27 @@
-// Read-only selectors over Case02State.
+// Read-only phase-gated Selectors over Case02State (19 Selectors total).
 // Every player-facing string is returned as a Case #02 Text_Key (`case02.*`).
-// No property in any returned view is named `run`.
+// No property in any returned view is named `run` (R2.9).
 import type { TextKey } from '../textkeys';
 import {
   allCase02EvidenceCollected,
   allCase02HypothesesSolved,
 } from './hints';
+import {
+  CASE02_POV_CHOICES,
+  type Case02Act3Step,
+  type Case02E1DomAnomaly,
+  type Case02EvidenceId,
+  type Case02HypothesisId,
+  type Case02PovChoice,
+  type Case02ScareId,
+  type Case02Verdict,
+} from './ids';
+import type { Case02EnginePhase, Case02LifecyclePhase } from './phase';
+import {
+  computeCase02PillarReview,
+  deriveCase02EpistemicFacts,
+  type Case02PillarReview,
+} from './pillars';
 import type {
   Case02BoardFeedback,
   Case02Hint,
@@ -17,9 +33,10 @@ import {
   CASE02_BOARD_KEYS,
   CASE02_CLOCK_KEYS,
   CASE02_DEBRIEF_KEYS,
+  CASE02_HINT_RECONSTRUCT_KEY,
   CASE02_HUD_EVIDENCE_COUNTER_KEY,
   CASE02_HUD_LOCATION_KEY,
-  CASE02_HINT_RECONSTRUCT_KEY,
+  CASE02_OBJ01_KEYS,
   CASE02_RULE_NUMBERS,
   CASE02_TIMELINE_STEPS,
   CASE02_TITLE_KEY,
@@ -27,6 +44,7 @@ import {
   case02EvidenceTitleKey,
   case02HintAreaKey,
   case02HintGuideKey,
+  case02HintPairHighlightKey,
   case02HintQuestionKey,
   case02HypothesisStatementKey,
   case02HypothesisSummaryKey,
@@ -40,127 +58,134 @@ import {
   case02VerdictKey,
   type Case02StageId,
 } from './textkeys';
-import {
-  CASE02_POV_CHOICES,
-  type Case02Act3Step,
-  type Case02EnginePhase,
-  type Case02EvidenceId,
-  type Case02HypothesisId,
-  type Case02LifecyclePhase,
-  type Case02PovChoice,
-  type Case02Verdict,
-} from './types';
 
 export type Case02HudHeader = {
-  caseTitleKey: TextKey;
-  locationKey: TextKey;
-  foundCount: number;
-  totalCount: number;
-  counterKey: TextKey;
+  readonly caseTitleKey: TextKey;
+  readonly locationKey: TextKey;
+  readonly foundCount: number;
+  readonly totalCount: number;
+  readonly counterKey: TextKey;
 };
 
 export type Case02StageView = {
-  stage: Case02StageId;
-  objectiveKey: TextKey;
-  questionKey: TextKey;
+  readonly stage: Case02StageId;
+  readonly objectiveKey: TextKey;
+  readonly questionKey: TextKey;
 };
 
 export type Case02JournalCard = {
-  evidenceId: Case02EvidenceId;
-  titleKey: TextKey;
-  summaryKey: TextKey;
+  readonly evidenceId: Case02EvidenceId;
+  readonly titleKey: TextKey;
+  readonly summaryKey: TextKey;
 };
 
 export type Case02InspectionMarksView = {
-  notebookChecked: boolean;
-  callLogChecked: boolean;
-  articleSourceTraced: boolean;
-  sameNameChecked: boolean;
-  e1Inspected: boolean;
-  e2Inspected: boolean;
-  e4Inspected: boolean;
-  e5Inspected: boolean;
+  readonly e1AlertTabOpened: boolean;
+  readonly e1DomFlags: readonly Case02E1DomAnomaly[];
+  readonly e2SecurityCompared: boolean;
+  readonly e2GuideChecked: boolean;
+  readonly notebookChecked: boolean;
+  readonly callLogChecked: boolean;
+  readonly e4SessionInspected: boolean;
+  readonly e5InvoicesMatched: boolean;
+  readonly articleSourceTraced: boolean;
+  readonly sameNameChecked: boolean;
+  readonly e1Collected: boolean;
+  readonly e2Collected: boolean;
+  readonly e3Collected: boolean;
+  readonly e4Collected: boolean;
+  readonly e5Collected: boolean;
+  readonly e6Collected: boolean;
+  readonly e1Inspected: boolean;
+  readonly e2Inspected: boolean;
+  readonly e4Inspected: boolean;
+  readonly e5Inspected: boolean;
 };
 
-export type Case02HintView = Case02Hint & { textKey: TextKey };
+export type Case02HintView = Case02Hint & { readonly textKey: TextKey };
 
 export type Case02HypothesisCardView = {
-  hypothesisId: Case02HypothesisId;
-  statementKey: TextKey;
-  solved: boolean;
-  verdict: Case02Verdict | null;
-  verdictKey: TextKey | null;
-  summaryKey: TextKey | null;
-  requiresChronology: boolean;
+  readonly hypothesisId: Case02HypothesisId;
+  readonly statementKey: TextKey;
+  readonly solved: boolean;
+  readonly verdict: Case02Verdict | null;
+  readonly verdictKey: TextKey | null;
+  readonly summaryKey: TextKey | null;
+  readonly requiresChronology: boolean;
 };
 
+export type Case02BoardHypothesisView = Case02HypothesisCardView;
+
 export type Case02BoardView = {
-  collectedEvidence: readonly Case02EvidenceId[];
-  hypotheses: readonly Case02HypothesisCardView[];
-  solvedHypotheses: readonly Case02HypothesisId[];
-  h3SingleSourceCalloutVisible: boolean;
-  h3CalloutKey: TextKey | null;
-  lastFeedback: Case02BoardFeedback | null;
-  feedbackKey: TextKey | null;
-  wrongAttempts: number;
-  timelineVisible: boolean;
-  timelineKeys: readonly TextKey[];
-  reconstructAvailable: boolean;
-  reconstructLeadKey: TextKey;
-  reconstructLabelKey: TextKey;
+  readonly collectedEvidence: readonly Case02EvidenceId[];
+  readonly hypotheses: readonly Case02HypothesisCardView[];
+  readonly solvedHypotheses: readonly Case02HypothesisId[];
+  readonly h3SingleSourceCalloutVisible: boolean;
+  readonly h3CalloutKey: TextKey | null;
+  readonly lastFeedback: Case02BoardFeedback | null;
+  readonly feedbackKey: TextKey | null;
+  readonly wrongAttempts: number;
+  readonly timelineVisible: boolean;
+  readonly timelineKeys: readonly TextKey[];
+  readonly reconstructAvailable: boolean;
+  readonly reconstructLeadKey: TextKey;
+  readonly reconstructLabelKey: TextKey;
 };
 
 export type Case02Act3ChoiceView = {
-  choice: Case02PovChoice;
-  labelKey: TextKey;
+  readonly choice: Case02PovChoice;
+  readonly labelKey: TextKey;
 };
 
 export type Case02Act3View = {
-  step: Case02Act3Step;
-  clockKey: TextKey;
-  attentionActive: boolean;
-  disclaimerKey: TextKey;
-  beatContentKey: TextKey | null;
-  canAdvance: boolean;
-  choices: readonly Case02Act3ChoiceView[];
-  chosenPov: Case02PovChoice | null;
-  outcomeReactionKey: TextKey | null;
-  outcomeExplanationKey: TextKey | null;
-  canProceedToDebrief: boolean;
+  readonly step: Case02Act3Step;
+  readonly clockKey: TextKey;
+  readonly attentionActive: boolean;
+  readonly disclaimerKey: TextKey;
+  readonly beatContentKey: TextKey | null;
+  readonly canAdvance: boolean;
+  readonly decisionPresented: boolean;
+  readonly choices: readonly Case02Act3ChoiceView[];
+  readonly chosenPov: Case02PovChoice | null;
+  readonly outcomeReactionKey: TextKey | null;
+  readonly outcomeExplanationKey: TextKey | null;
+  readonly canProceedToDebrief: boolean;
 };
 
 export type Case02DebriefAlternativeView = {
-  choice: Case02PovChoice;
-  labelKey: TextKey;
-  reactionKey: TextKey;
-  explanationKey: TextKey;
+  readonly choice: Case02PovChoice;
+  readonly labelKey: TextKey;
+  readonly reactionKey: TextKey;
+  readonly explanationKey: TextKey;
 };
 
 export type Case02DebriefView = {
-  primaryChoice: Case02PovChoice;
-  primaryLabelKey: TextKey;
-  primaryReactionKey: TextKey;
-  primaryExplanationKey: TextKey;
-  notebookNoteKey: TextKey;
-  margaretLineKey: TextKey;
-  emilyLineKey: TextKey;
-  summaryKeys: {
-    whatHappenedKey: TextKey;
-    decisiveEvidenceKey: TextKey;
-    whatRemainsUnknownKey: TextKey;
+  readonly notebookEntryKey: TextKey;
+  readonly notebookNoteKey: TextKey;
+  readonly margaretLineKey: TextKey;
+  readonly emilyLineKey: TextKey;
+  readonly summaryKeys: {
+    readonly whatHappenedKey: TextKey;
+    readonly decisiveEvidenceKey: TextKey;
+    readonly whatRemainsUnknownKey: TextKey;
   };
-  historicalDisclaimerKey: TextKey;
-  alternativeChoices: readonly Case02DebriefAlternativeView[];
-  previewChoice: Case02PovChoice | null;
-  previewView: Case02DebriefAlternativeView | null;
-  ruleCardKeys: readonly TextKey[];
-  ruleCardTakeawayKey: TextKey;
-  ftcResource: {
-    url: string;
-    titleKey: TextKey;
-    descriptionKey: TextKey;
+  readonly primaryChoice: Case02PovChoice;
+  readonly primaryLabelKey: TextKey;
+  readonly primaryReactionKey: TextKey;
+  readonly primaryExplanationKey: TextKey;
+  readonly pillarReviews: readonly Case02PillarReview[];
+  readonly historicalDisclaimerKey: TextKey;
+  readonly alternativeChoices: readonly Case02DebriefAlternativeView[];
+  readonly previewChoice: Case02PovChoice | null;
+  readonly previewView: Case02DebriefAlternativeView | null;
+  readonly ruleCardKeys: readonly TextKey[];
+  readonly ruleCardTakeawayKey: TextKey;
+  readonly ftcResource: {
+    readonly url: string;
+    readonly titleKey: TextKey;
+    readonly descriptionKey: TextKey;
   };
-  fictionNoteKey: TextKey;
+  readonly fictionNoteKey: TextKey;
 };
 
 const NONE: readonly never[] = Object.freeze([]);
@@ -259,20 +284,53 @@ export function getCase02CollectedEvidence(
   return state.active.collectedEvidence;
 }
 
+export function getCase02SolvedHypotheses(
+  state: Case02State,
+): readonly Case02HypothesisId[] {
+  if (!inPhase(state, 'ACT1', 'ACT2', 'ACT3', 'ACT4')) return NONE;
+  return state.active.solvedHypotheses;
+}
+
+export function getCase02PlayedScares(
+  state: Case02State,
+): readonly Case02ScareId[] {
+  if (!inPhase(state, 'ACT1', 'ACT2', 'ACT3', 'ACT4')) return NONE;
+  return state.active.playedScares;
+}
+
 export function getCase02InspectionMarks(
   state: Case02State,
 ): Case02InspectionMarksView | null {
   if (!inPhase(state, 'ACT1')) return null;
   const { active } = state;
+  const e1Collected = active.collectedEvidence.includes('E1');
+  const e2Collected = active.collectedEvidence.includes('E2');
+  const e3Collected = active.collectedEvidence.includes('E3');
+  const e4Collected = active.collectedEvidence.includes('E4');
+  const e5Collected = active.collectedEvidence.includes('E5');
+  const e6Collected = active.collectedEvidence.includes('E6');
+
   return {
+    e1AlertTabOpened: active.e1AlertTabOpened,
+    e1DomFlags: active.e1DomFlags,
+    e2SecurityCompared: active.e2SecurityCompared,
+    e2GuideChecked: active.e2GuideChecked,
     notebookChecked: active.notebookChecked,
     callLogChecked: active.callLogChecked,
+    e4SessionInspected: active.e4SessionInspected,
+    e5InvoicesMatched: active.e5InvoicesMatched,
     articleSourceTraced: active.articleSourceTraced,
     sameNameChecked: active.sameNameChecked,
-    e1Inspected: active.collectedEvidence.includes('E1'),
-    e2Inspected: active.collectedEvidence.includes('E2'),
-    e4Inspected: active.collectedEvidence.includes('E4'),
-    e5Inspected: active.collectedEvidence.includes('E5'),
+    e1Collected,
+    e2Collected,
+    e3Collected,
+    e4Collected,
+    e5Collected,
+    e6Collected,
+    e1Inspected: e1Collected,
+    e2Inspected: e2Collected,
+    e4Inspected: e4Collected,
+    e5Inspected: e5Collected,
   };
 }
 
@@ -282,6 +340,9 @@ function hintTextKey(hint: Case02Hint): TextKey {
       return case02HintAreaKey(hint.object);
     case 'HYPOTHESIS_QUESTION':
       return case02HintQuestionKey(hint.hypothesisId);
+    case 'HYPOTHESIS_PAIR_HIGHLIGHT':
+      return case02HintPairHighlightKey(hint.hypothesisId);
+    case 'HYPOTHESIS_FULL_GUIDE':
     case 'HYPOTHESIS_GUIDE':
       return case02HintGuideKey(hint.hypothesisId);
     case 'RECONSTRUCT_POINTER':
@@ -371,6 +432,7 @@ export function getCase02Act3View(state: Case02State): Case02Act3View | null {
     disclaimerKey: CASE02_ACT3_KEYS.historicalDisclaimer,
     beatContentKey: beatContentKeyForStep(step),
     canAdvance: step === 'BEAT_1' || step === 'BEAT_2',
+    decisionPresented: active.decisionPresented,
     choices:
       step === 'DECISION'
         ? CASE02_POV_CHOICES.map((choice) => ({
@@ -383,6 +445,15 @@ export function getCase02Act3View(state: Case02State): Case02Act3View | null {
     outcomeExplanationKey: chosenPov !== null ? case02PovExplanationKey(chosenPov) : null,
     canProceedToDebrief: step === 'OUTCOME' && active.primaryPovChoice !== null,
   };
+}
+
+export function isCase02AttentionAlertActive(state: Case02State): boolean {
+  return state.active.phase === 'ACT3' && state.active.attentionActive;
+}
+
+export function getCase02PillarReview(state: Case02State): readonly Case02PillarReview[] {
+  if (!inPhase(state, 'ACT4') || state.active.primaryPovChoice === null) return NONE;
+  return computeCase02PillarReview(deriveCase02EpistemicFacts(state.active));
 }
 
 function alternativeViewOf(choice: Case02PovChoice): Case02DebriefAlternativeView {
@@ -399,12 +470,10 @@ export function getCase02DebriefView(state: Case02State): Case02DebriefView | nu
   const primaryChoice = active.primaryPovChoice;
   if (!inPhase(state, 'ACT4') || primaryChoice === null) return null;
   const previewChoice = active.debriefPreviewChoice;
+  const pillarReviews = computeCase02PillarReview(deriveCase02EpistemicFacts(active));
 
   return {
-    primaryChoice,
-    primaryLabelKey: case02PovLabelKey(primaryChoice),
-    primaryReactionKey: case02PovReactionKey(primaryChoice),
-    primaryExplanationKey: case02PovExplanationKey(primaryChoice),
+    notebookEntryKey: CASE02_OBJ01_KEYS.entryText,
     notebookNoteKey: CASE02_DEBRIEF_KEYS.notebookNote,
     margaretLineKey: CASE02_DEBRIEF_KEYS.margaretLine,
     emilyLineKey: CASE02_DEBRIEF_KEYS.emilyLine,
@@ -413,6 +482,11 @@ export function getCase02DebriefView(state: Case02State): Case02DebriefView | nu
       decisiveEvidenceKey: CASE02_DEBRIEF_KEYS.decisiveEvidence,
       whatRemainsUnknownKey: CASE02_DEBRIEF_KEYS.whatRemainsUnknown,
     },
+    primaryChoice,
+    primaryLabelKey: case02PovLabelKey(primaryChoice),
+    primaryReactionKey: case02PovReactionKey(primaryChoice),
+    primaryExplanationKey: case02PovExplanationKey(primaryChoice),
+    pillarReviews,
     historicalDisclaimerKey: CASE02_DEBRIEF_KEYS.historicalDisclaimer,
     alternativeChoices: CASE02_POV_CHOICES.filter((c) => c !== primaryChoice).map(
       alternativeViewOf,

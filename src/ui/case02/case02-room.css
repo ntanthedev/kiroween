@@ -1,22 +1,68 @@
-/* Case #02 Room, Briefing & ACT1 Dossier Overlay Styles.
+/* Case #02 Room, Briefing, Physical Overlays & Multi-App Digital Forensics Styles.
    Zero external URLs or background-image: url(...).
-   All evidence/overlay DOM text stays crisp, opaque, high-contrast, >= 16px. */
+   All [data-evidence] DOM text stays crisp, opaque, >= 4.5:1 contrast, and >= 16px
+   across both 1280x720 and 1920x1080 viewports (R15.5, R15.6). */
+
+.case02-briefing .case02-briefing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 0.95fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.case02-briefing .case02-briefing-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.case02-briefing .case02-briefing-map {
+  margin: 0;
+  padding: 0.45rem;
+  background: #101925;
+  border: 1px solid rgba(212, 180, 124, 0.42);
+  border-radius: 8px;
+}
 
 .case02-briefing .case02-briefing-consent {
   margin: 0;
   padding: 0.9rem 1.15rem;
   background: #111a19;
-  border: 1px solid rgba(166, 139, 96, 0.36);
+  border: 1px solid rgba(166, 139, 96, 0.42);
   border-radius: 6px;
-  color: #e6dcc4;
+  color: #f0e8d7;
   font-size: max(1rem, 16px);
   line-height: 1.55;
   text-align: left;
 }
 
+.case02-briefing .case02-briefing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.case02-briefing .case02-briefing-back-btn {
+  padding: 0.72rem 1.35rem;
+  background: #162220;
+  color: #f0e8d7;
+  border: 1px solid #a68b60;
+  border-radius: 6px;
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-briefing .case02-briefing-back-btn:hover {
+  background: #20312e;
+  border-color: #d4b47c;
+}
+
+/* Shared Overlay Container */
 .case02-overlay {
   box-sizing: border-box;
-  max-height: calc(100% - 13.75rem);
+  max-height: calc(100% - 11.5rem);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-color: #a68b60 #0f1716;
@@ -25,106 +71,266 @@
 
 .case02-overlay [data-evidence],
 .case02-overlay p,
-.case02-overlay button {
+.case02-overlay button,
+.case02-overlay code,
+.case02-overlay figcaption {
   font-size: max(1rem, 16px);
-  line-height: 1.55;
+  line-height: 1.52;
 }
 
+/* Physical Paper, Planner & Lighttable Surfaces (OBJ_01, OBJ_02, OBJ_03, Journal) */
 .case02-paper-sheet {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.15rem;
-  background: #e6dcc4;
-  color: #1b1f1b;
-  border: 1px solid #a68b60;
-  border-radius: 4px;
+  gap: 0.65rem;
+  padding: 0.95rem 1.1rem;
+  background: #ece3ce;
+  color: #181c18;
+  border: 1px solid #9e8256;
+  border-radius: 5px;
 }
 
 .case02-paper-sheet p {
   margin: 0;
-  color: #1b1f1b;
+  color: #181c18;
 }
 
 .case02-paper-label {
+  font-size: max(1rem, 16px);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #5c1d24;
+  letter-spacing: 0.03em;
+  color: #54181e;
+}
+
+.case02-planner-coil {
+  display: flex;
+  gap: 0.5rem;
+  padding-bottom: 0.2rem;
+}
+
+.case02-planner-ring {
+  width: 1.2rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: #5b4629;
+  border: 1px solid #b89558;
 }
 
 .case02-notebook-entry {
   padding: 0.65rem 0.9rem;
-  background: #f5eedd;
+  background: #f7f1e3;
   border-left: 4px solid #6e2018;
   font-family: var(--font-serif, 'Palatino Linotype', Georgia, serif);
   font-size: max(1.125rem, 18px);
   font-weight: 700;
-  color: #1b1f1b;
+  color: #151915;
 }
 
 .case02-invoice-summary {
   padding: 0.7rem 0.9rem;
-  background: #f5eedd;
-  border: 1px solid #b5a684;
+  background: #f7f1e3;
+  border: 1px solid #a89674;
   border-radius: 4px;
   font-weight: 700;
-  color: #1b1f1b;
+  color: #151915;
 }
 
 .case02-paper-note,
 .case02-paper-context {
-  color: #232723;
+  color: #1e231e;
 }
 
-.case02-action-btn:disabled,
-.case02-device-action-btn:disabled {
-  opacity: 0.72;
-  cursor: default;
-}
-
-.case02-photo-card {
+.case02-match-banner {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 1rem;
-  background: #e6dcc4;
-  color: #1b1f1b;
-  border: 1px solid #a68b60;
-  border-radius: 4px;
+  gap: 0.35rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 6px;
+  background: #f5edd8;
+  color: #161b16;
+  border: 1.5px solid #8a6d3b;
 }
 
-.case02-photo-card p {
+.case02-match-banner.is-matched {
+  background: #e2f2e8;
+  color: #102619;
+  border-color: #2d7a4d;
+}
+
+.case02-match-banner.is-dark {
+  background: #162428;
+  color: #f2ece0;
+  border-color: #6b8fa3;
+}
+
+.case02-match-banner.is-dark.is-matched {
+  background: #132d21;
+  color: #eafaf0;
+  border-color: #4f9d73;
+}
+
+.case02-match-banner p {
   margin: 0;
-  color: #1b1f1b;
+  color: inherit;
 }
 
-.case02-photo-frame {
-  width: min(18rem, 100%);
+/* OBJ_02 DocumentForensicsLighttable */
+.case02-obj02-screen {
+  width: min(56rem, calc(100% - 3rem));
+}
+
+.case02-lighttable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  background: #131c21;
+  border: 1px solid #48606e;
+  border-radius: 6px;
+}
+
+.case02-lighttable-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.case02-lighttable-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.case02-lighttable-mode-btn {
+  padding: 0.35rem 0.75rem;
+  background: #1b2830;
+  color: #e8eef4;
+  border: 1px solid #4a6375;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-lighttable-mode-btn.is-active {
+  background: #d4b47c;
+  color: #151918;
+  border-color: #f0d7a8;
+}
+
+.case02-lighttable-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem;
+  background: #233038;
+  border: 1px solid #6b8596;
+  border-radius: 6px;
+}
+
+.case02-lighttable-wires {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.case02-lighttable-doc.is-dimmed,
+.case02-lighttable-wires.is-dimmed {
+  opacity: 0.88;
+}
+
+.case02-lighttable-ledger {
+  padding: 0.7rem 0.95rem;
+  background: #10191e;
+  color: #ffe4a3;
+  border: 1.5px solid #d4b47c;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.case02-lighttable-ledger p {
+  margin: 0;
+  color: #ffe4a3;
+}
+
+.case02-lighttable-footer,
+.case02-tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.case02-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  background: #143225;
+  color: #d6fbe3;
+  border: 1px solid #4f9d73;
+  border-radius: 999px;
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+}
+
+/* OBJ_03 MantelKeepsakeOverlay */
+.case02-obj03-screen {
+  width: min(52rem, calc(100% - 3rem));
+}
+
+.case02-mantel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.case02-mantel-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.case02-photo-frame,
+.case02-plaque-frame {
+  width: 100%;
   border: 2px solid #593b25;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background: #213136;
 }
 
-.case02-family-photo-svg {
+.case02-family-photo-svg,
+.case02-plaque-svg,
+.case02-digest-photo-svg,
+.case02-privacy-diagram-svg,
+.case02-phone-portrait-svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* Computer overlay (OBJ_04) — Windows 11 & Edge Chrome */
+/* Journal readability (Tab) */
+.case02-journal .casebook-empty-sheet p,
+.case02-journal .casebook-card-body {
+  font-size: max(1rem, 16px);
+  line-height: 1.52;
+  color: #181c18;
+}
+
+/* OBJ_04 MargaretComputer — Windows 11 Multi-App Shell */
 .case02-obj04-screen {
   box-sizing: border-box;
-  width: min(56rem, calc(100% - 3rem));
+  width: min(62rem, calc(100% - 2.5rem));
   padding: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #101618;
+  background: #10161d;
   color: #f0e8d7;
-  border: 1.5px solid #354454;
+  border: 1.5px solid #3c4f63;
   border-radius: 12px;
 }
 
@@ -133,10 +339,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 2.35rem;
-  padding: 0 0 0 0.75rem;
-  background: #151c24;
-  border-bottom: 1px solid #25323f;
+  min-height: 2.4rem;
+  padding: 0 0 0 0.85rem;
+  background: #141c26;
+  border-bottom: 1px solid #283646;
 }
 
 .case02-computer-title-group {
@@ -150,63 +356,75 @@
 .case02-computer-title-group h2 {
   margin: 0;
   font-family: var(--font-text, system-ui, sans-serif);
-  font-size: 1rem;
-  font-weight: 600;
-  color: #eaf0f6;
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+  color: #f0f5fa;
 }
 
 .case02-simulated-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.16rem 0.55rem;
-  background: #1c2d3b;
-  color: #e6f2ff;
-  border: 1px solid #4cc2ff;
+  padding: 0.18rem 0.6rem;
+  background: #172a3a;
+  color: #eaf4ff;
+  border: 1px solid #59c6ff;
   border-radius: 999px;
   font-size: max(1rem, 16px);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.case02-computer-tabs {
+.case02-desktop-workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  min-height: 22rem;
+  max-height: calc(100vh - 15.5rem);
+  background: #121a24;
+  overflow: hidden;
+}
+
+.case02-desktop-rail {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0.35rem 0.75rem 0;
-  background: #141a22;
-  border-bottom: 1px solid #26313e;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.6rem;
+  background: #0f1620;
+  border-right: 1px solid #253344;
+  overflow-y: auto;
 }
 
-.case02-tab-btn {
-  padding: 0.42rem 0.85rem;
-  background: #18202a;
-  color: #c2cedb;
-  border: 1px solid #26313f;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
+.case02-desktop-icon {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  background: #182330;
+  color: #e6eef7;
+  border: 1px solid #2e4054;
+  border-radius: 7px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.case02-tab-btn:hover {
-  background: #202a36;
+.case02-desktop-icon.is-active {
+  background: #1f3347;
+  border-color: #59c6ff;
   color: #ffffff;
 }
 
-.case02-tab-btn.is-active {
-  background: #1f2732;
-  border-color: #364557;
-  box-shadow: inset 0 2px 0 #4cc2ff;
-  color: #ffffff;
+.case02-desktop-folder-chip {
+  margin-top: auto;
+  padding: 0.45rem 0.55rem;
+  background: #17202b;
+  color: #cfdbe8;
+  border: 1px dashed #475d75;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  word-break: break-word;
 }
 
-.case02-tab-btn:focus-visible,
-.case02-device-action-btn:focus-visible {
-  outline: 2px solid #4cc2ff;
-  outline-offset: 2px;
+.case02-desktop-folder-chip.is-targeted {
+  background: #2b1d24;
+  border-color: #ff7b72;
+  color: #fff0ed;
 }
 
 .case02-computer-panel {
@@ -214,23 +432,77 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #161d24;
-  padding: 0.9rem 1.1rem 1.1rem;
+  background: #161e27;
+  padding: 0.85rem 1rem 1rem;
   scrollbar-color: #5b738c #0e1319;
   scrollbar-width: thin;
+}
+
+.case02-desktop-home {
+  padding: 2rem 1.25rem;
+  color: #e8eef6;
+}
+
+.case02-app-window {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.case02-app-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  background: #1d2733;
+  border: 1px solid #324356;
+  border-radius: 8px;
+}
+
+.case02-app-window-title {
+  color: #f2f6fb;
+  font-size: max(1rem, 16px);
+}
+
+.case02-window-min-btn {
+  padding: 0.25rem 0.65rem;
+  background: #131b24;
+  color: #dce7f3;
+  border: 1px solid #41556c;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-browser-tabstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid #2b3a4a;
+  padding-bottom: 0.35rem;
+}
+
+.case02-tab-btn {
+  padding: 0.42rem 0.85rem;
+  background: #18222e;
+  color: #d5e0ec;
+  border: 1px solid #2c3b4d;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-tab-btn.is-active {
+  background: #223244;
+  border-color: #59c6ff;
+  color: #ffffff;
 }
 
 .case02-tab-body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  background: #161d24;
-}
-
-.case02-tab-body h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  color: #d4b47c;
 }
 
 .case02-panel-meta {
@@ -239,77 +511,329 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.45rem 0.65rem;
-  background: #1e2630;
-  border: 1px solid #303d4d;
-  border-radius: 10px;
+  background: #1c2530;
+  border: 1px solid #314153;
+  border-radius: 8px;
 }
 
 .case02-url-bar {
-  padding: 0.28rem 0.8rem;
-  background: #0e1319;
-  border: 1px solid #324050;
+  padding: 0.28rem 0.75rem;
+  background: #0d131a;
+  border: 1px solid #394b5f;
   border-radius: 999px;
-  color: #f0e8d7;
+  color: #f4efe4;
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.case02-devtools-toggle-btn {
+  margin-left: auto;
+  padding: 0.32rem 0.75rem;
+  background: #243447;
+  color: #f0f6fc;
+  border: 1px solid #6cb6ff;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-devtools-toggle-btn.is-open {
+  background: #d4b47c;
+  color: #14191f;
+  border-color: #f3dca8;
+}
+
+.case02-browser-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.case02-digest-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.case02-digest-banner,
+.case02-privacy-diagram,
+.case02-phone-photo-view {
+  margin: 0;
+  border: 1px solid #35475b;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #101722;
+}
+
+.case02-phone-photo-view figcaption {
+  padding: 0.55rem 0.7rem;
+  background: #141f24;
+  color: #f2ece0;
 }
 
 .case02-alert-frame {
   padding: 0.85rem 1rem;
-  background: #2b1619;
-  border: 2px solid #d6453a;
+  background: #2c1418;
+  border: 2px solid #e05247;
   border-radius: 8px;
-  color: #f7f0e2;
+  color: #faf3e6;
 }
 
 .case02-alert-frame p {
   margin: 0 0 0.4rem;
-  color: #f7f0e2;
+  color: #faf3e6;
 }
 
 .case02-alert-phone {
   margin: 0;
   font-weight: 700;
-  color: #ffd88a;
+  color: #ffe094;
 }
 
-.case02-log-box {
-  padding: 0.85rem 1rem;
-  background: #182325;
-  border: 1px solid #35494c;
+.case02-devtools-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  background: #0d131b;
+  border: 1.5px solid #4cc2ff;
   border-radius: 8px;
-  color: #f0e8d7;
+  color: #eaf2fb;
 }
 
-.case02-log-box p {
+.case02-devtools-caption {
+  margin: 0;
+  color: #eaf2fb;
+}
+
+.case02-dom-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.case02-dom-inert {
+  padding: 0.3rem 0.55rem;
+  color: #b8c7d9;
+  background: #121a24;
+  border-radius: 4px;
+}
+
+.case02-dom-anomaly-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  background: #291820;
+  color: #fff2eb;
+  border: 1.5px solid #f07167;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.case02-dom-anomaly-btn.is-flagged {
+  background: #132e22;
+  color: #e9fbf0;
+  border-color: #56c288;
+}
+
+.case02-dom-tag {
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: #101820;
+  color: #ffd88a;
+  font-weight: 700;
+}
+
+/* Comparator & SourceDiffTracer */
+.case02-comparator-tool,
+.case02-tracer-tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.case02-comparator-grid,
+.case02-tracer-articles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.case02-comparator-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.case02-comparator-pane h3,
+.case02-tracer-tool h3,
+.case02-context-app h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #e6c68a;
+}
+
+.case02-log-box,
+.case02-context-app {
+  padding: 0.85rem 1rem;
+  background: #141f24;
+  border: 1px solid #395058;
+  border-radius: 8px;
+  color: #f2ece0;
+}
+
+.case02-log-box p,
+.case02-context-app p {
   margin: 0 0 0.45rem;
-  color: #f0e8d7;
+  color: #f2ece0;
 }
 
-.case02-log-box p:last-child {
+.case02-log-box p:last-child,
+.case02-context-app p:last-child {
   margin-bottom: 0;
 }
 
-.case02-device-action-btn {
-  align-self: flex-start;
-  padding: 0.55rem 1.15rem;
-  background: #0078d4;
-  color: #ffffff;
-  border: 1px solid #4cc2ff;
+.case02-diff-card.is-highlighted {
+  background: #262012;
+  border: 1.5px solid #f2c94c;
+  color: #fff8e6;
+}
+
+.case02-diff-card.is-highlighted p {
+  color: #fff8e6;
+}
+
+.case02-shared-clause-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  background: #33270d;
+  color: #ffe699;
+  border: 1px solid #f2c94c;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* C2_SCARE_02 Privacy Curtain Replay Banner (pointer-events: none) */
+.case02-privacy-curtain-replay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  background: #06080c;
+  color: #e6f4ff;
+  border: 1.5px solid #6bd4e8;
+  border-radius: 6px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 550ms ease;
+}
+
+/* C2_SCARE_01 Phantom Cursor (pointer-events: none) */
+.case02-phantom-cursor {
+  position: absolute;
+  left: 7.5rem;
+  bottom: 2.2rem;
+  width: 14px;
+  height: 18px;
+  opacity: 0;
+  border-left: 2px solid #ff7b72;
+  border-top: 2px solid #ff7b72;
+  background: rgba(255, 123, 114, 0.32);
+  transform: translate(0, 0);
+  pointer-events: none;
+}
+
+.case02-phantom-cursor.is-active {
+  opacity: 0.92;
+  transform: translate(-28px, 12px);
+  transition: transform 380ms ease-out, opacity 380ms ease-out;
+}
+
+.case02-phantom-cursor[data-reduce-effects='true'].is-active {
+  transform: none;
+  transition: opacity 600ms linear;
+}
+
+/* Windows 11 Taskbar */
+.case02-taskbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.4rem 0.85rem;
+  background: #0e141c;
+  border-top: 1px solid #273648;
+}
+
+.case02-taskbar-apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0 auto;
+}
+
+.case02-taskbar-btn {
+  padding: 0.32rem 0.7rem;
+  background: #182330;
+  color: #dde7f2;
+  border: 1px solid #2d3e52;
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.case02-device-action-btn:hover:not(:disabled) {
-  background: #1486de;
+.case02-taskbar-btn.is-active {
+  background: #23384e;
+  border-color: #59c6ff;
+  color: #ffffff;
 }
 
-/* Phone overlay (OBJ_05) — Portrait smartphone aesthetic */
+.case02-taskbar-tray {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #e8eef6;
+}
+
+.case02-device-action-btn {
+  align-self: flex-start;
+  padding: 0.52rem 1.05rem;
+  background: #0b5cab;
+  color: #ffffff;
+  border: 1px solid #66c2ff;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-device-action-btn.is-secondary {
+  background: #1b3142;
+  color: #f0f6fc;
+}
+
+.case02-device-action-btn:hover:not(:disabled) {
+  background: #1470c9;
+}
+
+/* OBJ_05 MargaretPhone — Unlocked 5-App Portrait Smartphone */
 .case02-obj05-screen {
+  width: min(26rem, calc(100% - 2rem));
   min-height: 24rem;
-  height: auto;
-  max-height: calc(100% - 11.5rem);
+  max-height: calc(100% - 10.5rem);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  background: #10171b;
+  color: #f2ece0;
 }
 
 .case02-phone-header {
@@ -317,49 +841,166 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.55rem;
+  padding: 0.35rem 0.75rem;
+  background: #141e24;
+  border-bottom: 1px solid #283a44;
 }
 
 .case02-phone-header h2 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: max(1rem, 16px);
   font-weight: 700;
-  color: #f0e8d7;
+  color: #f2ece0;
 }
 
 .case02-phone-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.9rem;
-  padding: 0.85rem 0.75rem;
+  gap: 0.75rem;
+  padding: 0.8rem 0.75rem;
+}
+
+.case02-phone-home,
+.case02-phone-app-screen,
+.case02-phone-thread-list,
+.case02-cross-match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.case02-phone-notif-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  background: #28191e;
+  color: #faf2e6;
+  border: 1.5px solid #e08b58;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.case02-phone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.case02-phone-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.75rem 0.8rem;
+  text-align: left;
+  background: #18252c;
+  color: #f2ece0;
+  border: 1px solid #38505e;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-phone-tile:hover {
+  background: #21333d;
+  border-color: #7cc6ff;
+}
+
+.case02-phone-tile-badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #143225;
+  color: #d6fbe3;
+  border: 1px solid #4f9d73;
+  font-size: 0.88rem;
+}
+
+.case02-phone-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #283a44;
+}
+
+.case02-phone-back-btn {
+  padding: 0.3rem 0.65rem;
+  background: #18252c;
+  color: #f2ece0;
+  border: 1px solid #486375;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .case02-call-entry {
-  padding: 0.9rem 1rem;
-  background: #182325;
-  border: 1px solid #35494c;
+  padding: 0.8rem 0.95rem;
+  background: #162328;
+  border: 1px solid #39505a;
   border-left: 4px solid #d4b47c;
-  border-radius: 12px;
+  border-radius: 10px;
+  color: #f2ece0;
+}
+
+.case02-call-entry.is-secondary {
+  border-left-color: #6b9ab8;
+}
+
+.case02-call-entry p {
+  margin: 0;
+  color: #f2ece0;
 }
 
 .case02-call-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin-bottom: 0.35rem;
 }
 
 .case02-call-time {
   font-weight: 700;
-  color: #ffd88a;
+  color: #ffe094;
 }
 
-.case02-call-dir {
-  font-weight: 600;
-  color: #f0e8d7;
+.case02-call-dir,
+.case02-call-duration {
+  font-weight: 700;
+  color: #f2ece0;
 }
 
 .case02-call-number {
   margin: 0;
-  color: #f0e8d7;
+  color: #f2ece0;
+}
+
+.case02-phone-safe-note {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  background: #131d21;
+  color: #dce6ec;
+  border: 1px solid #334852;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .case02-briefing .case02-briefing-grid,
+  .case02-comparator-grid,
+  .case02-tracer-articles,
+  .case02-mantel-grid,
+  .case02-lighttable-wires {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case02-desktop-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

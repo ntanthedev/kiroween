@@ -1,4 +1,4 @@
-// Validator for Case #02: The Other End, checking schema, cross-references, and locales.
+// Validator for Case #02: The Other End, checking schema, cross-references, and locales (R1.1-R1.10, R18.1-R18.7).
 import {
   requiredCase02TextKeys,
   type Case02Data,
@@ -18,6 +18,70 @@ export const case02Locales: Locales = {
 
 type Path = (string | number)[];
 const issue = (path: Path, message: string): Case02ValidationIssue => ({ path, message });
+
+function toSeconds(time: string): number {
+  const parts = time.split(':').map((p) => Number(p));
+  const h = parts[0] ?? 0;
+  const m = parts[1] ?? 0;
+  const s = parts[2] ?? 0;
+  return h * 3600 + m * 60 + s;
+}
+
+function checkTimelineAndWires(data: Case02Data): Case02ValidationIssue[] {
+  const issues: Case02ValidationIssue[] = [];
+
+  if (data.outgoingCallDuration !== '26m 18s') {
+    issues.push(
+      issue(['outgoingCallDuration'], 'outgoingCallDuration must equal "26m 18s"'),
+    );
+  }
+
+  if (!data.remoteSessionExactTime.startsWith(`${data.remoteSessionTime}:`)) {
+    issues.push(
+      issue(
+        ['remoteSessionExactTime'],
+        'remoteSessionExactTime must match remoteSessionTime HH:MM prefix',
+      ),
+    );
+  }
+
+  const orderedPoints: ReadonlyArray<{ readonly path: Path; readonly seconds: number }> = [
+    { path: ['preCallStartTime'], seconds: toSeconds(data.preCallStartTime) },
+    { path: ['outgoingCallTime'], seconds: toSeconds(data.outgoingCallTime) },
+    { path: ['remoteSessionTime'], seconds: toSeconds(data.remoteSessionTime) },
+    { path: ['remoteSessionExactTime'], seconds: toSeconds(data.remoteSessionExactTime) },
+    { path: ['wireTransfers', 0, 'time'], seconds: toSeconds(data.wireTransfers[0].time) },
+    { path: ['wireTransfers', 1, 'time'], seconds: toSeconds(data.wireTransfers[1].time) },
+    { path: ['fraudAlertSmsTime'], seconds: toSeconds(data.fraudAlertSmsTime) },
+    { path: ['emilyCallTime'], seconds: toSeconds(data.emilyCallTime) },
+    { path: ['presentTime'], seconds: toSeconds(data.presentTime) },
+  ];
+
+  for (let i = 1; i < orderedPoints.length; i += 1) {
+    const prev = orderedPoints[i - 1]!;
+    const curr = orderedPoints[i]!;
+    if (curr.seconds <= prev.seconds) {
+      issues.push(
+        issue(
+          curr.path,
+          `Timestamp at ${curr.path.join('.')} must strictly follow ${prev.path.join('.')}`,
+        ),
+      );
+    }
+  }
+
+  const wireSum = data.wireTransfers[0].amountUsd + data.wireTransfers[1].amountUsd;
+  if (wireSum !== data.lossAmountUsd) {
+    issues.push(
+      issue(
+        ['wireTransfers'],
+        `Wire transfer sum (${wireSum}) must equal lossAmountUsd (${data.lossAmountUsd})`,
+      ),
+    );
+  }
+
+  return issues;
+}
 
 function checkSharedEvidenceSets(data: Case02Data): Case02ValidationIssue[] {
   const issues: Case02ValidationIssue[] = [];
@@ -39,9 +103,25 @@ function checkSharedEvidenceSets(data: Case02Data): Case02ValidationIssue[] {
   return issues;
 }
 
-function checkChronology(data: Case02Data): Case02ValidationIssue[] {
+function checkHypothesesAndChoices(data: Case02Data): Case02ValidationIssue[] {
   const issues: Case02ValidationIssue[] = [];
+  const expectedVerdicts = {
+    H1: 'REFUTED',
+    H2: 'SUPPORTED',
+    H3: 'INSUFFICIENT',
+  } as const;
+
   data.hypotheses.forEach((hyp, index) => {
+    const expectedVerdict = expectedVerdicts[hyp.id];
+    if (hyp.expectedVerdict !== expectedVerdict) {
+      issues.push(
+        issue(
+          ['hypotheses', index, 'expectedVerdict'],
+          `${hyp.id} expectedVerdict must equal ${expectedVerdict}`,
+        ),
+      );
+    }
+
     if (hyp.requiresChronology) {
       if (hyp.expectedChronology === undefined) {
         issues.push(
@@ -69,6 +149,14 @@ function checkChronology(data: Case02Data): Case02ValidationIssue[] {
           ),
         );
       }
+      if (hyp.id === 'H2' && (first !== 'E3' || second !== 'E4')) {
+        issues.push(
+          issue(
+            ['hypotheses', index, 'expectedChronology'],
+            'H2 expectedChronology must equal ["E3", "E4"]',
+          ),
+        );
+      }
     } else if (hyp.expectedChronology !== undefined) {
       issues.push(
         issue(
@@ -78,7 +166,30 @@ function checkChronology(data: Case02Data): Case02ValidationIssue[] {
       );
     }
   });
+
+  const expectedEasing = {
+    CALL_POPUP: false,
+    BOOKMARKED_SUPPORT: true,
+    CALL_EMILY: true,
+  } as const;
+
+  data.povChoices.forEach((choice, index) => {
+    if (choice.easesAttention !== expectedEasing[choice.id]) {
+      issues.push(
+        issue(
+          ['povChoices', index, 'easesAttention'],
+          `${choice.id} easesAttention must equal ${String(expectedEasing[choice.id])}`,
+        ),
+      );
+    }
+  });
+
   return issues;
+}
+
+function extractPlaceholders(text: string): string {
+  const matches = text.match(/\{[a-zA-Z0-9_]+\}/g) ?? [];
+  return [...new Set(matches)].sort().join(',');
 }
 
 function checkCase02Locales(data: Case02Data, locales: Locales): Case02ValidationIssue[] {
@@ -87,6 +198,9 @@ function checkCase02Locales(data: Case02Data, locales: Locales): Case02Validatio
   const languageOf = { vi: 'VI', en: 'EN' } as const;
 
   for (const { key, languages } of requiredCase02TextKeys(data)) {
+    let viTokens: string | null = null;
+    let enTokens: string | null = null;
+
     for (const code of ['vi', 'en'] as const) {
       const language = languageOf[code];
       if (!languages.includes(language)) continue;
@@ -99,9 +213,21 @@ function checkCase02Locales(data: Case02Data, locales: Locales): Case02Validatio
       const text = dictionary[key] ?? '';
       if (text.trim() === '') {
         issues.push(issue(path, `Empty ${language} text for ${key}`));
+      } else if (text !== text.normalize('NFC')) {
+        issues.push(issue(path, `Non-NFC ${language} text for ${key}`));
       } else if (isPlaceholderText(text)) {
         issues.push(issue(path, `Placeholder text in ${language} text for ${key}`));
+      } else {
+        const tokens = extractPlaceholders(text);
+        if (code === 'vi') viTokens = tokens;
+        else enTokens = tokens;
       }
+    }
+
+    if (viTokens !== null && enTokens !== null && viTokens !== enTokens) {
+      issues.push(
+        issue([`vi:${key}`], `Interpolation placeholder mismatch between VI and EN for ${key}`),
+      );
     }
   }
   return issues;
@@ -113,8 +239,9 @@ export const validateCase02Data: ValidateCase02Data = (data, locales = case02Loc
   const parsed = Case02DataSchema.safeParse(data);
   if (parsed.success) {
     const issues = [
+      ...checkTimelineAndWires(parsed.data),
       ...checkSharedEvidenceSets(parsed.data),
-      ...checkChronology(parsed.data),
+      ...checkHypothesesAndChoices(parsed.data),
       ...checkCase02Locales(parsed.data, locales),
     ];
     return issues.length === 0 ? { ok: true, data: parsed.data } : { ok: false, issues };

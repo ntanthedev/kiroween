@@ -2,7 +2,7 @@
 // validation failure, App lifecycle routing, Case #01 isolation, and case_03
 // COMING_SOON unlock.
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { case02 } from '../cases';
 import {
   acceptCase02,
@@ -10,6 +10,7 @@ import {
   checkOutgoingCall,
   checkSameNameBusiness,
   compareSecurityAndGuide,
+  flagE1DomAnomaly,
   getCase02LifecyclePhase,
   getCase02Preferences,
   getCase02RunId,
@@ -110,7 +111,12 @@ describe('Case #02 composition and validation', () => {
 });
 
 describe('Case #02 App lifecycle, Case #01 isolation, and case_03 unlock', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test('full Case #02 flow unlocks case_03 COMING_SOON while keeping Case #01 isolated', () => {
+    vi.useFakeTimers();
     const result = composeOk();
     const { store, case02: c2 } = result;
     store.dispatch(setLanguage('EN'));
@@ -157,6 +163,8 @@ describe('Case #02 App lifecycle, Case #01 isolation, and case_03 unlock', () =>
     // Collect all 6 evidence items in ACT1
     act(() => {
       c2.store.dispatch(inspectSavedAlertTab());
+      c2.store.dispatch(flagE1DomAnomaly('NEWS_ARTICLE_ORIGIN'));
+      c2.store.dispatch(flagE1DomAnomaly('MODAL_ONMOUSELEAVE_TRAP'));
       c2.store.dispatch(compareSecurityAndGuide());
       c2.store.dispatch(checkNotebookEntry());
       c2.store.dispatch(checkOutgoingCall());
@@ -195,13 +203,30 @@ describe('Case #02 App lifecycle, Case #01 isolation, and case_03 unlock', () =>
     fireEvent.click(screen.getByTestId('case02-verdict-INSUFFICIENT'));
     fireEvent.click(screen.getByTestId('case02-board-submit'));
 
-    // Reconstruct -> ACT3
-    fireEvent.click(screen.getByTestId('case02-reconstruct'));
+    // Reconstruct -> ACT3 (C2_SCARE_06 4200 ms rewind -> BEAT_1 -> BEAT_2 -> DECISION -> OUTCOME)
+    fireEvent.click(screen.getByTestId('case02-reconstruct'), { detail: 1 });
     expect(screen.getByTestId('case02-act3')).toBeTruthy();
+    expect(screen.getByTestId('case02-rewind-screen')).toBeTruthy();
     expect(screen.queryByTestId('entry-fade')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(4200 + 1200);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-continue'));
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-continue'));
-    fireEvent.click(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT'));
+
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    fireEvent.click(screen.getByTestId('case02-pov-BOOKMARKED_SUPPORT'), { detail: 1 });
+
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
     fireEvent.click(screen.getByTestId('case02-act3-proceed'));
 
     // ACT4 Debrief -> Back to Case Board
@@ -228,6 +253,8 @@ describe('Case #02 App lifecycle, Case #01 isolation, and case_03 unlock', () =>
     fireEvent.click(updatedSelect.querySelector('[data-case-id="case_01_dem_xe_so"]')!);
     expect(screen.getByTestId('case-briefing')).toBeTruthy();
     expect(getPhase(store.getState())).toBe('CASE_BRIEFING');
+
+    c2.presentation.dispose();
   });
 
   test('Pause menu and restart confirmation work inside Case #02 via bridgeStore', () => {

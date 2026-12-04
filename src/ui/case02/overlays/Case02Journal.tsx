@@ -1,4 +1,4 @@
-// Tab-opened Journal overlay for Case #02: lists collected E1–E6 cards from `getCase02Journal`.
+// Tab-opened Journal overlay for Case #02: lists collected E1–E6 cards from `getCase02Journal` (R10.6).
 import { useEffect, useRef } from 'react';
 import type { EngineStore } from '../../../engine';
 import { getCase02Journal, type Case02Store } from '../../../engine/case02';
@@ -10,7 +10,7 @@ import { UI_KEYS } from '../../uiKeys';
 import '../case02-room.css';
 import { useCase02Language, useCase02Selector } from '../hooks';
 
-/** Journal overlay displaying collected Case #02 evidence cards E1–E6. */
+/** Journal overlay displaying collected Case #02 evidence cards E1–E6 in canonical order. */
 export function Case02Journal({
   case02Store,
   bridgeStore,
@@ -34,7 +34,7 @@ export function Case02Journal({
       data-testid="case02-journal"
       role="dialog"
       aria-label={t(language, UI_KEYS.notebookTitle)}
-      style={{ position: 'absolute', top: '7.5rem', left: '50%', transform: 'translateX(-50%)' }}
+      style={{ position: 'absolute', top: '7.25rem', left: '50%', transform: 'translateX(-50%)' }}
     >
       <header>
         <div className="paper-overlay-heading">
@@ -45,6 +45,7 @@ export function Case02Journal({
             viewBox="0 0 24 24"
             fill="none"
             aria-hidden="true"
+            focusable="false"
           >
             <path d="M5 3.5h12.5A2 2 0 0 1 19.5 5.5v13a2 2 0 0 1-2 2H5v-17Z" stroke="#D4B47C" strokeWidth="1.6" />
             <path d="M8.5 3.5v17" stroke="#A68B60" strokeWidth="1.4" />
@@ -71,7 +72,11 @@ export function Case02Journal({
       ) : (
         <ul className="notebook-cards">
           {cards.map((card, index) => (
-            <li key={card.evidenceId} className="casebook-card">
+            <li
+              key={card.evidenceId}
+              className="casebook-card"
+              data-testid={`case02-journal-card-${card.evidenceId}`}
+            >
               <span className="casebook-index" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </span>

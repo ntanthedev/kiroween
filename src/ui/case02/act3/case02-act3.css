@@ -1,0 +1,257 @@
+/* Case #02 ACT3 Margaret POV (19:12-19:14) & Rewind styles (1280x720 safe, WCAG AA+). */
+.case02-act3-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.5rem 1.25rem;
+  box-sizing: border-box;
+  color: #f6efe2;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  pointer-events: auto;
+  overflow-y: auto;
+}
+
+.case02-act3-root[data-attention='active'] {
+  background: radial-gradient(circle at 50% 42%, rgba(28, 14, 14, 0.42), rgba(14, 8, 9, 0.78));
+}
+
+.case02-act3-root[data-attention='eased'] {
+  background: radial-gradient(circle at 50% 42%, rgba(20, 28, 32, 0.34), rgba(12, 16, 19, 0.7));
+  transition: background 600ms ease-out;
+}
+
+.case02-act3-hud {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.case02-act3-hud-stage {
+  max-width: 42rem;
+  background: rgba(18, 14, 12, 0.86);
+  border: 1px solid rgba(217, 181, 116, 0.48);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.case02-act3-objective {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f7efe0;
+}
+
+.case02-act3-question {
+  margin: 0.2rem 0 0;
+  font-size: 0.94rem;
+  color: #e6d7be;
+}
+
+.case02-act3-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.case02-act3-clock {
+  display: inline-block;
+  min-width: 4.5rem;
+  text-align: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.4rem;
+  background: rgba(18, 13, 10, 0.9);
+  border: 1px solid #d9b574;
+  color: #f7efe0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.case02-act3-pause-btn {
+  min-height: 2.5rem;
+  min-width: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid #b08a52;
+  background: #1b1410;
+  color: #f7efe0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-rewind-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(6, 7, 9, 0.76);
+}
+
+.case02-rewind-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(217, 181, 116, 0.07) 0px,
+    rgba(217, 181, 116, 0.07) 2px,
+    rgba(0, 0, 0, 0.22) 2px,
+    rgba(0, 0, 0, 0.22) 5px
+  );
+}
+
+.case02-rewind-scanlines[data-variant='still'] {
+  background: rgba(16, 18, 22, 0.35);
+}
+
+.case02-act3-panel {
+  position: relative;
+  z-index: 3;
+  width: min(62rem, 100%);
+  margin: 0.65rem auto 0;
+  background: rgba(24, 18, 15, 0.94);
+  border: 1px solid #b08a52;
+  border-radius: 0.65rem;
+  padding: 1rem 1.25rem;
+  box-sizing: border-box;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.case02-act3-disclaimer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.45rem;
+  background: #241b15;
+  border-left: 4px solid #d9b574;
+}
+
+.case02-simulated-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #d9b574;
+  color: #120d0a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.case02-act3-disclaimer-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #f5ecdc;
+}
+
+.case02-act3-browser-frame {
+  border: 1px solid rgba(176, 138, 82, 0.55);
+  border-radius: 0.5rem;
+  background: #191512;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.case02-act3-digest-art {
+  max-height: 8.5rem;
+  width: 100%;
+  border-radius: 0.35rem;
+  margin: 0.45rem 0;
+}
+
+.case02-beat1-hijack-modal {
+  margin-top: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.45rem;
+  background: #471416;
+  border: 2px solid #e05a52;
+  color: #fff5f2;
+}
+
+.case02-beat2-anchors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.65rem 0;
+}
+
+.case02-anchor-card {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.5rem;
+  background: #1f282a;
+  border: 1px solid #6ec4b8;
+  color: #f4f7f6;
+}
+
+.case02-anchor-card[data-revealed='false'] {
+  opacity: 0.55;
+}
+
+.case02-decision-choices {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.case02-pov-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 0.45rem;
+  border: 1px solid #d9b574;
+  background: #241b15;
+  color: #f7efe0;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case02-pov-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.case02-outcome-enactment {
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.5rem;
+  background: #211a16;
+  border: 1px solid #b08a52;
+  margin-bottom: 0.75rem;
+}
+
+.case02-act3-narrative {
+  margin: 0.5rem 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f7efe0;
+}
+
+.case02-act3-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.case02-act3-primary-btn {
+  padding: 0.65rem 1.15rem;
+  border-radius: 0.45rem;
+  border: 1px solid #d9b574;
+  background: #d9b574;
+  color: #120d0a;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case02-act3-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

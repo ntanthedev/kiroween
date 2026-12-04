@@ -45,10 +45,10 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
 
 ### `C2A-M1` — Procedural PBR Palette, Pure Art Math & Vector SVG Foundations
 
-- [ ] 1. Build the deterministic 18-texture PBR library, pure parametric math, and 5 vector SVG illustrations
+- [x] 1. Build the deterministic 18-texture PBR library, pure parametric math, and 5 vector SVG illustrations
   - Parallel: `1.1`, `1.3`, and `1.5` own completely disjoint paths and run simultaneously in Wave 0; `1.2` follows `1.1`, `1.4` follows `1.3`, and `1.6` follows `1.5`.
 
-  - [ ] 1.1 Synthesize the 18-texture Mulberry32 `THREE.DataTexture` PBR & screen library
+  - [x] 1.1 Synthesize the 18-texture Mulberry32 `THREE.DataTexture` PBR & screen library
     - ID: `case-02-environment-art/1.1`
     - Covers: `R4.1`–`R4.5`, `R7.2`, `R7.4`, `R7.5`, `R7.6`; design §1.1 (`T-01`–`T-18`), §1.2, `DD-1`
     - Depends on: none
@@ -67,7 +67,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/1.1: synthesize 18-texture Mulberry32 PBR and screen library`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 7.2, 7.4, 7.5, 7.6_
 
-  - [ ] 1.2 Write deterministic synthesis, border-alpha, and follow-factor property tests (`Property 1`, `Property 2`)
+  - [x] 1.2 Write deterministic synthesis, border-alpha, and follow-factor property tests (`Property 1`, `Property 2`)
     - ID: `case-02-environment-art/1.2`
     - **Property 1: Deterministic, Cached, Border-Clean, Glyph-Free `DataTexture` Synthesis**
     - **Property 2: Screen & Dock Follow-Factor Clamping and Blackout Safety**
@@ -81,7 +81,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/1.2: property tests P1 and P2 for case02Textures`.
     - _Requirements: 3.1, 4.1, 4.2, 4.3, 4.4, 4.5, 7.2, 7.4, 7.6, 8.2_
 
-  - [ ] 1.3 Implement pure parametric pendulum, clock-hand, catenary yarn, scare-dip, and dust-mote math
+  - [x] 1.3 Implement pure parametric pendulum, clock-hand, catenary yarn, scare-dip, and dust-mote math
     - ID: `case-02-environment-art/1.3`
     - Covers: `R5.2`, `R5.3`, `R5.4`, `R5.7`, `R5.8`, `R6.4`, `R6.5`, `R7.3`, `R8.4`; design §2.1, §2.6
     - Depends on: none
@@ -93,7 +93,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/1.3: pure parametric art math and scare envelopes`.
     - _Requirements: 5.2, 5.3, 5.4, 5.7, 5.8, 6.4, 6.5, 7.3, 8.4_
 
-  - [ ] 1.4 Write motion-freeze, flash-ceiling, and catenary yarn property tests (`Property 5`, `Property 6`)
+  - [x] 1.4 Write motion-freeze, flash-ceiling, and catenary yarn property tests (`Property 5`, `Property 6`)
     - ID: `case-02-environment-art/1.4`
     - **Property 5: Motion Freeze Under `pauseOpen || reduceEffects` and Flash-Rate Ceiling**
     - **Property 6: 3D Catenary Yarn Sag and `C2_SCARE_05` Recoil Continuity**
@@ -107,7 +107,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/1.4: property tests P5 and P6 for case02ArtMath`.
     - _Requirements: 5.2, 5.3, 5.4, 5.7, 5.8, 6.4, 6.5, 7.3, 8.4_
 
-  - [ ] 1.5 Author the 5 original narrative and forensic vector SVG illustrations (P1)
+  - [x] 1.5 Author the 5 original narrative and forensic vector SVG illustrations (P1)
     - ID: `case-02-environment-art/1.5`
     - Covers: `R1.5`, `R9.1`–`R9.4`, `R11.1`; design §3, `DD-4`, `DD-5`
     - Depends on: none
@@ -119,7 +119,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/1.5: 5 narrative and forensic vector SVG illustrations`.
     - _Requirements: 1.5, 9.1, 9.2, 9.3, 9.4, 11.1_
 
-  - [ ] 1.6 Write SVG accessibility, bilingual diacritic, and multi-mount zero-duplicate-ID property tests (`Property 7`)
+  - [x] 1.6 Write SVG accessibility, bilingual diacritic, and multi-mount zero-duplicate-ID property tests (`Property 7`)
     - ID: `case-02-environment-art/1.6`
     - **Property 7: Vector SVG Accessibility, Static Purity, and Multi-Mount ID Safety**
     - **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 10.2, 11.1**
@@ -135,10 +135,10 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
 
 ### `C2A-M2` — 1920s Ohio Craftsman Architecture, Storm Bay Alcove & Parametric 3D Props
 
-- [ ] 2. Construct the 3-zone Craftsman interior skin, storm bay alcove, and 9 parametric prop modules
+- [x] 2. Construct the 3-zone Craftsman interior skin, storm bay alcove, and 9 parametric prop modules
   - Parallel: `2.1`, `2.2`, and `2.3` own disjoint files under `src/world/case02/art/` and run in parallel in Wave 1 once `1.1` and `1.3` (plus `case02Layout.ts` from `case-02-investigation-study`) are on base; `2.4` verifies the full assembly.
 
-  - [ ] 2.1 Build `CraftsmanRoomArt.tsx` and `BayWindowAlcove.tsx` (`C2-A01`, `C2-A02`)
+  - [x] 2.1 Build `CraftsmanRoomArt.tsx` and `BayWindowAlcove.tsx` (`C2-A01`, `C2-A02`)
     - ID: `case-02-environment-art/2.1`
     - Covers: `R2.1`–`R2.3`, `R3.3`, `R3.4`, `R6.1`–`R6.5`; design §2.2 (`C2-A01`, `C2-A02`), §2.3, `DD-2`–`DD-4`
     - Depends on: `1.1`, `1.3`, `case-02-investigation-study/1.1` (`case02Layout.ts` constants)
@@ -151,7 +151,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/2.1: Craftsman 3-zone room art and 3-faceted storm bay alcove`.
     - _Requirements: 2.1, 2.2, 2.3, 3.2, 3.3, 3.4, 6.1, 6.2, 6.3, 6.4, 6.5_
 
-  - [ ] 2.2 Build `GrandfatherClock3D.tsx`, `WingbackChair3D.tsx`, `EndTableCluster.tsx`, and `HearthMantelArt.tsx` (`C2-A03`, `C2-A08`, `C2-A09`)
+  - [x] 2.2 Build `GrandfatherClock3D.tsx`, `WingbackChair3D.tsx`, `EndTableCluster.tsx`, and `HearthMantelArt.tsx` (`C2-A03`, `C2-A08`, `C2-A09`)
     - ID: `case-02-environment-art/2.2`
     - Covers: `R2.4`, `R2.5`, `R5.1`, `R5.2`, `R5.4`, `R5.6`, `R7.5`, `R7.6`, `R8.2`; design §2.2, §2.5, §2.6
     - Depends on: `1.1`, `1.3`, `case-02-investigation-study/1.1`
@@ -164,7 +164,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/2.2: grandfather clock, wingback parlor cluster, phone dock and hearth mantel`.
     - _Requirements: 2.4, 2.5, 5.1, 5.2, 5.4, 5.6, 7.5, 7.6, 8.2_
 
-  - [ ] 2.3 Build `BankersLamp3D`, `SpiralPlanner3D`, `AllInOneMonitor3D`, `CredenzaDossierArt`, `CorkPinboard3D`, and `DustMotesInstanced` (`C2-A04`–`C2-A07`, `C2-A10`, `C2-A11`)
+  - [x] 2.3 Build `BankersLamp3D`, `SpiralPlanner3D`, `AllInOneMonitor3D`, `CredenzaDossierArt`, `CorkPinboard3D`, and `DustMotesInstanced` (`C2-A04`–`C2-A07`, `C2-A10`, `C2-A11`)
     - ID: `case-02-environment-art/2.3`
     - Covers: `R3.1`, `R3.5`, `R5.1`, `R5.3`, `R5.5`–`R5.8`, `R7.1`–`R7.4`, `R7.6`, `R8.1`–`R8.3`; design §2.2, §2.5, §2.6
     - Depends on: `1.1`, `1.3`, `case-02-investigation-study/1.1`
@@ -180,7 +180,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/2.3: study desk props, 24in monitor webcam LED, 3D catenary pinboard and instanced dust motes`.
     - _Requirements: 3.1, 3.5, 5.1, 5.3, 5.5, 5.6, 5.7, 5.8, 7.1, 7.2, 7.3, 7.4, 7.6, 8.1, 8.2, 8.3_
 
-  - [ ] 2.4 Write pure-Node 3D geometry, `noRaycast`, walk-strip clearance, triangle/light budget & boundary property tests (`Property 4`, `Property 8`)
+  - [x] 2.4 Write pure-Node 3D geometry, `noRaycast`, walk-strip clearance, triangle/light budget & boundary property tests (`Property 4`, `Property 8`)
     - ID: `case-02-environment-art/2.4`
     - **Property 4: Raycast Immunity and Straight-Walk Corridor Clearance**
     - **Property 8: Selector-Only Access and ESLint Layer Boundary Compliance**
@@ -198,10 +198,10 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
 
 ### `C2A-M3` — Cross-Spec Scene/Scare Wiring, 2D Overlay SVG Integration & `CREDITS.md`
 
-- [ ] 3. Wire 3D environment art, 2D vector SVGs, and `CREDITS.md` in their designated join turns
+- [x] 3. Wire 3D environment art, 2D vector SVGs, and `CREDITS.md` in their designated join turns
   - Parallel: `3.1`, `3.2`, and `3.3` own disjoint target files (`src/world/case02/*` vs `src/ui/case02/*` vs `src/world/assets/CREDITS.md`) and run in parallel in Wave 2 once their sibling scene/overlay hosts have landed.
 
-  - [ ] 3.1 Wire `20:45` Present & `19:12` POV 3D art and scare states into Case #02 World scenes (`J-C2-1`–`J-C2-4`)
+  - [x] 3.1 Wire `20:45` Present & `19:12` POV 3D art and scare states into Case #02 World scenes (`J-C2-1`–`J-C2-4`)
     - ID: `case-02-environment-art/3.1`
     - Covers: `R1.2`, `R1.6`, `R3.1`, `R3.4`, `R7.2`–`R7.6`, `R8.1`–`R8.4`; design §2.4, §2.5, §6 (`J-C2-1`–`J-C2-4`)
     - Depends on: `2.4`, `case-02-investigation-study` (`MargaretStudyRoom`, `Case02PresentScene`, `Case02Scares`), `case-02-rewind-and-notebook` (`Case02FlashbackScene`)
@@ -213,7 +213,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/3.1: wire Craftsman 3D art and scare visuals across 20:45 and 19:12 scenes`.
     - _Requirements: 1.2, 1.6, 3.1, 3.4, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.4_
 
-  - [ ] 3.2 Wire the 5 vector SVG illustrations into Case #02 2D overlays and briefing/board headers (`J-C2-6`)
+  - [x] 3.2 Wire the 5 vector SVG illustrations into Case #02 2D overlays and briefing/board headers (`J-C2-6`)
     - ID: `case-02-environment-art/3.2`
     - Covers: `R9.1`–`R9.5`, `R10.1`–`R10.4`; design §3, §6 (`J-C2-6`)
     - Depends on: `1.6`, `case-02-investigation-study` (`Case02Briefing`, `Case02Board`, `MargaretComputer`, `MargaretPhone`, `MantelKeepsakeOverlay`)
@@ -225,7 +225,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/3.2: wire 5 vector SVG illustrations into Case 02 overlays and headers`.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 3.3 Append Case #02 procedural 3D & SVG credits to `CREDITS.md` and verify non-destructive superset (`Property 9`, `J-C2-7`)
+  - [x] 3.3 Append Case #02 procedural 3D & SVG credits to `CREDITS.md` and verify non-destructive superset (`Property 9`, `J-C2-7`)
     - ID: `case-02-environment-art/3.3`
     - **Property 9: Non-Destructive `CREDITS.md` Superset Invariant**
     - **Validates: Requirements 11.2, 11.3**
@@ -242,9 +242,9 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
 
 ### `C2A-M4` — Headless 20-Shot `virtualPointerLock.ts` Suite, WebGL `perfProbe` & Round QA
 
-- [ ] 4. Verify all 20 Shots and WebGL budgets in headless Chromium and publish `capture-log.md`
+- [x] 4. Verify all 20 Shots and WebGL budgets in headless Chromium and publish `capture-log.md`
 
-  - [ ] 4.1 Build `case02Shots.ts`, headless `case02Capture.spec.ts`, and `case02Perf.spec.ts` (`Property 3`, `Property 10`)
+  - [x] 4.1 Build `case02Shots.ts`, headless `case02Capture.spec.ts`, and `case02Perf.spec.ts` (`Property 3`, `Property 10`)
     - ID: `case-02-environment-art/4.1`
     - **Property 3: Spawn Focal Luminance Dominance and Hearth Mantel Contrast**
     - **Property 10: WebGL Frame Geometry, Light Count, and Bundle Ceiling Compliance**
@@ -260,7 +260,7 @@ Work is organized into four milestones (`C2A-M1` through `C2A-M4`), ordered so p
     - Handoff evidence: commit `case-02-environment-art/4.1: headless 20-shot virtualPointerLock capture and WebGL perfProbe suite`.
     - _Requirements: 2.4, 3.1, 3.4, 5.1, 12.1, 12.2, 12.3, 12.4, 12.6_
 
-  - [ ] 4.2 Execute full 20-shot Same-Angle-Pair & WebGL QA round and author `capture-log.md`
+  - [x] 4.2 Execute full 20-shot Same-Angle-Pair & WebGL QA round and author `capture-log.md`
     - ID: `case-02-environment-art/4.2`
     - Covers: `R2.6`, `R10.1`–`R10.4`, `R11.1`–`R11.3`, `R12.1`–`R12.6`; design §5.2, §5.3, requirements "Criteria Awaiting a Human Look"
     - Depends on: `4.1`

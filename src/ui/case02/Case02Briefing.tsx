@@ -1,9 +1,11 @@
-// Case #02 CASE_BRIEFING screen: Margaret Wilson's call & saved dossier consent.
-// Plays `callRingWithRain` on mount and stops all sounds on unmount.
+// Case #02 CASE_BRIEFING screen: Margaret & Emily Wilson's 20:45 intake call,
+// OhioHouseMapArt archival floorplan vignette, saved-dossier consent note,
+// Accept button (focused on mount), and Back-to-Board / Escape return.
 import { useEffect, useRef } from 'react';
 import {
   acceptCase02,
   CASE02_BRIEFING_KEYS,
+  exitCase02ToBoard,
   getCase02Preferences,
   type Case02Store,
 } from '../../engine/case02';
@@ -13,6 +15,7 @@ import { BriefingGuidance } from '../screens/CaseBriefing';
 import type { UiSound } from '../sound';
 import '../theme/phase-screens.css';
 import { UI_KEYS } from '../uiKeys';
+import { OhioHouseMapArt } from './art';
 import './case02-room.css';
 import { useCase02Language, useCase02Selector } from './hooks';
 
@@ -53,7 +56,7 @@ function CallSignalIcon() {
   );
 }
 
-/** Case #02 briefing screen introducing Margaret Wilson and her saved dossier. */
+/** Case #02 20:45 intake briefing screen with archival floorplan and Back to Case Board. */
 export function Case02Briefing({
   case02Store,
   sound,
@@ -78,6 +81,18 @@ export function Case02Briefing({
     return () => sound.stopAll();
   }, [sound]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if ((event.key === 'Escape' || event.code === 'Escape') && !event.repeat && !event.defaultPrevented) {
+        event.preventDefault();
+        case02Store.dispatch(exitCase02ToBoard());
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [case02Store]);
+
   return (
     <main
       className="phase-screen case-briefing case02-briefing"
@@ -99,11 +114,16 @@ export function Case02Briefing({
               <span className="briefing-live-dot" aria-hidden="true" />
               <h1>{t(language, CASE02_BRIEFING_KEYS.heading)}</h1>
             </div>
-            <div className="briefing-wave" aria-hidden="true">
+            <div
+              className="briefing-wave"
+              aria-label={t(language, UI_KEYS.briefingWaveform)}
+              data-static={reduceEffects ? 'true' : 'false'}
+            >
               {WAVE_BARS.map(({ delay, heightPct }, index) => (
                 <span
                   key={index}
                   style={{
+                    animationName: reduceEffects ? 'none' : undefined,
                     animationDelay: `${delay}s`,
                     height: `${heightPct}%`,
                   }}
@@ -112,39 +132,61 @@ export function Case02Briefing({
             </div>
           </header>
 
-          <div className="briefing-caller-row">
-            <CallSignalIcon />
-            <span className="briefing-caller-label">
-              {t(language, UI_KEYS.briefingCallerLabel)}
-            </span>
-            <p className="briefing-caller">
-              <strong>{t(language, CASE02_BRIEFING_KEYS.caller)}</strong>
-              <span className="briefing-role-pill">
-                {t(language, CASE02_BRIEFING_KEYS.callerRole)}
-              </span>
-            </p>
-          </div>
+          <div className="case02-briefing-grid">
+            <div className="case02-briefing-copy">
+              <div className="briefing-caller-row">
+                <CallSignalIcon />
+                <span className="briefing-caller-label">
+                  {t(language, UI_KEYS.briefingCallerLabel)}
+                </span>
+                <p className="briefing-caller">
+                  <strong>{t(language, CASE02_BRIEFING_KEYS.caller)}</strong>
+                  <span className="briefing-role-pill">
+                    {t(language, CASE02_BRIEFING_KEYS.callerRole)}
+                  </span>
+                </p>
+              </div>
 
-          <div className="briefing-transcript">
-            <blockquote data-evidence="briefing-dialogue">
-              {t(language, CASE02_BRIEFING_KEYS.dialogue)}
-            </blockquote>
-          </div>
+              <div className="briefing-transcript">
+                <blockquote data-evidence="briefing-dialogue">
+                  {t(language, CASE02_BRIEFING_KEYS.dialogue)}
+                </blockquote>
+              </div>
 
-          <p className="case02-briefing-consent" data-evidence="briefing-consent">
-            {t(language, CASE02_BRIEFING_KEYS.consentNote)}
-          </p>
+              <p className="case02-briefing-consent" data-evidence="briefing-consent">
+                {t(language, CASE02_BRIEFING_KEYS.consentNote)}
+              </p>
+            </div>
+
+            <figure className="case02-briefing-map" data-testid="case02-briefing-map">
+              <OhioHouseMapArt
+                label={t(language, CASE02_BRIEFING_KEYS.houseMapAlt)}
+                className="case02-briefing-map-svg"
+                highlightZone="all"
+              />
+            </figure>
+          </div>
         </section>
 
-        <button
-          ref={acceptRef}
-          type="button"
-          className="primary"
-          data-testid="case02-briefing-accept"
-          {...activateProps(() => case02Store.dispatch(acceptCase02()))}
-        >
-          {t(language, CASE02_BRIEFING_KEYS.accept)}
-        </button>
+        <div className="case02-briefing-actions">
+          <button
+            ref={acceptRef}
+            type="button"
+            className="primary"
+            data-testid="case02-briefing-accept"
+            {...activateProps(() => case02Store.dispatch(acceptCase02()))}
+          >
+            {t(language, CASE02_BRIEFING_KEYS.accept)}
+          </button>
+          <button
+            type="button"
+            className="secondary case02-briefing-back-btn"
+            data-testid="case02-briefing-back"
+            {...activateProps(() => case02Store.dispatch(exitCase02ToBoard()))}
+          >
+            {t(language, CASE02_BRIEFING_KEYS.backToBoard)}
+          </button>
+        </div>
       </div>
     </main>
   );
