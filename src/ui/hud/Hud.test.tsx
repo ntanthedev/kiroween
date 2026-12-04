@@ -2,15 +2,23 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   createStore,
+  getCurrentHint,
   getPhase,
   openDeductionBoard,
   openObj01Closeup,
   openPhone,
+  requestHint,
   setLanguage,
   type EngineEvent,
   type EngineStore,
 } from '../../engine';
-import { ACT1_PREFIX, freshEngineForTest, reachAct3, reachAllClues } from '../../engine/__fixtures__/reach';
+import {
+  ACT1_PREFIX,
+  freshEngineForTest,
+  reachAct3,
+  reachAllClues,
+  reachAllSolved,
+} from '../../engine/__fixtures__/reach';
 import { createInteractionChannel, type PointerLockPort } from '../../interaction/channel';
 import { en } from '../../locales/en';
 import { uiEn } from '../../locales/ui.en';
@@ -18,6 +26,7 @@ import { uiVi } from '../../locales/ui.vi';
 import { vi as viText } from '../../locales/vi';
 import { UI_KEYS } from '../uiKeys';
 import { CLUE_NOTICE_MS } from './ClueNotice';
+import { HintPanel } from './HintPanel';
 import { Hud } from './Hud';
 
 /** A real store in ACT1 (English), a real channel with a fake native port, and a hand to feed events. */
@@ -184,12 +193,13 @@ describe('Label_Bar', () => {
   });
 });
 
-describe('Label_Bar rows of OBJ_02 to OBJ_05', () => {
+describe('Label_Bar rows of OBJ_02 to OBJ_06', () => {
   const rows = [
     ['OBJ_02', UI_KEYS.labelObj02Name, UI_KEYS.labelObj02Action],
     ['OBJ_03', UI_KEYS.labelObj03Name, UI_KEYS.labelObj03Action],
     ['OBJ_04', UI_KEYS.labelObj04Name, UI_KEYS.labelObj04Action],
     ['OBJ_05', UI_KEYS.labelObj05Name, UI_KEYS.labelObj05Action],
+    ['OBJ_06', UI_KEYS.labelObj06Name, UI_KEYS.labelObj06Action],
   ] as const;
   test.each(rows)('%s shows its name and E action in English and in Vietnamese', (point, name, action) => {
     const { store, channel } = setUp();
@@ -200,11 +210,13 @@ describe('Label_Bar rows of OBJ_02 to OBJ_05', () => {
     act(() => store.dispatch(setLanguage('VI')));
     expect(screen.getByTestId('label-bar').textContent).toBe(`[${uiVi[name]} • E: ${uiVi[action]}]`);
   });
-  test('OBJ_06 has no row', () => {
+  test('OBJ_06 renders the Deduction Board pinboard prompt in EN and VI', () => {
     const { store, channel } = setUp();
     render(<Hud store={store} channel={channel} />);
     act(() => channel.target.set('OBJ_06'));
-    expect(screen.queryByTestId('label-bar')).toBeNull();
+    expect(screen.getByTestId('label-bar').textContent).toBe('[Pinboard • E: Open the Deduction Board]');
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('label-bar').textContent).toBe('[Bảng ghim • E: Mở bảng suy luận]');
   });
 });
 describe('Stage and clock', () => {
@@ -249,6 +261,7 @@ describe('Stage and clock', () => {
     expect(screen.queryByTestId('hud-clock')).toBeNull();
     expect(screen.queryByTestId('hud-pause')).toBeNull();
     expect(screen.queryByTestId('hud-bottom-bar')).toBeNull();
+    expect(screen.queryByTestId('hint-panel')).toBeNull();
   });
 });
 describe('Pause button', () => {
@@ -308,5 +321,84 @@ describe('Bottom bar', () => {
     expect(getPhase(store.getState())).toBe('ACT2');
     render(<Hud store={store} channel={channel} />);
     expect(screen.getByTestId('hud-bottom-bar').textContent).toBe('Tab: Notebook | Q: Deduction board | H: Assistant (Hints)');
+  });
+});
+
+describe('HintPanel', () => {
+  test('renders nothing while getCurrentHint returns null', () => {
+    const { store, channel } = setUp();
+    expect(getCurrentHint(store.getState())).toBeNull();
+    render(<Hud store={store} channel={channel} />);
+    expect(screen.queryByTestId('hint-panel')).toBeNull();
+  });
+
+  test('renders heading and localized hint text when active, and updates on language switch', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+
+    act(() => store.dispatch(requestHint()));
+    const hint = getCurrentHint(store.getState());
+    expect(hint).not.toBeNull();
+
+    const panel = screen.getByTestId('hint-panel');
+    expect(panel.tagName).toBe('ASIDE');
+    expect(panel.className).toBe('hint-panel');
+    expect(panel.getAttribute('role')).toBe('status');
+    expect(panel.getAttribute('data-hint-tier')).toBe(hint!.tier);
+    expect(panel.style.pointerEvents).toBe('none');
+    expect(screen.getByTestId('hint-heading').textContent).toBe(uiEn[UI_KEYS.hintHeading]);
+    expect(screen.getByTestId('hint-text').textContent).toBe(en[hint!.textKey]);
+    expect(screen.getByTestId('hint-text').getAttribute('data-evidence')).toBe('hint-text');
+
+    act(() => store.dispatch(setLanguage('VI')));
+    expect(screen.getByTestId('hint-heading').textContent).toBe(uiVi[UI_KEYS.hintHeading]);
+    expect(screen.getByTestId('hint-text').textContent).toBe(viText[hint!.textKey]);
+
+    act(() => store.dispatch(setLanguage('EN')));
+    expect(screen.getByTestId('hint-heading').textContent).toBe(uiEn[UI_KEYS.hintHeading]);
+    expect(screen.getByTestId('hint-text').textContent).toBe(en[hint!.textKey]);
+  });
+
+  test('hides again when progress clears the current hint and shows the next hint on a new request', () => {
+    const { store, channel } = setUp();
+    render(<Hud store={store} channel={channel} />);
+
+    act(() => store.dispatch(requestHint()));
+    expect(screen.getByTestId('hint-text').textContent).toBe(en['hint.passcode']);
+
+    act(() => store.dispatch(openObj01Closeup()));
+    expect(getCurrentHint(store.getState())).toBeNull();
+    expect(screen.queryByTestId('hint-panel')).toBeNull();
+
+    act(() => store.dispatch(requestHint()));
+    expect(screen.getByTestId('hint-panel').getAttribute('data-hint-tier')).toBe('AREA');
+    expect(screen.getByTestId('hint-text').textContent).toBe(en['hint.area.OBJ_02']);
+  });
+
+  test('shows conclusion and reconstruct hints in ACT2 and renders nothing in ACT3', () => {
+    const boardStore = createStore(reachAllClues());
+    const { channel } = createInteractionChannel(boardStore);
+    boardStore.dispatch(openDeductionBoard());
+    boardStore.dispatch(setLanguage('EN'));
+    const { unmount } = render(<Hud store={boardStore} channel={channel} />);
+    expect(screen.queryByTestId('hint-panel')).toBeNull();
+
+    act(() => boardStore.dispatch(requestHint()));
+    expect(screen.getByTestId('hint-panel').getAttribute('data-hint-tier')).toBe('CONCLUSION_QUESTION');
+    expect(screen.getByTestId('hint-text').textContent).toBe(en['hint.question.DED_01']);
+    unmount();
+
+    const solvedStore = createStore(reachAllSolved());
+    const { channel: solvedChannel } = createInteractionChannel(solvedStore);
+    solvedStore.dispatch(setLanguage('EN'));
+    const { unmount: unmountSolved } = render(<Hud store={solvedStore} channel={solvedChannel} />);
+    act(() => solvedStore.dispatch(requestHint()));
+    expect(screen.getByTestId('hint-panel').getAttribute('data-hint-tier')).toBe('RECONSTRUCT_POINTER');
+    expect(screen.getByTestId('hint-text').textContent).toBe(en['hint.reconstruct']);
+    unmountSolved();
+
+    const act3Store = createStore(reachAct3());
+    render(<HintPanel store={act3Store} />);
+    expect(screen.queryByTestId('hint-panel')).toBeNull();
   });
 });
