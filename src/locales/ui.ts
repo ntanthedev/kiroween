@@ -1,9 +1,12 @@
 // The one text helper for src/ui and src/app (DD-16). It resolves a key from
 // the UI dictionaries (ui.vi.ts / ui.en.ts) first, then from the engine
-// Locale_Text (index.ts, read-only), and fills `{name}` placeholders.
+// Locale_Text (index.ts, read-only), then from Case #02 dictionaries
+// (case02.vi.ts / case02.en.ts), and fills `{name}` placeholders.
 //
 // It does not import src/engine: the caller passes the language value from
 // `getPreferences(state).language`.
+import { case02En } from './case02.en';
+import { case02Vi } from './case02.vi';
 import { locales } from './index';
 import { uiEn } from './ui.en';
 import { uiVi } from './ui.vi';
@@ -21,6 +24,11 @@ const uiDictionaries: Record<UiLanguage, Readonly<Record<string, string>>> = {
 const engineDictionaries: Record<UiLanguage, Readonly<Record<string, string>>> = {
   VI: locales.vi,
   EN: locales.en,
+};
+
+const case02Dictionaries: Record<UiLanguage, Readonly<Record<string, string>>> = {
+  VI: case02Vi,
+  EN: case02En,
 };
 
 /** The `{name}` placeholders of a template, in order of first appearance. */
@@ -45,11 +53,14 @@ export function t(
 ): string {
   const ui = uiDictionaries[language];
   const engine = engineDictionaries[language];
+  const case02 = case02Dictionaries[language];
   const template = Object.hasOwn(ui, key)
     ? ui[key]
     : Object.hasOwn(engine, key)
       ? engine[key]
-      : undefined;
+      : Object.hasOwn(case02, key)
+        ? case02[key]
+        : undefined;
   if (template === undefined) throw new Error(`Unknown text key "${key}" (${language}).`);
   return template.replace(PLACEHOLDER, (_whole, name: string) => {
     if (!Object.hasOwn(vars, name)) {
