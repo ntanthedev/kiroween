@@ -55,8 +55,8 @@ for (const viewport of VIEWPORTS) {
     page,
     baseURL,
   }) => {
-    // Margin for headless software WebGL frames (especially at 1920x1080).
-    test.setTimeout(360_000);
+    // Margin for headless software WebGL frames (1920x1080 rasterizes 2.25x pixels per frame on 2-core CI runners).
+    test.setTimeout(600_000);
     await page.setViewportSize(viewport);
     const network = recordNetwork(page);
 
