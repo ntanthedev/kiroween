@@ -44,9 +44,10 @@ import {
 } from '../../engine';
 import type { InteractionChannel } from '../../interaction/channel';
 import { inputGate } from '../../interaction/inputGate';
-import { t } from '../../locales/ui';
+import { t, type UiLanguage } from '../../locales/ui';
 import { useLanguage, useSelector } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
+import { FamilyPhotoArt } from './photos/FamilyPhotoArt';
 
 export type DeductionBoardProps = {
   store: EngineStore;
@@ -74,6 +75,30 @@ type RedStringGeometry = {
 };
 
 const NONE_FEEDBACK: CombinationFeedback = { kind: 'none' };
+const TOTAL_CLUE_SLOTS = 7;
+const TOTAL_CONCLUSION_SLOTS = 3;
+
+const BOARD_SUBJECT_FALLBACKS = {
+  'ui.board.subject.title': {
+    EN: 'Case #01 Subject — Ms. Lan & Minh',
+    VI: 'Hồ sơ #01 — Cô Lan & Minh',
+  },
+  'ui.board.subject.meta': {
+    EN: '23:40 Living Room • 300M VND passbook torn • Missing in heavy rain',
+    VI: 'Phòng khách 23:40 • Sổ tiết kiệm 300 triệu bị xé • Lao ra ngoài trời mưa',
+  },
+} as const;
+
+function resolveSubjectText(
+  language: UiLanguage,
+  key: keyof typeof BOARD_SUBJECT_FALLBACKS,
+): string {
+  try {
+    return t(language, key);
+  } catch {
+    return BOARD_SUBJECT_FALLBACKS[key][language];
+  }
+}
 
 /**
  * Zero-specificity (`:where(...)`) fallback theme so the board stays >= 16 px,
@@ -120,6 +145,138 @@ const FALLBACK_CSS = `
   border: 1px solid #a05a73;
   border-radius: 4px;
   font-weight: 700;
+}
+:where(.deduction-board .board-dossier) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  background-color: #141d1b;
+  background-image: linear-gradient(135deg, rgba(24, 34, 32, 0.96), rgba(14, 21, 20, 0.98));
+  border: 1px solid #a68b60;
+  border-left: 3px solid #b83d39;
+  border-radius: 6px;
+}
+:where(.deduction-board .dossier-photo-pin) {
+  position: relative;
+  flex: 0 0 auto;
+  width: 5.5rem;
+  padding-top: 0.4rem;
+}
+:where(.deduction-board .dossier-pushpin) {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+:where(.deduction-board .dossier-photo-frame) {
+  padding: 0.22rem 0.22rem 0.42rem;
+  background: #dfd3b6;
+  border: 1px solid #a68b60;
+  border-radius: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  transform: rotate(-3deg);
+}
+:where(.deduction-board .dossier-meta-col) {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+:where(.deduction-board .dossier-subject-title) {
+  font-size: max(1.05rem, 16px);
+  line-height: 1.35;
+  color: #e9cf95;
+}
+:where(.deduction-board .dossier-subject-meta) {
+  font-size: max(1rem, 16px);
+  line-height: 1.4;
+  color: #ede6d6;
+}
+:where(.deduction-board .dossier-chips) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+:where(.deduction-board .dossier-chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.18rem 0.65rem;
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f4f1e6;
+  background: #281819;
+  border: 1px solid #c95246;
+  border-radius: 999px;
+}
+:where(.deduction-board .dossier-pin-dot) {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #e05252;
+  flex: 0 0 auto;
+}
+:where(.deduction-board .dossier-chip-thread) {
+  width: 1.25rem;
+  height: 2px;
+  background: #c95246;
+  flex: 0 0 auto;
+}
+:where(.deduction-board [data-evidence]) {
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+}
+:where(.deduction-board .board-clues-empty) {
+  color: #f4f1e6;
+  font-size: max(1rem, 16px);
+}
+:where(.deduction-board .board-empty-slots) {
+  margin-top: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.55rem;
+}
+:where(.deduction-board .empty-clue-slot) {
+  position: relative;
+  min-height: 2.95rem;
+  padding: 0.85rem 0.7rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  background: rgba(15, 23, 22, 0.78);
+  border: 1px dashed rgba(212, 180, 124, 0.36);
+  border-radius: 4px;
+}
+:where(.deduction-board .empty-slot-pin) {
+  position: absolute;
+  top: 0.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #4a1f21;
+  border: 1.5px solid #b84b47;
+}
+:where(.deduction-board .empty-slot-bar) {
+  display: block;
+  height: 0.35rem;
+  border-radius: 2px;
+  background: rgba(212, 180, 124, 0.18);
+}
+:where(.deduction-board .empty-slot-bar.short) {
+  width: 58%;
+}
+:where(.deduction-board .empty-slot-bar.long) {
+  width: 86%;
 }
 :where(.deduction-board .board-canvas) {
   position: relative;
@@ -312,6 +469,7 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
   const runId = useSelector(store, getRunIdentity);
   const cards = useSelector(store, getNotebook);
   const solvedCards = useSelector(store, getSolvedConclusionCards);
+  const solvedCount = useSelector(store, getSolvedCount);
   const conclusionChain = useSelector(store, getConclusionChain);
   const reconstruct = useSelector(store, getReconstruct);
   const hint = useSelector(store, getCurrentHint);
@@ -484,6 +642,47 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
         </button>
       </header>
 
+      <div className="board-dossier" data-testid="board-subject-dossier">
+        <div className="dossier-photo-pin" data-testid="board-subject-photo" aria-hidden="true">
+          <svg
+            className="dossier-pushpin"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+          >
+            <circle cx="9" cy="9" r="6" fill="#9e2424" stroke="#f0c8a8" strokeWidth="1.2" />
+            <circle cx="7.5" cy="7.5" r="2.2" fill="#e5635d" />
+          </svg>
+          <div className="dossier-photo-frame">
+            <FamilyPhotoArt />
+          </div>
+        </div>
+        <div className="dossier-meta-col">
+          <h3 className="dossier-subject-title" data-testid="board-subject-title">
+            {resolveSubjectText(language, 'ui.board.subject.title')}
+          </h3>
+          <p className="dossier-subject-meta" data-testid="board-subject-meta">
+            {resolveSubjectText(language, 'ui.board.subject.meta')}
+          </p>
+          <div className="dossier-chips">
+            <span className="dossier-chip" data-testid="board-clue-progress">
+              <span className="dossier-pin-dot" aria-hidden="true" />
+              {language === 'VI'
+                ? `Manh mối: ${cards.length}/${TOTAL_CLUE_SLOTS}`
+                : `Clues: ${cards.length}/${TOTAL_CLUE_SLOTS}`}
+            </span>
+            <span className="dossier-chip-thread" aria-hidden="true" />
+            <span className="dossier-chip" data-testid="board-conclusion-progress">
+              <span className="dossier-pin-dot" aria-hidden="true" />
+              {language === 'VI'
+                ? `Kết luận: ${solvedCount}/${TOTAL_CONCLUSION_SLOTS}`
+                : `Conclusions: ${solvedCount}/${TOTAL_CONCLUSION_SLOTS}`}
+            </span>
+          </div>
+        </div>
+      </div>
+
       <p className="board-instructions" data-testid="board-instructions">
         {t(language, UI_KEYS.boardInstructions)}
       </p>
@@ -505,9 +704,28 @@ export function DeductionBoard({ store, channel }: DeductionBoardProps) {
         </div>
 
         {cards.length === 0 ? (
-          <p data-testid="board-clues-empty" data-evidence="board-clues-empty">
-            {t(language, UI_KEYS.boardCluesEmpty)}
-          </p>
+          <>
+            <p
+              className="board-clues-empty"
+              data-testid="board-clues-empty"
+              data-evidence="board-clues-empty"
+            >
+              {t(language, UI_KEYS.boardCluesEmpty)}
+            </p>
+            <div
+              className="board-empty-slots"
+              data-testid="board-empty-slots"
+              aria-hidden="true"
+            >
+              {Array.from({ length: TOTAL_CLUE_SLOTS }, (_, idx) => (
+                <div key={idx} className="empty-clue-slot">
+                  <span className="empty-slot-pin" />
+                  <span className="empty-slot-bar short" />
+                  <span className="empty-slot-bar long" />
+                </div>
+              ))}
+            </div>
+          </>
         ) : (
           <div className="board-canvas" ref={canvasRef}>
             {effectiveSelected.length >= 2 ? (
