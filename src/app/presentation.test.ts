@@ -3,12 +3,14 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   advanceBeat,
+  choose,
   confirmRestart,
   confirmTestDeposit,
   createStore,
   getPhoneActions,
   getRunIdentity,
   pressReconstruct,
+  proceedFromConsequence,
   requestRestart,
 } from '../engine';
 import { reachAllSolved } from '../engine/__fixtures__/reach';
@@ -197,17 +199,54 @@ describe('createPresentation', () => {
     vi.advanceTimersByTime(5200);
     store.dispatch(advanceBeat());
     expect(getPhoneActions(store.getState())?.enabled).toBe(false);
+    expect(pressureSetSpy).toHaveBeenCalledTimes(1);
+    expect(pressureSetSpy).toHaveBeenCalledWith(runId, { on: true, periodMs: 450 });
     vi.advanceTimersByTime(6000);
     expect(getPhoneActions(store.getState())?.enabled).toBe(true);
-    expect(pressureSetSpy).not.toHaveBeenCalled();
+    expect(pressureSetSpy).toHaveBeenCalledTimes(1);
 
-    // Run change resets the contract through createInteractionChannel, and presentation cancels its own state.
+    // Run change resets the contract through createInteractionChannel, and presentation cancels its own state
+    // with zero pressure writes on confirmRestart().
     store.dispatch(requestRestart());
     store.dispatch(confirmRestart());
     const nextRunId = getRunIdentity(store.getState());
     expect(nextRunId).not.toBe(runId);
+    expect(pressureSetSpy).toHaveBeenCalledTimes(1);
+    expect(channel.presentationContract.getPressure(nextRunId)).toEqual({ on: false });
     expect(channel.presentationContract.getStep(nextRunId)).toBeNull();
     expect(presentation.presentationClock.current()).toBeNull();
+
+    presentation.dispose();
+  });
+
+  test('writes Beat 4 pressure on at beat4.enter, off synchronously on choose, and nothing on proceedFromConsequence', () => {
+    vi.useFakeTimers();
+    const store = createStore(reachAllSolved());
+    const { channel, writers } = createInteractionChannel(store);
+    const pressureSetSpy = vi.spyOn(writers.pressure, 'set');
+    const presentation = createPresentation({ store, channel, writers });
+    const runId = getRunIdentity(store.getState());
+
+    store.dispatch(pressReconstruct());
+    vi.advanceTimersByTime(4000);
+    store.dispatch(confirmTestDeposit());
+    vi.advanceTimersByTime(900);
+    store.dispatch(advanceBeat());
+    vi.advanceTimersByTime(4400);
+    store.dispatch(advanceBeat());
+    vi.advanceTimersByTime(5200);
+    store.dispatch(advanceBeat());
+    vi.advanceTimersByTime(6000);
+
+    expect(pressureSetSpy.mock.calls).toEqual([[runId, { on: true, periodMs: 450 }]]);
+
+    pressureSetSpy.mockClear();
+    store.dispatch(choose('ANSWER'));
+    expect(pressureSetSpy.mock.calls).toEqual([[runId, { on: false }]]);
+
+    pressureSetSpy.mockClear();
+    store.dispatch(proceedFromConsequence());
+    expect(pressureSetSpy).not.toHaveBeenCalled();
 
     presentation.dispose();
   });
