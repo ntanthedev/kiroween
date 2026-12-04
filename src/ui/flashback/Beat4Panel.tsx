@@ -23,6 +23,7 @@ import { adoptedStepFor } from '../../presentation/router';
 import { SEQUENCES } from '../../presentation/sequences';
 import { useEngineState } from '../hooks';
 import { BeatPanel } from './BeatPanel';
+import { MessageArrival } from './MessageArrival';
 import { PhoneActionButtons } from './PhoneActionButtons';
 import { usePresentation, usePresentationLanguage, usePresentationSelector, useStepRef } from './hooks';
 import { FLASHBACK_UI_KEYS } from './uiKeys';
@@ -71,21 +72,43 @@ export function Beat4Panel() {
           </h3>
           <ol className="beat4-messages" data-testid="beat4-messages">
             {officerKey !== undefined && reached >= OFFICER_STEP ? (
-              <li className="beat4-message" data-testid="beat4-message" data-evidence={officerKey}>
+              <MessageArrival
+                as="li"
+                kind="beat4"
+                step={OFFICER_STEP}
+                className="beat4-message"
+                data-testid="beat4-message"
+                data-evidence={officerKey}
+              >
                 {t(language, officerKey)}
-              </li>
+              </MessageArrival>
             ) : null}
             {followups.map((followup) => (
-              <li key={followup.key} className="beat4-message" data-testid="beat4-message" data-evidence={followup.key}>
+              <MessageArrival
+                key={followup.key}
+                as="li"
+                kind="beat4"
+                step={followup.step}
+                className="beat4-message"
+                data-testid="beat4-message"
+                data-evidence={followup.key}
+              >
                 {t(language, followup.key)}
-              </li>
+              </MessageArrival>
             ))}
           </ol>
         </div>
         {callKey !== undefined && reached >= CALL_STEP ? (
-          <div className="beat4-call" data-testid="beat4-call" data-evidence={callKey}>
+          <MessageArrival
+            as="div"
+            kind="beat4"
+            step={CALL_STEP}
+            className="beat4-call"
+            data-testid="beat4-call"
+            data-evidence={callKey}
+          >
             {t(language, callKey)}
-          </div>
+          </MessageArrival>
         ) : null}
         <PhoneActionButtons />
       </div>

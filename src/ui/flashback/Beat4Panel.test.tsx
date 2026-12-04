@@ -8,6 +8,7 @@ import {
   getClockLabel,
   getPhoneActions,
   setLanguage,
+  setReduceEffects,
   type Action,
   type EngineState,
   type EngineStore,
@@ -251,5 +252,69 @@ describe('Beat4Panel mount with enabled true (R9.10)', () => {
     expect(call()).not.toBeNull();
     expect(seen).toEqual([]);
     expect(setup.audio.calls.length).toBe(soundsBefore);
+  });
+});
+
+describe('Beat4Panel message arrival motion (12.3)', () => {
+  test('marks each officer message and Minh call only at its own step, and never replays on remount', () => {
+    const setup = enterBeat4();
+    const first = mount(setup);
+
+    // officer (600 ms)
+    act(() => setup.clock.advance(at('officer')));
+    const atOfficer = screen.getAllByTestId('beat4-message');
+    expect(atOfficer[0]!.getAttribute('data-arrival')).toBe('active');
+    expect(atOfficer[0]!.getAttribute('data-variant')).toBe('full');
+
+    // follow1 (2200 ms)
+    act(() => setup.clock.advance(at('follow1') - at('officer')));
+    const atFollow1 = screen.getAllByTestId('beat4-message');
+    expect(atFollow1[0]!.getAttribute('data-arrival')).toBeNull();
+    expect(atFollow1[1]!.getAttribute('data-arrival')).toBe('active');
+
+    // Remount mid-sequence at follow1 replays no arrival on already shown items.
+    first.unmount();
+    mount(setup);
+    for (const node of screen.getAllByTestId('beat4-message')) {
+      expect(node.getAttribute('data-arrival')).toBeNull();
+      expect(node.classList.contains('message-arrival--motion')).toBe(false);
+    }
+
+    // follow2 (3800 ms) arrives fresh after the remount.
+    act(() => setup.clock.advance(at('follow2') - at('follow1')));
+    const atFollow2 = screen.getAllByTestId('beat4-message');
+    expect(atFollow2[2]!.getAttribute('data-arrival')).toBe('active');
+    expect(atFollow2[2]!.getAttribute('data-variant')).toBe('full');
+
+    // call (5400 ms) arrives; follow2 clears.
+    act(() => setup.clock.advance(at('call') - at('follow2')));
+    expect(screen.getAllByTestId('beat4-message')[2]!.getAttribute('data-arrival')).toBeNull();
+    expect(call()?.getAttribute('data-arrival')).toBe('active');
+    expect(call()?.getAttribute('data-variant')).toBe('full');
+
+    // settled (6000 ms, done): call clears.
+    act(() => setup.clock.advance(at('settled') - at('call')));
+    expect(call()?.getAttribute('data-arrival')).toBeNull();
+  });
+
+  test('adoption with enabled true plays no arrival on any item', () => {
+    const adopted = setUp(reachBeat4(true));
+    mount(adopted);
+    for (const node of screen.getAllByTestId('beat4-message')) {
+      expect(node.getAttribute('data-arrival')).toBeNull();
+    }
+    expect(screen.getByTestId('beat4-call').getAttribute('data-arrival')).toBeNull();
+  });
+
+  test('under Reduce effects shows motionless highlight with no motion class', () => {
+    const setup = enterBeat4();
+    setup.store.dispatch(setReduceEffects(true));
+    mount(setup);
+    act(() => setup.clock.advance(at('officer')));
+    const officer = screen.getByTestId('beat4-message');
+    expect(officer.getAttribute('data-arrival')).toBe('active');
+    expect(officer.getAttribute('data-variant')).toBe('still');
+    expect(officer.classList.contains('message-arrival--highlight')).toBe(true);
+    expect(officer.classList.contains('message-arrival--motion')).toBe(false);
   });
 });

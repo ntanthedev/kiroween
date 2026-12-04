@@ -7,6 +7,7 @@ import {
   getBeat,
   getRunIdentity,
   setLanguage,
+  setReduceEffects,
   type Action,
   type EngineState,
 } from '../../engine';
@@ -205,5 +206,52 @@ describe('Beat2Panel text rules', () => {
     const ids = ['beat-narration', 'beat2-deposit', 'beat2-withdrawal', 'beat2-group-title', 'beat-explanation'];
     for (const id of ids) expect(screen.getByTestId(id).hasAttribute('data-evidence')).toBe(true);
     for (const node of screen.getAllByTestId('beat2-message')) expect(node.hasAttribute('data-evidence')).toBe(true);
+  });
+});
+describe('Beat2Panel message arrival motion (12.3)', () => {
+  test('marks only the currently arriving group message and clears on later steps, remount and adoption', () => {
+    const setup = live();
+    const first = mount(setup);
+    act(() => setup.clock.advance(400));
+    const atG1 = screen.getAllByTestId('beat2-message');
+    expect(atG1[0]!.getAttribute('data-arrival')).toBe('active');
+    expect(atG1[0]!.getAttribute('data-variant')).toBe('full');
+    expect(atG1[0]!.classList.contains('message-arrival--motion')).toBe(true);
+
+    // Advance to g2: g1 is no longer arriving, only g2 is arriving.
+    act(() => setup.clock.advance(1000));
+    const atG2 = screen.getAllByTestId('beat2-message');
+    expect(atG2[0]!.getAttribute('data-arrival')).toBeNull();
+    expect(atG2[1]!.getAttribute('data-arrival')).toBe('active');
+    expect(atG2[1]!.getAttribute('data-variant')).toBe('full');
+
+    // Remount at g2 plays no arrival for g1 or g2.
+    first.unmount();
+    const second = mount(setup);
+    for (const node of screen.getAllByTestId('beat2-message')) {
+      expect(node.getAttribute('data-arrival')).toBeNull();
+      expect(node.classList.contains('message-arrival--motion')).toBe(false);
+    }
+    second.unmount();
+
+    // Adopted (null ref) shows all messages with no arrival.
+    const adopted = setUp();
+    setStep(adopted, null);
+    mount(adopted);
+    for (const node of screen.getAllByTestId('beat2-message')) {
+      expect(node.getAttribute('data-arrival')).toBeNull();
+    }
+  });
+
+  test('under Reduce effects shows motionless highlight and no motion class on arrival', () => {
+    const setup = live();
+    setup.store.dispatch(setReduceEffects(true));
+    mount(setup);
+    act(() => setup.clock.advance(400));
+    const msg = screen.getByTestId('beat2-message');
+    expect(msg.getAttribute('data-arrival')).toBe('active');
+    expect(msg.getAttribute('data-variant')).toBe('still');
+    expect(msg.classList.contains('message-arrival--highlight')).toBe(true);
+    expect(msg.classList.contains('message-arrival--motion')).toBe(false);
   });
 });
