@@ -1,0 +1,375 @@
+/* Baker-221B Deduction Board theme (pre-authored for investigation-room/15.1).
+   Scoped strictly to .deduction-board so merging IR/15.1 inherits the full
+   ink-green caseboard, aged-cream clue cards, oxidized-red thread connectors,
+   brass conclusion chain, and Reconstruct CTA polish with zero side effects.
+   Readability invariants: >= 16px on [data-evidence], >= 4.5:1 contrast
+   (aiming >= 7:1), solid/opaque surfaces, zero external image references. */
+
+.deduction-board {
+  box-sizing: border-box;
+  width: min(64rem, calc(100% - 3rem));
+  max-height: calc(100% - 8.5rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  color: var(--text-ivory, #f0e8d7);
+  background-color: var(--bg-panel, #17211f);
+  background-image: radial-gradient(circle at 20% 18%, #1c2926 0%, #17211f 58%, #0f1716 100%);
+  border: 1.5px solid var(--brass, #a68b60);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px 0 rgba(212, 180, 124, 0.35),
+    inset 0 0 0 1px rgba(15, 23, 22, 0.7),
+    0 22px 54px rgba(0, 0, 0, 0.65);
+  font-family: var(
+    --font-text,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'DejaVu Sans',
+    'Helvetica Neue',
+    Arial,
+    sans-serif
+  );
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  pointer-events: auto;
+}
+
+.deduction-board header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(166, 139, 96, 0.45);
+}
+
+.deduction-board h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-ivory, #f0e8d7);
+  letter-spacing: 0.02em;
+}
+
+.deduction-board h3,
+.deduction-board h4 {
+  margin: 0;
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  color: var(--brass-bright, #d4b47c);
+}
+
+.deduction-board .close {
+  min-width: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: #2b1818;
+  border: 1px solid var(--red-ox, #934a40);
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.deduction-board .close:hover,
+.deduction-board .close:focus-visible {
+  background: #442221;
+  border-color: var(--brass-bright, #d4b47c);
+  outline: 2px solid var(--brass-bright, #d4b47c);
+  outline-offset: 2px;
+}
+
+/* Caseboard workspace & SVG red-thread layer (strictly non-interactive). */
+.deduction-board .board-canvas,
+.deduction-board .deduction-canvas,
+.deduction-board .board-cards-area {
+  position: relative;
+}
+
+.deduction-board svg.red-string,
+.deduction-board .red-string svg,
+.deduction-board [data-testid='red-string'] {
+  pointer-events: none;
+}
+
+.deduction-board svg line,
+.deduction-board svg path,
+.deduction-board svg polyline {
+  stroke: var(--red-ox, #934a40);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* Clue cards grid: aged cream paper (#dfd3b6) with dark ink (#1b1f1b, 11:1). */
+.deduction-board .clue-cards,
+.deduction-board .deduction-clues,
+.deduction-board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+}
+
+.deduction-board .clue-card,
+.deduction-board .deduction-card,
+.deduction-board [data-clue-id],
+.deduction-board .clue-cards button,
+.deduction-board .deduction-clues button {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.8rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: max(1rem, 16px);
+  line-height: 1.45;
+  color: #1b1f1b;
+  background: #dfd3b6;
+  border: 1px solid var(--brass, #a68b60);
+  border-top: 3px solid var(--brass, #a68b60);
+  border-radius: 4px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.deduction-board .clue-card strong,
+.deduction-board .deduction-card strong,
+.deduction-board [data-clue-id] strong,
+.deduction-board .clue-card h3,
+.deduction-board .deduction-card h3 {
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  color: #1b1f1b;
+  font-size: 1.05rem;
+}
+
+.deduction-board .clue-card:hover,
+.deduction-board .deduction-card:hover,
+.deduction-board [data-clue-id]:hover {
+  background: #e7dcc2;
+  border-color: var(--brass-bright, #d4b47c);
+}
+
+/* Selected clue cards: oxidized-red pin & border accent. */
+.deduction-board .clue-card.selected,
+.deduction-board .deduction-card.selected,
+.deduction-board [data-selected='true'],
+.deduction-board [data-clue-id][aria-pressed='true'],
+.deduction-board .clue-cards button[aria-pressed='true'],
+.deduction-board .deduction-clues button[aria-pressed='true'],
+.deduction-board ul button[aria-pressed='true'] {
+  background: #ece2c9;
+  color: #1b1f1b;
+  border: 2px solid var(--red-ox, #934a40);
+  box-shadow:
+    inset 0 0 0 1px rgba(147, 74, 64, 0.38),
+    0 6px 18px rgba(147, 74, 64, 0.32);
+}
+
+/* Hint-highlighted clue cards (R21.3: marked yellow, high-contrast ink). */
+.deduction-board .clue-card.highlighted,
+.deduction-board .clue-card.hint-highlight,
+.deduction-board .deduction-card.highlighted,
+.deduction-board [data-hint='true'],
+.deduction-board [data-highlighted='true'] {
+  background: #f2e5b2;
+  color: #1b1f1b;
+  border: 2px solid #e6be4c;
+  box-shadow:
+    0 0 0 2px rgba(230, 190, 76, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Board toolbar: Combine & Assistant (Hint) buttons. */
+.deduction-board .board-actions,
+.deduction-board .deduction-actions,
+.deduction-board .deduction-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.deduction-board .combine-button,
+.deduction-board .assistant-button,
+.deduction-board .board-actions button,
+.deduction-board .deduction-actions button,
+.deduction-board .deduction-controls button {
+  padding: 0.6rem 1.2rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: #1f2e2c;
+  border: 1px solid var(--brass, #a68b60);
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.deduction-board .combine-button:hover,
+.deduction-board .assistant-button:hover,
+.deduction-board .board-actions button:hover,
+.deduction-board .deduction-actions button:hover,
+.deduction-board .deduction-controls button:hover {
+  background: #2b3f3c;
+  border-color: var(--brass-bright, #d4b47c);
+}
+
+.deduction-board .combine-button:disabled,
+.deduction-board .board-actions button:disabled,
+.deduction-board .deduction-actions button:disabled {
+  color: #e6dfd0;
+  background: #121b1a;
+  border-style: dashed;
+  border-color: var(--brass, #a68b60);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Neutral combination feedback notice (R20.5). */
+.deduction-board .deduction-feedback,
+.deduction-board [role='status'] {
+  padding: 0.65rem 0.95rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: var(--bg-panel-deep, #0f1716);
+  border: 1px solid rgba(166, 139, 96, 0.5);
+  border-left: 3px solid var(--brass-bright, #d4b47c);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+/* Solved Conclusions & Brass Conclusion Chain. */
+.deduction-board .solved-conclusions,
+.deduction-board .conclusion-chain,
+.deduction-board ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.deduction-board .conclusion-card,
+.deduction-board .solved-conclusions li,
+.deduction-board .conclusion-chain li {
+  position: relative;
+  padding: 0.85rem 1.05rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: var(--bg-panel-deep, #0f1716);
+  border: 1px solid var(--brass, #a68b60);
+  border-left: 4px solid var(--red-ox, #934a40);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.deduction-board .conclusion-chain {
+  padding: 1rem 1.15rem;
+  background: #111b19;
+  border: 1.5px solid var(--brass-bright, #d4b47c);
+  border-radius: 6px;
+}
+
+.deduction-board .conclusion-chain li + li {
+  margin-top: 0.25rem;
+}
+
+.deduction-board .conclusion-chain li + li::before {
+  content: '';
+  position: absolute;
+  top: -0.78rem;
+  left: 1.15rem;
+  width: 2px;
+  height: 0.75rem;
+  background: var(--red-ox, #934a40);
+  pointer-events: none;
+}
+
+/* Reconstruct CTA & Lead Line ("At 23:15, what did Ms. Lan see?"). */
+.deduction-board .reconstruct-section,
+.deduction-board .reconstruct-panel,
+.deduction-board .reconstruct-box {
+  margin-top: 0.35rem;
+  padding: 1.1rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  background: #101918;
+  border: 1.5px solid var(--brass-bright, #d4b47c);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(147, 74, 64, 0.35),
+    0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.deduction-board .reconstruct-lead,
+.deduction-board .reconstruct-lead-line {
+  margin: 0;
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--brass-bright, #d4b47c);
+}
+
+.deduction-board .reconstruct-button,
+.deduction-board .reconstruct-action,
+.deduction-board [data-testid='reconstruct-button'],
+.deduction-board [data-testid='reconstruct'] {
+  min-width: 15rem;
+  padding: 0.75rem 1.65rem;
+  color: #f6eee2;
+  background: #4e1f1d;
+  border: 1.5px solid var(--brass-bright, #d4b47c);
+  border-radius: 5px;
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.deduction-board .reconstruct-button:hover,
+.deduction-board .reconstruct-action:hover,
+.deduction-board [data-testid='reconstruct-button']:hover,
+.deduction-board [data-testid='reconstruct']:hover {
+  background: #662926;
+  border-color: #f0d39a;
+}
+
+/* RECONSTRUCT_POINTER hint highlight on the Reconstruct CTA. */
+.deduction-board .reconstruct-button.highlighted,
+.deduction-board .reconstruct-action.highlighted,
+.deduction-board [data-testid='reconstruct-button'][data-highlighted='true'],
+.deduction-board [data-testid='reconstruct'][data-highlighted='true'],
+.deduction-board [data-hint='reconstruct'] {
+  border-color: #f2c94c;
+  box-shadow:
+    0 0 0 3px rgba(242, 201, 76, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.deduction-board button:focus-visible {
+  outline: 2px solid var(--brass-bright, #d4b47c);
+  outline-offset: 2px;
+}

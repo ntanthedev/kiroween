@@ -1,0 +1,38 @@
+/* Baker-221B detective theme tokens (R25.6 OS system fonts with Vietnamese
+   diacritics; R26.3 zero remote assets; pure CSS colors and gradients). */
+:root {
+  /* Core palette */
+  --bg-panel: #17211F;
+  --bg-panel-deep: #0F1716;
+  --text-ivory: #F0E8D7;
+  --paper-cream: #D7C9A9;
+  --ink-dark: #232723;
+  --brass: #A68B60;
+  --brass-bright: #D4B47C;
+  --red-ox: #934A40;
+
+  /* Typography */
+  --font-serif: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'DejaVu Sans', 'Helvetica Neue', Arial,
+    sans-serif;
+
+  /* Derived surfaces, borders & elevation */
+  --bg-scrim-edge: linear-gradient(
+    135deg,
+    rgba(7, 11, 12, 0.9) 0%,
+    rgba(7, 11, 12, 0.68) 65%,
+    rgba(7, 11, 12, 0) 100%
+  );
+  --bg-backdrop-pause: rgba(5, 9, 10, 0.58);
+  --bg-backdrop-restart: rgba(5, 9, 10, 0.72);
+  --bg-pill: rgba(15, 23, 22, 0.92);
+  --bg-bar: rgba(15, 23, 22, 0.88);
+  --border-brass-soft: rgba(166, 139, 96, 0.42);
+  --border-brass-strong: #A68B60;
+  --focus-ring: 2px solid #D4B47C;
+  --shadow-panel: 0 18px 44px rgba(2, 6, 7, 0.74), 0 0 0 1px rgba(166, 139, 96, 0.18);
+  --shadow-pill: 0 4px 16px rgba(2, 6, 7, 0.65);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}

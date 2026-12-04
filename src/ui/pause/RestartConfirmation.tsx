@@ -3,6 +3,8 @@
 // Confirm dispatches `confirmRestart()`. Cancel and Esc dispatch
 // `cancelRestart()`. Focus starts on Cancel and goes back to where it was when
 // the dialog closes.
+import '../theme/tokens.css';
+import '../theme/hud-pause.css';
 import { useEffect, useRef } from 'react';
 import { cancelRestart, confirmRestart, type EngineStore } from '../../engine';
 import { t } from '../../locales/ui';
@@ -46,19 +48,7 @@ export function RestartConfirmation({ store }: { store: EngineStore }) {
   }, [store]);
 
   return (
-    <div
-      className="restart-backdrop"
-      data-testid="restart-backdrop"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(0, 0, 0, 0.5)',
-        pointerEvents: 'auto',
-      }}
-    >
+    <div className="restart-backdrop" data-testid="restart-backdrop">
       <section
         className="object-screen restart-confirmation"
         data-testid="restart-confirmation"
@@ -66,10 +56,12 @@ export function RestartConfirmation({ store }: { store: EngineStore }) {
         aria-modal="true"
         aria-describedby="restart-confirmation-text"
         aria-label={t(language, UI_KEYS.pauseRestart)}
-        style={{ width: 'min(26rem, calc(100% - 4rem))' }}
       >
-        <p id="restart-confirmation-text">{t(language, UI_KEYS.restartText)}</p>
-        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
+        <h2 className="restart-heading">{t(language, UI_KEYS.pauseRestart)}</h2>
+        <p id="restart-confirmation-text" className="restart-text">
+          {t(language, UI_KEYS.restartText)}
+        </p>
+        <div className="restart-actions">
           <button
             ref={cancel}
             type="button"
@@ -82,6 +74,7 @@ export function RestartConfirmation({ store }: { store: EngineStore }) {
           <button
             ref={confirm}
             type="button"
+            className="restart-confirm-btn"
             data-testid="restart-confirm"
             onClick={() => store.dispatch(confirmRestart())}
           >

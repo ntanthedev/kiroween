@@ -1,10 +1,11 @@
 /* The ACT3 screens (design "`src/ui/flashback`", R19.2, R19.5, R10.9, R5.5).
-   Laid out for 1280 x 720: the HUD keeps the top band, the panel takes the area
-   below the clock and to the right of the HUD objective, and scrolls instead
-   of clipping when a language needs more room. Nothing here truncates text: no
-   ellipsis, no line clamp, no fixed height on narration, items or captions.
-   Evidence_Text keeps 1rem (app.css) or more, and colors keep a contrast
-   ratio of 4.5 or more against their background.
+   Baker-221B ink-green, muted brass, oxidized-red and aged-paper dossier aesthetic.
+   Laid out for 1280 x 720: the HUD keeps the top-left and top-right bands,
+   the panel occupies the space below the clock and right of the HUD objective,
+   and scrolls vertically instead of clipping when a language needs more room.
+   Nothing truncates text: no ellipsis, no line clamp, no fixed height on
+   narration, items or captions. Evidence_Text stays >= 16px (1rem) with >= 4.5:1
+   contrast (aiming >= 7:1) and zero external image references.
 
    Stacking inside .act3-root (its own stacking context, so the scale holds
    wherever the root is mounted):
@@ -21,7 +22,19 @@
   inset: 0;
   isolation: isolate;
   pointer-events: none;
-  color: #f4f1e6;
+  color: var(--text-ivory, #f0e8d7);
+  font-family: var(
+    --font-text,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'DejaVu Sans',
+    'Helvetica Neue',
+    Arial,
+    sans-serif
+  );
 }
 
 .act3-root button,
@@ -37,7 +50,7 @@
   pointer-events: none;
 }
 
-/* HUD */
+/* HUD: Baker-221B top-left edge scrim & top-right brass clock/pause badge. */
 .act3-hud {
   position: absolute;
   inset: 0;
@@ -49,20 +62,44 @@
   position: absolute;
   top: 1rem;
   left: 1rem;
-  max-width: 22rem;
+  max-width: 21.5rem;
   box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
-  background: rgba(5, 7, 11, 0.85);
-  border-left: 3px solid #ffd36b;
-  line-height: 1.4;
+  padding: 0.65rem 0.95rem;
+  background: linear-gradient(
+    135deg,
+    rgba(11, 18, 17, 0.96) 0%,
+    rgba(15, 23, 22, 0.93) 72%,
+    rgba(15, 23, 22, 0.88) 100%
+  );
+  border: 1px solid rgba(166, 139, 96, 0.38);
+  border-left: 3px solid var(--brass, #a68b60);
+  border-radius: 0 5px 5px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  line-height: 1.42;
 }
 
 .act3-hud .hud-top-left:empty {
   display: none;
 }
 
+.act3-hud .hud-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .act3-hud .hud-objective {
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.02rem;
   font-weight: 700;
+  color: var(--text-ivory, #f0e8d7);
+  letter-spacing: 0.015em;
+}
+
+.act3-hud .hud-question {
+  color: #e3d7bd;
+  font-style: italic;
+  font-size: 0.95rem;
 }
 
 .act3-hud .hud-top-right {
@@ -71,25 +108,34 @@
   right: 1rem;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .act3-hud .hud-clock {
-  padding: 0.35rem 0.75rem;
-  background: rgba(5, 7, 11, 0.85);
-  border: 1px solid #5b6b8a;
+  padding: 0.4rem 0.85rem;
+  color: var(--brass-bright, #d4b47c);
+  background: var(--bg-panel-deep, #0f1716);
+  border: 1px solid var(--brass, #a68b60);
   border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .act3-hud .hud-pause {
-  min-width: 2.5rem;
-  padding: 0.35rem 0.75rem;
-  color: #eceff4;
-  background: #1c2433;
-  border: 1px solid #5b6b8a;
+  min-width: 2.6rem;
+  padding: 0.4rem 0.8rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: var(--bg-panel, #17211f);
+  border: 1px solid var(--brass, #a68b60);
   border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 /* Screen area: right of the HUD objective column, below the clock. */
@@ -101,7 +147,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 4.5rem 1.5rem 1.5rem 24rem;
+  padding: 4.15rem 1.5rem 1.15rem 23.25rem;
   pointer-events: none;
 }
 
@@ -111,6 +157,7 @@
   pointer-events: none;
 }
 
+/* Ink-green Baker-221B dossier frame for Beats & Consequence. */
 .beat-panel,
 .consequence-screen {
   box-sizing: border-box;
@@ -118,15 +165,24 @@
   max-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  background: rgba(14, 16, 22, 0.96);
-  border: 1px solid #5b6b8a;
-  border-radius: 8px;
+  gap: 0.8rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: var(--bg-panel, #17211f);
+  border: 1px solid var(--brass, #a68b60);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 rgba(212, 180, 124, 0.32),
+    inset 0 0 0 1px rgba(15, 23, 22, 0.65),
+    0 18px 44px rgba(0, 0, 0, 0.58);
   line-height: 1.5;
   overflow-wrap: break-word;
+}
+
+.beat-panel[data-beat='4'] {
+  padding: 0.85rem 1.15rem;
 }
 
 .beat-panel p,
@@ -145,101 +201,166 @@
 }
 
 .beat-narration {
-  color: #f4f1e6;
+  color: var(--text-ivory, #f0e8d7);
+  font-size: 1.03rem;
+  line-height: 1.55;
 }
 
+/* Aged-paper & brass detective callout: opaque cream paper + dark ink (>= 11:1). */
 .beat-explanation {
-  padding: 0.5rem 0.75rem;
-  color: #fff3c4;
-  background: rgba(255, 211, 107, 0.12);
-  border-left: 3px solid #ffd36b;
+  padding: 0.65rem 0.95rem;
+  color: #1b1f1b;
+  background: #dfd3b6;
+  border: 1px solid var(--brass, #a68b60);
+  border-left: 4px solid var(--red-ox, #934a40);
+  border-radius: 4px;
+  font-size: 1rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 .beat-continue,
 .consequence-continue {
   display: flex;
   justify-content: flex-end;
+  padding-top: 0.15rem;
 }
 
-/* Laptop and phone mock-ups. */
+/* Laptop and phone mock-ups: distinct dark device bezels. */
 .beat-body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
   align-items: start;
+  min-width: 0;
 }
 
-.laptop-screen,
-.phone-screen,
-.beat4-phone {
+.laptop-screen {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: #0b1018;
-  border: 1px solid #3c4b6b;
-  border-radius: 6px;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.85rem 1.05rem;
+  background: #0b1214;
+  border: 1.5px solid #3c4d4d;
+  border-top: 6px solid #263333;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 232, 215, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .laptop-line {
-  color: #e7ecf5;
+  color: #ece6d8;
+  font-size: 1rem;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
 }
 
 .laptop-screen[data-tone='alert'] {
-  border-color: #ff6b6b;
+  background: #1b0c0d;
+  border-color: #b84a40;
+  border-top-color: var(--red-ox, #934a40);
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 150, 140, 0.18),
+    0 8px 22px rgba(80, 12, 12, 0.42);
 }
 
 .laptop-screen[data-tone='alert'] .laptop-line {
-  color: #ff6b6b;
+  color: #ffa29a;
   font-weight: 700;
 }
 
-.phone-title,
-.beat4-thread-title {
+.phone-screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.8rem 0.95rem;
+  background: #0d1516;
+  border: 2px solid #495755;
+  border-top: 9px solid #1e2a29;
+  border-bottom: 7px solid #1e2a29;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(166, 139, 96, 0.24),
+    0 8px 20px rgba(0, 0, 0, 0.48);
+}
+
+.phone-title {
   font-weight: 700;
-  color: #ffd36b;
+  font-size: 1rem;
+  color: var(--brass-bright, #d4b47c);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(166, 139, 96, 0.3);
 }
 
 .phone-messages,
 .beat4-messages {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-.phone-message,
-.beat4-message {
+.phone-message {
   padding: 0.5rem 0.75rem;
-  color: #f4f1e6;
-  background: #1c2433;
-  border-radius: 8px;
+  color: var(--text-ivory, #f0e8d7);
+  background: #182524;
+  border: 1px solid rgba(166, 139, 96, 0.22);
+  border-radius: 4px 10px 10px 10px;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
 .beat1-result {
-  color: #7be495;
+  padding: 0.45rem 0.75rem;
+  color: #88e6a3;
+  background: #0e2319;
+  border: 1px solid #3c8258;
+  border-radius: 4px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Beat 4: the thread on the left, Minh's call and the three actions on the
-   right. Every item sits in the flow of its own cell, so a later message never
-   covers an earlier item, a button or a caption (R19.4). */
+/* Beat 4 (23:15 double trap):
+   Left column: Lt. Col. Hung's scam pressure thread + Transfer action visually
+   anchored directly beneath it.
+   Right column: Minh's incoming call card + Decline & Answer actions clearly
+   separated in their own call-response column.
+   Every item stays in document flow inside its own grid cell so a later message
+   never covers an earlier item, a button, or a caption (R19.4). */
 .beat4-phone {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  grid-template-columns: minmax(0, 1.12fr) minmax(16.5rem, 1fr);
   grid-template-rows: auto auto;
   column-gap: 1rem;
-  row-gap: 0.75rem;
+  row-gap: 0.7rem;
   align-items: start;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  background: #0d1415;
+  border: 1.5px solid var(--brass, #a68b60);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px rgba(166, 139, 96, 0.16),
+    0 10px 26px rgba(0, 0, 0, 0.52);
 }
 
 .beat4-thread {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-width: 0;
+  padding: 0.65rem 0.8rem;
+  background: #151113;
+  border: 1px solid var(--red-ox, #934a40);
+  border-top: 3px solid #b84a40;
+  border-radius: 8px;
 }
 
 .beat4-thread:focus {
@@ -247,101 +368,284 @@
 }
 
 .beat4-thread:focus-visible {
-  outline: 2px solid #ffd36b;
+  outline: 2px solid var(--brass-bright, #d4b47c);
   outline-offset: 2px;
+}
+
+.beat4-thread-title {
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f4b4ac;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(147, 74, 64, 0.42);
+}
+
+.beat4-message {
+  padding: 0.45rem 0.7rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: #231618;
+  border-left: 3px solid #b84a40;
+  border-radius: 3px 8px 8px 3px;
+  font-size: 1rem;
+  line-height: 1.42;
+}
+
+.beat4-message:nth-child(n + 2) {
+  background: #2c1719;
+  border-left-color: #d65e52;
 }
 
 .beat4-call {
   grid-column: 2;
   grid-row: 1;
-  padding: 0.6rem 0.9rem;
-  color: #fff;
-  background: #3b1f2b;
-  border: 1px solid #ff6b6b;
+  align-self: end;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: #122624;
+  border: 1.5px solid var(--brass-bright, #d4b47c);
+  border-left: 4px solid var(--brass-bright, #d4b47c);
   border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
+/* Actions span both columns in Row 2 so TRANSFER aligns directly beneath
+   Lt. Col. Hung's pressure thread while DECLINE & ANSWER sit directly beneath
+   Minh's incoming call card. */
 .phone-actions {
-  grid-column: 2;
+  grid-column: 1 / -1;
   grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(16.5rem, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.55rem;
+  align-items: start;
   min-width: 0;
 }
 
 .phone-action-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  background: #131d1c;
+  border: 1px solid rgba(166, 139, 96, 0.42);
+  border-radius: 8px;
+}
+
+.phone-action-entry--transfer,
+.phone-action-entry:has([data-phone-action='TRANSFER']) {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  background: #1d1214;
+  border-color: var(--red-ox, #934a40);
+  border-top: 2px solid #b84a40;
+}
+
+.phone-action-entry--decline,
+.phone-action-entry:has([data-phone-action='DECLINE']) {
+  grid-column: 2;
+  grid-row: 1;
+  background: #121c1b;
+  border-color: rgba(166, 139, 96, 0.48);
+}
+
+.phone-action-entry--answer,
+.phone-action-entry:has([data-phone-action='ANSWER']) {
+  grid-column: 2;
+  grid-row: 2;
+  background: #12211e;
+  border-color: rgba(166, 139, 96, 0.58);
 }
 
 .phone-action-caption {
-  color: #cfd6e6;
+  color: #ddd5c4;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
-/* Buttons. A disabled Phone_Action keeps its label at full contrast: the state
-   shows in the border, the cursor and a dashed outline, never in dimmed text. */
+/* Buttons. A disabled Phone_Action keeps its label at full contrast (>= 14:1):
+   the state shows in the dashed border and cursor, never in dimmed text. */
 .beat1-confirm,
 .continue-control,
 .phone-action {
-  padding: 0.6rem 1.1rem;
-  color: #eceff4;
-  background: #1c2433;
-  border: 1px solid #5b6b8a;
-  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  color: var(--text-ivory, #f0e8d7);
+  background: #1f2d2b;
+  border: 1px solid var(--brass, #a68b60);
+  border-radius: 5px;
   text-align: left;
+  font-size: 1rem;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.beat1-confirm {
+  align-self: flex-start;
+  font-weight: 700;
+  background: #22322f;
+  border-color: var(--brass-bright, #d4b47c);
+}
+
+.beat1-confirm:disabled {
+  color: #e6dfd0;
+  background: #131c1b;
+  border-style: dashed;
+  border-color: var(--brass, #a68b60);
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .continue-control {
-  min-width: 8rem;
+  min-width: 9rem;
+  padding: 0.6rem 1.35rem;
   text-align: center;
   font-weight: 700;
+  background: #21312e;
+  border-color: var(--brass-bright, #d4b47c);
 }
 
-.beat1-confirm:hover,
-.beat1-confirm:focus-visible,
+.phone-action[data-phone-action='TRANSFER'] {
+  background: #4e1c1a;
+  border-color: #c86055;
+  color: #f6eee2;
+}
+
+.phone-action[data-phone-action='DECLINE'] {
+  background: #1e2a29;
+  border-color: var(--brass, #a68b60);
+}
+
+.phone-action[data-phone-action='ANSWER'] {
+  background: #1b322a;
+  border-color: var(--brass, #a68b60);
+}
+
+.beat1-confirm:enabled:hover,
+.beat1-confirm:enabled:focus-visible,
 .continue-control:hover,
 .continue-control:focus-visible,
 .phone-action:enabled:hover,
 .phone-action:enabled:focus-visible,
 .act3-hud .hud-pause:hover,
 .act3-hud .hud-pause:focus-visible {
-  background: #2a3a58;
-  outline: 2px solid #ffd36b;
+  background: #2b3f3c;
+  border-color: var(--brass-bright, #d4b47c);
+  outline: 2px solid var(--brass-bright, #d4b47c);
   outline-offset: 2px;
 }
 
+.phone-action[data-phone-action='TRANSFER']:enabled:hover,
+.phone-action[data-phone-action='TRANSFER']:enabled:focus-visible {
+  background: #652421;
+  border-color: var(--brass-bright, #d4b47c);
+}
+
 .phone-action:disabled {
-  color: #eceff4;
-  background: #141a26;
+  color: var(--text-ivory, #f0e8d7);
+  background: #121b1a;
+  border-color: var(--brass, #a68b60);
   border-style: dashed;
   cursor: not-allowed;
+  opacity: 1;
 }
 
 .phone-action:disabled .phone-action-label {
-  color: #eceff4;
+  color: var(--text-ivory, #f0e8d7);
 }
 
 .phone-action-label {
   font-weight: 700;
 }
 
-/* Consequence. The scene area stays empty in RD-M1; the canvas under it shows
-   the still Seat_View. */
+/* Consequence: generous breathing room, serif title, oxidized-red/brass money
+   summary banner. The scene area stays empty in RD-M1; the canvas under it
+   shows the still Seat_View. */
+.consequence-screen {
+  max-width: 48rem;
+  padding: 1.65rem 2rem;
+  gap: 1.1rem;
+  border-top: 3px solid var(--brass, #a68b60);
+}
+
+.consequence-screen[data-outcome='bad'] {
+  border-top-color: #b84a40;
+}
+
+.consequence-screen[data-outcome='neutral'] {
+  border-top-color: var(--brass, #a68b60);
+}
+
+.consequence-screen[data-outcome='best'] {
+  border-top-color: #4f9470;
+}
+
 /* Two classes, so app.css's [data-evidence] size does not shrink it. */
 .act3-root .consequence-title {
-  font-size: 1.5rem;
-  color: #ffd36b;
+  font-family: var(--font-serif, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--brass-bright, #d4b47c);
+  letter-spacing: 0.02em;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(166, 139, 96, 0.4);
+}
+
+.consequence-text {
+  color: var(--text-ivory, #f0e8d7);
+  font-size: 1.04rem;
+  line-height: 1.65;
 }
 
 .consequence-money {
-  padding: 0.5rem 0.75rem;
-  background: rgba(255, 255, 255, 0.06);
-  border-left: 3px solid #ff6b6b;
+  padding: 0.85rem 1.1rem;
+  color: #f5ede0;
+  background: #271516;
+  border: 1px solid rgba(166, 139, 96, 0.55);
+  border-left: 4px solid #b84a40;
+  border-radius: 4px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.consequence-screen[data-outcome='neutral'] .consequence-money,
+.consequence-screen[data-outcome='best'] .consequence-money {
+  background: #1e1b15;
+  border-left-color: var(--brass-bright, #d4b47c);
 }
 
 .consequence-scene:empty {
   display: none;
+}
+
+@media (max-width: 960px) {
+  .act3-screen {
+    padding: 8.5rem 1rem 1rem 1rem;
+  }
+
+  .beat4-phone,
+  .phone-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beat4-thread,
+  .beat4-call,
+  .phone-action-entry--transfer,
+  .phone-action-entry:has([data-phone-action='TRANSFER']),
+  .phone-action-entry--decline,
+  .phone-action-entry:has([data-phone-action='DECLINE']),
+  .phone-action-entry--answer,
+  .phone-action-entry:has([data-phone-action='ANSWER']) {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }

@@ -1,16 +1,24 @@
-// Film grain over the Canvas (design "DOM layers"). A low-contrast noise tile
-// drawn from an inline SVG (no download, R26.3). It sits in the Effect_Layer,
-// below every Overlay, so it never covers Evidence_Text (R24.2). The tile shifts
-// three times a second at most; with Reduce effects on it holds still (R23.5).
+// Film grain over the Canvas (design "DOM layers"). Two lightweight crisscross
+// repeating-linear-gradient micro-grain layers (no external image assets, R26.3),
+// shifted via compositor-only translate3d so zero main-thread repaints occur
+// after the initial paint. It sits in the Effect_Layer, below every Overlay, so
+// it never covers Evidence_Text (R24.2). The grain shifts at most three times a
+// second; with Reduce effects on it holds still (R23.5).
 import { getPreferences, type EngineStore } from '../../engine';
 import { useSelector } from '../hooks';
 
-const GRAIN_TILE =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'>" +
-  "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter>" +
-  "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+const GRAIN_GRADIENTS = [
+  'repeating-linear-gradient(0deg, rgba(240, 232, 215, 0.22) 0px, rgba(240, 232, 215, 0.22) 1px, transparent 1px, transparent 3px, rgba(4, 8, 9, 0.24) 3px, rgba(4, 8, 9, 0.24) 4px, transparent 4px, transparent 5px)',
+  'repeating-linear-gradient(90deg, rgba(215, 201, 169, 0.18) 0px, rgba(215, 201, 169, 0.18) 1px, transparent 1px, transparent 4px, rgba(4, 8, 9, 0.2) 4px, rgba(4, 8, 9, 0.2) 5px, transparent 5px, transparent 7px)',
+].join(', ');
 
-const KEYFRAMES = `@keyframes ir-film-grain-shift { 0% { background-position: 0 0; } 33% { background-position: -40px 25px; } 66% { background-position: 30px -35px; } 100% { background-position: 0 0; } }`;
+const KEYFRAMES =
+  '@keyframes ir-film-grain-shift { ' +
+  '0% { transform: translate3d(0, 0, 0); } ' +
+  '33% { transform: translate3d(-5px, 3px, 0); } ' +
+  '66% { transform: translate3d(4px, -6px, 0); } ' +
+  '100% { transform: translate3d(0, 0, 0); } ' +
+  '}';
 
 export function FilmGrain({ store }: { store: EngineStore }) {
   const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
@@ -22,11 +30,11 @@ export function FilmGrain({ store }: { store: EngineStore }) {
       aria-hidden="true"
       style={{
         position: 'absolute',
-        inset: 0,
+        inset: '-8px',
         pointerEvents: 'none',
-        backgroundImage: GRAIN_TILE,
-        backgroundSize: '160px 160px',
-        opacity: reduceEffects ? 0.04 : 0.07,
+        backgroundImage: GRAIN_GRADIENTS,
+        opacity: reduceEffects ? 0.05 : 0.085,
+        willChange: 'transform',
         animationName: reduceEffects ? 'none' : 'ir-film-grain-shift',
         animationDuration: '1s',
         animationTimingFunction: 'steps(1, end)',

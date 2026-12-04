@@ -1,0 +1,490 @@
+// Detailed 23:40 Present-state hero props & aftermath dressing (mounted inside <PresentProps />).
+// Keeps PRESENT_BLOCKS intact for roomBlocks.test.ts and layout.test.ts R7.3.
+// Every mesh sets raycast={noRaycast} so pointer raycasting skips decorative geometry.
+import '@react-three/fiber';
+import { DoubleSide } from 'three';
+import { CHAIR, DESK, OBJ_ANCHORS, SHELF_PARTS, TUBE_LIGHT } from '../room/layout';
+import {
+  chairScuffDecalTexture,
+  contactShadowTexture,
+  tornPaperEdgeTexture,
+  woodVeneerTexture,
+} from './proceduralTextures';
+import { TEA_CUP_AT } from './RoomArchitectureArt';
+
+const noRaycast = (): void => undefined;
+const toRad = (deg: number): number => (deg * Math.PI) / 180;
+
+const DESK_TOP = DESK.box.maxY;
+
+/**
+ * Shared half-drunk ceramic/glass tea cup with amber tea surface & saucer,
+ * placed beside the dried desk cup ring in both 23:40 Present and 23:15 Flashback.
+ */
+export function HalfDrunkTeaCup({
+  position = [TEA_CUP_AT.x, TEA_CUP_AT.y, TEA_CUP_AT.z] as readonly [number, number, number],
+}: {
+  position?: readonly [number, number, number];
+}) {
+  const shadowTex = contactShadowTexture();
+  return (
+    <group name="art-half-drunk-tea-cup" position={[position[0], position[1], position[2]]}>
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+        <planeGeometry args={[0.14, 0.14]} />
+        <meshBasicMaterial map={shadowTex} transparent opacity={0.55} depthWrite={false} />
+      </mesh>
+      {/* Glazed cream-celadon ceramic saucer */}
+      <mesh position={[0, 0.004, 0]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.052, 0.036, 0.007, 18]} />
+        <meshLambertMaterial color="#d4d0c2" />
+      </mesh>
+      <mesh position={[0, 0.0078, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+        <torusGeometry args={[0.048, 0.0035, 8, 20]} />
+        <meshLambertMaterial color="#dedad0" />
+      </mesh>
+      {/* Porcelain tea cup body + recessed dark interior rim + amber tea surface (strictly FrontSide opaque PBR) */}
+      <mesh position={[0, 0.033, 0]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.031, 0.025, 0.052, 16]} />
+        <meshLambertMaterial color="#dedad0" />
+      </mesh>
+      <mesh position={[0, 0.0592, 0]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.028, 0.028, 0.0015, 16]} />
+        <meshLambertMaterial color="#874617" />
+      </mesh>
+      <mesh position={[0, 0.0595, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+        <torusGeometry args={[0.0295, 0.0022, 8, 18]} />
+        <meshLambertMaterial color="#e6e2d8" />
+      </mesh>
+      {/* Curved ear handle */}
+      <mesh position={[0.033, 0.034, 0.006]} rotation={[0, toRad(-15), 0]} raycast={noRaycast}>
+        <torusGeometry args={[0.013, 0.0032, 8, 14, Math.PI * 1.15]} />
+        <meshLambertMaterial color="#dcd8cb" />
+      </mesh>
+    </group>
+  );
+}
+
+export function PresentArtProps() {
+  const shadowTex = contactShadowTexture();
+  const tearTex = tornPaperEdgeTexture();
+  const scuffTex = chairScuffDecalTexture();
+  const woodTex = woodVeneerTexture();
+
+  const passbookAt = OBJ_ANCHORS.OBJ_01;
+  const laptopAt = OBJ_ANCHORS.OBJ_04;
+  const phoneAt = OBJ_ANCHORS.OBJ_05;
+  const shelfTop = SHELF_PARTS[0].box.maxY;
+  const phoneYaw = toRad(20);
+
+  const laptopTilt = -0.26;
+  const laptopBaseTop = DESK_TOP + 0.02;
+  const laptopBackEdgeZ = laptopAt.z - 0.11;
+  const screenUpY = Math.cos(laptopTilt);
+  const screenUpZ = Math.sin(laptopTilt);
+
+  // Scuff vector from near SE desk leg (-0.82, -0.52) toward CHAIR (-0.52, -0.12)
+  const scuffMidX = (-0.82 + -0.52) / 2; // -0.67
+  const scuffMidZ = (-0.52 + -0.12) / 2; // -0.32
+  const scuffLen = Math.hypot(-0.52 - -0.82, -0.12 - -0.52); // 0.50 m
+  const scuffAngle = Math.atan2(-0.52 - -0.82, -0.12 - -0.52);
+
+  const chairYaw = toRad(CHAIR.facingDeg);
+
+  return (
+    <group name="present-art-props">
+      {/* 1. Torn Red Passbook (OBJ_01): arched wine-red halves, jagged white paper core, notebook & sticky note */}
+      <group name="art-torn-passbook">
+        {/* Left torn passbook half */}
+        <group position={[passbookAt.x - 0.09, DESK_TOP, passbookAt.z + 0.02]} rotation={[0, toRad(12), 0]}>
+          <mesh position={[0, 0.0022, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.19, 0.14]} />
+            <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
+          </mesh>
+          {/* Bowed wine-red cover (#7d1e26) - outer slope & inner tear-side slope */}
+          <mesh position={[-0.036, 0.0125, 0]} rotation={[0, 0, toRad(7.5)]} raycast={noRaycast}>
+            <boxGeometry args={[0.074, 0.0045, 0.104]} />
+            <meshLambertMaterial color="#7d1e26" />
+          </mesh>
+          <mesh position={[0.034, 0.013, 0]} rotation={[0, 0, toRad(-6.5)]} raycast={noRaycast}>
+            <boxGeometry args={[0.072, 0.0045, 0.104]} />
+            <meshLambertMaterial color="#7d1e26" />
+          </mesh>
+          {/* Subtle gold-foil emblem rule on cover (no text) */}
+          <mesh position={[-0.015, 0.0172, -0.018]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.068, 0.005]} />
+            <meshLambertMaterial color="#b59457" emissive="#221a0d" emissiveIntensity={0.16} />
+          </mesh>
+          {/* Jagged white fibrous paper core jutting from right (+X) torn edge (meshBasicMaterial rim-lit) */}
+          <mesh
+            position={[0.076, 0.0115, 0]}
+            rotation={[-Math.PI / 2 + toRad(6), toRad(-8), -Math.PI / 2]}
+            raycast={noRaycast}
+          >
+            <planeGeometry args={[0.102, 0.038]} />
+            <meshBasicMaterial map={tearTex} color="#dce7f7" transparent side={DoubleSide} depthWrite={false} />
+          </mesh>
+          <mesh
+            position={[0.072, 0.0085, 0.004]}
+            rotation={[-Math.PI / 2 - toRad(3), toRad(-4), -Math.PI / 2]}
+            raycast={noRaycast}
+          >
+            <planeGeometry args={[0.098, 0.032]} />
+            <meshBasicMaterial map={tearTex} color="#c5d3e6" transparent side={DoubleSide} depthWrite={false} />
+          </mesh>
+        </group>
+
+        {/* Right torn passbook half */}
+        <group position={[passbookAt.x + 0.07, DESK_TOP, passbookAt.z - 0.03]} rotation={[0, toRad(-25), 0]}>
+          <mesh position={[0, 0.0022, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.19, 0.14]} />
+            <meshBasicMaterial map={shadowTex} transparent opacity={0.68} depthWrite={false} />
+          </mesh>
+          <mesh position={[-0.034, 0.013, 0]} rotation={[0, 0, toRad(6.5)]} raycast={noRaycast}>
+            <boxGeometry args={[0.072, 0.0045, 0.104]} />
+            <meshLambertMaterial color="#7d1e26" />
+          </mesh>
+          <mesh position={[0.036, 0.0125, 0]} rotation={[0, 0, toRad(-7.5)]} raycast={noRaycast}>
+            <boxGeometry args={[0.074, 0.0045, 0.104]} />
+            <meshLambertMaterial color="#7d1e26" />
+          </mesh>
+          {/* Matching jagged white paper core jutting from left (-X) torn edge */}
+          <mesh
+            position={[-0.076, 0.012, 0]}
+            rotation={[-Math.PI / 2 + toRad(7), toRad(9), Math.PI / 2]}
+            raycast={noRaycast}
+          >
+            <planeGeometry args={[0.102, 0.038]} />
+            <meshBasicMaterial map={tearTex} color="#dce7f7" transparent side={DoubleSide} depthWrite={false} />
+          </mesh>
+          <mesh
+            position={[-0.072, 0.0088, -0.004]}
+            rotation={[-Math.PI / 2 - toRad(2), toRad(5), Math.PI / 2]}
+            raycast={noRaycast}
+          >
+            <planeGeometry args={[0.098, 0.032]} />
+            <meshBasicMaterial map={tearTex} color="#c5d3e6" transparent side={DoubleSide} depthWrite={false} />
+          </mesh>
+        </group>
+
+        {/* Distinct textured handwritten notebook + lifted yellow sticky note corner */}
+        <group position={[passbookAt.x - 0.02, DESK_TOP, passbookAt.z + 0.2]} rotation={[0, toRad(8), 0]}>
+          <mesh position={[0, 0.0022, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.2, 0.25]} />
+            <meshBasicMaterial map={shadowTex} transparent opacity={0.58} depthWrite={false} />
+          </mesh>
+          {/* Dark cloth spine binding */}
+          <mesh position={[-0.068, 0.009, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.02, 0.018, 0.204]} />
+            <meshLambertMaterial color="#232c34" />
+          </mesh>
+          {/* Mottled aged cover board */}
+          <mesh position={[0.005, 0.0168, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.142, 0.003, 0.202]} />
+            <meshLambertMaterial color="#b4a890" />
+          </mesh>
+          {/* Yellow sticky note adhered near top-right corner with lifted curl */}
+          <group position={[0.048, 0.0186, -0.052]} rotation={[0, toRad(-14), 0]}>
+            <mesh position={[-0.014, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast}>
+              <planeGeometry args={[0.034, 0.058]} />
+              <meshLambertMaterial color="#e8d66b" />
+            </mesh>
+            <mesh
+              position={[0.016, 0.0028, 0]}
+              rotation={[0, 0, toRad(11)]}
+              raycast={noRaycast}
+            >
+              <boxGeometry args={[0.03, 0.0014, 0.058]} />
+              <meshLambertMaterial color="#efe07a" />
+            </mesh>
+          </group>
+        </group>
+      </group>
+
+      {/* 2. Uncapped Ballpoint Pen + detached cap along chair shove vector (clear of OBJ_01 sightline) */}
+      <group name="art-uncapped-pen">
+        <group position={[-0.935, DESK_TOP + 0.0046, -0.735]} rotation={[0, toRad(-38), Math.PI / 2]}>
+          {/* Glossy blue pen barrel */}
+          <mesh raycast={noRaycast}>
+            <cylinderGeometry args={[0.0042, 0.0042, 0.122, 10]} />
+            <meshLambertMaterial color="#27569c" />
+          </mesh>
+          {/* Uncapped brass/steel cone + ballpoint nib */}
+          <mesh position={[0, 0.068, 0]} raycast={noRaycast}>
+            <coneGeometry args={[0.004, 0.015, 10]} />
+            <meshLambertMaterial color="#bca671" emissive="#221a0d" emissiveIntensity={0.16} />
+          </mesh>
+          <mesh position={[0, -0.063, 0]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.0041, 0.0038, 0.006, 8]} />
+            <meshLambertMaterial color="#1b3f78" />
+          </mesh>
+        </group>
+        {/* Detached blue pen cap with clip */}
+        <group position={[-0.872, DESK_TOP + 0.0052, -0.682]} rotation={[0, toRad(29), Math.PI / 2]}>
+          <mesh raycast={noRaycast}>
+            <cylinderGeometry args={[0.0052, 0.0048, 0.044, 10]} />
+            <meshLambertMaterial color="#1f4987" />
+          </mesh>
+          <mesh position={[0.0058, -0.004, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.0022, 0.032, 0.0035]} />
+            <meshLambertMaterial color="#1f4987" />
+          </mesh>
+        </group>
+      </group>
+
+      {/* 3. Toppled Wooden Chair (legs, cross-stretchers / giang ngang, slatted backrest) + Floor Drag Scuff */}
+      <group name="art-toppled-chair-and-scuff">
+        {/* Floor drag scuff decal from (-0.82, -0.52) -> (-0.52, -0.12), clear of x = -1.1 walk path */}
+        <mesh
+          name="art-chair-scuff-decal"
+          position={[scuffMidX, 0.0028, scuffMidZ]}
+          rotation={[-Math.PI / 2, 0, scuffAngle]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.22, scuffLen]} />
+          <meshBasicMaterial map={scuffTex} color="#171412" transparent opacity={0.82} depthWrite={false} />
+        </mesh>
+
+        {/* Contact shadow under fallen chair */}
+        <mesh
+          position={[CHAIR.x - 0.05, 0.0024, CHAIR.z - 0.04]}
+          rotation={[-Math.PI / 2, 0, chairYaw]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.96, 0.72]} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={0.65} depthWrite={false} />
+        </mesh>
+
+        {/* Detailed chair frame aligned with chair-seat at CHAIR:
+            Under rotation [0, chairYaw, Math.PI / 2], local +X is world +Y (0..0.45 m),
+            local -Y points toward chair-back (flat on floor at local X = -0.195),
+            and local +Y points opposite chair-back where the 4 legs stick out! */}
+        <group position={[CHAIR.x, 0.225, CHAIR.z]} rotation={[0, chairYaw, Math.PI / 2]}>
+          {/* Wood-veneered seat face skin (facing local -Y toward the backrest) */}
+          <mesh position={[0, -0.0265, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={noRaycast}>
+            <planeGeometry args={[0.446, 0.446]} />
+            <meshLambertMaterial map={woodTex} color="#5a3e29" />
+          </mesh>
+          {/* Four wooden legs extending in local +Y (away from walk path; lower pair rests on floor at lx = -0.195) */}
+          {(
+            [
+              [-0.195, -0.195],
+              [0.195, -0.195],
+              [-0.195, 0.195],
+              [0.195, 0.195],
+            ] as const
+          ).map(([lx, lz], idx) => (
+            <mesh key={idx} position={[lx, 0.23, lz]} raycast={noRaycast}>
+              <boxGeometry args={[0.038, 0.42, 0.038]} />
+              <meshLambertMaterial map={woodTex} color="#4d3422" />
+            </mesh>
+          ))}
+          {/* Horizontal cross-stretchers (giang ngang) connecting all 4 legs */}
+          <mesh position={[0, 0.25, -0.195]} raycast={noRaycast}>
+            <boxGeometry args={[0.36, 0.024, 0.024]} />
+            <meshLambertMaterial color="#452e1e" />
+          </mesh>
+          <mesh position={[0, 0.25, 0.195]} raycast={noRaycast}>
+            <boxGeometry args={[0.36, 0.024, 0.024]} />
+            <meshLambertMaterial color="#452e1e" />
+          </mesh>
+          <mesh position={[-0.195, 0.21, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.024, 0.024, 0.36]} />
+            <meshLambertMaterial color="#452e1e" />
+          </mesh>
+          <mesh position={[0.195, 0.21, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.024, 0.024, 0.36]} />
+            <meshLambertMaterial color="#452e1e" />
+          </mesh>
+          {/* Slatted backrest frame resting flat on the floor along chair-back (local X = -0.195, local -Y) */}
+          <mesh position={[-0.195, -0.28, -0.2]} raycast={noRaycast}>
+            <boxGeometry args={[0.042, 0.5, 0.038]} />
+            <meshLambertMaterial map={woodTex} color="#4d3422" />
+          </mesh>
+          <mesh position={[-0.195, -0.28, 0.2]} raycast={noRaycast}>
+            <boxGeometry args={[0.042, 0.5, 0.038]} />
+            <meshLambertMaterial map={woodTex} color="#4d3422" />
+          </mesh>
+          {/* Top crest rail + 3 backrest slats */}
+          <mesh position={[-0.195, -0.51, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.044, 0.056, 0.44]} />
+            <meshLambertMaterial map={woodTex} color="#563a26" />
+          </mesh>
+          {([-0.1, 0, 0.1] as const).map((sz) => (
+            <mesh key={sz} position={[-0.195, -0.27, sz]} raycast={noRaycast}>
+              <boxGeometry args={[0.02, 0.42, 0.044]} />
+              <meshLambertMaterial map={woodTex} color="#523724" />
+            </mesh>
+          ))}
+        </group>
+      </group>
+
+      {/* 4. Half-Drunk Tea Cup on shared desk cup ring */}
+      <HalfDrunkTeaCup />
+
+      {/* 5. Detailed Laptop (OBJ_04): thin bezel, hinge, recessed keyboard + key grid, trailing power cord */}
+      <group name="art-laptop">
+        <mesh
+          position={[laptopAt.x, DESK_TOP + 0.002, laptopAt.z]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.38, 0.28]} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={0.62} depthWrite={false} />
+        </mesh>
+        {/* Recessed dark keyboard tray & chiclet keycap rows */}
+        <mesh position={[laptopAt.x, laptopBaseTop + 0.0008, laptopAt.z - 0.018]} raycast={noRaycast}>
+          <boxGeometry args={[0.286, 0.002, 0.115]} />
+          <meshLambertMaterial color="#13151b" />
+        </mesh>
+        {([-0.044, -0.024, -0.004, 0.016, 0.034] as const).map((kz, rowIdx) => (
+          <mesh
+            key={rowIdx}
+            position={[laptopAt.x, laptopBaseTop + 0.0026, laptopAt.z - 0.018 + kz]}
+            raycast={noRaycast}
+          >
+            <boxGeometry args={[rowIdx === 4 ? 0.18 : 0.272, 0.0022, 0.013]} />
+            <meshLambertMaterial color="#1f232c" />
+          </mesh>
+        ))}
+        {/* Trackpad */}
+        <mesh position={[laptopAt.x, laptopBaseTop + 0.001, laptopAt.z + 0.068]} raycast={noRaycast}>
+          <boxGeometry args={[0.095, 0.0018, 0.056]} />
+          <meshLambertMaterial color="#191c23" />
+        </mesh>
+        {/* Center barrel hinge */}
+        <mesh
+          position={[laptopAt.x, laptopBaseTop + 0.004, laptopBackEdgeZ + 0.006]}
+          rotation={[0, 0, Math.PI / 2]}
+          raycast={noRaycast}
+        >
+          <cylinderGeometry args={[0.007, 0.007, 0.23, 10]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        {/* Thin outer screen bezel trim (top, left, right, bottom) */}
+        <group
+          position={[
+            laptopAt.x,
+            laptopBaseTop + 0.11 * screenUpY,
+            laptopBackEdgeZ + 0.11 * screenUpZ,
+          ]}
+          rotation={[laptopTilt, 0, 0]}
+        >
+          <mesh position={[0, 0.108, 0.0065]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.01, 0.004]} />
+            <meshLambertMaterial color="#171920" />
+          </mesh>
+          <mesh position={[0, -0.108, 0.0065]} raycast={noRaycast}>
+            <boxGeometry args={[0.326, 0.012, 0.004]} />
+            <meshLambertMaterial color="#171920" />
+          </mesh>
+          <mesh position={[-0.158, 0, 0.0065]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.004]} />
+            <meshLambertMaterial color="#171920" />
+          </mesh>
+          <mesh position={[0.158, 0, 0.0065]} raycast={noRaycast}>
+            <boxGeometry args={[0.01, 0.226, 0.004]} />
+            <meshLambertMaterial color="#171920" />
+          </mesh>
+        </group>
+        {/* Power cord trailing from left side of laptop off the back of the Desk */}
+        <mesh position={[laptopAt.x - 0.168, DESK_TOP + 0.01, laptopAt.z - 0.05]} raycast={noRaycast}>
+          <boxGeometry args={[0.018, 0.008, 0.01]} />
+          <meshLambertMaterial color="#14161b" />
+        </mesh>
+        <mesh
+          position={[laptopAt.x - 0.185, DESK_TOP + 0.0045, laptopAt.z - 0.2]}
+          rotation={[Math.PI / 2, 0, toRad(-14)]}
+          raycast={noRaycast}
+        >
+          <cylinderGeometry args={[0.0032, 0.0032, 0.31, 8]} />
+          <meshLambertMaterial color="#15171d" />
+        </mesh>
+        <mesh position={[laptopAt.x - 0.22, DESK_TOP - 0.22, DESK.box.minZ - 0.008]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.0032, 0.0032, 0.45, 8]} />
+          <meshLambertMaterial color="#15171d" />
+        </mesh>
+      </group>
+
+      {/* 6. Face-Down Phone (OBJ_05): worn dark case masking 3 sides so ONLY one contact edge leaks a sliver of light */}
+      <group
+        name="art-facedown-phone"
+        position={[phoneAt.x, shelfTop, phoneAt.z]}
+        rotation={[0, phoneYaw, 0]}
+      >
+        {/* Worn matte protective case backplate + dual rear camera bump */}
+        <mesh position={[0, 0.0148, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.077, 0.0025, 0.152]} />
+          <meshLambertMaterial color="#191b22" />
+        </mesh>
+        <mesh position={[-0.019, 0.017, -0.05]} raycast={noRaycast}>
+          <boxGeometry args={[0.026, 0.003, 0.036]} />
+          <meshLambertMaterial color="#0f1116" />
+        </mesh>
+        {([-0.058, -0.042] as const).map((cz) => (
+          <mesh key={cz} position={[-0.021, 0.0188, cz]} raycast={noRaycast}>
+            <cylinderGeometry args={[0.0055, 0.0055, 0.0018, 12]} />
+            <meshLambertMaterial color="#152030" emissive="#221a0d" emissiveIntensity={0.16} />
+          </mesh>
+        ))}
+
+        {/* 3-side case skirt (+X, +Z, -Z) sealing phone-glow [0.078, 0.002, 0.153] against the shelf,
+            while -X (facing the Desk/Doorway) stays open so a thin sliver of light leaks from one edge! */}
+        <mesh position={[0.0392, 0.0075, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.0032, 0.015, 0.156]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[0.001, 0.0075, 0.0768]} raycast={noRaycast}>
+          <boxGeometry args={[0.079, 0.015, 0.0032]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[0.001, 0.0075, -0.0768]} raycast={noRaycast}>
+          <boxGeometry args={[0.079, 0.015, 0.0032]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        {/* Left (-X) raised case side leaving a 2.4mm gap + subtle shelf contact glow sliver (0 extra lights) */}
+        <mesh position={[-0.0382, 0.0092, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.0024, 0.0115, 0.152]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh
+          name="art-phone-contact-sliver"
+          position={[-0.0425, 0.0016, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={noRaycast}
+        >
+          <planeGeometry args={[0.012, 0.148]} />
+          <meshBasicMaterial color="#8fb0ff" transparent opacity={0.42} depthWrite={false} />
+        </mesh>
+      </group>
+
+      {/* 7. Ceiling Fluorescent Metal Trough + 2 Lamp-Holder End Caps */}
+      <group name="art-fluorescent-fixture" position={[TUBE_LIGHT.x, TUBE_LIGHT.y, TUBE_LIGHT.z]}>
+        {/* Enameled metal batten housing & reflector wings above ceiling-tube */}
+        <mesh position={[0, 0.042, 0]} raycast={noRaycast}>
+          <boxGeometry args={[1.08, 0.032, 0.145]} />
+          <meshLambertMaterial color="#6e7782" />
+        </mesh>
+        <mesh position={[0, 0.024, -0.068]} rotation={[toRad(24), 0, 0]} raycast={noRaycast}>
+          <boxGeometry args={[1.06, 0.006, 0.042]} />
+          <meshLambertMaterial color="#96a0ac" />
+        </mesh>
+        <mesh position={[0, 0.024, 0.068]} rotation={[toRad(-24), 0, 0]} raycast={noRaycast}>
+          <boxGeometry args={[1.06, 0.006, 0.042]} />
+          <meshLambertMaterial color="#96a0ac" />
+        </mesh>
+        {/* Two molded lamp-holder end caps (tombstones) */}
+        {([-0.516, 0.516] as const).map((ex) => (
+          <mesh key={ex} position={[ex, 0.012, 0]} raycast={noRaycast}>
+            <boxGeometry args={[0.032, 0.062, 0.118]} />
+            <meshLambertMaterial color="#373d46" />
+          </mesh>
+        ))}
+        {/* Starter canister nub */}
+        <mesh position={[0.32, 0.022, 0.062]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.01, 0.01, 0.024, 10]} />
+          <meshLambertMaterial color="#c8c4b6" />
+        </mesh>
+      </group>
+    </group>
+  );
+}

@@ -27,7 +27,7 @@ export function RedBorder({ store, channel }: { store: EngineStore; channel: Int
   const playback = pressurePlayback(pressure, snapshot.pauseOpen);
   if (!pressure.on) return null;
   const periodMs = Math.max(pressure.periodMs, MIN_PULSE_PERIOD_MS);
-  const shadow = 'inset 0 0 90px 28px rgba(190, 18, 24, 0.85)';
+  const shadow = 'inset 0 0 28px 6px rgba(176, 26, 30, 0.92), inset 0 0 110px 34px rgba(130, 14, 20, 0.78)';
   const layer = { position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: shadow } as const;
   return (
     <div
