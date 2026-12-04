@@ -23,7 +23,7 @@
   - `E1`: Saved article page containing the embedded fake "support" frame and phone number (`OBJ_04` Tab 1).
   - `E2`: Security event log + simulated official support guide comparison (`OBJ_04` Tab 2).
   - `E3`: Cross-match between `"Daniel — Westbridge Support"` in the teacher's notebook (`OBJ_01`) and the `19:14` outgoing call record (`OBJ_05`), unlocked in either order.
-  - `E4`: Remote support session log showing session start at `19:22` (`OBJ_03`).
+  - `E4`: Remote support session log showing session start at `19:22` (`OBJ_04` Session Log tab).
   - `E5`: Redacted invoices and bank statements totaling `$48,500 USD` (`OBJ_02`), showing the name "Westbridge Support" on paper does not self-verify the issuer.
   - `E6`: Public lookup dossier (`OBJ_04` Tab 3) tracing BOTH the shared `"Theo thông báo..."` / `"According to the announcement..."` India call-center press release AND the unconnected same-name business, unlocked in either order.
 - **Hypothesis (`H1`–`H3`)**: The three claims evaluated on the ACT2 Hypothesis Board:
@@ -74,12 +74,12 @@
 
 #### Acceptance Criteria
 
-1. `C2-R3.1` WHEN the player accepts Case #02 in `CASE_BRIEFING`, THE Engine SHALL transition to `ACT1` in Margaret's desk room containing 5 interactive investigation props (`OBJ_01`–`OBJ_05`) plus the Hypothesis Board pinboard (`OBJ_06`), and non-gating family photos as environmental detail that NEVER block progression.
+1. `C2-R3.1` WHEN the player accepts Case #02 in `CASE_BRIEFING`, THE Engine SHALL transition to `ACT1` in Margaret's desk room containing interactive investigation props (`OBJ_01`, `OBJ_02`, `OBJ_04`, `OBJ_05`), the Hypothesis Board pinboard (`OBJ_06`), and the decorative family photo (`OBJ_03`) as environmental detail that NEVER gates or blocks progression.
 2. `C2-R3.2` WHILE in `ACT1`, THE HUD SHALL display Case #02's title, location, collected evidence counter (`X/6`), current objective, and the open questions (*"Where did the alert come from? In what order did the call and support session happen? What remains unknown?"* / *"Cảnh báo đến từ đâu? Cuộc gọi và phiên hỗ trợ xảy ra theo thứ tự nào? Điều gì vẫn chưa biết?"*).
 3. `C2-R3.3` Inspecting `OBJ_04` (Computer) Tab 1 (saved article page with embedded support box and phone number) SHALL collect `E1` once and emit `EVIDENCE_COLLECTED('E1')`.
 4. `C2-R3.4` Comparing the security log and simulated official support guide on `OBJ_04` Tab 2 SHALL collect `E2` once and emit `EVIDENCE_COLLECTED('E2')`, showing that no system security alert exists for that window and official guidance states real alerts do not ask users to call pop-up numbers (while noting that absence of one log alone does not prove everything).
 5. `C2-R3.5` Inspecting the teacher's notebook (`OBJ_01`, last page showing `"Daniel — Westbridge Support"`) AND checking the phone's outgoing call record at `19:14` (`OBJ_05`) SHALL unlock and collect `E3` once and emit `EVIDENCE_COLLECTED('E3')` regardless of which prop was inspected first; inspecting only one of the two SHALL record its mark without collecting `E3` yet.
-6. `C2-R3.6` Inspecting the remote support session log (`OBJ_03`) showing session start at `19:22` SHALL collect `E4` once and emit `EVIDENCE_COLLECTED('E4')`.
+6. `C2-R3.6` Inspecting the remote support session log (`OBJ_04` Session Log tab) showing session start at `19:22` SHALL collect `E4` once and emit `EVIDENCE_COLLECTED('E4')`.
 7. `C2-R3.7` Inspecting the redacted invoices and bank statements (`OBJ_02`, totaling `$48,500 USD`) SHALL collect `E5` once and emit `EVIDENCE_COLLECTED('E5')`, stating that the name "Westbridge Support" on paper does not self-verify the issuer.
 8. `C2-R3.8` Tracing the shared India call-center press release (`"Theo thông báo..."` / `"According to the announcement..."`) across the two articles AND checking the unconnected same-name business on `OBJ_04` Tab 3 SHALL unlock and collect `E6` once and emit `EVIDENCE_COLLECTED('E6')` regardless of which Tab 3 action is performed first; performing only one SHALL record its mark without collecting `E6` yet.
 9. `C2-R3.9` ALL simulated internal browser pages, security logs, and public search results in `OBJ_04` SHALL display the label `"Tư liệu mô phỏng"` (VI) / `"Simulated dossier material"` (EN), and NO evidence or dialogue SHALL use voice/accent, nationality, or facial photographs as proof of identity.

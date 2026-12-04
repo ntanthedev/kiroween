@@ -28,8 +28,22 @@ import {
   type Phase,
   type ValidationIssue,
 } from '../engine';
+import {
+  getCase02LifecyclePhase,
+  getCase02RunId,
+  type Case02LifecyclePhase,
+  type Case02Store,
+} from '../engine/case02';
 import type { InteractionChannel } from '../interaction/channel';
 import { PRESSURE_OFF, type PressureWriter } from '../interaction/presentationContract';
+import { Case02Act3 } from '../ui/case02/Case02Act3';
+import { Case02Board } from '../ui/case02/Case02Board';
+import { Case02Briefing } from '../ui/case02/Case02Briefing';
+import { Case02Debrief } from '../ui/case02/Case02Debrief';
+import { Case02Hud } from '../ui/case02/Case02Hud';
+import { Case02OverlayLayer } from '../ui/case02/Case02OverlayLayer';
+import { useCase02Selector } from '../ui/case02/hooks';
+import { useCase02RoomKeys } from '../ui/case02/useCase02RoomKeys';
 import { EffectLayer } from '../ui/effects/EffectLayer';
 import { EntryFade } from '../ui/effects/EntryFade';
 import { DebriefScreen } from '../ui/debrief/DebriefScreen';
@@ -46,6 +60,7 @@ import { StartMenu } from '../ui/screens/StartMenu';
 import type { UiSound } from '../ui/sound';
 import { useRoomKeys } from '../ui/useRoomKeys';
 import { Scene, type CameraPoseReport } from '../world/Scene';
+import { Case02FlashbackScene, Case02PresentProps } from '../world/case02';
 import { FlashbackDirector } from '../world/flashback/FlashbackDirector';
 import { PlayerRig } from '../world/PlayerRig';
 import { Targeting } from '../world/Targeting';
@@ -101,15 +116,22 @@ function ErrorScreen({ issues }: { issues: ValidationIssue[] }) {
   );
 }
 
-/** The Engine is running: route by Phase. */
+/** The Engine is running: route by Phase (and Case #02 lifecycle when active). */
 function OkScreen({ result, slots }: { result: Composed; slots?: RewindDebriefSlots }) {
   const { store } = result;
   const phase = useSelector(store, getPhase);
+  const case02Phase = useCase02Selector(result.case02.store, getCase02LifecyclePhase);
+  const activeChannel = case02Phase === 'IDLE' ? result.channel : result.case02.channel;
+
   return (
     <>
       {/* Mounted for the whole Session: the first click or key press of the menu opens the audio gate (R4.6). */}
-      <DomPorts channel={result.channel} port={result.port} audio={result.audio.gate} />
-      {phase === 'ACT1' || phase === 'ACT2' || phase === 'ACT3' || phase === 'ACT4' ? (
+      <DomPorts channel={activeChannel} port={result.port} audio={result.audio.gate} />
+      {case02Phase === 'CASE_BRIEFING' ? (
+        <Case02Briefing case02Store={result.case02.store} sound={result.ui.sound} />
+      ) : case02Phase !== 'IDLE' ? (
+        <Case02GameLayers result={result} phase={case02Phase} />
+      ) : phase === 'ACT1' || phase === 'ACT2' || phase === 'ACT3' || phase === 'ACT4' ? (
         <GameLayers result={result} phase={phase} slots={slots} />
       ) : (
         <PhaseScreen result={result} phase={phase} />
@@ -122,7 +144,7 @@ function PhaseScreen({ result, phase }: { result: Composed; phase: Phase }) {
   const { store } = result;
   switch (phase) {
     case 'CASE_SELECT':
-      return <CaseSelect store={store} />;
+      return <CaseSelect store={store} case02Store={result.case02.store} />;
     case 'CASE_BRIEFING':
       return <CaseBriefing store={store} sound={result.ui.sound} />;
     default:
@@ -315,6 +337,154 @@ function RoomSession({
       }
     };
   }, [store, channel, port, pressureWriter, uiSound, worldSound]);
+
+  return null;
+}
+
+/**
+ * Case #02 five-layer shell (`ACT1` through `ACT4`). Shares `Room`, `Scene`,
+ * `PlayerRig`, `Targeting`, `InteractionMarkers`, `EntryFade`, and `TopLayer`
+ * via `case02.bridgeStore` and `case02.channel`.
+ */
+function Case02GameLayers({
+  result,
+  phase,
+}: {
+  result: Composed;
+  phase: Exclude<Case02LifecyclePhase, 'IDLE' | 'CASE_BRIEFING'>;
+}) {
+  const { case02, port, ui, world } = result;
+  const { store: case02Store, bridgeStore, channel } = case02;
+  const room = phase === 'ACT1' || phase === 'ACT2';
+  const [pose, setPose] = useState<CameraPoseReport>(SPAWN_REPORT);
+  const onPose = useCallback((next: CameraPoseReport) => setPose(next), []);
+
+  const sceneSlot = room ? (
+    <>
+      <Case02PresentProps case02Store={case02Store} channel={channel} visible lighting="present" />
+      <PlayerRig />
+      <Targeting />
+      <InteractionMarkers />
+    </>
+  ) : (
+    <Case02FlashbackScene case02Store={case02Store} channel={channel} />
+  );
+
+  return (
+    <div className="game" data-testid="game">
+      <div
+        className="layer layer-canvas"
+        data-testid="layer-canvas"
+        data-camera={JSON.stringify(pose)}
+      >
+        <Scene
+          store={bridgeStore}
+          channel={channel}
+          room={<Room />}
+          slot={sceneSlot}
+          onLockTarget={port.setTarget}
+          onPose={onPose}
+        />
+      </div>
+      <div className="layer layer-effects" data-testid="layer-effects">
+        {room ? <EntryFade store={bridgeStore} channel={channel} sound={ui.sound} /> : null}
+      </div>
+      <div className="layer layer-hud" data-testid="layer-hud">
+        {room ? <Case02Hud case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} /> : null}
+      </div>
+      <div
+        className="layer layer-overlay"
+        data-testid="layer-overlay"
+        style={phase === 'ACT3' || phase === 'ACT4' ? { pointerEvents: 'auto' } : undefined}
+      >
+        {phase === 'ACT1' ? (
+          <Case02OverlayLayer case02Store={case02Store} bridgeStore={bridgeStore} channel={channel} />
+        ) : null}
+        {phase === 'ACT2' ? <Case02Board case02Store={case02Store} channel={channel} /> : null}
+        {phase === 'ACT3' ? <Case02Act3 case02Store={case02Store} channel={channel} /> : null}
+        {phase === 'ACT4' ? <Case02Debrief case02Store={case02Store} /> : null}
+      </div>
+      <div className="layer layer-top" data-testid="layer-top">
+        <TopLayer store={bridgeStore} channel={channel} />
+      </div>
+      {room ? (
+        <Case02RoomSession
+          case02Store={case02Store}
+          bridgeStore={bridgeStore}
+          channel={channel}
+          port={port}
+          uiSound={ui.sound}
+          worldSound={world.sound}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Room-mode lifecycle for Case #02 (`ACT1` and `ACT2`): key router, initial
+ * entry transition flag, and synchronous `ACT2 -> ACT3` handoff.
+ */
+function Case02RoomSession({
+  case02Store,
+  bridgeStore,
+  channel,
+  port,
+  uiSound,
+  worldSound,
+}: {
+  case02Store: Case02Store;
+  bridgeStore: EngineStore;
+  channel: InteractionChannel;
+  port: AppPointerLockPort;
+  uiSound: UiSound;
+  worldSound: WorldSound;
+}) {
+  useCase02RoomKeys(case02Store, bridgeStore, channel);
+
+  useLayoutEffect(() => {
+    if (getCase02LifecyclePhase(case02Store.getState()) === 'ACT1') {
+      channel.transitionPlaying.set(true);
+    }
+  }, [case02Store, channel]);
+
+  useLayoutEffect(() => {
+    let prevPhase: Case02LifecyclePhase = getCase02LifecyclePhase(case02Store.getState());
+    let prevRunId = getCase02RunId(case02Store.getState());
+    let handedOff = false;
+
+    const unsubscribe = case02Store.subscribe(() => {
+      const state = case02Store.getState();
+      const nextPhase = getCase02LifecyclePhase(state);
+      const nextRunId = getCase02RunId(state);
+      const enteringAct3 =
+        (prevPhase === 'ACT1' || prevPhase === 'ACT2') &&
+        nextPhase === 'ACT3' &&
+        nextRunId === prevRunId;
+      prevPhase = nextPhase;
+      prevRunId = nextRunId;
+      if (!enteringAct3) return;
+      handedOff = true;
+      if (channel.pointerLock.get() !== 'unlocked') {
+        channel.pointerLock.release();
+      } else if (typeof document !== 'undefined' && document.pointerLockElement != null) {
+        port.exit();
+      }
+      channel.target.set(null);
+      channel.overlay.set(null);
+      channel.transitionPlaying.set(false);
+      worldSound.stopAll();
+      uiSound.stopAll();
+    });
+
+    return () => {
+      unsubscribe();
+      if (!handedOff) {
+        worldSound.stopAll();
+        uiSound.stopAll();
+      }
+    };
+  }, [case02Store, channel, port, uiSound, worldSound]);
 
   return null;
 }

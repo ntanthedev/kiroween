@@ -8,11 +8,21 @@ import {
   createEngine,
   createStore as createEngineStore,
   getPreferences,
+  setLanguage,
+  setReduceEffects,
   type EngineState,
   type EngineStore,
   type ValidationIssue,
 } from '../engine';
-import { case01, validateCaseData } from '../cases';
+import {
+  createCase02Engine,
+  createCase02Store,
+  getCase02Preferences,
+  setCase02Language,
+  setCase02ReduceEffects,
+  type Case02Store,
+} from '../engine/case02';
+import { case01, case02, case02Locales, validateCase02Data, validateCaseData } from '../cases';
 import { createInteractionChannel, type InteractionChannel } from '../interaction/channel';
 import type { PressureWriter } from '../interaction/presentationContract';
 import { locales as productionLocales, type Locales } from '../locales';
@@ -20,6 +30,7 @@ import type { PresentationController } from '../presentation/controller';
 import type { HeartbeatAudio } from '../ui/effects/HeartbeatPlayer';
 import type { UiSound } from '../ui/sound';
 import type { WorldSound } from '../world/sound';
+import { createCase02BridgeStore } from './case02Bridge';
 import { createHeartbeatAudio } from './heartbeatAudio';
 import { createPointerLockPort, type AppPointerLockPort } from './pointerLockPort';
 import { createPresentation } from './presentation';
@@ -32,6 +43,10 @@ export type ComposeDeps = {
   caseData?: unknown;
   /** Locale_Text handed to validation. Default: the production locales. */
   locales?: Locales;
+  /** Candidate Case #02 data. Default: `case02`. */
+  case02Data?: unknown;
+  /** Locale_Text handed to Case #02 validation. Default: `case02Locales`. */
+  case02Locales?: Locales;
   /** The native Pointer Lock port. Default: the real one. */
   port?: AppPointerLockPort;
   /** Creates the Session's AudioContext at the first gesture. Default: the browser's. A test injects a fake. */
@@ -55,6 +70,11 @@ export type ComposeResult =
       world: { store: EngineStore; channel: InteractionChannel; sound: WorldSound };
       /** `pressureWriter` goes only to this spec's FloodPressureSource (DD-14). */
       ui: { store: EngineStore; channel: InteractionChannel; pressureWriter: PressureWriter; sound: UiSound };
+      case02: {
+        store: Case02Store;
+        bridgeStore: EngineStore;
+        channel: InteractionChannel;
+      };
     }
   | { ok: false; issues: ValidationIssue[] };
 
@@ -75,20 +95,69 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
   const locales = deps.locales ?? productionLocales;
   const engine = createEngine(validateCaseData(caseData, locales));
   if (!engine.ok) return { ok: false, issues: engine.error.issues };
+
+  const case02Input = deps.case02Data === undefined ? case02 : deps.case02Data;
+  const case02Locs = deps.case02Locales ?? case02Locales;
+  const case02Engine = createCase02Engine(validateCase02Data(case02Input, case02Locs));
+  if (!case02Engine.ok) return { ok: false, issues: case02Engine.error.issues };
+
   const store = createStore(engine.state);
+  const case02Store = createCase02Store(case02Engine.state);
+  const case02BridgeStore = createCase02BridgeStore(store, case02Store);
   const port = deps.port ?? createPointerLockPort();
   const { channel, writers } = createInteractionChannel(store, port);
+  const { channel: case02Channel } = createInteractionChannel(case02BridgeStore, port);
   const presentation = createPresentation({ store, channel, writers });
   const gate = createAudioGate(deps.audioContext);
   const uiSound = createUiSound(gate);
   const worldSound = createWorldSound(gate);
   const heartbeat = createHeartbeatAudio(gate);
-  // The composition root lives as long as the page, so this registration is never removed.
-  channel.onRunReset(() => {
+
+  // The composition root lives as long as the page, so these subscriptions are never removed.
+  const stopAllAudio = () => {
     uiSound.stopAll();
     worldSound.stopAll();
     heartbeat.stop();
+  };
+  channel.onRunReset(stopAllAudio);
+  case02Channel.onRunReset(stopAllAudio);
+
+  let syncingPrefs = false;
+  store.subscribe(() => {
+    if (syncingPrefs) return;
+    const p1 = getPreferences(store.getState());
+    const p2 = getCase02Preferences(case02Store.getState());
+    if (p1.language === p2.language && p1.reduceEffects === p2.reduceEffects) return;
+    syncingPrefs = true;
+    try {
+      if (p1.language !== p2.language) {
+        case02Store.dispatch(setCase02Language(p1.language));
+      }
+      if (p1.reduceEffects !== p2.reduceEffects) {
+        case02Store.dispatch(setCase02ReduceEffects(p1.reduceEffects));
+      }
+    } finally {
+      syncingPrefs = false;
+    }
   });
+  case02Store.subscribe(() => {
+    if (syncingPrefs) return;
+    const p1 = getPreferences(store.getState());
+    const p2 = getCase02Preferences(case02Store.getState());
+    if (p1.language === p2.language && p1.reduceEffects === p2.reduceEffects) return;
+    syncingPrefs = true;
+    try {
+      if (p2.language !== p1.language) {
+        store.dispatch(setLanguage(p2.language));
+      }
+      if (p2.reduceEffects !== p1.reduceEffects) {
+        store.dispatch(setReduceEffects(p2.reduceEffects));
+      }
+    } finally {
+      syncingPrefs = false;
+    }
+  });
+
   return {
     ok: true,
     store,
@@ -98,6 +167,11 @@ export function composeApp(deps: ComposeDeps = {}): ComposeResult {
     audio: { gate, heartbeat },
     world: { store, channel, sound: worldSound },
     ui: { store, channel, pressureWriter: writers.pressure, sound: uiSound },
+    case02: {
+      store: case02Store,
+      bridgeStore: case02BridgeStore,
+      channel: case02Channel,
+    },
   };
 }
 

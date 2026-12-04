@@ -21,8 +21,10 @@ import {
   dismissH3Callout,
   getCase02BoardView,
   getCase02CurrentHint,
+  getCase02EnginePhase,
   getCase02Journal,
   getCase02Preferences,
+  getCase02RestartConfirmation,
   getCase02RunId,
   pressCase02Reconstruct,
   requestCase02Hint,
@@ -34,6 +36,7 @@ import {
   type Case02Verdict,
 } from '../../engine/case02';
 import type { InteractionChannel } from '../../interaction/channel';
+import { inputGate } from '../../interaction/inputGate';
 import { t, type UiLanguage } from '../../locales/ui';
 import { activateProps } from '../hooks';
 import { UI_KEYS } from '../uiKeys';
@@ -65,7 +68,7 @@ function useCase02Lang(store: Case02Store): UiLanguage {
   return useLocalCase02Selector(store, (state) => getCase02Preferences(state).language);
 }
 
-export function Case02Board({ case02Store, onClosedByClick }: Case02BoardProps) {
+export function Case02Board({ case02Store, channel, onClosedByClick }: Case02BoardProps) {
   const language = useCase02Lang(case02Store);
   const runId = useLocalCase02Selector(case02Store, getCase02RunId);
   const board = useLocalCase02Selector(case02Store, getCase02BoardView);
@@ -182,6 +185,17 @@ export function Case02Board({ case02Store, onClosedByClick }: Case02BoardProps) 
 
   const handleClose = () => {
     case02Store.dispatch(closeCase02Board());
+    if (channel !== undefined) {
+      const state = case02Store.getState();
+      const mode = inputGate(
+        getCase02EnginePhase(state),
+        channel.overlay.get(),
+        channel.presentationContract.getPauseOpen(),
+        getCase02RestartConfirmation(state),
+        channel.transitionPlaying.get(),
+      );
+      if (mode === 'room') channel.pointerLock.request();
+    }
     onClosedByClick?.();
   };
 

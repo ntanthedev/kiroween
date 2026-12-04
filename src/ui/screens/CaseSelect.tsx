@@ -2,7 +2,7 @@
 // order, each entry with its title Text_Key and a marker for its CaseStatus.
 // While getComingSoonNotice returns a Text_Key the Coming_Soon_Notice shows with
 // a close button; the button or Esc dispatches dismissComingSoonNotice() (R5.4, R5.5).
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   dismissComingSoonNotice,
   getCaseCatalog,
@@ -12,11 +12,26 @@ import {
   selectCase,
   type CaseStatus,
   type EngineStore,
+  type TextKey,
 } from '../../engine';
+import {
+  getCase02Preferences,
+  selectCase02,
+  type Case02Store,
+} from '../../engine/case02';
 import { t } from '../../locales/ui';
 import { activateProps, useLanguage, useSelector } from '../hooks';
 import '../theme/phase-screens.css';
 import { UI_KEYS, type UiKey } from '../uiKeys';
+
+const NOOP_SUBSCRIBE = (): (() => void) => () => {};
+
+function useOptionalCase02Finished(case02Store?: Case02Store): boolean {
+  return useSyncExternalStore(
+    case02Store === undefined ? NOOP_SUBSCRIBE : case02Store.subscribe,
+    () => (case02Store === undefined ? false : getCase02Preferences(case02Store.getState()).case02Finished),
+  );
+}
 
 const STATUS_KEY: Record<CaseStatus, UiKey> = {
   UNLOCKED: UI_KEYS.caseStatusUnlocked,
@@ -59,19 +74,27 @@ function DossierIcon({ status }: { status: CaseStatus }) {
   );
 }
 
-export function CaseSelect({ store }: { store: EngineStore }) {
+export function CaseSelect({ store, case02Store }: { store: EngineStore; case02Store?: Case02Store }) {
   const language = useLanguage(store);
   const catalog = useSelector(store, getCaseCatalog);
   const notice = useSelector(store, getComingSoonNotice);
   const reduceEffects = useSelector(store, (state) => getPreferences(state).reduceEffects);
+  const case01Finished = useSelector(store, (state) => getPreferences(state).case01Finished);
+  const case02Finished = useOptionalCase02Finished(case02Store);
+  const [case03NoticeOpen, setCase03NoticeOpen] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
   const closeNotice = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     first.current?.focus();
   }, []);
+
+  const effectiveNotice: TextKey | null = case03NoticeOpen
+    ? 'caseSelect.case03ComingSoonNotice'
+    : notice;
+
   // While the notice shows, focus its close button, let Esc dismiss it, and give
   // focus back to the entry that was pressed once it is gone.
-  const noticeShown = notice !== null;
+  const noticeShown = effectiveNotice !== null;
   useEffect(() => {
     if (!noticeShown) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -79,19 +102,55 @@ export function CaseSelect({ store }: { store: EngineStore }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat) return;
       event.preventDefault();
-      store.dispatch(dismissComingSoonNotice());
+      if (case03NoticeOpen) {
+        setCase03NoticeOpen(false);
+      } else {
+        store.dispatch(dismissComingSoonNotice());
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       if (opener?.isConnected) opener.focus();
     };
-  }, [noticeShown, store]);
+  }, [noticeShown, case03NoticeOpen, store]);
+
+  const displayCatalog =
+    case02Store === undefined
+      ? catalog
+      : catalog.map((entry) => {
+          if (entry.caseId === 'case_02') {
+            return { ...entry, status: 'UNLOCKED' as const };
+          }
+          if (entry.caseId === 'case_03') {
+            return {
+              ...entry,
+              status: case01Finished || case02Finished ? ('COMING_SOON' as const) : ('LOCKED' as const),
+            };
+          }
+          return entry;
+        });
 
   // Branches over every status, so a new CaseStatus is a compile error here.
   // The Engine decides what LOCKED and COMING_SOON do; an entry it does not
   // know ('UNAVAILABLE') dispatches nothing.
   const choose = (caseId: string) => {
+    if (case02Store !== undefined) {
+      if (caseId === 'case_02') {
+        if (notice !== null) store.dispatch(dismissComingSoonNotice());
+        setCase03NoticeOpen(false);
+        case02Store.dispatch(selectCase02());
+        return;
+      }
+      if (caseId === 'case_03') {
+        if (case01Finished || case02Finished) {
+          setCase03NoticeOpen(true);
+        } else {
+          store.dispatch(selectCase(caseId));
+        }
+        return;
+      }
+    }
     const status = getCaseStatus(store.getState(), caseId);
     switch (status) {
       case 'UNLOCKED':
@@ -120,7 +179,7 @@ export function CaseSelect({ store }: { store: EngineStore }) {
           <div className="case-select-rule" aria-hidden="true" />
         </header>
         <ul className="case-dossier-list">
-          {catalog.map((entry, index) => (
+          {displayCatalog.map((entry, index) => (
             <li key={entry.caseId} className="case-dossier-item">
               <button
                 ref={index === 0 ? first : undefined}
@@ -139,7 +198,7 @@ export function CaseSelect({ store }: { store: EngineStore }) {
           ))}
         </ul>
       </section>
-      {notice === null ? null : (
+      {effectiveNotice === null ? null : (
         <div className="coming-soon-backdrop">
           <div
             className="coming-soon-notice"
@@ -148,11 +207,17 @@ export function CaseSelect({ store }: { store: EngineStore }) {
             aria-modal="true"
             aria-labelledby="coming-soon-text"
           >
-            <p id="coming-soon-text">{t(language, notice)}</p>
+            <p id="coming-soon-text">{t(language, effectiveNotice)}</p>
             <button
               ref={closeNotice}
               type="button"
-              {...activateProps(() => store.dispatch(dismissComingSoonNotice()))}
+              {...activateProps(() => {
+                if (case03NoticeOpen) {
+                  setCase03NoticeOpen(false);
+                } else {
+                  store.dispatch(dismissComingSoonNotice());
+                }
+              })}
             >
               {t(language, UI_KEYS.comingSoonClose)}
             </button>

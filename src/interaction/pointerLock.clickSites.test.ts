@@ -40,6 +40,7 @@ const REQUEST_CALL_SITES: Readonly<Record<string, string>> = {
   'world/PointerLockGate.tsx': 'R9.3: the Lock_Target itself (the Canvas), in Room_Mode without lock',
   'ui/overlays/closeOverlay.ts': 'R9.5: X on the last open Overlay, closing to Room_Mode',
   'ui/overlays/DeductionBoard.tsx': 'R9.5: X on the Deduction_Board, closing ACT2 back to Room_Mode',
+  'ui/case02/Case02Board.tsx': 'Case #02: X on the Case02Board, closing ACT2 back to Room_Mode',
   'ui/pause/PauseMenu.tsx': 'R9.5: Resume and X of the Pause_Menu, when the click returns the Game to Room_Mode',
 };
 

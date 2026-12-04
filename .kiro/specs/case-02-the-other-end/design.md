@@ -161,7 +161,7 @@ Actions:
   - `COMPARE_SECURITY_AND_GUIDE` (`OBJ_04` Tab 2 -> `E2`)
   - `CHECK_NOTEBOOK_ENTRY` (`OBJ_01` -> `notebookChecked`; unlocks `E3` if `callLogChecked`)
   - `CHECK_OUTGOING_CALL` (`OBJ_05` -> `callLogChecked`; unlocks `E3` if `notebookChecked`)
-  - `INSPECT_SESSION_LOG` (`OBJ_03` -> `E4`)
+  - `INSPECT_SESSION_LOG` (`OBJ_04` Session Log tab -> `E4`)
   - `INSPECT_INVOICES` (`OBJ_02` -> `E5`)
   - `TRACE_PUBLIC_ARTICLES` (`OBJ_04` Tab 3 -> `articleSourceTraced`; unlocks `E6` if `sameNameChecked`)
   - `CHECK_SAME_NAME_BUSINESS` (`OBJ_04` Tab 3 -> `sameNameChecked`; unlocks `E6` if `articleSourceTraced`)
@@ -230,14 +230,14 @@ Every selector returns an explicit unavailable result (`null`, `[]`, `'IDLE'`) o
 - **Room Layout & Props (`ACT1`):** Reuses the existing room architecture/collision/camera rig with Case #02 prop labels and visual cues:
   - `OBJ_01` (Teacher's Notebook on desk): opens close-up showing `"Daniel — Westbridge Support"` and triggers `CHECK_NOTEBOOK_ENTRY`.
   - `OBJ_02` (Redacted Invoices & Statements): opens invoice overlay totaling `$48,500 USD` and triggers `INSPECT_INVOICES`.
-  - `OBJ_03` (Remote Support Session Log printout/folder): shows `19:22` session start and triggers `INSPECT_SESSION_LOG`.
-  - `OBJ_04` (Desktop Computer): 3-tab browser UI where every page shows the `"Tư liệu mô phỏng"` / `"Simulated dossier material"` badge:
+  - `OBJ_03` (Cabinet / Family Photo): inspectable decorative family photo of Margaret and Emily; never gates any evidence or phase.
+  - `OBJ_04` (Desktop Computer): 4-tab browser UI where every page shows the `"Tư liệu mô phỏng"` / `"Simulated dossier material"` badge:
     - Tab 1: Saved article page with embedded fake support alert + phone number (`INSPECT_SAVED_ALERT_TAB` -> `E1`).
     - Tab 2: Security log vs. simulated official support guide (`COMPARE_SECURITY_AND_GUIDE` -> `E2`).
+    - Session Log tab: Remote support session log showing `19:22` session start (`INSPECT_SESSION_LOG` -> `E4`).
     - Tab 3: Public lookup dossier with (a) two articles echoing `"Theo thông báo..."` / `"According to the announcement..."` (`TRACE_PUBLIC_ARTICLES`) and (b) unconnected same-name business (`CHECK_SAME_NAME_BUSINESS`), unlocking `E6` when both are checked.
   - `OBJ_05` (Phone): shows outgoing call record at `19:14` (unlocked, NO PIN gate) and triggers `CHECK_OUTGOING_CALL`.
   - `OBJ_06` (Pinboard): opens `ACT2` Hypothesis Board (`OPEN_CASE02_BOARD`).
-  - Family photo prop on desk/shelf: inspectable decorative flavor only; never gates any evidence or phase.
 - **`ACT2` Hypothesis Board UI:** Displays `H1`, `H2`, `H3` cards, three verdict buttons (`REFUTED`, `SUPPORTED`, `INSUFFICIENT`), evidence card picker (`E1`–`E6`), `H2` chronology selector (`[19:14 Call, 19:22 Session]` vs reversed), `H3_SINGLE_SOURCE` highlighted `"Theo thông báo..."` / `"According to the announcement..."` callout with "Return to Dossier" and "Re-select Verdict" actions, and the 5-step timeline + Reconstruct CTA once all 3 are solved.
 - **`ACT3` Margaret POV UI:**
   - `BEAT_1` (19:12) & `BEAT_2` (19:13) player-paced panels with the `$48,500` historical dossier disclaimer.

@@ -56,8 +56,8 @@ This checklist delivers **Case #02: The Other End** (*Hồ sơ #02 — Đầu d�
   - [ ] 3.2 Implement Case #02 `OBJ_01`–`OBJ_05` overlays (`src/ui/case02/`):
     - `OBJ_01`: Teacher's notebook (`"Daniel — Westbridge Support"`) -> `CHECK_NOTEBOOK_ENTRY`
     - `OBJ_02`: Redacted invoices & statements (`$48,500 USD`) -> `INSPECT_INVOICES`
-    - `OBJ_03`: Remote support session log (`19:22`) -> `INSPECT_SESSION_LOG`
-    - `OBJ_04`: 3-tab Computer Browser (`"Tư liệu mô phỏng"` / `"Simulated dossier material"` badge on every tab): Tab 1 alert article (`E1`), Tab 2 security log & official guide (`E2`), Tab 3 public search (`TRACE_PUBLIC_ARTICLES` + `CHECK_SAME_NAME_BUSINESS` -> `E6`)
+    - `OBJ_03`: Decorative Margaret & Emily family photo (non-gating)
+    - `OBJ_04`: 4-tab Computer Browser (`"Tư liệu mô phỏng"` / `"Simulated dossier material"` badge on every tab): Tab 1 alert article (`E1`), Tab 2 security log & official guide (`E2`), Session Log tab (`19:22`, `E4`), Tab 3 public search (`TRACE_PUBLIC_ARTICLES` + `CHECK_SAME_NAME_BUSINESS` -> `E6`)
     - `OBJ_05`: Phone outgoing call log (`19:14`, no PIN) -> `CHECK_OUTGOING_CALL`
     - Covers: `C2-R3.3`–`C2-R3.10`
     - Owns: `src/ui/case02/` ACT1 overlay components + Vitest tests
