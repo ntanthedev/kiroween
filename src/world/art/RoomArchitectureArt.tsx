@@ -86,13 +86,13 @@ export function RoomArchitectureArt() {
         rotation={[-Math.PI / 2, 0, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[ROOM_W - 0.004, ROOM_D - 0.004]} />
+        <planeGeometry args={[ROOM_W, ROOM_D]} />
         <meshLambertMaterial map={tileColor} color="#c4c1b8" />
       </mesh>
 
       {/* 2. Aged ivory-grey lime-wash plaster walls + damp ceiling */}
       <mesh name="art-wall-north" position={[0, ROOM_HEIGHT / 2, minZ + 0.0015]} raycast={noRaycast}>
-        <planeGeometry args={[ROOM_W - 0.004, ROOM_HEIGHT - 0.004]} />
+        <planeGeometry args={[ROOM_W, ROOM_HEIGHT]} />
         <meshLambertMaterial map={wallNS} color="#9fa6a4" />
       </mesh>
       <mesh
@@ -101,7 +101,7 @@ export function RoomArchitectureArt() {
         rotation={[0, Math.PI, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[ROOM_W - 0.004, ROOM_HEIGHT - 0.004]} />
+        <planeGeometry args={[ROOM_W, ROOM_HEIGHT]} />
         <meshLambertMaterial map={wallNS} color="#989f9d" />
       </mesh>
       <mesh
@@ -110,7 +110,7 @@ export function RoomArchitectureArt() {
         rotation={[0, Math.PI / 2, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[ROOM_D - 0.004, ROOM_HEIGHT - 0.004]} />
+        <planeGeometry args={[ROOM_D, ROOM_HEIGHT]} />
         <meshLambertMaterial map={wallEW} color="#9ca3a1" />
       </mesh>
       <mesh
@@ -119,7 +119,7 @@ export function RoomArchitectureArt() {
         rotation={[0, -Math.PI / 2, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[ROOM_D - 0.004, ROOM_HEIGHT - 0.004]} />
+        <planeGeometry args={[ROOM_D, ROOM_HEIGHT]} />
         <meshLambertMaterial map={wallEW} color="#9ca3a1" />
       </mesh>
       <mesh
@@ -128,7 +128,7 @@ export function RoomArchitectureArt() {
         rotation={[Math.PI / 2, 0, 0]}
         raycast={noRaycast}
       >
-        <planeGeometry args={[ROOM_W - 0.004, ROOM_D - 0.004]} />
+        <planeGeometry args={[ROOM_W, ROOM_D]} />
         <meshLambertMaterial map={ceilingPlaster} color="#7c8388" />
       </mesh>
 

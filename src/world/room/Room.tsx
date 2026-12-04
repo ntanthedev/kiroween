@@ -53,12 +53,16 @@ function Blocks({ blocks, onMaterial }: { blocks: readonly Block[]; onMaterial?:
   );
 }
 
-/** The shared Room geometry: render RoomArchitectureArt BEFORE ROOM_BLOCKS so Early-Z rejects occluded outer shell pixels in software WebGL (llvmpipe). */
+/** Outer shell slabs fully covered from inside the room by RoomArchitectureArt's 6 inner planes. */
+const OCCLUDED_SHELL_IDS = new Set(['wall-west', 'wall-east', 'wall-north', 'wall-south', 'floor', 'ceiling']);
+const ROOM_INNER_BLOCKS = ROOM_BLOCKS.filter((block) => !OCCLUDED_SHELL_IDS.has(block.id));
+
+/** The shared Room geometry: skip the 6 fully occluded outer shell slabs so software WebGL avoids double-rasterizing full-viewport room walls. */
 export function Room() {
   return (
     <group name="room">
       <RoomArchitectureArt />
-      <Blocks blocks={ROOM_BLOCKS} />
+      <Blocks blocks={ROOM_INNER_BLOCKS} />
     </group>
   );
 }

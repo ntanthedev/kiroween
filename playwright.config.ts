@@ -14,6 +14,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Cold software-WebGL (SwiftShader/llvmpipe) first-frame shader compile plus ENTRY_MOVE_MS (1500 ms)
+  // can exceed Playwright's default 5 s expect timeout on loaded CI runners.
+  expect: { timeout: process.env.CI ? 15_000 : 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173',
