@@ -1,6 +1,6 @@
-// The browser presentation ports and controller factory (rewind-and-debrief/6.1;
-// design "`src/app`", "Ports (`ports.ts`)", "Residual risks" — Fake clock in the
-// browser).
+// The browser presentation ports and controller factory (rewind-and-debrief/6.1,
+// rewind-and-debrief/10.1; design "`src/app`", "Ports (`ports.ts`)",
+// "Residual risks" — Fake clock in the browser).
 //
 // `createBrowserClock()` reads `performance.now`, `setTimeout` and
 // `clearTimeout` from `globalThis` at call time, never at module import time, so
@@ -8,12 +8,14 @@
 // timer.
 //
 // `createPresentation()` passes the four Presentation_Contract handles and the
-// RD-M1 silent `AudioPort` to `createPresentationController`. Nothing here holds
-// or calls `ContractReset`, which stays inside `createInteractionChannel`.
+// Web Audio `AudioPort` (defaulting to `createWebAudioPort({ clock })`) to
+// `createPresentationController`. Nothing here holds or calls `ContractReset`,
+// which stays inside `createInteractionChannel`.
 import type { EngineStore } from '../engine';
 import type { ContractWriters, InteractionChannel } from '../interaction/channel';
 import { createPresentationController, type PresentationController } from '../presentation/controller';
-import { createSilentAudioPort, type AudioPort, type Clock, type TimerHandle } from '../presentation/ports';
+import type { AudioPort, Clock, TimerHandle } from '../presentation/ports';
+import { createWebAudioPort, type WebAudioPort } from './webAudioPort';
 
 /**
  * Browser `Clock` port for `src/presentation`. Resolves `performance.now`,
@@ -49,7 +51,7 @@ export type CreatePresentationArgs = {
   readonly writers: ContractWriters;
   /** Optional clock override; defaults to `createBrowserClock()`. */
   readonly clock?: Clock;
-  /** Optional audio override; defaults to `createSilentAudioPort()` in RD-M1. */
+  /** Optional audio override; defaults to `createWebAudioPort({ clock })`. */
   readonly audio?: AudioPort;
 };
 
@@ -63,15 +65,36 @@ export function createPresentation({
   channel,
   writers,
   clock = createBrowserClock(),
-  audio = createSilentAudioPort(),
+  audio,
 }: CreatePresentationArgs): PresentationController {
-  return createPresentationController({
+  let ownedAudio: WebAudioPort | null = null;
+  let resolvedAudio: AudioPort;
+  if (audio === undefined) {
+    ownedAudio = createWebAudioPort({ clock });
+    resolvedAudio = ownedAudio;
+  } else {
+    resolvedAudio = audio;
+  }
+
+  const controller = createPresentationController({
     store,
     contract: channel.presentationContract,
     pause: channel.pause,
     pressure: writers.pressure,
     step: writers.step,
     clock,
-    audio,
+    audio: resolvedAudio,
   });
+
+  if (ownedAudio === null) return controller;
+  const webAudio = ownedAudio;
+  return {
+    choiceGate: controller.choiceGate,
+    presentationClock: controller.presentationClock,
+    pause: controller.pause,
+    dispose() {
+      controller.dispose();
+      webAudio.dispose();
+    },
+  };
 }
