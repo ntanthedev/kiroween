@@ -324,6 +324,7 @@
 .deduction-board .conclusion-card.is-new,
 .deduction-board .conclusion-card.newly-solved,
 .deduction-board .conclusion-card[data-new='true'],
+.deduction-board .conclusion-card[data-newly-solved='true'],
 .deduction-board [data-conclusion-id][data-new='true'],
 .deduction-board .solved-conclusions li[data-new='true'],
 .deduction-board .conclusion-new {
