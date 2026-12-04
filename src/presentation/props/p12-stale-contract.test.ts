@@ -2,32 +2,34 @@
 //
 // For any play of ACT3 against the real Engine store and the real contract from
 // `createPresentationContract()`, with Run changes at any point and the
-// Interaction_Channel's reset listener subscribed before or after the
-// controller (RD-M1 clauses, the `presentationStep` ones; the `pressure`
-// clauses arrive with task 9.2):
+// Interaction_Channel's reset listener subscribed either before or after the
+// controller:
 //
-// - every `presentationStep` value the controller writes is tagged with the Run
-//   current at the write and is written only while `getPhase` is ACT3;
-// - nothing is written during an Action that changes the Run or takes the Run
-//   out of ACT3 (its listener round and its event delivery);
-// - after each processed Action, `getStep(getRunIdentity())` returns `null`
-//   unless the stored tag equals the current Run;
+// - every `pressure` and `presentationStep` value the controller writes is
+//   tagged with the Run current at the write and is written only while
+//   `getPhase` is ACT3, with no exception;
+// - neither is written during the listener round of a Run change or of the
+//   Action that takes the Run out of ACT3;
+// - after each processed Action, `getPressure(getRunIdentity())` and
+//   `getStep(getRunIdentity())` return `off` and `null` unless the stored tag
+//   equals the current Run, whichever listener ran first;
+// - `getPressure(getRunIdentity())` is off whenever `getPhase` is ACT4;
 // - `readStep` returns `null` outside ACT3.
 //
-// **Validates: Requirements 2.5, 17.1**
+// **Validates: Requirements 2.5, 9.4, 17.1**
 //
 // How the test works:
 //
 // - The oracle is the contract's own snapshot (`getSnapshot().presentationStep`
-//   holds the tag and the value) and the Engine's Run_Identity, compared with
-//   `getStep` and `readStep`. Expected values for the fixed scenarios are
-//   literals.
+//   and `getSnapshot().pressure` hold the tag and the value) and the Engine's
+//   Run_Identity, compared with `getStep`, `getPressure` and `readStep`.
+//   Expected values for the fixed scenarios are literals.
 // - A scenario is a start state, the order of the reset listener, and a list of
 //   operations: timer advances, Reconstruct, a scripted play from the menu to
 //   Reconstruct, Beat and Consequence Actions, restarts, pause, remount and
-//   arbitrary Engine Actions. Every Engine Action goes through `send`, which
-//   compares the Run, the Phase and the controller's step writes before and
-//   after it.
+//   arbitrary Engine Actions. Every Engine Action goes through `act`, which
+//   compares the Run, the Phase and both `step` and `pressure` writes before
+//   and after it.
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { case01 } from '../../cases';
@@ -134,55 +136,129 @@ const opArb: fc.Arbitrary<Op> = fc.oneof(
 const startArb: fc.Arbitrary<HarnessStart> = fc.constantFrom<HarnessStart>('ACT2', 'ACT3', 'BEAT4', 'BEAT4_PRESENTED');
 const orderArb = fc.constantFrom<'before' | 'after'>('before', 'after');
 
+type Stats = {
+  pressureOnWrites: number;
+  pressureOffWrites: number;
+  restartsWithPressureOn: number;
+  act4Checks: number;
+};
+
+function emptyStats(): Stats {
+  return { pressureOnWrites: 0, pressureOffWrites: 0, restartsWithPressureOn: 0, act4Checks: 0 };
+}
+
 /** Drives one scenario and collects every way it broke the clauses. */
-function runScenario(start: HarnessStart, resetListener: 'before' | 'after', ops: readonly Op[]): string[] {
+function runScenario(
+  start: HarnessStart,
+  resetListener: 'before' | 'after',
+  ops: readonly Op[],
+  stats: Stats = emptyStats(),
+): string[] {
   const h = createHarness({ start, resetListener });
   const problems: string[] = [];
-  let checkedWrites = 0;
+  let checkedStepWrites = 0;
+  let checkedPressureWrites = 0;
+
   /** The read clauses; they hold after every processed Action and after every timer step. */
   function checkReads(where: string): void {
     const state = h.state();
     const run = getRunIdentity(state);
-    const stored = h.bundle.contract.getSnapshot().presentationStep;
+    const phase = getPhase(state);
+
+    const storedStep = h.bundle.contract.getSnapshot().presentationStep;
     const step = h.bundle.contract.getStep(run);
-    if (stored.runId !== run) {
-      if (step !== null) problems.push(`${where}: stored tag ${stored.runId} is not Run ${run} but getStep gave ${JSON.stringify(step)}`);
-    } else if (JSON.stringify(step) !== JSON.stringify(stored.value)) {
-      problems.push(`${where}: getStep ${JSON.stringify(step)} differs from the stored value ${JSON.stringify(stored.value)}`);
+    if (storedStep.runId !== run) {
+      if (step !== null) {
+        problems.push(`${where}: stored step tag ${storedStep.runId} is not Run ${run} but getStep gave ${JSON.stringify(step)}`);
+      }
+    } else if (JSON.stringify(step) !== JSON.stringify(storedStep.value)) {
+      problems.push(`${where}: getStep ${JSON.stringify(step)} differs from the stored value ${JSON.stringify(storedStep.value)}`);
     }
-    if (getPhase(state) !== 'ACT3' && readStep(state, h.bundle.contract) !== null) {
-      problems.push(`${where}: readStep is not null in ${getPhase(state)}`);
+
+    const storedPressure = h.bundle.contract.getSnapshot().pressure;
+    const pressure = h.bundle.contract.getPressure(run);
+    if (storedPressure.runId !== run) {
+      if (pressure.on) {
+        problems.push(`${where}: stored pressure tag ${storedPressure.runId} is not Run ${run} but getPressure gave ${JSON.stringify(pressure)}`);
+      }
+    } else if (JSON.stringify(pressure) !== JSON.stringify(storedPressure.value)) {
+      problems.push(`${where}: getPressure ${JSON.stringify(pressure)} differs from the stored value ${JSON.stringify(storedPressure.value)}`);
+    }
+
+    if (phase === 'ACT4') {
+      stats.act4Checks += 1;
+      if (pressure.on) {
+        problems.push(`${where}: getPressure is on in ACT4: ${JSON.stringify(pressure)}`);
+      }
+    }
+    if (phase !== 'ACT3' && readStep(state, h.bundle.contract) !== null) {
+      problems.push(`${where}: readStep is not null in ${phase}`);
     }
     for (const view of h.screens.views) {
-      if (view.phase !== 'ACT3' && view.ref !== null) problems.push(`${where}: a screen read ${JSON.stringify(view.ref)} in ${view.phase}`);
+      if (view.phase !== 'ACT3' && view.ref !== null) {
+        problems.push(`${where}: a screen read ${JSON.stringify(view.ref)} in ${view.phase}`);
+      }
     }
   }
-  /** The write clauses for the writes made since the last call; `quiet` says none may exist. */
-  function checkWrites(where: string, quiet: boolean): void {
-    const fresh = h.stepWrites.slice(checkedWrites);
-    checkedWrites = h.stepWrites.length;
-    if (quiet && fresh.length > 0) {
-      problems.push(`${where}: wrote ${JSON.stringify(fresh.map((write) => write.ref))} in a Run change or when leaving ACT3`);
+
+  /** The write clauses for writes made since the last call; `quiet` says neither field may be written. */
+  function checkWrites(where: string, quiet: boolean, forbidPressureWrite = false): void {
+    const freshSteps = h.stepWrites.slice(checkedStepWrites);
+    checkedStepWrites = h.stepWrites.length;
+    if (quiet && freshSteps.length > 0) {
+      problems.push(`${where}: wrote step ${JSON.stringify(freshSteps.map((write) => write.ref))} in a Run change or when leaving ACT3`);
     }
-    for (const write of fresh) {
-      if (write.phase !== 'ACT3') problems.push(`${where}: wrote in ${write.phase}`);
-      if (write.runId !== getRunIdentity(h.state())) problems.push(`${where}: wrote tag ${write.runId}, current Run ${getRunIdentity(h.state())}`);
+    for (const write of freshSteps) {
+      if (write.phase !== 'ACT3') problems.push(`${where}: wrote step in ${write.phase}`);
+      if (write.runId !== getRunIdentity(h.state())) {
+        problems.push(`${where}: wrote step tag ${write.runId}, current Run ${getRunIdentity(h.state())}`);
+      }
+    }
+
+    const freshPressure = h.pressureWrites.slice(checkedPressureWrites);
+    checkedPressureWrites = h.pressureWrites.length;
+    if ((quiet || forbidPressureWrite) && freshPressure.length > 0) {
+      problems.push(
+        `${where}: wrote pressure ${JSON.stringify(freshPressure.map((write) => write.value))} when pressure writes are forbidden`,
+      );
+    }
+    for (const write of freshPressure) {
+      if (write.value.on) stats.pressureOnWrites += 1;
+      else stats.pressureOffWrites += 1;
+      if (write.phase !== 'ACT3') problems.push(`${where}: wrote pressure in ${write.phase}`);
+      if (write.runId !== getRunIdentity(h.state())) {
+        problems.push(`${where}: wrote pressure tag ${write.runId}, current Run ${getRunIdentity(h.state())}`);
+      }
     }
   }
+
+  // Verify any creation-time adoption writes before driving ops.
+  checkWrites('at creation', false);
+  checkReads('at creation');
+
   const unsubscribe = h.store.subscribe(() => checkReads('in the listener round'));
-  function act(where: string, run: () => void): void {
+  function act(where: string, run: () => void, forbidPressureWrite = false): void {
     const runBefore = getRunIdentity(h.state());
     const phaseBefore = getPhase(h.state());
-    checkedWrites = h.stepWrites.length;
+    const pressureWasOn = h.bundle.contract.getPressure(runBefore).on;
+    checkedStepWrites = h.stepWrites.length;
+    checkedPressureWrites = h.pressureWrites.length;
     run();
     const runAfter = getRunIdentity(h.state());
     const leftAct3 = phaseBefore === 'ACT3' && getPhase(h.state()) !== 'ACT3';
-    checkWrites(where, runAfter !== runBefore || leftAct3);
+    if (runAfter !== runBefore && pressureWasOn) stats.restartsWithPressureOn += 1;
+    checkWrites(where, runAfter !== runBefore || leftAct3, forbidPressureWrite);
     checkReads(where);
-    if (runAfter !== runBefore && h.bundle.contract.getStep(runAfter) !== null) {
-      problems.push(`${where}: the new Run ${runAfter} reads ${JSON.stringify(h.bundle.contract.getStep(runAfter))}, not null`);
+    if (runAfter !== runBefore) {
+      if (h.bundle.contract.getStep(runAfter) !== null) {
+        problems.push(`${where}: the new Run ${runAfter} reads step ${JSON.stringify(h.bundle.contract.getStep(runAfter))}, not null`);
+      }
+      if (h.bundle.contract.getPressure(runAfter).on) {
+        problems.push(`${where}: the new Run ${runAfter} reads pressure ${JSON.stringify(h.bundle.contract.getPressure(runAfter))}, not off`);
+      }
     }
   }
+
   ops.forEach((op, index) => {
     const where = `op ${index} ${op.kind}`;
     switch (op.kind) {
@@ -204,16 +280,17 @@ function runScenario(start: HarnessStart, resetListener: 'before' | 'after', ops
         }
         break;
       case 'openPause':
-        act(where, () => h.openPause());
+        act(where, () => h.openPause(), true);
         break;
       case 'closePause':
-        act(where, () => h.closePause());
+        act(where, () => h.closePause(), true);
         break;
       case 'remount':
-        act(where, () => h.remount());
+        act(where, () => h.remount(), true);
         break;
     }
   });
+
   unsubscribe();
   h.dispose();
   return problems;
@@ -221,15 +298,29 @@ function runScenario(start: HarnessStart, resetListener: 'before' | 'after', ops
 
 describe('Property 12: Stale contract values read as new-Run values', () => {
   test.prop([startArb, orderArb, fc.array(opArb, { maxLength: 40, size: 'max' })], { numRuns: 200 })(
-    'step writes carry the current Run and happen only in ACT3; reads give null for a stale tag and outside ACT3',
+    'step and pressure writes carry the current Run and happen only in ACT3; reads give null/off for a stale tag and outside ACT3',
     (start, resetListener, ops) => {
       expect(runScenario(start, resetListener, ops)).toEqual([]);
     },
     60_000,
   );
 
+  it('the generated scenarios cover Beat 4 pressure on/off writes, restarts with pressure on and ACT4 checks', () => {
+    const stats = emptyStats();
+    for (const [start, resetListener, ops] of fc.sample(
+      fc.tuple(startArb, orderArb, fc.array(opArb, { maxLength: 40, size: 'max' })),
+      { numRuns: 200, seed: 12 },
+    )) {
+      expect(runScenario(start, resetListener, ops, stats)).toEqual([]);
+    }
+    expect(stats.pressureOnWrites).toBeGreaterThan(50);
+    expect(stats.pressureOffWrites).toBeGreaterThan(20);
+    expect(stats.restartsWithPressureOn).toBeGreaterThan(20);
+    expect(stats.act4Checks).toBeGreaterThan(20);
+  }, 60_000);
+
   describe.each(['before', 'after'] as const)('fixed scenarios, reset listener %s the controller', (resetListener) => {
-    const writesOf = (h: Harness) => h.stepWrites.map((write) => ({ phase: write.phase, ref: write.ref }));
+    const stepWritesOf = (h: Harness) => h.stepWrites.map((write) => ({ phase: write.phase, ref: write.ref }));
 
     it('a restart in the middle of the rewind leaves nothing readable from the old Run and writes nothing', () => {
       const h = createHarness({ start: 'ACT2', resetListener });
@@ -247,33 +338,71 @@ describe('Property 12: Stale contract values read as new-Run values', () => {
       expect(h.runId()).not.toBe(oldRun);
       expect(h.step()).toBeNull();
       expect(h.bundle.contract.getStep(h.runId())).toBeNull();
+      expect(h.bundle.contract.getPressure(h.runId())).toEqual({ on: false });
       expect(h.bundle.contract.getSnapshot().presentationStep).toEqual({ runId: h.runId(), value: null });
+      expect(h.bundle.contract.getSnapshot().pressure).toEqual({ runId: h.runId(), value: { on: false } });
       expect(h.stepWrites).toHaveLength(writesBefore);
+      expect(h.pressureWrites).toEqual([]);
       h.advance(10_000);
       expect(h.stepWrites).toHaveLength(writesBefore);
-      expect(writesOf(h).every((write) => write.phase === 'ACT3')).toBe(true);
+      expect(h.pressureWrites).toEqual([]);
+      expect(stepWritesOf(h).every((write) => write.phase === 'ACT3')).toBe(true);
       h.dispose();
     });
 
-    it('leaving ACT3 for ACT4 keeps the stored value of the Run but readStep reads null', () => {
-      const h = createHarness({ start: 'BEAT4_PRESENTED', resetListener });
-      h.store.dispatch(choose('ANSWER'));
+    it('a restart during Beat 4 with pressure on leaves pressure off and writes nothing in the restart dispatch', () => {
+      const h = createHarness({ start: 'BEAT4', resetListener });
+      const oldRun = h.runId();
+      expect(h.bundle.contract.getPressure(oldRun)).toEqual({ on: true, periodMs: 450 });
+      expect(h.bundle.contract.getSnapshot().pressure).toEqual({ runId: oldRun, value: { on: true, periodMs: 450 } });
+      const stepWritesBefore = h.stepWrites.length;
+      const pressureWritesBefore = h.pressureWrites.length;
+      expect(pressureWritesBefore).toBe(1);
+
+      h.openPause();
+      h.restart();
+
+      expect(getPhase(h.state())).toBe('CASE_BRIEFING');
+      expect(h.runId()).not.toBe(oldRun);
+      expect(h.bundle.contract.getPressure(h.runId())).toEqual({ on: false });
+      expect(h.bundle.contract.getPressure(oldRun)).toEqual({ on: false });
+      expect(h.bundle.contract.getSnapshot().pressure).toEqual({ runId: h.runId(), value: { on: false } });
+      expect(h.stepWrites).toHaveLength(stepWritesBefore);
+      expect(h.pressureWrites).toHaveLength(pressureWritesBefore);
+
+      h.closePause();
       h.advance(10_000);
+      expect(h.stepWrites).toHaveLength(stepWritesBefore);
+      expect(h.pressureWrites).toHaveLength(pressureWritesBefore);
+      h.dispose();
+    });
+
+    it('leaving ACT3 for ACT4 keeps the stored step value of the Run, reads null/off, and writes neither field', () => {
+      const h = createHarness({ start: 'BEAT4_PRESENTED', resetListener });
       const runId = h.runId();
+      expect(h.bundle.contract.getPressure(runId)).toEqual({ on: true, periodMs: 450 });
+      h.store.dispatch(choose('ANSWER'));
+      expect(h.bundle.contract.getPressure(runId)).toEqual({ on: false });
+      h.advance(10_000);
       expect(h.step()).toEqual({ kind: 'consequence', index: 1, status: 'done' });
-      const writesBefore = h.stepWrites.length;
+      const stepWritesBefore = h.stepWrites.length;
+      const pressureWritesBefore = h.pressureWrites.length;
+      expect(pressureWritesBefore).toBe(2);
 
       h.store.dispatch(proceedFromConsequence());
 
       expect(getPhase(h.state())).toBe('ACT4');
       expect(h.runId()).toBe(runId);
       expect(h.bundle.contract.getStep(runId)).toEqual({ kind: 'consequence', index: 1, status: 'done' });
+      expect(h.bundle.contract.getPressure(runId)).toEqual({ on: false });
       expect(h.step()).toBeNull();
-      expect(h.stepWrites).toHaveLength(writesBefore);
+      expect(h.stepWrites).toHaveLength(stepWritesBefore);
+      expect(h.pressureWrites).toHaveLength(pressureWritesBefore);
+      expect(h.pressureWrites.every((write) => write.phase === 'ACT3' && write.runId === runId)).toBe(true);
       h.dispose();
     });
 
-    it('the scripted play from the menu reaches ACT3 and writes the rewind with the Run of the write', () => {
+    it('the scripted play from the menu reaches ACT3 and tags step and Beat 4 pressure writes with the second Run', () => {
       const h = createHarness({ start: 'ACT2', resetListener });
       h.restart();
       const secondRun = h.runId();
@@ -282,6 +411,20 @@ describe('Property 12: Stale contract values read as new-Run values', () => {
       expect(h.runId()).toBe(secondRun);
       expect(h.stepWrites[0]).toMatchObject({ runId: secondRun, phase: 'ACT3', ref: { kind: 'rewind', index: -1, status: 'running' } });
       expect(h.step()).toEqual({ kind: 'rewind', index: 0, status: 'running' });
+      expect(h.pressureWrites).toEqual([]);
+
+      h.advance(4000);
+      h.store.dispatch(confirmTestDeposit());
+      h.advance(1000);
+      h.store.dispatch(advanceBeat());
+      h.advance(5000);
+      h.store.dispatch(advanceBeat());
+      h.advance(6000);
+      h.store.dispatch(advanceBeat());
+      expect(h.pressureWrites).toEqual([
+        { runId: secondRun, value: { on: true, periodMs: 450 }, phase: 'ACT3', atMs: h.clock.now() },
+      ]);
+      expect(h.bundle.contract.getPressure(secondRun)).toEqual({ on: true, periodMs: 450 });
       h.dispose();
     });
   });
