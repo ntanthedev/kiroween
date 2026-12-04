@@ -4,7 +4,7 @@
 
 > **Investigate the aftermath at 23:40. Rewind to 23:15. Sit in the victim's chair at the very same desk.**
 
-**Live Demo:** [https://kiroween-chi.vercel.app](https://kiroween-chi.vercel.app)  
+**Live Demo:** [https://aftertrace.ntan.fyi](https://aftertrace.ntan.fyi) or [https://kiroween-chi.vercel.app](https://kiroween-chi.vercel.app)  
 **Platform:** Desktop web browser (keyboard + mouse) · **Run Time:** 6–10 minutes · **Languages:** English & Vietnamese (`EN` / `VI`) · **Account Required:** None
 
 ---
