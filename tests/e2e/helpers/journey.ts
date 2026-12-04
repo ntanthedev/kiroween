@@ -220,11 +220,22 @@ const FIRST_LEAD = 0.15;
 /** Walk-then-aim rounds `walkTo` makes before it gives up. */
 const WALK_ATTEMPTS = 6;
 const MAX_LEAD = 1.5;
+/**
+ * A leg this short (meters) is one timed key press instead of a hold that stops on the Camera marker. A hold ends
+ * one Playwright round trip after the page sees the stop: on CI (software WebGL, 500-1000 ms per call) the Player
+ * walks 1.4 m in that time, more than the 0.7 m in which OBJ_02 can be aimed at from the Desk line.
+ */
+const PRESS_LEG = 1.0;
+/** Meters walked per millisecond of a timed press, before a press has measured it: WALK_SPEED (2 m/s). */
+const FIRST_PRESS_SPEED = 0.002;
+const MIN_PRESS_SPEED = 0.0002;
 type Cursor = { x: number; y: number };
 /** The last mouse position a helper sent to each page. */
 const cursors = new WeakMap<Page, Cursor>();
 /** How far the Player coasts after a key is released, per page: learned from each walk. */
 const leads = new WeakMap<Page, number>();
+/** Meters per millisecond of a timed press, per page: learned from each press (frames are capped at 0.1 s in the game). */
+const pressSpeeds = new WeakMap<Page, number>();
 const wrapDeg = (deg: number): number => ((((deg + 180) % 360) + 360) % 360) - 180;
 /**
  * Move the mouse by (dx, dy) pixels. Pointer Lock reports the difference between two
@@ -326,6 +337,18 @@ async function goAxis(
     if (Math.abs(wrapDeg(pose.yawDeg - heading)) <= 2) key = 'KeyW';
     else if (Math.abs(wrapDeg(pose.yawDeg - heading - 180)) <= 2) key = 'KeyS';
     else await turnTo(page, pose.yawDeg, heading);
+    if (!desk && Math.abs(error) <= PRESS_LEG) {
+      // A short leg is one real key press held for as long as the leg takes at the walk speed measured so far.
+      // Playwright holds it in the browser process (`delay`), so no round trip stretches the hold.
+      const speed = pressSpeeds.get(page) ?? FIRST_PRESS_SPEED;
+      const delay = Math.round(Math.abs(error) / speed);
+      const before = pose[axis];
+      await page.keyboard.press(key, { delay });
+      pose = await waitForCameraStill(page);
+      const measured = Math.abs(pose[axis] - before) / delay;
+      pressSpeeds.set(page, Math.min(FIRST_PRESS_SPEED, Math.max(MIN_PRESS_SPEED, (speed + measured) / 2)));
+      continue;
+    }
     // A key held for less than one frame moves nothing, so a short correction cannot use a long lead.
     const lead = desk ? 0 : Math.min(leads.get(page) ?? FIRST_LEAD, Math.abs(error) / 2);
     await holdWalk(page, key, { axis, value, sign, lead });
