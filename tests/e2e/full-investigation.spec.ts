@@ -32,10 +32,8 @@ async function closeByX(page: Page, testId: string): Promise<void> {
   await screen.locator('header > button.close').click();
   await expect(screen).toHaveCount(0);
   await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  if (await page.getByTestId('click-to-continue').isVisible()) {
-    await page.getByTestId('click-to-continue').click();
-    await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  }
+  await expect(page.getByTestId('click-to-continue')).toHaveCount(0);
+  await expect(page.getByTestId('crosshair')).toBeVisible();
 }
 
 test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, wrong combo, 3 conclusions, Reconstruct handoff', async ({
@@ -151,10 +149,8 @@ test('full investigation in EN: 7 clues, wrong PIN, safe TRAP_01, Q pose keep, w
   await page.getByTestId('board-close').click();
   await expect(board).toHaveCount(0);
   await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  if (await page.getByTestId('click-to-continue').isVisible()) {
-    await page.getByTestId('click-to-continue').click();
-    await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  }
+  await expect(page.getByTestId('click-to-continue')).toHaveCount(0);
+  await expect(page.getByTestId('crosshair')).toBeVisible();
   await waitForCameraStill(page);
   const cameraAfterQ = await page.getByTestId('layer-canvas').getAttribute('data-camera');
   expect(cameraAfterQ, 'R7.6: camera pose is preserved across Q open/close').toBe(cameraBeforeQ);

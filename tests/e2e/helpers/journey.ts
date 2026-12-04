@@ -428,6 +428,8 @@ export type PlayToAct3Options = {
   reduceEffects?: boolean;
   /** Press the TRAP_01 Transfer_Button once before closing the warning and using [Close / Verify]. */
   pressTransferOnce?: boolean;
+  /** Optional hook invoked immediately before clicking `reconstruct-button` (e.g., to freeze `page.clock` at ACT3 entry). */
+  beforeReconstruct?: () => Promise<void>;
 };
 
 /** Centres of the Image_Magnifier hit rectangles (`EXPERT_AREAS` and `OFFICER_AREAS` in `src/ui/magnifier/hitAreas.ts`). */
@@ -450,10 +452,8 @@ async function closeObjectByX(page: Page, testId: string): Promise<void> {
   await screen.locator('header > button.close').click();
   await expect(screen).toHaveCount(0);
   await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  if (await page.getByTestId('click-to-continue').isVisible()) {
-    await page.getByTestId('click-to-continue').click();
-    await expect.poll(() => pointerLockHeld(page)).toBe(true);
-  }
+  await expect(page.getByTestId('click-to-continue')).toHaveCount(0);
+  await expect(page.getByTestId('crosshair')).toBeVisible();
 }
 
 /**
@@ -596,6 +596,9 @@ export async function playToAct3Handoff(page: Page, opts: PlayToAct3Options = {}
   }
   const reconstruct = page.getByTestId('reconstruct-button');
   await expect(reconstruct).toBeVisible();
+  if (opts.beforeReconstruct) {
+    await opts.beforeReconstruct();
+  }
   await reconstruct.click();
   await expectAct3Handoff(page);
 }
