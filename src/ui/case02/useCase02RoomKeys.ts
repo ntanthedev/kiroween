@@ -105,9 +105,18 @@ export function useCase02RoomKeys(
       }
 
       if (mode === 'board') {
+        // Esc closes the board, H requests a hint, E, Tab and WASD are ignored.
+        // Spec change: Q also closes the board, like Esc. This comes from
+        // `.kiro/specs/investigation-board-q-toggle-fix` (bugfix.md 2.2, 2.3) and
+        // overrides the investigation-room R11.3/R11.5 wording that Q is ignored
+        // on the board; that spec has not been updated yet.
         if (event.repeat) return;
         if (event.code === 'Escape') {
           if (!event.defaultPrevented) case02Store.dispatch(closeCase02Board());
+          return;
+        }
+        if (event.code === 'KeyQ' && !event.defaultPrevented && !isEditableTarget(event.target)) {
+          case02Store.dispatch(closeCase02Board());
           return;
         }
         if (event.code === 'KeyH' && !isEditableTarget(event.target)) {

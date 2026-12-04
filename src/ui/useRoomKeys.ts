@@ -110,11 +110,19 @@ export function useRoomKeys(store: EngineStore, channel: InteractionChannel): vo
       }
       if (mode === 'board') {
         // On the Deduction_Board (ACT2): Esc closes without requesting Pointer
-        // Lock (R11.3, R9.10, R20.8), H requests a hint (R21.1), and all other
-        // room keys (E, Q, Tab, WASD) are ignored (R11.5).
+        // Lock (R11.3, R9.10, R20.8), H requests a hint (R21.1), and E, Tab and
+        // WASD are ignored (R11.5).
+        // Spec change: Q also closes the board, like Esc. This comes from
+        // `.kiro/specs/investigation-board-q-toggle-fix` (bugfix.md 2.1, 2.3) and
+        // overrides the "Q is ignored on the board" wording of R11.3/R11.5,
+        // which the investigation-room spec owner has not updated yet.
         if (event.repeat) return;
         if (event.code === 'Escape') {
           if (!event.defaultPrevented) store.dispatch(closeDeductionBoard());
+          return;
+        }
+        if (event.code === 'KeyQ' && !event.defaultPrevented && !isEditableTarget(event.target)) {
+          store.dispatch(closeDeductionBoard());
           return;
         }
         if (event.code === 'KeyH' && !isEditableTarget(event.target)) {

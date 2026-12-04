@@ -9,4 +9,6 @@ test-results/
 playwright-report/
 .vercel
 KICH_BAN_QUAY_VIDEO_MAN_1.md
+# Kiro task-run state (execution and chat session ids, timestamps); specs keep requirements/bugfix, design, tasks and .config.kiro
+.kiro/specs/**/tasks.meta.json
 
