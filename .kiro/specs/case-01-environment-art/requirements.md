@@ -157,7 +157,7 @@ Sources: the steering files (`visual-direction.md` above all), `AGENTS.md`, the 
 1. THE Art_Pass SHALL make new 3D surfaces from React Three Fiber meshes and `THREE.DataTexture` textures, and SHALL add a model file only under the GLB gate of `design.md`, for at most one object.
 2. WHERE an external asset is added, THE repository SHALL record its source URL and license in `src/world/assets/CREDITS.md`, with a license as IR-R7.5 allows.
 3. THE Static_Build SHALL contain every texture, image and model the Art_Pass uses, and THE Game SHALL fetch none of them from another origin (IR-R26.2, IR-R26.3, RD-R21.2).
-4. THE repository SHALL list every art file the Art_Pass adds in `src/world/assets/CREDITS.md` as original work, written by the wiring task that mounts it (task 5 for World files, task 6 for photo files) in the J-8 turn of `design.md` "Ownership and turns".
+4. THE repository SHALL list every art file the Art_Pass adds in `src/world/assets/CREDITS.md` as original work, written by task 5 for the World files of tasks 2, 3 and 5 and by task 6 for the photo files, in the J-8 turn of `design.md` "Ownership and turns".
 
 ### Requirement 11: Same-angle measurement and keep or drop
 
