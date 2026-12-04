@@ -1,12 +1,10 @@
 // The presentation controller (design "Controller", "Time model", DD-2, DD-3,
-// DD-12, DD-13). It turns Engine events and Selector changes into ACT3
+// DD-12, DD-13, DD-16). It turns Engine events and Selector changes into ACT3
 // sequences, mirrors their progress to the Presentation_Contract's
-// `presentationStep`, holds them while the Pause_Menu is open, sends the Beat 4
-// report and owns the choice gate's Beat 4 Run. It holds no gameplay state:
-// every rule it follows reads the Engine through Selectors.
-//
-// RD-M1 scope: no `pressure` write, no ringtone takeover (controller item 6,
-// task 9.1). The `pressure` writer is accepted and never called.
+// `presentationStep`, writes ACT3 `pressure` during Beat 4, holds sequences
+// and outliving loops (ringtone) while the Pause_Menu is open, sends the
+// Beat 4 report and owns the choice gate's Beat 4 Run. It holds no gameplay
+// state: every rule it follows reads the Engine through Selectors.
 import {
   getBeat,
   getConsequence,
@@ -59,7 +57,7 @@ export type PresentationControllerArgs = {
   contract: PresentationContract;
   /** channel.pause. */
   pause: PauseHandle;
-  /** writers.pressure, written in ACT3 only. RD-M1 never calls it (task 9.1). */
+  /** writers.pressure, written in ACT3 only (Beat 4 on; Final_Choice/Consequence off). */
   pressure: PressureWriter;
   /** writers.step, the only StepWriter. */
   step: StepWriter;
@@ -98,10 +96,30 @@ function watchedOf(state: EngineState): Watched {
 /** The Beat sequences each new `getBeat` value starts (controller item 3). */
 const BEAT_SEQUENCE: Partial<Record<Beat, SequenceKind>> = { 2: 'beat2', 3: 'beat3', 4: 'beat4' };
 
+/** The index of Beat 4's `enter` step: the moment Beat 4 `pressure` turns on (R9.4). */
+const BEAT4_ENTER_INDEX = SEQUENCES.beat4.steps.findIndex((step) => step.id === 'enter');
 /** The index of Beat 4's `settled` step: the moment the first report is sent (R9.5). */
 const BEAT4_SETTLED_INDEX = SEQUENCES.beat4.steps.findIndex((step) => step.id === 'settled');
+/** Beat 4 heartbeat / red-border rhythm in ms (design "Controller" item 6). */
+const BEAT4_PRESSURE_PERIOD_MS = 450;
 
-/** A failing handle never breaks the cleanup (design "Error Handling"). */
+/** A failing handle never breaks the controller (design "Error Handling"). */
+function pauseQuietly(handle: SoundHandle): void {
+  try {
+    handle.pause();
+  } catch {
+    // Audio is optional.
+  }
+}
+
+function resumeQuietly(handle: SoundHandle): void {
+  try {
+    handle.resume();
+  } catch {
+    // Audio is optional.
+  }
+}
+
 function stopQuietly(handle: SoundHandle): void {
   try {
     handle.stop();
@@ -110,12 +128,33 @@ function stopQuietly(handle: SoundHandle): void {
   }
 }
 
+/** Ensures a sound handle is stopped at most once and ignores pause/resume after stop. */
+function trackHandle(raw: SoundHandle): SoundHandle {
+  let stopped = false;
+  return {
+    get positionMs() {
+      return raw.positionMs;
+    },
+    pause() {
+      if (!stopped) raw.pause();
+    },
+    resume() {
+      if (!stopped) raw.resume();
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      raw.stop();
+    },
+  };
+}
+
 function isRewindEvent(event: EngineEvent): event is Extract<EngineEvent, { kind: 'SCARE' }> {
   return event.kind === 'SCARE' && event.scare === 'SCARE_05';
 }
 
 export function createPresentationController(args: PresentationControllerArgs): PresentationController {
-  const { store, contract, pause, step, clock, audio } = args;
+  const { store, contract, pause, pressure, step, clock, audio } = args;
 
   const initial = store.getState();
 
@@ -129,6 +168,10 @@ export function createPresentationController(args: PresentationControllerArgs): 
   let beat4RunId: number | null = null;
   /** Beat 4's `settled` step was reached, or Beat 4 was adopted as done. */
   let beat4Complete = false;
+  /** Whether this controller turned Beat 4 `pressure` on for the current Run (item 6). */
+  let beat4PressureOn = false;
+  /** Outliving loop handles (ringtone) taken over when a sequence ends (item 5, item 6). */
+  let heldLoops: SoundHandle[] = [];
 
   /** The SCARE_05 `EventId.seq` values already played in this Run (DD-3). */
   let playedRewinds = new Set<number>();
@@ -136,6 +179,45 @@ export function createPresentationController(args: PresentationControllerArgs): 
   let pauseWasOpen = contract.getPauseOpen();
 
   let disposed = false;
+
+  function pauseHeldLoops(): void {
+    for (const handle of heldLoops) pauseQuietly(handle);
+  }
+
+  function resumeHeldLoops(): void {
+    for (const handle of heldLoops) resumeQuietly(handle);
+  }
+
+  function stopHeldLoops(): void {
+    const loops = heldLoops;
+    heldLoops = [];
+    for (const handle of loops) stopQuietly(handle);
+  }
+
+  /** Stops held loops and any running Beat 4 sequence's ringtone (item 6). */
+  function stopBeat4Ringtone(): void {
+    stopHeldLoops();
+    for (const running of owned) {
+      if (running.kind !== 'beat4') continue;
+      if (running.sequencer.status === 'running' || running.sequencer.status === 'held') {
+        running.sequencer.cancel();
+      }
+      for (const handle of running.sequencer.outlivingLoops()) stopQuietly(handle);
+    }
+  }
+
+  /** Takes over outliving loop handles (ringtone) when a sequence finishes (item 6). */
+  function takeOverLoops(running: Running): void {
+    const loops = running.sequencer.outlivingLoops();
+    if (loops.length === 0) return;
+    const paused = contract.getPauseOpen();
+    for (const handle of loops) {
+      if (!heldLoops.includes(handle)) {
+        heldLoops.push(handle);
+        if (paused) pauseQuietly(handle);
+      }
+    }
+  }
 
   /**
    * Ends one sequence and every sound it started, each sound stopped once.
@@ -155,9 +237,12 @@ export function createPresentationController(args: PresentationControllerArgs): 
   /** Item 1: cancels every sequencer of the Run that ends and stops its sounds, loops included. */
   function stopAll(): void {
     const stale = owned;
+    const loops = heldLoops;
     owned = [];
+    heldLoops = [];
     current = null;
     for (const running of stale) stopSequence(running);
+    for (const handle of loops) stopQuietly(handle);
   }
 
   function syncRun(): void {
@@ -167,6 +252,7 @@ export function createPresentationController(args: PresentationControllerArgs): 
     lastRunId = runId;
     beat4RunId = null;
     beat4Complete = false;
+    beat4PressureOn = false;
     playedRewinds = new Set();
     watched = watchedOf(state);
     pauseWasOpen = contract.getPauseOpen();
@@ -202,9 +288,23 @@ export function createPresentationController(args: PresentationControllerArgs): 
   }
 
   function onStep(running: Running, index: number): void {
-    if (running.runId !== lastRunId) return;
+    if (disposed || running.runId !== lastRunId) return;
     const status = running.sequencer.status === 'done' ? 'done' : 'running';
+    if (status === 'done') takeOverLoops(running);
     writeStep(running, { kind: running.kind, index, status });
+    if (running.kind === 'beat4' && index === BEAT4_ENTER_INDEX) {
+      const state = store.getState();
+      if (
+        !disposed &&
+        running.runId === lastRunId &&
+        getPhase(state) === 'ACT3' &&
+        getFinalChoice(state) === null &&
+        getConsequence(state) === null
+      ) {
+        beat4PressureOn = true;
+        pressure.set(running.runId, { on: true, periodMs: BEAT4_PRESSURE_PERIOD_MS });
+      }
+    }
     if (running.kind === 'beat4' && index === BEAT4_SETTLED_INDEX) {
       beat4Complete = true;
       tryReport('settled');
@@ -232,7 +332,7 @@ export function createPresentationController(args: PresentationControllerArgs): 
       clock,
       audio: {
         play(cue, opts) {
-          const handle = audio.play(cue, opts);
+          const handle = trackHandle(audio.play(cue, opts));
           sounds.push(handle);
           return handle;
         },
@@ -271,10 +371,27 @@ export function createPresentationController(args: PresentationControllerArgs): 
   function onState(): void {
     if (disposed) return;
     syncRun();
+    const runAtEntry = lastRunId;
     const state = store.getState();
     const before = watched;
     const now = watchedOf(state);
     watched = now;
+
+    const phase = getPhase(state);
+    if (phase !== 'ACT3') {
+      beat4PressureOn = false;
+      stopBeat4Ringtone();
+      return;
+    }
+
+    if (getFinalChoice(state) !== null || getConsequence(state) !== null) {
+      if (beat4PressureOn) {
+        beat4PressureOn = false;
+        pressure.set(lastRunId, { on: false });
+      }
+      stopBeat4Ringtone();
+      if (disposed || lastRunId !== runAtEntry || getPhase(store.getState()) !== 'ACT3') return;
+    }
 
     const starts = new Set<SequenceKind>();
     if (!before.depositShown && now.depositShown) starts.add('beat1Result');
@@ -289,7 +406,7 @@ export function createPresentationController(args: PresentationControllerArgs): 
     }
 
     const confirmationCancelled =
-      before.confirmationVisible && !now.confirmationVisible && getPhase(state) === 'ACT3';
+      before.confirmationVisible && !now.confirmationVisible && getPhase(store.getState()) === 'ACT3';
     if (confirmationCancelled) tryReport('confirmationCancelled');
   }
 
@@ -313,9 +430,11 @@ export function createPresentationController(args: PresentationControllerArgs): 
     pauseWasOpen = open;
     if (open) {
       holdCurrent();
+      pauseHeldLoops();
       return;
     }
     resumeCurrent();
+    resumeHeldLoops();
     tryReport('pauseClosed');
   }
 
@@ -336,9 +455,11 @@ export function createPresentationController(args: PresentationControllerArgs): 
   // --- Item 4: adoption, only at creation ----------------------------------
   if (getPhase(initial) === 'ACT3' && readStep(initial, contract) === null) {
     step.set(lastRunId, adoptedStepFor(initial));
-    if (getBeat(initial) === 4 && getFinalChoice(initial) === null) {
+    if (getBeat(initial) === 4 && getFinalChoice(initial) === null && getConsequence(initial) === null) {
       beat4RunId = lastRunId;
       beat4Complete = true;
+      beat4PressureOn = true;
+      pressure.set(lastRunId, { on: true, periodMs: BEAT4_PRESSURE_PERIOD_MS });
       tryReport('adopted');
     }
   }
@@ -350,6 +471,7 @@ export function createPresentationController(args: PresentationControllerArgs): 
     dispose() {
       if (disposed) return;
       disposed = true;
+      beat4PressureOn = false;
       for (const unsubscribe of unsubscribers) unsubscribe();
       stopAll();
     },
