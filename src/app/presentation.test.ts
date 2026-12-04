@@ -1,4 +1,5 @@
-// Browser Clock port and createPresentation factory (rewind-and-debrief/6.1).
+// Browser Clock port, Web Audio default wiring, and createPresentation factory
+// (rewind-and-debrief/6.1, rewind-and-debrief/10.1).
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   advanceBeat,
@@ -12,10 +13,70 @@ import {
 } from '../engine';
 import { reachAllSolved } from '../engine/__fixtures__/reach';
 import { createInteractionChannel } from '../interaction/channel';
+import { createFakeClock } from '../presentation/__fixtures__/FakeClock';
+import { CUE_RECIPES } from './cues';
 import { createBrowserClock, createPresentation } from './presentation';
+import { createWebAudioPort } from './webAudioPort';
+
+type FakeSource = {
+  start: ReturnType<typeof vi.fn>;
+  stop: ReturnType<typeof vi.fn>;
+  disconnect: ReturnType<typeof vi.fn>;
+  onended: (() => void) | null;
+};
+
+function makeFakeAudioContextEnv(initialState: AudioContextState = 'running') {
+  const sources: FakeSource[] = [];
+  const nodes: { disconnect: ReturnType<typeof vi.fn> }[] = [];
+  const param = () => ({
+    value: 0,
+    setValueAtTime: vi.fn(),
+    linearRampToValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  });
+  const makeNode = () => {
+    const n = { connect: vi.fn(), disconnect: vi.fn() };
+    nodes.push(n);
+    return n;
+  };
+  const makeSource = () => {
+    const n = makeNode();
+    const s = {
+      ...n,
+      start: vi.fn(),
+      stop: vi.fn(),
+      onended: null,
+      loop: false,
+      type: 'sine',
+      buffer: null,
+      frequency: param(),
+    };
+    sources.push(s);
+    return s;
+  };
+  const ctx = {
+    state: initialState,
+    currentTime: 0,
+    sampleRate: 8000,
+    destination: { connect: vi.fn(), disconnect: vi.fn() },
+    resume: vi.fn(() => {
+      ctx.state = 'running';
+      return Promise.resolve();
+    }),
+    createOscillator: vi.fn(makeSource),
+    createBufferSource: vi.fn(makeSource),
+    createGain: vi.fn(() => ({ ...makeNode(), gain: param() })),
+    createBiquadFilter: vi.fn(() => ({ ...makeNode(), type: 'lowpass', frequency: param(), Q: param() })),
+    createBuffer: vi.fn((_c: number, length: number) => ({ getChannelData: () => new Float32Array(length) })),
+  };
+  const factory = vi.fn(() => ctx as unknown as AudioContext);
+  const immediateStops = (s: FakeSource) => s.stop.mock.calls.filter((call) => call.length === 0).length;
+  return { ctx, factory, sources, nodes, immediateStops };
+}
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -94,7 +155,7 @@ describe('createBrowserClock', () => {
 });
 
 describe('createPresentation', () => {
-  test('wires PresentationController with contract, pause, writers, browser clock and silent RD-M1 audio without touching ContractReset', () => {
+  test('wires PresentationController with contract, pause, writers, browser clock and default Web Audio port without touching ContractReset', () => {
     vi.useFakeTimers();
     const store = createStore(reachAllSolved());
     const { channel, writers } = createInteractionChannel(store);
@@ -118,7 +179,7 @@ describe('createPresentation', () => {
     expect(presentation.presentationClock.current()).toEqual({ runId, kind: 'rewind' });
     expect(stepSetSpy).toHaveBeenCalled();
 
-    // Advance through rewind (4000ms) -> done; RD-M1 writes no pressure and plays silent audio.
+    // Advance through rewind (4000ms) -> done; without AudioContext in Node, Web Audio port stays silent safely.
     vi.advanceTimersByTime(4000);
     expect(channel.presentationContract.getStep(runId)).toEqual({
       kind: 'rewind',
@@ -127,7 +188,7 @@ describe('createPresentation', () => {
     });
     expect(pressureSetSpy).not.toHaveBeenCalled();
 
-    // Advance into Beat 4 (which schedules messagePing, phoneVibrate, ringtone cues on silent AudioPort).
+    // Advance into Beat 4 (plays messagePing, phoneVibrate, ringtone cues through default Web Audio port).
     store.dispatch(confirmTestDeposit());
     vi.advanceTimersByTime(900);
     store.dispatch(advanceBeat());
@@ -149,6 +210,135 @@ describe('createPresentation', () => {
     expect(presentation.presentationClock.current()).toBeNull();
 
     presentation.dispose();
+  });
+
+  test('default audio is createWebAudioPort: silent before gesture, synthesizes cues after gesture, and cleans up on dispose()', () => {
+    vi.useFakeTimers();
+    const fake = makeFakeAudioContextEnv('suspended');
+    const listeners = new Map<string, Set<() => void>>();
+
+    vi.stubGlobal(
+      'addEventListener',
+      vi.fn((type: string, fn: () => void) => {
+        let set = listeners.get(type);
+        if (set === undefined) {
+          set = new Set();
+          listeners.set(type, set);
+        }
+        set.add(fn);
+      }),
+    );
+    vi.stubGlobal(
+      'removeEventListener',
+      vi.fn((type: string, fn: () => void) => {
+        listeners.get(type)?.delete(fn);
+      }),
+    );
+    const AudioContextStub = vi.fn(function AudioContextMock() {
+      return fake.ctx;
+    });
+    vi.stubGlobal('AudioContext', AudioContextStub);
+
+    const store = createStore(reachAllSolved());
+    const { channel, writers } = createInteractionChannel(store);
+    const presentation = createPresentation({ store, channel, writers });
+
+    // Before the first gesture, AudioContext is not constructed even when SCARE_05 starts `rewindCassette`.
+    store.dispatch(pressReconstruct());
+    expect(AudioContextStub).not.toHaveBeenCalled();
+    expect(fake.sources).toHaveLength(0);
+
+    // First Player gesture unlocks and resumes AudioContext, then removes listeners.
+    for (const fn of [...(listeners.get('pointerdown') ?? [])]) fn();
+    expect(AudioContextStub).toHaveBeenCalledTimes(1);
+    expect(fake.ctx.resume).toHaveBeenCalledTimes(1);
+    expect(listeners.get('pointerdown')?.size ?? 0).toBe(0);
+    expect(listeners.get('keydown')?.size ?? 0).toBe(0);
+    expect(listeners.get('click')?.size ?? 0).toBe(0);
+
+    // Reaching `breath` (@1000ms) plays `heavyBreathing` through the default Web Audio port.
+    vi.advanceTimersByTime(1000);
+    expect(fake.sources.length).toBe(CUE_RECIPES.heavyBreathing.segments.length);
+
+    // Pause stops active audio immediately; resume schedules remaining breath segments.
+    vi.advanceTimersByTime(300);
+    channel.pause.open();
+    for (const src of fake.sources) expect(fake.immediateStops(src)).toBe(1);
+    const countWhilePaused = fake.sources.length;
+    vi.advanceTimersByTime(2000);
+    expect(fake.sources.length).toBe(countWhilePaused);
+
+    channel.pause.close();
+    expect(fake.sources.length).toBeGreaterThan(countWhilePaused);
+
+    // Dispose stops active audio immediately.
+    presentation.dispose();
+    for (const src of fake.sources) expect(fake.immediateStops(src)).toBe(1);
+  });
+
+  test('drives all 7 cues deterministically with FakeClock and createWebAudioPort, stopping all audio on Restart', () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const clock = createFakeClock();
+    const fake = makeFakeAudioContextEnv('running');
+    const audio = createWebAudioPort({ clock, createContext: fake.factory, gestureTarget: null });
+    audio.unlock();
+
+    const store = createStore(reachAllSolved());
+    const { channel, writers } = createInteractionChannel(store);
+    const presentation = createPresentation({ store, channel, writers, clock, audio });
+
+    // Rewind: rewindCassette (@0) + heavyBreathing (@1000)
+    store.dispatch(pressReconstruct());
+    expect(fake.sources.length).toBe(CUE_RECIPES.rewindCassette.segments.length);
+    clock.advance(1000);
+    expect(fake.sources.length).toBe(
+      CUE_RECIPES.rewindCassette.segments.length + CUE_RECIPES.heavyBreathing.segments.length,
+    );
+    clock.advance(3000);
+
+    // Beat 1: ting
+    const beforeTing = fake.sources.length;
+    store.dispatch(confirmTestDeposit());
+    expect(fake.sources.length - beforeTing).toBe(CUE_RECIPES.ting.segments.length);
+    clock.advance(900);
+
+    // Beat 2: 4x (messagePing + phoneVibrate)
+    const beforeBeat2 = fake.sources.length;
+    store.dispatch(advanceBeat());
+    clock.advance(4400);
+    const perMessage = CUE_RECIPES.messagePing.segments.length + CUE_RECIPES.phoneVibrate.segments.length;
+    expect(fake.sources.length - beforeBeat2).toBe(perMessage * 4);
+
+    // Beat 3: frozenThud (@2200)
+    const beforeBeat3 = fake.sources.length;
+    store.dispatch(advanceBeat());
+    clock.advance(5200);
+    expect(fake.sources.length - beforeBeat3).toBe(CUE_RECIPES.frozenThud.segments.length);
+
+    // Beat 4: 3x (messagePing + phoneVibrate) + looping ringtone (@5400)
+    const beforeBeat4 = fake.sources.length;
+    store.dispatch(advanceBeat());
+    clock.advance(6000);
+    expect(fake.sources.length - beforeBeat4).toBe(perMessage * 3 + CUE_RECIPES.ringtone.segments.length);
+
+    // Ringtone loops while Beat 4 waits for a choice.
+    const afterSettled = fake.sources.length;
+    clock.advance(CUE_RECIPES.ringtone.durationMs);
+    expect(fake.sources.length).toBe(afterSettled + CUE_RECIPES.ringtone.segments.length);
+
+    // Restart stops every live sound and cancels the ringtone loop.
+    const beforeRestart = fake.sources.length;
+    store.dispatch(requestRestart());
+    store.dispatch(confirmRestart());
+    for (const src of fake.sources) expect(fake.immediateStops(src)).toBe(1);
+    clock.advance(CUE_RECIPES.ringtone.durationMs * 3);
+    expect(fake.sources.length).toBe(beforeRestart);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    presentation.dispose();
+    audio.dispose();
   });
 
   test('dispose cancels pending timers and writes nothing to the contract', () => {
